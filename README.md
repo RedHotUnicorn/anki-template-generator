@@ -1,69 +1,42 @@
 # Anki Template Generator
 
-MVP JSON-configured generator for simple Anki card templates.
-
 ## Fixed field types
 
-- `plain_text` — a single plain-text JSON string.
-- `plain_text_list` — a JSON array of plain-text strings.
-- `term` — an object with required `text` and optional `audio`.
-- `examples` — a JSON array of objects with required `text`, optional `translation`, and optional `audio`.
+- `plain_text` — one plain-text string.
+- `plain_text_list` — a non-empty JSON array of plain-text strings.
+- `term` — object with required `text` and optional `audio`.
+- `examples` — array of objects with required `text`, optional `translation`, optional `audio`.
 
-HTML is not interpreted. This MVP uses plain text only.
+HTML is not interpreted. Term and definition are mandatory.
 
-## Generate
+## CLI
 
 ```bash
-python3 generator.py config.example.json --output generated/example
+python3 generator.py generate config.example.json --output generated/example
+python3 generator.py validate config.example.json examples/card.example.json
 python3 -m unittest -v
 ```
 
-The output contains `front.html`, `back.html`, `style.css`, and `FIELDS.md`.
-
 ## Card field values
+
+See `examples/card.example.json` for a complete valid example.
 
 ### TermJSON
 
 ```json
-{
-  "text": "aufgeben",
-  "audio": "aufgeben.mp3"
-}
+{"text":"aufgeben","audio":"aufgeben.mp3"}
 ```
 
 ### DefinitionsJSON
 
 ```json
-[
-  "Перестать пытаться.",
-  "Отказаться от обязательства."
-]
+["Перестать пытаться.","Отказаться от обязательства."]
 ```
 
-### ContextJSON
+## Validation rules
 
-```json
-[
-  "О работе или учёбе",
-  "Без объективно безвыходной ситуации"
-]
-```
-
-### ExamplesJSON
-
-```json
-[
-  {
-    "text": "Er gibt nicht auf.",
-    "translation": "Он не сдаётся.",
-    "audio": "example-1.mp3"
-  },
-  {
-    "text": "Sie hat ihren Job aufgegeben.",
-    "translation": "Она оставила свою работу.",
-    "audio": null
-  }
-]
-```
-
-Set `random_example` to `true` to select and remember one example per card. Set it to `false` to always select the first example.
+- `term` and `definition` fields are always required.
+- Plain-text values must be non-empty strings.
+- `plain_text_list` must be a non-empty array of non-empty strings.
+- A term object requires `text`; `audio` may be a filename or `null`.
+- Each example requires `text`; `translation` and `audio` may be omitted or `null`.

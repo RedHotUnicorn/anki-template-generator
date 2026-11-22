@@ -1,0 +1,26 @@
+{
+  "TermJSON": {
+    "text": "aufgeben",
+    "audio": "aufgeben.mp3"
+  },
+  "DefinitionsJSON": [
+    "Перестать пытаться.",
+    "Отказаться от обязательства."
+  ],
+  "ContextJSON": [
+    "О работе или учёбе",
+    "Без объективно безвыходной ситуации"
+  ],
+  "ExamplesJSON": [
+    {
+      "text": "Er gibt nicht auf.",
+      "translation": "Он не сдаётся.",
+      "audio": "example-1.mp3"
+    },
+    {
+      "text": "Sie hat ihren Job aufgegeben.",
+      "translation": "Она оставила свою работу.",
+      "audio": null
+    }
+  ]
+}
