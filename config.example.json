@@ -1,10 +1,11 @@
 {
+  "random_example": true,
   "fields": {
     "term": "Term",
+    "article": "Article",
     "term_audio": "TermAudio",
     "definition": "Definition",
     "context": "Context",
-    "examples": "Examples",
-    "example_audio": "ExampleAudio"
+    "examples_json": "ExamplesJSON"
   }
 }

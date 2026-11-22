@@ -1,140 +1,203 @@
 #!/usr/bin/env python3
 
 import argparse
-import html
 import json
 from pathlib import Path
 
 
 def must_mapping(value, name):
     if not isinstance(value, dict):
-        raise ValueError(f"'{name}' must be a JSON object")
+        raise ValueError("'{}' must be a JSON object".format(name))
 
 
 def must_string(value, name):
-    if not isinstance(value, str) or not value:
-        raise ValueError(f"'{name}' must be a non-empty string")
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("'{}' must be a non-empty string".format(name))
 
 
-def anki_field(field_name):
-    must_string(field_name, "field name")
-    return "{{{{{0}}}}}".format(field_name)
+def anki_field(name):
+    must_string(name, "Anki field name")
+    return "{{{{{}}}}}".format(name)
 
 
-def conditional(field_name, body):
-    must_string(field_name, "field name")
-    return "{{{{#{0}}}}}{1}{{{{/{0}}}}}".format(field_name, body)
+def conditional(name, body):
+    must_string(name, "Anki field name")
+    return "{{{{#{0}}}}}{1}{{{{/{0}}}}}".format(name, body)
 
 
-def split_field(field_name, separator="|"):
-    must_string(field_name, "field name")
-    must_string(separator, "separator")
-    separator = html.escape(separator)
-    marker = "gw-multi-value"
-    return (
-        '<span class="{marker}" data-separator="{separator}" data-field="{field}">'
-        '<script>(function(){{var n=this;}}());</script>'
-        "</span>"
-    ).format(marker=marker, separator=separator, field=html.escape(field_name))
-
-
-def word_block(field_names):
-    term = anki_field(field_names["term"])
-    extra = ""
-    if field_names.get("article"):
-        article = anki_field(field_names["article"])
-        extra = conditional(field_names["article"], '<span class="gw-article">' + article + '</span> ') 
-    audio = None
-    if field_names.get("term_audio"):
-        audio = conditional(field_names["term_audio"],
-            '<button class="gw-audio-button" type="button" data-audio-field="' + html.escape(field_names["term_audio"]) + '" aria-label="Play term audio">🔊</button>'
-            '<span class="gw-audio-source" hidden>' + anki_field(field_names["term_audio"]) + '</span>')
-    return '<div class="gw-term-line">' + extra + term + (' ' + audio if audio else '') + '</div>'
-
-
-def build_templates(config):
+def validate_config(config):
     must_mapping(config, "config")
     fields = config.get("fields")
     must_mapping(fields, "fields")
-    for key in ("term", "definition", "context", "examples"):
-        if key not in fields:
-            raise ValueError(f"Missing required field mapping '{key}'")
 
-    term_field = fields["term"]
-    definition_field = fields["definition"]
-    context_field = fields["context"]
-    example_field = fields["examples"]
+    required = ("term", "definition", "context", "examples_json")
+    missing = [name for name in required if name not in fields]
+    if missing:
+        raise ValueError("Missing required field mappings: " + ", ".join(missing))
 
-    must_string(term_field, "fields.term")
-    must_string(definition_field, "fields.definition")
-    must_string(context_field, "fields.context")
-    must_string(example_field, "fields.examples")
+    for name in required:
+        must_string(fields[name], "fields." + name)
 
+    for name in ("term_audio", "article"):
+        if fields.get(name) is not None:
+            must_string(fields[name], "fields." + name)
+
+    if not isinstance(config.get("random_example", True), bool):
+        raise ValueError("'random_example' must be true or false")
+
+
+def audio_control(field_name=None):
+    if field_name:
+        return (
+            conditional(field_name,
+                '<div class="gw-audio-control gw-term-audio">'
+                '<button class="gw-audio-button" type="button" data-audio-role="term" aria-label="Play term audio">🔊</button>'
+                '<span class="gw-audio-source" hidden>' + anki_field(field_name) + '</span>'
+                '</div>')
+        )
+    return ''
+
+
+def build_templates(config):
+    validate_config(config)
+    fields = config["fields"]
+
+    term = fields["term"]
+    definition = fields["definition"]
+    context = fields["context"]
+    examples_json = fields["examples_json"]
     term_audio = fields.get("term_audio")
-    example_audio = fields.get("example_audio")
+    article = fields.get("article")
+    random_example = config.get("random_example", True)
 
-    has_term_audio = bool(term_audio)
-    has_example_audio = bool(example_audio)
+    term_value = anki_field(term)
+    if article:
+        term_value = conditional(article, '<span class="gw-article">' + anki_field(article) + '</span> ') + term_value
 
-    front = '''<main class="gw-card" data-direction="term-definition">
+    front = '''<main class="gw-card" data-direction="term">
   <header class="gw-meta"><span class="gw-brand">GW</span></header>
   <section class="gw-card-content">
     <div class="gw-slot gw-term-slot">
-      <h1 class="gw-term" lang="auto">{term_html}</h1>
-      {term_audio_html}
+      <h1 class="gw-term" lang="auto">{term}</h1>
+      {term_audio}
     </div>
     <div class="gw-slot gw-definition-slot gw-slot-placeholder" aria-hidden="true"></div>
     <div class="gw-slot gw-context-slot gw-slot-placeholder" aria-hidden="true"></div>
     <div class="gw-slot gw-example-slot gw-slot-placeholder" aria-hidden="true"></div>
   </section>
 </main>
-'''.format(
-        term_html=anki_field(term_field),
-        term_audio_html=(conditional(term_audio,
-            '<button class="gw-audio-button" type="button" aria-label="Play term audio">🔊</button>'
-            '<span class="gw-audio-source" hidden>' + anki_field(term_audio) + '</span>') if has_term_audio else '')
-    )
+'''.format(term=term_value, term_audio=audio_control(term_audio))
 
-    back = '''<main class="gw-card" data-direction="term-definition">
+    back = '''<main class="gw-card" data-direction="term">
   <header class="gw-meta"><span class="gw-brand">GW</span></header>
   <section class="gw-card-content">
     <div class="gw-slot gw-term-slot">
-      <h1 class="gw-term" lang="auto">{term_html}</h1>
-      {term_audio_html}
+      <h1 class="gw-term" lang="auto">{term}</h1>
+      {term_audio}
     </div>
-    <div class="gw-slot gw-definition-slot"><p class="gw-definition" lang="auto">{definition_html}</p></div>
-    <div class="gw-slot gw-context-slot">{context_html}</div>
-    <div class="gw-slot gw-example-slot">{example_html}</div>
+    <div class="gw-slot gw-definition-slot">
+      <p class="gw-definition" lang="auto">{definition}</p>
+    </div>
+    <div class="gw-slot gw-context-slot">
+      {context}
+    </div>
+    <div class="gw-slot gw-example-slot">
+      {examples_json}
+      <section class="gw-example gw-random-example" lang="auto">
+        <div class="gw-example-line">
+          <p class="gw-example-text"></p>
+          <div class="gw-audio-control gw-example-audio" hidden>
+            <button class="gw-audio-button" type="button" data-audio-role="example" aria-label="Play example audio">🔊</button>
+          </div>
+        </div>
+        <p class="gw-example-translation" lang="auto"></p>
+      </section>
+    </div>
   </section>
 </main>
 '''.format(
-        term_html=anki_field(term_field),
-        term_audio_html=(conditional(term_audio,
-            '<button class="gw-audio-button" type="button" aria-label="Play term audio">🔊</button>'
-            '<span class="gw-audio-source" hidden>' + anki_field(term_audio) + '</span>') if has_term_audio else ''),
-        definition_html=anki_field(definition_field),
-        context_html=conditional(context_field, '<section class="gw-context"><p>' + anki_field(context_field) + '</p></section>'),
-        example_html=conditional(example_field,
-            '<section class="gw-example" lang="auto"><div class="gw-example-line"><p class="gw-multi" data-field="' + html.escape(example_field) + '">' + anki_field(example_field) + '</p>'
-            + (conditional(example_audio, '<div class="gw-audio-control"><button class="gw-audio-button" type="button" aria-label="Play example audio">🔊</button><span class="gw-audio-source" hidden>' + anki_field(example_audio) + '</span></div>') if has_example_audio else '')
-            + '</div></section>')
+        term=term_value,
+        term_audio=audio_control(term_audio),
+        definition=anki_field(definition),
+        context=conditional(context, '<section class="gw-context"><p>' + anki_field(context) + '</p></section>'),
+        examples_json='<span class="gw-examples-json" hidden>' + anki_field(examples_json) + '</span>'
     )
 
     script = '''<script>
 (function () {
-  function play(control) {
-    var link = control && control.querySelector('.gw-audio-source .replay-button, .gw-audio-source .soundLink, .gw-audio-source a, .gw-audio-source button');
+  function playTerm(control) {
+    var source = control && control.querySelector('.gw-audio-source');
+    if (!source) return;
+    var link = source.querySelector('.replay-button, .soundLink, a, button');
     if (link) { link.click(); return; }
-    var media = control && control.querySelector('.gw-audio-source audio');
-    if (media) { try { media.currentTime = 0; } catch (error) {} var result = media.play(); if (result && result.catch) result.catch(function () {}); }
+    var media = source.querySelector('audio');
+    if (media) {
+      try { media.currentTime = 0; } catch (error) {}
+      var result = media.play();
+      if (result && result.catch) result.catch(function () {});
+    }
   }
+
+  function playExample(filename) {
+    if (!filename) return;
+    if (typeof pycmd === 'function') {
+      pycmd('play:a:' + filename);
+      return;
+    }
+    var media = document.createElement('audio');
+    media.src = '_anki_media/' + encodeURIComponent(filename);
+    media.play().catch(function () {});
+  }
+
   document.querySelectorAll('.gw-audio-button').forEach(function (button) {
-    button.addEventListener('click', function () { play(button.parentElement); });
+    button.addEventListener('click', function () {
+      if (button.dataset.audioRole === 'term') playTerm(button.closest('.gw-term-slot'));
+    });
   });
-  window.userJs1 = function () { play(document.querySelector('.gw-term-slot')); };
+
+  var term = document.querySelector('.gw-term');
+  window.userJs1 = function () {
+    playTerm(document.querySelector('.gw-term-slot'));
+  };
+
+  var jsonNode = document.querySelector('.gw-examples-json');
+  var examplePanel = document.querySelector('.gw-random-example');
+  if (!jsonNode || !examplePanel) return;
+
+  var raw = jsonNode.textContent.trim();
+  var examples = [];
+  try { examples = JSON.parse(raw); } catch (error) { return; }
+  if (!Array.isArray(examples) || !examples.length) return;
+
+  for (var i = 0; i < examples.length; i += 1) {
+    if (!examples[i] || typeof examples[i].de !== 'string') return;
+  }
+
+  var key = 'anki-template-generator:examples:' + (term ? term.textContent.trim() : 'card');
+  var index = 0;
+  if (%s) {
+    try {
+      var stored = sessionStorage.getItem(key);
+      if (stored !== null && Number.isInteger(Number(stored))) index = Number(stored) % examples.length;
+      else { index = Math.floor(Math.random() * examples.length); sessionStorage.setItem(key, String(index)); }
+    } catch (error) { index = Math.floor(Math.random() * examples.length); }
+  }
+
+  var selected = examples[index];
+  examplePanel.querySelector('.gw-example-text').textContent = selected.de;
+  var translation = examplePanel.querySelector('.gw-example-translation');
+  translation.textContent = selected.native || '';
+  translation.hidden = !selected.native;
+
+  if (selected.audio) {
+    var audioControl = examplePanel.querySelector('.gw-example-audio');
+    var audioButton = audioControl.querySelector('.gw-audio-button');
+    audioControl.hidden = false;
+    audioButton.onclick = function () { playExample(selected.audio); };
+  }
 })();
 </script>
-'''
+''' % ('true' if random_example else 'false')
 
     css = '''body { background: #f4efe7; color: #233; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 .card { margin: 0; padding: 18px; background: #f4efe7; }
@@ -149,17 +212,19 @@ def build_templates(config):
 .gw-context { width: 100%; max-width: 640px; color: #697574; font-size: 16px; }
 .gw-example { box-sizing: border-box; width: 100%; max-width: 640px; padding: 16px 18px; border: 1px solid #d4d0c8; border-left: 4px solid #aeb5b2; border-radius: 10px; background: #f3f3f1; text-align: left; }
 .gw-example-line { display: flex; align-items: center; gap: 10px; }
-.gw-multi { flex: 1; margin: 0; }
+.gw-example-text { flex: 1; margin: 0; }
+.gw-example-translation { margin: 8px 0 0; color: #697574; }
+.gw-audio-control { display: inline-flex; }
 .gw-audio-button { width: 42px; height: 42px; padding: 0; border: 1px solid #c9c4ba; border-radius: 50%; background: #f8f5ef; color: #233; font: 20px/1 sans-serif; cursor: pointer; }
 .gw-audio-source { display: none !important; }
 @media (max-width: 500px) { .card { padding: 10px; } .gw-card-content { min-height: 500px; padding: 14px; } }
 '''
 
-    return front + script, back + script, css
+    return front, back + script, css
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate simple Anki card templates from JSON configuration")
+    parser = argparse.ArgumentParser(description="Generate JSON-configured Anki card templates")
     parser.add_argument("config", type=Path)
     parser.add_argument("--output", type=Path, default=Path("generated"))
     args = parser.parse_args()
@@ -174,12 +239,11 @@ def main():
     (args.output / "style.css").write_text(css, encoding="utf-8")
 
     fields = config["fields"]
-    field_lines = ["# Required Anki fields", ""]
-    for name in ("term", "definition", "context", "examples", "term_audio", "example_audio"):
+    lines = ["# Required Anki fields", ""]
+    for name in ("term", "article", "term_audio", "definition", "context", "examples_json"):
         if fields.get(name):
-            field_lines.append("- " + fields[name])
-
-    (args.output / "FIELDS.md").write_text("\n".join(field_lines) + "\n", encoding="utf-8")
+            lines.append("- `{}`".format(fields[name]))
+    (args.output / "FIELDS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("Generated templates in", args.output)
 
 
