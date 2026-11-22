@@ -1,11 +1,22 @@
 {
   "random_example": true,
   "fields": {
-    "term": "Term",
-    "article": "Article",
-    "term_audio": "TermAudio",
-    "definition": "Definition",
-    "context": "Context",
-    "examples_json": "ExamplesJSON"
+    "term": {
+      "field": "TermJSON",
+      "type": "term",
+      "audio_field": null
+    },
+    "definition": {
+      "field": "DefinitionsJSON",
+      "type": "plain_text_list"
+    },
+    "context": {
+      "field": "ContextJSON",
+      "type": "plain_text_list"
+    },
+    "examples": {
+      "field": "ExamplesJSON",
+      "type": "examples"
+    }
   }
 }

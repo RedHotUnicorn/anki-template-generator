@@ -5,6 +5,14 @@ import json
 from pathlib import Path
 
 
+SUPPORTED_TYPES = {
+    "plain_text",
+    "plain_text_list",
+    "term",
+    "examples",
+}
+
+
 def must_mapping(value, name):
     if not isinstance(value, dict):
         raise ValueError("'{}' must be a JSON object".format(name))
@@ -30,98 +38,127 @@ def validate_config(config):
     fields = config.get("fields")
     must_mapping(fields, "fields")
 
-    required = ("term", "definition", "context", "examples_json")
-    missing = [name for name in required if name not in fields]
-    if missing:
-        raise ValueError("Missing required field mappings: " + ", ".join(missing))
+    for key in ("term", "definition", "context", "examples"):
+        if key not in fields:
+            raise ValueError("Missing required field mapping '{}'".format(key))
 
-    for name in required:
-        must_string(fields[name], "fields." + name)
+    for key in ("term", "definition", "context", "examples"):
+        must_mapping(fields[key], "fields." + key)
+        must_string(fields[key].get("field"), "fields." + key + ".field")
+        must_string(fields[key].get("type"), "fields." + key + ".type")
 
-    for name in ("term_audio", "article"):
-        if fields.get(name) is not None:
-            must_string(fields[name], "fields." + name)
+    term_type = fields["term"]["type"]
+    definition_type = fields["definition"]["type"]
+    context_type = fields["context"]["type"]
+    examples_type = fields["examples"]["type"]
+
+    if term_type not in ("plain_text", "term"):
+        raise ValueError("Unsupported term type '{}'; use plain_text or term".format(term_type))
+    if definition_type not in ("plain_text", "plain_text_list"):
+        raise ValueError("Unsupported definition type '{}'; use plain_text or plain_text_list".format(definition_type))
+    if context_type not in ("plain_text", "plain_text_list"):
+        raise ValueError("Unsupported context type '{}'; use plain_text or plain_text_list".format(context_type))
+    if examples_type != "examples":
+        raise ValueError("Unsupported examples type '{}'; use examples".format(examples_type))
+
+    for key, descriptor in fields.items():
+        if not isinstance(descriptor, dict):
+            continue
+        field_type = descriptor.get("type")
+        if field_type not in SUPPORTED_TYPES:
+            raise ValueError("Unsupported field type '{}' for '{}'".format(field_type, key))
 
     if not isinstance(config.get("random_example", True), bool):
         raise ValueError("'random_example' must be true or false")
 
 
-def audio_control(field_name=None):
-    if field_name:
-        return (
-            conditional(field_name,
-                '<div class="gw-audio-control gw-term-audio">'
-                '<button class="gw-audio-button" type="button" data-audio-role="term" aria-label="Play term audio">🔊</button>'
-                '<span class="gw-audio-source" hidden>' + anki_field(field_name) + '</span>'
-                '</div>')
-        )
-    return ''
+def audio_control(source_field):
+    if not source_field:
+        return ""
+    return conditional(source_field,
+        '<div class="gw-audio-control gw-term-audio">'
+        '<button class="gw-audio-button" type="button" data-audio-role="term" aria-label="Play term audio">🔊</button>'
+        '<span class="gw-audio-source" hidden>' + anki_field(source_field) + '</span>'
+        '</div>')
 
 
 def build_templates(config):
     validate_config(config)
     fields = config["fields"]
 
-    term = fields["term"]
-    definition = fields["definition"]
-    context = fields["context"]
-    examples_json = fields["examples_json"]
-    term_audio = fields.get("term_audio")
-    article = fields.get("article")
+    term_field = fields["term"]["field"]
+    term_type = fields["term"]["type"]
+    definition_field = fields["definition"]["field"]
+    definition_type = fields["definition"]["type"]
+    context_field = fields["context"]["field"]
+    context_type = fields["context"]["type"]
+    examples_field = fields["examples"]["field"]
     random_example = config.get("random_example", True)
 
-    term_value = anki_field(term)
-    if article:
-        term_value = conditional(article, '<span class="gw-article">' + anki_field(article) + '</span> ') + term_value
+    term_source = term_field
+    term_audio = fields["term"].get("audio_field")
+
+    if term_type == "term":
+        term_rendered = '<span class="gw-term-json" hidden>' + anki_field(term_field) + '</span>'
+        term_front = term_rendered + '<h1 class="gw-term"></h1>'
+        term_back = term_rendered + '<h1 class="gw-term"></h1>'
+    else:
+        term_front = '<h1 class="gw-term" lang="auto">' + anki_field(term_field) + '</h1>'
+        term_back = term_front
+
+    term_audio_html = audio_control(term_audio)
+
+    if definition_type == "plain_text_list":
+        definition_rendered = (
+            '<span class="gw-definition-json" hidden>' + anki_field(definition_field) + '</span>'
+            '<div class="gw-definition-list"></div>'
+        )
+    else:
+        definition_rendered = '<p class="gw-definition" lang="auto">' + anki_field(definition_field) + '</p>'
+
+    if context_type == "plain_text_list":
+        context_rendered = (
+            '<span class="gw-context-json" hidden>' + anki_field(context_field) + '</span>'
+            '<div class="gw-context-list"></div>'
+        )
+    else:
+        context_rendered = conditional(context_field,
+            '<section class="gw-context"><p>' + anki_field(context_field) + '</p></section>')
+
+    examples_rendered = (
+        '<span class="gw-examples-json" hidden>' + anki_field(examples_field) + '</span>'
+        '<section class="gw-example gw-random-example" lang="auto">'
+        '<div class="gw-example-line">'
+        '<p class="gw-example-text"></p>'
+        '<div class="gw-audio-control gw-example-audio" hidden>'
+        '<button class="gw-audio-button" type="button" data-audio-role="example" aria-label="Play example audio">🔊</button>'
+        '</div></div>'
+        '<p class="gw-example-translation" lang="auto"></p>'
+        '</section>'
+    )
 
     front = '''<main class="gw-card" data-direction="term">
   <header class="gw-meta"><span class="gw-brand">GW</span></header>
   <section class="gw-card-content">
-    <div class="gw-slot gw-term-slot">
-      <h1 class="gw-term" lang="auto">{term}</h1>
-      {term_audio}
-    </div>
+    <div class="gw-slot gw-term-slot">{term}{audio}</div>
     <div class="gw-slot gw-definition-slot gw-slot-placeholder" aria-hidden="true"></div>
     <div class="gw-slot gw-context-slot gw-slot-placeholder" aria-hidden="true"></div>
     <div class="gw-slot gw-example-slot gw-slot-placeholder" aria-hidden="true"></div>
   </section>
 </main>
-'''.format(term=term_value, term_audio=audio_control(term_audio))
+'''.format(term=term_front, audio=term_audio_html)
 
     back = '''<main class="gw-card" data-direction="term">
   <header class="gw-meta"><span class="gw-brand">GW</span></header>
   <section class="gw-card-content">
-    <div class="gw-slot gw-term-slot">
-      <h1 class="gw-term" lang="auto">{term}</h1>
-      {term_audio}
-    </div>
-    <div class="gw-slot gw-definition-slot">
-      <p class="gw-definition" lang="auto">{definition}</p>
-    </div>
-    <div class="gw-slot gw-context-slot">
-      {context}
-    </div>
-    <div class="gw-slot gw-example-slot">
-      {examples_json}
-      <section class="gw-example gw-random-example" lang="auto">
-        <div class="gw-example-line">
-          <p class="gw-example-text"></p>
-          <div class="gw-audio-control gw-example-audio" hidden>
-            <button class="gw-audio-button" type="button" data-audio-role="example" aria-label="Play example audio">🔊</button>
-          </div>
-        </div>
-        <p class="gw-example-translation" lang="auto"></p>
-      </section>
-    </div>
+    <div class="gw-slot gw-term-slot">{term}{audio}</div>
+    <div class="gw-slot gw-definition-slot">{definition}</div>
+    <div class="gw-slot gw-context-slot">{context}</div>
+    <div class="gw-slot gw-example-slot">{examples}</div>
   </section>
 </main>
-'''.format(
-        term=term_value,
-        term_audio=audio_control(term_audio),
-        definition=anki_field(definition),
-        context=conditional(context, '<section class="gw-context"><p>' + anki_field(context) + '</p></section>'),
-        examples_json='<span class="gw-examples-json" hidden>' + anki_field(examples_json) + '</span>'
-    )
+'''.format(term=term_back, audio=term_audio_html,
+           definition=definition_rendered, context=context_rendered, examples=examples_rendered)
 
     script = '''<script>
 (function () {
@@ -131,19 +168,12 @@ def build_templates(config):
     var link = source.querySelector('.replay-button, .soundLink, a, button');
     if (link) { link.click(); return; }
     var media = source.querySelector('audio');
-    if (media) {
-      try { media.currentTime = 0; } catch (error) {}
-      var result = media.play();
-      if (result && result.catch) result.catch(function () {});
-    }
+    if (media) { try { media.currentTime = 0; } catch (error) {} var result = media.play(); if (result && result.catch) result.catch(function () {}); }
   }
 
-  function playExample(filename) {
+  function playFile(filename) {
     if (!filename) return;
-    if (typeof pycmd === 'function') {
-      pycmd('play:a:' + filename);
-      return;
-    }
+    if (typeof pycmd === 'function') { pycmd('play:a:' + filename); return; }
     var media = document.createElement('audio');
     media.src = '_anki_media/' + encodeURIComponent(filename);
     media.play().catch(function () {});
@@ -155,24 +185,43 @@ def build_templates(config):
     });
   });
 
-  var term = document.querySelector('.gw-term');
-  window.userJs1 = function () {
-    playTerm(document.querySelector('.gw-term-slot'));
-  };
+  window.userJs1 = function () { playTerm(document.querySelector('.gw-term-slot')); };
 
-  var jsonNode = document.querySelector('.gw-examples-json');
-  var examplePanel = document.querySelector('.gw-random-example');
-  if (!jsonNode || !examplePanel) return;
-
-  var raw = jsonNode.textContent.trim();
-  var examples = [];
-  try { examples = JSON.parse(raw); } catch (error) { return; }
-  if (!Array.isArray(examples) || !examples.length) return;
-
-  for (var i = 0; i < examples.length; i += 1) {
-    if (!examples[i] || typeof examples[i].de !== 'string') return;
+  function parseJson(node) {
+    if (!node) return null;
+    try { return JSON.parse(node.textContent.trim()); } catch (error) { return null; }
   }
 
+  function renderPlainTextList(node, data) {
+    if (!node || !Array.isArray(data)) return;
+    node.innerHTML = '';
+    data.forEach(function (value) {
+      if (typeof value !== 'string') return;
+      var item = document.createElement('p');
+      item.textContent = value;
+      node.appendChild(item);
+    });
+  }
+
+  var termJsonNode = document.querySelector('.gw-term-json');
+  var termData = parseJson(termJsonNode);
+  if (termJsonNode && termData && typeof termData.text === 'string') {
+    document.querySelectorAll('.gw-term').forEach(function (node) { node.textContent = termData.text; });
+  }
+
+  renderPlainTextList(document.querySelector('.gw-definition-list'), parseJson(document.querySelector('.gw-definition-json')));
+  renderPlainTextList(document.querySelector('.gw-context-list'), parseJson(document.querySelector('.gw-context-json')));
+
+  var examples = parseJson(document.querySelector('.gw-examples-json'));
+  var examplePanel = document.querySelector('.gw-random-example');
+  if (!Array.isArray(examples) || !examples.length || !examplePanel) return;
+
+  var valid = examples.every(function (item) {
+    return item && typeof item.text === 'string';
+  });
+  if (!valid) return;
+
+  var term = document.querySelector('.gw-term');
   var key = 'anki-template-generator:examples:' + (term ? term.textContent.trim() : 'card');
   var index = 0;
   if (%s) {
@@ -184,16 +233,24 @@ def build_templates(config):
   }
 
   var selected = examples[index];
-  examplePanel.querySelector('.gw-example-text').textContent = selected.de;
+  examplePanel.querySelector('.gw-example-text').textContent = selected.text;
   var translation = examplePanel.querySelector('.gw-example-translation');
-  translation.textContent = selected.native || '';
-  translation.hidden = !selected.native;
+  translation.textContent = selected.translation || '';
+  translation.hidden = !selected.translation;
 
   if (selected.audio) {
     var audioControl = examplePanel.querySelector('.gw-example-audio');
     var audioButton = audioControl.querySelector('.gw-audio-button');
     audioControl.hidden = false;
-    audioButton.onclick = function () { playExample(selected.audio); };
+    audioButton.onclick = function () { playFile(selected.audio); };
+  }
+
+  var termDataForAudio = termData;
+  if (termDataForAudio && termDataForAudio.audio) {
+    var termButtons = document.querySelectorAll('.gw-term-slot .gw-audio-button');
+    termButtons.forEach(function (button) {
+      button.onclick = function () { playFile(termDataForAudio.audio); };
+    });
   }
 })();
 </script>
@@ -208,8 +265,10 @@ def build_templates(config):
 .gw-slot { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .gw-slot-placeholder { visibility: hidden; }
 .gw-term { margin: 0; color: #1d2b2a; font-size: clamp(34px, 7vw, 56px); line-height: 1.08; }
-.gw-definition { margin: 0; color: #4c5d5d; font-size: clamp(18px, 4vw, 24px); }
+.gw-definition, .gw-definition-list p { margin: 4px 0; color: #4c5d5d; font-size: clamp(18px, 4vw, 24px); }
+.gw-definition-list, .gw-context-list { width: 100%; }
 .gw-context { width: 100%; max-width: 640px; color: #697574; font-size: 16px; }
+.gw-context-list p { margin: 4px 0; color: #697574; }
 .gw-example { box-sizing: border-box; width: 100%; max-width: 640px; padding: 16px 18px; border: 1px solid #d4d0c8; border-left: 4px solid #aeb5b2; border-radius: 10px; background: #f3f3f1; text-align: left; }
 .gw-example-line { display: flex; align-items: center; gap: 10px; }
 .gw-example-text { flex: 1; margin: 0; }
@@ -238,11 +297,10 @@ def main():
     (args.output / "back.html").write_text(back, encoding="utf-8")
     (args.output / "style.css").write_text(css, encoding="utf-8")
 
-    fields = config["fields"]
     lines = ["# Required Anki fields", ""]
-    for name in ("term", "article", "term_audio", "definition", "context", "examples_json"):
-        if fields.get(name):
-            lines.append("- `{}`".format(fields[name]))
+    for key, descriptor in config["fields"].items():
+        if isinstance(descriptor, dict) and descriptor.get("field"):
+            lines.append("- `{}` — type: `{}`".format(descriptor["field"], descriptor["type"]))
     (args.output / "FIELDS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("Generated templates in", args.output)
 
