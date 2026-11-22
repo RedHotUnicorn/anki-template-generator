@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "term": "Term",
+    "term_audio": "TermAudio",
+    "definition": "Definition",
+    "context": "Context",
+    "examples": "Examples",
+    "example_audio": "ExampleAudio"
+  }
+}
