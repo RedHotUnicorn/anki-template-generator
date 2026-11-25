@@ -1,20 +1,14 @@
 # Anki Template Generator
 
-A small Python CLI that validates structured note data and generates ready-to-paste HTML/CSS templates for Anki. Configuration is versioned and explicitly selects a note type; fields remain simple and reusable.
+A small Python CLI that validates structured note data and generates HTML/CSS templates for Anki. Configuration is versioned and explicitly selects a note type.
 
 ## Note types
 
-- `basic` — front and back fields create one card.
-- `basic_reversed` — also generates a second, reversed card template.
-- `cloze` — requires one `cloze` field containing Anki deletions such as `{{c1::answer}}`.
+- `basic` — one card with front and back fields.
+- `basic_reversed` — adds a reversed card template.
+- `cloze` — requires exactly one `cloze` field and valid `{{c1::answer}}` markers. Optional hints use `{{c1::answer::hint}}`.
 
-Supported field types are `text`, `image`, `audio`, and `cloze`. Text is stored as a single string; use separate fields for examples, hints, context, or translations. Image/audio values are filenames (not paths or embedded data). `lang` is an optional language tag applied to text containers. `side` can be `front`, `back`, or `both`; it defaults to `back` (and `both` for the cloze field). Unknown note types and field types are rejected.
-
-## Configuration and card data
-
-See `config.example.json` and `examples/card.example.json` for a vocabulary note. Cloze examples are in `examples/cloze.config.json` and `examples/cloze.card.json`.
-
-Every config must include `schema_version: 1`, a `note_type`, and a non-empty ordered `fields` array. Field names must start with a letter and contain only letters, digits, or underscores. Use `required: true` for mandatory values. Cloze configs require exactly one `cloze` field; basic configs require visible fields on both sides. Legacy configs are intentionally rejected.
+Supported field types are `text`, `image`, `audio`, and `cloze`. Field sides are `front`, `back`, or `both`. Cloze fields are rendered on both sides. Extra fields are not duplicated across sides.
 
 ## Run
 
@@ -26,18 +20,18 @@ python3 generator.py validate examples/cloze.config.json examples/cloze.card.jso
 python3 -m unittest -v
 ```
 
-To check media references against a directory:
+The validator accepts a single card object, a JSON array of cards, or JSON Lines (`.jsonl`) with one card per line.
 
 ```bash
-python3 generator.py validate config.example.json examples/card.example.json --media-dir ./media
+python3 generator.py validate config.example.json cards.json
+python3 generator.py validate config.example.json cards.jsonl
+python3 generator.py validate config.example.json cards.json --media-dir ./media
 ```
 
-Validation always checks that media values are simple filenames; `--media-dir` additionally checks that each referenced file exists. The generator does not copy or package media: add referenced files to Anki's collection media folder before importing notes.
+Array and JSONL validation reports the record label and field error for invalid entries. Unknown fields are rejected. Legacy configs are intentionally unsupported.
 
-## Install generated templates in Anki
+Media values must be simple filenames. `--media-dir` additionally checks that files exist; the generator does not copy media into Anki's collection.
 
-Create a note type and its fields in the order listed by generated `FIELDS.md`. Copy `front.html` and `back.html` into the card template editor and `style.css` into styling. For `basic_reversed`, create a second card template using `reverse_front.html` and `reverse_back.html`. For `cloze`, choose Anki's Cloze note type and use its generated front/back templates. Import note data separately; this tool does not generate an Anki package or import records.
+## Install generated templates
 
-## Validation and tests
-
-The validator checks config shape, field values, required values, safe media filenames, and cloze markers. Run the standard-library unit suite with `python3 -m unittest -v`.
+Create fields in the order listed by generated `FIELDS.md`, paste the generated templates into Anki, and add referenced media to Anki's collection media folder.

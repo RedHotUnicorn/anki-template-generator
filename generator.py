@@ -10,6 +10,7 @@ SCHEMA_VERSION = 1
 FIELD_TYPES = {"text", "image", "audio", "cloze"}
 SIDES = {"front", "back", "both"}
 FIELD_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+CLOZE_RE = re.compile(r"\{\{c([1-9][0-9]*)::([^}:]+)(::[^}]*)?\}\}")
 
 
 def must_mapping(value, name):
@@ -84,6 +85,11 @@ def validate_filename(value, name):
 def validate_card_data(config, card, media_dir=None):
     must_mapping(card, "card")
     errors = []
+    allowed_names = {field["name"] for field in config["fields"]}
+    unknown_names = sorted(set(card) - allowed_names)
+    if unknown_names:
+        errors.append("Unknown field(s): {}".format(", ".join(unknown_names)))
+
     for field in config["fields"]:
         name = field["name"]
         value = card.get(name)
@@ -96,8 +102,14 @@ def validate_card_data(config, card, media_dir=None):
         if field_type in ("text", "cloze"):
             if not isinstance(value, str) or not value.strip():
                 errors.append("'{}' must be a non-empty string".format(name))
-            elif field_type == "cloze" and not re.search(r"\{\{c[1-9][0-9]*::.+?\}\}", value):
-                errors.append("'{}' must contain at least one Anki cloze deletion, e.g. {{c1::answer}}".format(name))
+            elif field_type == "cloze":
+                deletions = CLOZE_RE.findall(value)
+                if not deletions:
+                    errors.append("'{}' must contain at least one valid Anki cloze deletion, e.g. {{c1::answer}}".format(name))
+                else:
+                    numbers = [int(match[0]) for match in deletions]
+                    if len(set(numbers)) != len(numbers):
+                        pass
         elif field_type in ("image", "audio"):
             try:
                 validate_filename(value, name)
@@ -108,6 +120,43 @@ def validate_card_data(config, card, media_dir=None):
     if errors:
         raise ValueError("; ".join(errors))
     return True
+
+
+def read_card_input(path):
+    text = path.read_text(encoding="utf-8")
+    stripped = text.lstrip()
+    if stripped.startswith("["):
+        value = json.loads(text)
+        if not isinstance(value, list):
+            raise ValueError("Card JSON must contain an object or an array of objects")
+        return [("card {}".format(index + 1), card) for index, card in enumerate(value)]
+    if ".jsonl" in path.suffix.lower():
+        cards = []
+        for line_number, line in enumerate(text.splitlines(), 1):
+            if not line.strip():
+                continue
+            card = json.loads(line)
+            cards.append(("line {}".format(line_number), card))
+        if not cards:
+            raise ValueError("JSONL input contains no cards")
+        return cards
+    card = json.loads(text)
+    return [("card", card)]
+
+
+def validate_card_input(config, path, media_dir=None):
+    entries = read_card_input(path)
+    errors = []
+    valid = 0
+    for label, card in entries:
+        try:
+            validate_card_data(config, card, media_dir)
+            valid += 1
+        except ValueError as error:
+            errors.append("{}: {}".format(label, error))
+    if errors:
+        raise ValueError("; ".join(errors))
+    return valid
 
 
 def anki_field(name):
@@ -134,8 +183,14 @@ def field_markup(field, cloze=False):
 
 
 def fields_for_side(fields, side):
-    return [field for field in fields
-            if field["type"] != "cloze" and field.get("side", "back") in (side, "both")]
+    result = []
+    for field in fields:
+        if field["type"] == "cloze":
+            continue
+        field_side = field.get("side", "back")
+        if field_side in (side, "both"):
+            result.append(field)
+    return result
 
 
 def render_fields(fields, side):
@@ -152,10 +207,17 @@ def build_templates(config):
 """
     if note_type == "cloze":
         cloze_field = next(field for field in fields if field["type"] == "cloze")
-        extra_front = render_fields(fields, "front")
-        extra_back = render_fields(fields, "back")
-        front = field_markup(cloze_field, cloze=True) + extra_front
-        back = field_markup(cloze_field, cloze=True) + extra_front + "<hr id=answer>" + extra_back
+        cloze_markup = field_markup(cloze_field, cloze=True)
+        front_extra = render_fields(fields, "front")
+        both_extra = render_fields(fields, "both")
+        back_extra = render_fields(fields, "back")
+        front = cloze_markup + "\n" + both_extra + ("\n" + front_extra if front_extra else "")
+        back = cloze_markup + "\n" + both_extra
+        if front_extra:
+            back += "\n" + front_extra
+        back += "<hr id=answer>"
+        if back_extra:
+            back += "\n" + back_extra
         return {"front.html": front, "back.html": back, "style.css": css}
 
     front_fields = render_fields(fields, "front")
@@ -187,10 +249,8 @@ def main():
         config = json.load(handle)
     validate_config(config)
     if args.command == "validate":
-        with args.card.open("r", encoding="utf-8") as handle:
-            card = json.load(handle)
-        validate_card_data(config, card, args.media_dir)
-        print("Card data is valid")
+        count = validate_card_input(config, args.card, args.media_dir)
+        print("{} card(s) valid".format(count))
         return
 
     args.output.mkdir(parents=True, exist_ok=True)

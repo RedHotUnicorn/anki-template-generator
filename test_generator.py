@@ -36,6 +36,10 @@ class GeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing required field 'Term'"):
             generator.validate_card_data(self.config, {"Definition": "сдаться"})
 
+    def test_rejects_unknown_fields(self):
+        with self.assertRaisesRegex(ValueError, "Unknown field"):
+            generator.validate_card_data(self.config, dict(self.card, Defintion="сдаться"))
+
     def test_rejects_legacy_config(self):
         with self.assertRaisesRegex(ValueError, "schema_version"):
             generator.validate_config({"fields": {"term": {}}})
@@ -56,33 +60,64 @@ class GeneratorTests(unittest.TestCase):
     def test_media_directory_checks_files(self):
         with tempfile.TemporaryDirectory() as directory:
             Path(directory, "cover.jpg").touch()
-            config = dict(self.config, fields=[dict(field) for field in self.config["fields"]])
             card = dict(self.card, Image="cover.jpg")
-            self.assertTrue(generator.validate_card_data(config, card, directory))
+            self.assertTrue(generator.validate_card_data(self.config, card, directory))
             with self.assertRaisesRegex(ValueError, "not found"):
-                generator.validate_card_data(config, dict(card, Image="missing.jpg"), directory)
+                generator.validate_card_data(self.config, dict(card, Image="missing.jpg"), directory)
 
-    def test_cloze_config_and_template(self):
+    def test_cloze_sides_are_not_duplicated(self):
         config = {
             "schema_version": 1,
             "note_type": "cloze",
             "fields": [
-                {"name": "Text", "type": "cloze", "required": True, "lang": "de"},
-                {"name": "Hint", "type": "text", "side": "front"},
-                {"name": "Image", "type": "image", "side": "back"},
+                {"name": "Text", "type": "cloze", "required": True, "side": "both", "lang": "de"},
+                {"name": "Hint", "type": "text", "side": "front", "lang": "ru"},
+                {"name": "Extra", "type": "text", "side": "both"},
+                {"name": "Answer", "type": "text", "side": "back"},
             ],
         }
         templates = generator.build_templates(config)
-        self.assertIn("{{cloze:Text}}", templates["front.html"])
-        self.assertIn("{{cloze:Text}}", templates["back.html"])
-        self.assertTrue(generator.validate_card_data(config, {"Text": "{{c1::Haus}}", "Hint": "дом"}))
+        front = templates["front.html"]
+        back = templates["back.html"]
+        self.assertIn("{{cloze:Text}}", front)
+        self.assertIn("{{cloze:Text}}", back)
+        self.assertIn("{{Hint}}", front)
+        self.assertNotIn("{{Hint}}", back)
+        self.assertIn("{{Answer}}", back)
+        self.assertNotIn("{{Answer}}", front)
+        self.assertEqual(front.count("{{Extra}}"), 1)
+        self.assertEqual(back.count("{{Extra}}"), 1)
 
-    def test_cloze_requires_marker_and_rejects_wrong_note_type(self):
+    def test_cloze_hint_is_valid(self):
+        config = {"schema_version": 1, "note_type": "cloze", "fields": [{"name": "Text", "type": "cloze", "required": True}]}
+        self.assertTrue(generator.validate_card_data(config, {"Text": "Die {{c1::Antwort::Stadt}} ist groß."}))
+
+    def test_cloze_requires_valid_marker(self):
         config = {"schema_version": 1, "note_type": "cloze", "fields": [{"name": "Text", "type": "cloze"}]}
-        with self.assertRaisesRegex(ValueError, "cloze deletion"):
-            generator.validate_card_data(config, {"Text": "No deletion"})
+        for value in ("No deletion", "{{c1::}}", "{{c1::answer"):
+            with self.assertRaisesRegex(ValueError, "cloze deletion"):
+                generator.validate_card_data(config, {"Text": value})
         with self.assertRaisesRegex(ValueError, "only be used"):
             generator.validate_config(dict(self.config, fields=self.config["fields"] + [{"name": "Gap", "type": "cloze"}]))
+
+    def test_json_array_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "cards.json")
+            path.write_text(json.dumps([dict(self.card), dict(self.card, Term="geben")]), encoding="utf-8")
+            self.assertEqual(generator.validate_card_input(self.config, path), 2)
+
+    def test_jsonl_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "cards.jsonl")
+            path.write_text(json.dumps(self.card) + "\n" + json.dumps(dict(self.card, Term="geben")) + "\n", encoding="utf-8")
+            self.assertEqual(generator.validate_card_input(self.config, path), 2)
+
+    def test_batch_error_includes_card_and_field(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "cards.json")
+            path.write_text(json.dumps([dict(self.card), dict(self.card, Term="")]), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "card 2.*Missing required field 'Term'"):
+                generator.validate_card_input(self.config, path)
 
     def test_generate_and_validate_examples(self):
         root = Path(__file__).parent
