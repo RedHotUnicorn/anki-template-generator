@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "note_type": "cloze",
+  "fields": [
+    {"name": "Text", "type": "cloze", "required": true, "side": "front", "lang": "de"},
+    {"name": "Hint", "type": "text", "side": "front", "lang": "ru"},
+    {"name": "Image", "type": "image", "side": "back"},
+    {"name": "Audio", "type": "audio", "side": "back"}
+  ]
+}

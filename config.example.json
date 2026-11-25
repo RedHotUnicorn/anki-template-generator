@@ -1,22 +1,12 @@
 {
-  "random_example": true,
-  "fields": {
-    "term": {
-      "field": "TermJSON",
-      "type": "term",
-      "audio_field": null
-    },
-    "definition": {
-      "field": "DefinitionsJSON",
-      "type": "plain_text_list"
-    },
-    "context": {
-      "field": "ContextJSON",
-      "type": "plain_text_list"
-    },
-    "examples": {
-      "field": "ExamplesJSON",
-      "type": "examples"
-    }
-  }
+  "schema_version": 1,
+  "note_type": "basic_reversed",
+  "fields": [
+    {"name": "Term", "type": "text", "required": true, "side": "front", "lang": "de"},
+    {"name": "Definition", "type": "text", "required": true, "side": "back", "lang": "ru"},
+    {"name": "Context", "type": "text", "side": "back", "lang": "ru"},
+    {"name": "Examples", "type": "text", "side": "back", "lang": "de"},
+    {"name": "Image", "type": "image", "side": "back"},
+    {"name": "TermAudio", "type": "audio", "side": "front"}
+  ]
 }

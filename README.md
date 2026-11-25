@@ -1,42 +1,43 @@
 # Anki Template Generator
 
-## Fixed field types
+A small Python CLI that validates structured note data and generates ready-to-paste HTML/CSS templates for Anki. Configuration is versioned and explicitly selects a note type; fields remain simple and reusable.
 
-- `plain_text` — one plain-text string.
-- `plain_text_list` — a non-empty JSON array of plain-text strings.
-- `term` — object with required `text` and optional `audio`.
-- `examples` — array of objects with required `text`, optional `translation`, optional `audio`.
+## Note types
 
-HTML is not interpreted. Term and definition are mandatory.
+- `basic` — front and back fields create one card.
+- `basic_reversed` — also generates a second, reversed card template.
+- `cloze` — requires one `cloze` field containing Anki deletions such as `{{c1::answer}}`.
 
-## CLI
+Supported field types are `text`, `image`, `audio`, and `cloze`. Text is stored as a single string; use separate fields for examples, hints, context, or translations. Image/audio values are filenames (not paths or embedded data). `lang` is an optional language tag applied to text containers. `side` can be `front`, `back`, or `both`; it defaults to `back` (and `both` for the cloze field). Unknown note types and field types are rejected.
+
+## Configuration and card data
+
+See `config.example.json` and `examples/card.example.json` for a vocabulary note. Cloze examples are in `examples/cloze.config.json` and `examples/cloze.card.json`.
+
+Every config must include `schema_version: 1`, a `note_type`, and a non-empty ordered `fields` array. Field names must start with a letter and contain only letters, digits, or underscores. Use `required: true` for mandatory values. Cloze configs require exactly one `cloze` field; basic configs require visible fields on both sides. Legacy configs are intentionally rejected.
+
+## Run
 
 ```bash
-python3 generator.py generate config.example.json --output generated/example
+python3 generator.py generate config.example.json --output generated/vocabulary
 python3 generator.py validate config.example.json examples/card.example.json
+python3 generator.py generate examples/cloze.config.json --output generated/cloze
+python3 generator.py validate examples/cloze.config.json examples/cloze.card.json
 python3 -m unittest -v
 ```
 
-## Card field values
+To check media references against a directory:
 
-See `examples/card.example.json` for a complete valid example.
-
-### TermJSON
-
-```json
-{"text":"aufgeben","audio":"aufgeben.mp3"}
+```bash
+python3 generator.py validate config.example.json examples/card.example.json --media-dir ./media
 ```
 
-### DefinitionsJSON
+Validation always checks that media values are simple filenames; `--media-dir` additionally checks that each referenced file exists. The generator does not copy or package media: add referenced files to Anki's collection media folder before importing notes.
 
-```json
-["Перестать пытаться.","Отказаться от обязательства."]
-```
+## Install generated templates in Anki
 
-## Validation rules
+Create a note type and its fields in the order listed by generated `FIELDS.md`. Copy `front.html` and `back.html` into the card template editor and `style.css` into styling. For `basic_reversed`, create a second card template using `reverse_front.html` and `reverse_back.html`. For `cloze`, choose Anki's Cloze note type and use its generated front/back templates. Import note data separately; this tool does not generate an Anki package or import records.
 
-- `term` and `definition` fields are always required.
-- Plain-text values must be non-empty strings.
-- `plain_text_list` must be a non-empty array of non-empty strings.
-- A term object requires `text`; `audio` may be a filename or `null`.
-- Each example requires `text`; `translation` and `audio` may be omitted or `null`.
+## Validation and tests
+
+The validator checks config shape, field values, required values, safe media filenames, and cloze markers. Run the standard-library unit suite with `python3 -m unittest -v`.
