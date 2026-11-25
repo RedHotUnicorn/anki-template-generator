@@ -1,72 +1,148 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import generator
+
+ROOT = Path(__file__).parent
 
 
 class GeneratorTests(unittest.TestCase):
     def setUp(self):
         self.config = {
-            "random_example": True,
-            "fields": {
-                "term": {"field": "TermJSON", "type": "term"},
-                "definition": {"field": "DefinitionsJSON", "type": "plain_text_list"},
-                "context": {"field": "ContextJSON", "type": "plain_text_list"},
-                "examples": {"field": "ExamplesJSON", "type": "examples"},
-            },
+            "schema_version": 1,
+            "note_type": "basic_reversed",
+            "fields": [
+                {"name": "Term", "type": "text", "required": True, "side": "front", "lang": "de"},
+                {"name": "Definition", "type": "text", "required": True, "side": "back", "lang": "ru"},
+                {"name": "Image", "type": "image", "side": "back"},
+                {"name": "Audio", "type": "audio", "side": "front"},
+            ],
         }
+        self.card = {"Term": "aufgeben", "Definition": "сдаться", "Image": "aufgeben.jpg", "Audio": "aufgeben.mp3"}
 
-    def valid_card(self):
-        return {
-            "TermJSON": {"text": "aufgeben", "audio": "aufgeben.mp3"},
-            "DefinitionsJSON": ["Перестать пытаться.", "Отказаться от обязательства."],
-            "ContextJSON": ["О работе или учёбе"],
-            "ExamplesJSON": [{"text": "Er gibt nicht auf.", "translation": "Он не сдаётся.", "audio": None}],
+    def test_builds_basic_and_reverse_templates(self):
+        templates = generator.build_templates(self.config)
+        self.assertIn("{{Term}}", templates["front.html"])
+        self.assertIn("{{Definition}}", templates["back.html"])
+        self.assertIn("<img", templates["back.html"])
+        self.assertIn("[sound:{{Audio}}]", templates["front.html"])
+        self.assertIn("{{Definition}}", templates["reverse_front.html"])
+        self.assertIn("{{Term}}", templates["reverse_back.html"])
+
+    def test_template_css_is_responsive_and_has_dark_mode(self):
+        templates = generator.build_templates(self.config)
+        css = templates["style.css"]
+        self.assertIn("clamp(18px", css)
+        self.assertIn("@media (max-width: 480px)", css)
+        self.assertIn(".nightMode.card", css)
+
+    def test_valid_card(self):
+        self.assertTrue(generator.validate_card_data(self.config, self.card))
+
+    def test_rejects_missing_required_field(self):
+        with self.assertRaisesRegex(ValueError, "Missing required field 'Term'"):
+            generator.validate_card_data(self.config, {"Definition": "сдаться"})
+
+    def test_rejects_unknown_fields(self):
+        with self.assertRaisesRegex(ValueError, "Unknown field"):
+            generator.validate_card_data(self.config, dict(self.card, Defintion="сдаться"))
+
+    def test_rejects_legacy_config(self):
+        with self.assertRaisesRegex(ValueError, "schema_version"):
+            generator.validate_config({"fields": {"term": {}}})
+
+    def test_rejects_unknown_field_type_and_duplicate_names(self):
+        bad = dict(self.config, fields=[dict(self.config["fields"][0], type="html")])
+        with self.assertRaisesRegex(ValueError, "Unsupported type"):
+            generator.validate_config(bad)
+        duplicate = dict(self.config, fields=self.config["fields"] + [dict(self.config["fields"][0])])
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            generator.validate_config(duplicate)
+
+    def test_rejects_unsafe_media_path(self):
+        card = dict(self.card, Image="../secret.jpg")
+        with self.assertRaisesRegex(ValueError, "must be a filename"):
+            generator.validate_card_data(self.config, card)
+
+    def test_media_directory_checks_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "cover.jpg").touch()
+            Path(directory, "cover.mp3").touch()
+            card = dict(self.card, Image="cover.jpg", Audio="cover.mp3")
+            self.assertTrue(generator.validate_card_data(self.config, card, directory))
+            with self.assertRaisesRegex(ValueError, "not found"):
+                generator.validate_card_data(self.config, dict(card, Image="missing.jpg"), directory)
+
+    def test_cloze_sides_are_not_duplicated(self):
+        config = {
+            "schema_version": 1,
+            "note_type": "cloze",
+            "fields": [
+                {"name": "Text", "type": "cloze", "required": True, "side": "both", "lang": "de"},
+                {"name": "Hint", "type": "text", "side": "front", "lang": "ru"},
+                {"name": "Extra", "type": "text", "side": "both"},
+                {"name": "Answer", "type": "text", "side": "back"},
+            ],
         }
+        templates = generator.build_templates(config)
+        front = templates["front.html"]
+        back = templates["back.html"]
+        self.assertIn("{{cloze:Text}}", front)
+        self.assertIn("{{cloze:Text}}", back)
+        self.assertIn("{{Hint}}", front)
+        self.assertNotIn("{{Hint}}", back)
+        self.assertIn("{{Answer}}", back)
+        self.assertNotIn("{{Answer}}", front)
+        self.assertEqual(front.count("{{Extra}}"), 1)
+        self.assertEqual(back.count("{{Extra}}"), 1)
 
-    def test_builds_all_sections(self):
-        front, back, css = generator.build_templates(self.config)
-        self.assertIn("gw-term-json", front)
-        self.assertIn("{{TermJSON}}", front)
-        self.assertIn("gw-definition-list", back)
-        self.assertIn("{{DefinitionsJSON}}", back)
-        self.assertIn("gw-context-list", back)
-        self.assertIn("gw-random-example", back)
-        self.assertIn("selected.text", back)
-        self.assertIn(".gw-example", css)
+    def test_cloze_parser_accepts_repeated_numbers_and_hint(self):
+        text = "{{c1::Haus::дом}} and {{c2::Hund}} and {{c1::Gebäude}}"
+        self.assertEqual(generator.parse_cloze_deletions(text), [1, 2, 1])
 
-    def test_valid_card_data(self):
-        generator.validate_config(self.config)
-        self.assertTrue(generator.validate_card_data(self.config, self.valid_card()))
+    def test_cloze_parser_rejects_malformed_markers(self):
+        for value in ("{{c1::}}", "{{c1::answer", "{{c0::answer}}", "{{cx::answer}}", "{{c1::answer::}}"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                generator.parse_cloze_deletions(value)
 
-    def test_term_and_definition_are_required(self):
-        generator.validate_config(self.config)
-        card = self.valid_card()
-        del card["TermJSON"]
-        del card["DefinitionsJSON"]
-        with self.assertRaises(ValueError) as error:
-            generator.validate_card_data(self.config, card)
-        self.assertIn("Missing required field 'TermJSON'", str(error.exception))
-        self.assertIn("Missing required field 'DefinitionsJSON'", str(error.exception))
+    def test_json_array_and_jsonl_validation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            array_path = Path(directory, "cards.json")
+            array_path.write_text(json.dumps([dict(self.card), dict(self.card, Term="geben")]), encoding="utf-8")
+            self.assertEqual(generator.validate_card_input(self.config, array_path), 2)
+            jsonl_path = Path(directory, "cards.jsonl")
+            jsonl_path.write_text(json.dumps(self.card) + "\n" + json.dumps(dict(self.card, Term="geben")) + "\n", encoding="utf-8")
+            self.assertEqual(generator.validate_card_input(self.config, jsonl_path), 2)
 
-    def test_rejects_empty_definition_list(self):
-        generator.validate_config(self.config)
-        card = self.valid_card()
-        card["DefinitionsJSON"] = []
-        with self.assertRaises(ValueError):
-            generator.validate_card_data(self.config, card)
+    def test_report_lists_valid_and_invalid_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "cards.json")
+            path.write_text(json.dumps([self.card, dict(self.card, Term="")]), encoding="utf-8")
+            from io import StringIO
+            output = StringIO()
+            valid, errors = generator.validate_card_input(self.config, path, report=True, stream=output)
+            self.assertEqual(valid, 1)
+            self.assertEqual(len(errors), 1)
+            self.assertIn("card 1: OK", output.getvalue())
+            self.assertIn("card 2: INVALID", output.getvalue())
+            self.assertIn("1/2 card(s) valid", output.getvalue())
 
-    def test_rejects_unsupported_definition_type(self):
-        config = dict(self.config)
-        config["fields"] = dict(self.config["fields"])
-        config["fields"]["definition"] = {"field": "Definition", "type": "html"}
-        with self.assertRaises(ValueError):
-            generator.build_templates(config)
+    def test_tsv_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cards = Path(directory, "cards.json")
+            cards.write_text(json.dumps([self.card]), encoding="utf-8")
+            output = Path(directory, "out", "notes.tsv")
+            self.assertEqual(generator.export_tsv(self.config, cards, output), 1)
+            content = output.read_text(encoding="utf-8")
+            self.assertIn("#separator:Tab", content)
+            self.assertIn("aufgeben\tсдаться", content)
 
-    def test_random_example_must_be_boolean(self):
-        config = dict(self.config)
-        config["random_example"] = "yes"
-        with self.assertRaises(ValueError):
-            generator.build_templates(config)
+    def test_generate_and_validate_examples(self):
+        config = json.loads((ROOT / "config.example.json").read_text(encoding="utf-8"))
+        card = json.loads((ROOT / "examples/card.example.json").read_text(encoding="utf-8"))
+        self.assertTrue(generator.validate_card_data(config, card))
 
 
 if __name__ == "__main__":

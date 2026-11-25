@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 
 import argparse
+import csv
 import json
+import re
 import sys
 from pathlib import Path
 
-
-SUPPORTED_TYPES = {"plain_text", "plain_text_list", "term", "examples"}
+SCHEMA_VERSION = 1
+FIELD_TYPES = {"text", "image", "audio", "cloze"}
+SIDES = {"front", "back", "both"}
+FIELD_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+CLOZE_OPEN_RE = re.compile(r"\{\{c([1-9][0-9]*)::")
 
 
 def must_mapping(value, name):
@@ -19,269 +24,346 @@ def must_string(value, name):
         raise ValueError("'{}' must be a non-empty string".format(name))
 
 
-def anki_field(name):
-    must_string(name, "Anki field name")
-    return "{{{{{}}}}}".format(name)
-
-
-def conditional(name, body):
-    must_string(name, "Anki field name")
-    return "{{{{#{0}}}}}{1}{{{{/{0}}}}}".format(name, body)
-
-
 def validate_config(config):
     must_mapping(config, "config")
+    if config.get("schema_version") != SCHEMA_VERSION:
+        raise ValueError("'schema_version' must be {}".format(SCHEMA_VERSION))
+    note_type = config.get("note_type")
+    if note_type not in ("basic", "basic_reversed", "cloze"):
+        raise ValueError("'note_type' must be basic, basic_reversed, or cloze")
     fields = config.get("fields")
-    must_mapping(fields, "fields")
+    if not isinstance(fields, list) or not fields:
+        raise ValueError("'fields' must be a non-empty array")
 
-    for key in ("term", "definition"):
-        if key not in fields:
-            raise ValueError("Missing required field mapping '{}'".format(key))
+    names = set()
+    cloze_fields = []
+    visible_sides = set()
+    for index, field in enumerate(fields):
+        label = "fields[{}]".format(index)
+        must_mapping(field, label)
+        name = field.get("name")
+        must_string(name, label + ".name")
+        if not FIELD_NAME_RE.fullmatch(name):
+            raise ValueError("'{}.name' must contain only letters, digits, and underscores, and start with a letter".format(label))
+        if name in names:
+            raise ValueError("Duplicate field name '{}'".format(name))
+        names.add(name)
+        field_type = field.get("type")
+        if field_type not in FIELD_TYPES:
+            raise ValueError("Unsupported type '{}' for '{}'".format(field_type, name))
+        if not isinstance(field.get("required", False), bool):
+            raise ValueError("'{}.required' must be true or false".format(label))
+        side = field.get("side", "both" if field_type == "cloze" else "back")
+        if side not in SIDES:
+            raise ValueError("'{}.side' must be front, back, or both".format(label))
+        if field_type == "cloze":
+            cloze_fields.append(field)
+        else:
+            visible_sides.update(("front", "back") if side == "both" else (side,))
+        if "lang" in field:
+            must_string(field["lang"], label + ".lang")
+            if any(char in field["lang"] for char in '"<>'):
+                raise ValueError("'{}.lang' must be a language tag".format(label))
 
-    for key in ("term", "definition"):
-        must_mapping(fields[key], "fields." + key)
-        must_string(fields[key].get("field"), "fields." + key + ".field")
-        must_string(fields[key].get("type"), "fields." + key + ".type")
-
-    term_type = fields["term"]["type"]
-    definition_type = fields["definition"]["type"]
-
-    if term_type not in ("plain_text", "term"):
-        raise ValueError("Unsupported term type '{}'; use plain_text or term".format(term_type))
-    if definition_type not in ("plain_text", "plain_text_list"):
-        raise ValueError("Unsupported definition type '{}'; use plain_text or plain_text_list".format(definition_type))
-
-    for key in ("context", "examples"):
-        if key in fields:
-            must_mapping(fields[key], "fields." + key)
-            must_string(fields[key].get("field"), "fields." + key + ".field")
-            must_string(fields[key].get("type"), "fields." + key + ".type")
-
-    if "context" in fields and fields["context"]["type"] not in ("plain_text", "plain_text_list"):
-        raise ValueError("Unsupported context type; use plain_text or plain_text_list")
-    if "examples" in fields and fields["examples"]["type"] != "examples":
-        raise ValueError("Unsupported examples type; use examples")
-
-    for key, descriptor in fields.items():
-        if isinstance(descriptor, dict):
-            field_type = descriptor.get("type")
-            if field_type not in SUPPORTED_TYPES:
-                raise ValueError("Unsupported field type '{}' for '{}'".format(field_type, key))
-
-    if not isinstance(config.get("random_example", True), bool):
-        raise ValueError("'random_example' must be true or false")
+    if note_type == "cloze":
+        if len(cloze_fields) != 1:
+            raise ValueError("A cloze note type requires exactly one field with type 'cloze'")
+    elif cloze_fields:
+        raise ValueError("Fields with type 'cloze' can only be used with note_type 'cloze'")
+    elif not {"front", "back"}.issubset(visible_sides):
+        raise ValueError("Basic note types need at least one field on both front and back")
+    return True
 
 
-def validate_card_data(config, card):
+def parse_cloze_deletions(value):
+    numbers = []
+    position = 0
+    while True:
+        start = value.find("{{c", position)
+        if start == -1:
+            return numbers
+        opening = CLOZE_OPEN_RE.match(value, start)
+        if opening is None:
+            raise ValueError("malformed cloze marker")
+        body_start = opening.end()
+        end = value.find("}}", body_start)
+        nested_open = value.find("{{", body_start, end if end != -1 else len(value))
+        if end == -1 or nested_open != -1:
+            raise ValueError("unclosed or nested cloze marker")
+        body = value[body_start:end]
+        answer, separator, hint = body.partition("::")
+        if not answer.strip():
+            raise ValueError("cloze answer must not be empty")
+        if separator and not hint.strip():
+            raise ValueError("cloze hint must not be empty when provided")
+        numbers.append(int(opening.group(1)))
+        position = end + 2
+
+
+def validate_filename(value, name):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("'{}' must be a non-empty media filename".format(name))
+    path = Path(value)
+    if path.name != value or value in (".", ".."):
+        raise ValueError("'{}' must be a filename, not a path".format(name))
+
+
+def validate_card_data(config, card, media_dir=None):
     must_mapping(card, "card")
-    fields = config["fields"]
     errors = []
+    allowed_names = {field["name"] for field in config["fields"]}
+    unknown_names = sorted(set(card) - allowed_names)
+    if unknown_names:
+        errors.append("Unknown field(s): {}".format(", ".join(unknown_names)))
 
-    def field_name(key):
-        descriptor = fields[key]
-        return descriptor["field"] if isinstance(descriptor, dict) else descriptor
-
-    term_name = field_name("term")
-    definition_name = field_name("definition")
-
-    if term_name not in card:
-        errors.append("Missing required field '{}'".format(term_name))
-    else:
-        term = card[term_name]
-        term_type = fields["term"]["type"]
-        if term_type == "term":
-            must_mapping(term, term_name)
-            if "text" not in term or not isinstance(term["text"], str) or not term["text"].strip():
-                errors.append("'{}.text' must be a non-empty string".format(term_name))
-            if term.get("audio") is not None and not isinstance(term["audio"], str):
-                errors.append("'{}.audio' must be a filename string or null".format(term_name))
-        elif not isinstance(term, str) or not term.strip():
-            errors.append("'{}' must be a non-empty plain text string".format(term_name))
-
-    if definition_name not in card:
-        errors.append("Missing required field '{}'".format(definition_name))
-    else:
-        definition = card[definition_name]
-        definition_type = fields["definition"]["type"]
-        if definition_type == "plain_text_list":
-            if not isinstance(definition, list) or not definition:
-                errors.append("'{}' must be a non-empty JSON array".format(definition_name))
-            elif any(not isinstance(item, str) or not item.strip() for item in definition):
-                errors.append("Every '{}' item must be a non-empty string".format(definition_name))
-        elif not isinstance(definition, str) or not definition.strip():
-            errors.append("'{}' must be a non-empty plain text string".format(definition_name))
-
-    if "context" in fields:
-        context_name = field_name("context")
-        if context_name in card:
-            context = card[context_name]
-            if fields["context"]["type"] == "plain_text_list":
-                if not isinstance(context, list) or any(not isinstance(item, str) or not item.strip() for item in context):
-                    errors.append("'{}' must be an array of non-empty strings".format(context_name))
-            elif not isinstance(context, str):
-                errors.append("'{}' must be a plain text string".format(context_name))
-
-    if "examples" in fields:
-        examples_name = field_name("examples")
-        if examples_name in card:
-            examples = card[examples_name]
-            if not isinstance(examples, list):
-                errors.append("'{}' must be a JSON array".format(examples_name))
-            else:
-                for index, example in enumerate(examples):
-                    if not isinstance(example, dict):
-                        errors.append("'{}[{}]' must be a JSON object".format(examples_name, index))
-                        continue
-                    if not isinstance(example.get("text"), str) or not example["text"].strip():
-                        errors.append("'{}[{}].text' must be a non-empty string".format(examples_name, index))
-                    if example.get("translation") is not None and not isinstance(example["translation"], str):
-                        errors.append("'{}[{}].translation' must be a string or null".format(examples_name, index))
-                    if example.get("audio") is not None and not isinstance(example["audio"], str):
-                        errors.append("'{}[{}].audio' must be a filename string or null".format(examples_name, index))
-
+    for field in config["fields"]:
+        name = field["name"]
+        value = card.get(name)
+        required = field.get("required", False)
+        if value is None or value == "":
+            if required:
+                errors.append("Missing required field '{}'".format(name))
+            continue
+        field_type = field["type"]
+        if field_type in ("text", "cloze"):
+            if not isinstance(value, str) or not value.strip():
+                errors.append("'{}' must be a non-empty string".format(name))
+            elif field_type == "cloze":
+                try:
+                    if not parse_cloze_deletions(value):
+                        errors.append("'{}' must contain at least one valid Anki cloze deletion, e.g. {{c1::answer}}".format(name))
+                except ValueError as error:
+                    errors.append("'{}' has {}".format(name, error))
+        elif field_type in ("image", "audio"):
+            try:
+                validate_filename(value, name)
+                if media_dir is not None and not (Path(media_dir) / value).is_file():
+                    errors.append("Media file for '{}' not found: {}".format(name, value))
+            except ValueError as error:
+                errors.append(str(error))
     if errors:
         raise ValueError("; ".join(errors))
     return True
 
 
-def audio_control(source_field):
-    if not source_field:
-        return ""
-    return conditional(source_field,
-        '<div class="gw-audio-control gw-term-audio">'
-        '<button class="gw-audio-button" type="button" data-audio-role="term" aria-label="Play term audio">🔊</button>'
-        '<span class="gw-audio-source" hidden>' + anki_field(source_field) + '</span>'
-        '</div>')
+def read_card_input(path):
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".jsonl":
+        cards = []
+        for line_number, line in enumerate(text.splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                card = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise ValueError("line {}: invalid JSON: {}".format(line_number, error))
+            cards.append(("line {}".format(line_number), card))
+        if not cards:
+            raise ValueError("JSONL input contains no cards")
+        return cards
+
+    value = json.loads(text)
+    if isinstance(value, list):
+        return [("card {}".format(index + 1), card) for index, card in enumerate(value)]
+    return [("card", value)]
+
+
+def validate_card_input(config, path, media_dir=None, report=False, stream=None):
+    entries = read_card_input(path)
+    errors = []
+    valid = 0
+    output = stream or sys.stdout
+    for label, card in entries:
+        try:
+            validate_card_data(config, card, media_dir)
+            valid += 1
+            if report:
+                print("{}: OK".format(label), file=output)
+        except ValueError as error:
+            message = "{}: {}".format(label, error)
+            errors.append(message)
+            if report:
+                print("{}: INVALID — {}".format(label, error), file=output)
+    if report:
+        print("{}/{} card(s) valid".format(valid, len(entries)), file=output)
+        return valid, errors
+    if errors:
+        raise ValueError("; ".join(errors))
+    return valid
+
+
+def export_tsv(config, cards_path, output_path, media_dir=None):
+    entries = read_card_input(cards_path)
+    errors = []
+    cards = []
+    for label, card in entries:
+        try:
+            validate_card_data(config, card, media_dir)
+            cards.append(card)
+        except ValueError as error:
+            errors.append("{}: {}".format(label, error))
+    if errors:
+        raise ValueError("; ".join(errors))
+
+    names = [field["name"] for field in config["fields"]]
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8", newline="") as handle:
+        handle.write("#separator:Tab\n")
+        handle.write("#html:false\n")
+        handle.write("#columns:{}\n".format("\t".join(names)))
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
+        for card in cards:
+            writer.writerow([card.get(name, "") or "" for name in names])
+    return len(cards)
+
+
+def anki_field(name):
+    return "{{" + name + "}}"
+
+
+def field_markup(field, cloze=False):
+    name = field["name"]
+    field_type = field["type"]
+    lang = ' lang="{}"'.format(field["lang"]) if field.get("lang") else ""
+    if field_type == "cloze" or cloze:
+        content = "{{cloze:" + name + "}}"
+    elif field_type == "image":
+        content = '<img class="card-image" src="' + anki_field(name) + '" alt="">'
+    elif field_type == "audio":
+        content = "[sound:" + anki_field(name) + "]"
+    else:
+        content = anki_field(name)
+    return '{{#' + name + '}}<div class="field field-' + name + '"' + lang + '>' + content + '</div>{{/' + name + '}}'
+
+
+def fields_for_side(fields, side, include_both=True):
+    result = []
+    for field in fields:
+        if field["type"] == "cloze":
+            continue
+        field_side = field.get("side", "back")
+        if field_side == side or (include_both and field_side == "both"):
+            result.append(field)
+    return result
+
+
+def render_fields(fields, side, include_both=True):
+    return "\n".join(field_markup(field) for field in fields_for_side(fields, side, include_both))
 
 
 def build_templates(config):
     validate_config(config)
     fields = config["fields"]
+    note_type = config["note_type"]
+    css = """.card {
+  box-sizing: border-box;
+  min-height: 70vh;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(18px, 4.5vw, 24px);
+  line-height: 1.55;
+  color: #233;
+  background: #f4efe7;
+  text-align: center;
+}
+.field {
+  margin: 0.75em auto;
+  max-width: 860px;
+  overflow-wrap: anywhere;
+}
+.card-image {
+  max-width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+.cloze {
+  font-weight: 700;
+  color: #9b3a30;
+}
+hr#answer {
+  max-width: 860px;
+  margin: 1.25em auto;
+  border: 0;
+  border-top: 1px solid rgba(35, 51, 51, 0.2);
+}
+@media (max-width: 480px) {
+  .card { padding: 0.75rem; min-height: 60vh; }
+}
+.nightMode.card {
+  color: #e8edf2;
+  background: #20252b;
+}
+.nightMode hr#answer { border-top-color: rgba(232, 237, 242, 0.25); }
+.nightMode .cloze { color: #ff8c82; }
+"""
+    if note_type == "cloze":
+        cloze_field = next(field for field in fields if field["type"] == "cloze")
+        cloze_markup = field_markup(cloze_field, cloze=True)
+        front_extra = render_fields(fields, "front")
+        back_extra = render_fields(fields, "back")
+        front = cloze_markup + ("\n" + front_extra if front_extra else "")
+        back = cloze_markup + "<hr id=answer>" + ("\n" + back_extra if back_extra else "")
+        return {"front.html": front, "back.html": back, "style.css": css}
 
-    term_field = fields["term"]["field"]
-    term_type = fields["term"]["type"]
-    definition_field = fields["definition"]["field"]
-    definition_type = fields["definition"]["type"]
-    term_audio = fields["term"].get("audio_field")
-
-    context_field = fields.get("context", {}).get("field")
-    context_type = fields.get("context", {}).get("type")
-    examples_field = fields.get("examples", {}).get("field")
-    random_example = config.get("random_example", True)
-
-    if term_type == "term":
-        term_rendered = '<span class="gw-term-json" hidden>' + anki_field(term_field) + '</span><h1 class="gw-term"></h1>'
-    else:
-        term_rendered = '<h1 class="gw-term" lang="auto">' + anki_field(term_field) + '</h1>'
-
-    term_audio_html = audio_control(term_audio)
-
-    if definition_type == "plain_text_list":
-        definition_rendered = '<span class="gw-definition-json" hidden>' + anki_field(definition_field) + '</span><div class="gw-definition-list"></div>'
-    else:
-        definition_rendered = '<p class="gw-definition" lang="auto">' + anki_field(definition_field) + '</p>'
-
-    if context_field:
-        if context_type == "plain_text_list":
-            context_rendered = '<span class="gw-context-json" hidden>' + anki_field(context_field) + '</span><div class="gw-context-list"></div>'
-        else:
-            context_rendered = conditional(context_field, '<section class="gw-context"><p>' + anki_field(context_field) + '</p></section>')
-    else:
-        context_rendered = ""
-
-    if examples_field:
-        examples_rendered = (
-            '<span class="gw-examples-json" hidden>' + anki_field(examples_field) + '</span>'
-            '<section class="gw-example gw-random-example" lang="auto"><div class="gw-example-line">'
-            '<p class="gw-example-text"></p><div class="gw-audio-control gw-example-audio" hidden>'
-            '<button class="gw-audio-button" type="button" data-audio-role="example" aria-label="Play example audio">🔊</button>'
-            '</div></div><p class="gw-example-translation" lang="auto"></p></section>'
-        )
-    else:
-        examples_rendered = ""
-
-    front = '''<main class="gw-card" data-direction="term"><header class="gw-meta"><span class="gw-brand">GW</span></header><section class="gw-card-content"><div class="gw-slot gw-term-slot">{term}{audio}</div><div class="gw-slot gw-definition-slot gw-slot-placeholder" aria-hidden="true"></div><div class="gw-slot gw-context-slot gw-slot-placeholder" aria-hidden="true"></div><div class="gw-slot gw-example-slot gw-slot-placeholder" aria-hidden="true"></div></section></main>'''.format(term=term_rendered, audio=term_audio_html)
-
-    back = '''<main class="gw-card" data-direction="term"><header class="gw-meta"><span class="gw-brand">GW</span></header><section class="gw-card-content"><div class="gw-slot gw-term-slot">{term}{audio}</div><div class="gw-slot gw-definition-slot">{definition}</div><div class="gw-slot gw-context-slot">{context}</div><div class="gw-slot gw-example-slot">{examples}</div></section></main>'''.format(term=term_rendered, audio=term_audio_html, definition=definition_rendered, context=context_rendered, examples=examples_rendered)
-
-    script = '''<script>
-(function () {
-  function playTerm(control) { var source = control && control.querySelector('.gw-audio-source'); if (!source) return; var link = source.querySelector('.replay-button, .soundLink, a, button'); if (link) { link.click(); return; } var media = source.querySelector('audio'); if (media) { try { media.currentTime = 0; } catch (error) {} var result = media.play(); if (result && result.catch) result.catch(function () {}); } }
-  function playFile(filename) { if (!filename) return; if (typeof pycmd === 'function') { pycmd('play:a:' + filename); return; } var media = document.createElement('audio'); media.src = '_anki_media/' + encodeURIComponent(filename); media.play().catch(function () {}); }
-  document.querySelectorAll('.gw-audio-button').forEach(function (button) { button.addEventListener('click', function () { if (button.dataset.audioRole === 'term') playTerm(button.closest('.gw-term-slot')); }); });
-  window.userJs1 = function () { playTerm(document.querySelector('.gw-term-slot')); };
-  function parseJson(node) { if (!node) return null; try { return JSON.parse(node.textContent.trim()); } catch (error) { return null; } }
-  function renderPlainTextList(node, data) { if (!node || !Array.isArray(data)) return; node.innerHTML = ''; data.forEach(function (value) { if (typeof value !== 'string') return; var item = document.createElement('p'); item.textContent = value; node.appendChild(item); }); }
-  var termJsonNode = document.querySelector('.gw-term-json'); var termData = parseJson(termJsonNode);
-  if (termJsonNode && termData && typeof termData.text === 'string') document.querySelectorAll('.gw-term').forEach(function (node) { node.textContent = termData.text; });
-  renderPlainTextList(document.querySelector('.gw-definition-list'), parseJson(document.querySelector('.gw-definition-json')));
-  renderPlainTextList(document.querySelector('.gw-context-list'), parseJson(document.querySelector('.gw-context-json')));
-  var examples = parseJson(document.querySelector('.gw-examples-json')); var examplePanel = document.querySelector('.gw-random-example');
-  if (!Array.isArray(examples) || !examples.length || !examplePanel) return;
-  var valid = examples.every(function (item) { return item && typeof item.text === 'string'; }); if (!valid) return;
-  var term = document.querySelector('.gw-term'); var key = 'anki-template-generator:examples:' + (term ? term.textContent.trim() : 'card'); var index = 0;
-  if (%s) { try { var stored = sessionStorage.getItem(key); if (stored !== null && Number.isInteger(Number(stored))) index = Number(stored) % examples.length; else { index = Math.floor(Math.random() * examples.length); sessionStorage.setItem(key, String(index)); } } catch (error) { index = Math.floor(Math.random() * examples.length); } }
-  var selected = examples[index]; examplePanel.querySelector('.gw-example-text').textContent = selected.text;
-  var translation = examplePanel.querySelector('.gw-example-translation'); translation.textContent = selected.translation || ''; translation.hidden = !selected.translation;
-  if (selected.audio) { var audioControl = examplePanel.querySelector('.gw-example-audio'); var audioButton = audioControl.querySelector('.gw-audio-button'); audioControl.hidden = false; audioButton.onclick = function () { playFile(selected.audio); }; }
-  if (termData && termData.audio) document.querySelectorAll('.gw-term-slot .gw-audio-button').forEach(function (button) { button.onclick = function () { playFile(termData.audio); }; });
-})();
-</script>
-''' % ('true' if random_example else 'false')
-
-    css = '''body { background: #f4efe7; color: #233; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-.card { margin: 0; padding: 18px; background: #f4efe7; }
-.gw-card { width: min(820px, 100%); margin: 0 auto; background: #fffdf9; border: 1px solid #d8d0c3; border-top: 4px solid #2f7a72; border-radius: 14px; overflow: hidden; }
-.gw-meta { padding: 12px 16px; border-bottom: 1px solid #e5ddd0; background: #f8f5ef; }
-.gw-brand { color: #2f7a72; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
-.gw-card-content { min-height: 540px; padding: 18px; display: grid; grid-template-rows: minmax(160px, 1fr) minmax(86px, auto) minmax(76px, auto) minmax(170px, auto); gap: 12px; }
-.gw-slot { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.gw-slot-placeholder { visibility: hidden; }.gw-term { margin: 0; color: #1d2b2a; font-size: clamp(34px, 7vw, 56px); line-height: 1.08; }
-.gw-definition, .gw-definition-list p { margin: 4px 0; color: #4c5d5d; font-size: clamp(18px, 4vw, 24px); }.gw-definition-list, .gw-context-list { width: 100%; }
-.gw-context-list p { margin: 4px 0; color: #697574; }.gw-example { box-sizing: border-box; width: 100%; max-width: 640px; padding: 16px 18px; border: 1px solid #d4d0c8; border-left: 4px solid #aeb5b2; border-radius: 10px; background: #f3f3f1; text-align: left; }
-.gw-example-line { display: flex; align-items: center; gap: 10px; }.gw-example-text { flex: 1; margin: 0; }.gw-example-translation { margin: 8px 0 0; color: #697574; }
-.gw-audio-control { display: inline-flex; }.gw-audio-button { width: 42px; height: 42px; padding: 0; border: 1px solid #c9c4ba; border-radius: 50%; background: #f8f5ef; color: #233; font: 20px/1 sans-serif; cursor: pointer; }.gw-audio-source { display: none !important; }
-@media (max-width: 500px) { .card { padding: 10px; } .gw-card-content { min-height: 500px; padding: 14px; } }
-'''
-
-    return front, back + script, css
+    front_fields = render_fields(fields, "front")
+    back_fields = render_fields(fields, "back")
+    back_only = render_fields(fields, "back", include_both=False)
+    front_only = render_fields(fields, "front", include_both=False)
+    templates = {
+        "front.html": front_fields,
+        "back.html": "{{FrontSide}}<hr id=answer>" + back_only,
+        "style.css": css,
+    }
+    if note_type == "basic_reversed":
+        templates["reverse_front.html"] = back_fields
+        templates["reverse_back.html"] = "{{FrontSide}}<hr id=answer>" + front_only
+    return templates
 
 
 def main():
     parser = argparse.ArgumentParser(description="Generate and validate JSON-configured Anki card templates")
     subparsers = parser.add_subparsers(dest="command", required=True)
-
     generate_parser = subparsers.add_parser("generate")
     generate_parser.add_argument("config", type=Path)
     generate_parser.add_argument("--output", type=Path, default=Path("generated"))
-
     validate_parser = subparsers.add_parser("validate")
     validate_parser.add_argument("config", type=Path)
-    validate_parser.add_argument("card", type=Path)
-
+    validate_parser.add_argument("cards", type=Path)
+    validate_parser.add_argument("--media-dir", type=Path, help="also verify referenced media files exist")
+    validate_parser.add_argument("--report", action="store_true", help="report each record and continue after invalid cards")
+    export_parser = subparsers.add_parser("export-tsv", help="export validated notes as Anki-importable TSV")
+    export_parser.add_argument("config", type=Path)
+    export_parser.add_argument("cards", type=Path)
+    export_parser.add_argument("output", type=Path)
+    export_parser.add_argument("--media-dir", type=Path, help="also verify referenced media files exist")
     args = parser.parse_args()
 
     with args.config.open("r", encoding="utf-8") as handle:
         config = json.load(handle)
     validate_config(config)
-
     if args.command == "validate":
-        with args.card.open("r", encoding="utf-8") as handle:
-            card = json.load(handle)
-        validate_card_data(config, card)
-        print("Card data is valid")
+        result = validate_card_input(config, args.cards, args.media_dir, report=args.report)
+        if args.report:
+            valid, errors = result
+            if errors:
+                raise SystemExit(1)
+        else:
+            print("{} card(s) valid".format(result))
+        return
+    if args.command == "export-tsv":
+        count = export_tsv(config, args.cards, args.output, args.media_dir)
+        print("Exported {} note(s) to {}".format(count, args.output))
         return
 
-    front, back, css = build_templates(config)
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / "front.html").write_text(front, encoding="utf-8")
-    (args.output / "back.html").write_text(back, encoding="utf-8")
-    (args.output / "style.css").write_text(css, encoding="utf-8")
-
-    lines = ["# Required Anki fields", "", "- term", "- definition"]
-    for key, descriptor in config["fields"].items():
-        if isinstance(descriptor, dict) and descriptor.get("field"):
-            lines.append("- `{}` — type: `{}`".format(descriptor["field"], descriptor["type"]))
+    templates = build_templates(config)
+    for filename, content in templates.items():
+        (args.output / filename).write_text(content, encoding="utf-8")
+    lines = ["# Anki note fields", "", "Create fields in this order:", ""]
+    for field in config["fields"]:
+        lines.append("- `{}` — `{}`{}".format(field["name"], field["type"], " (required)" if field.get("required", False) else ""))
+    lines.extend(["", "Media files must be added to Anki's collection media folder."])
     (args.output / "FIELDS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("Generated templates in", args.output)
 

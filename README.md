@@ -1,42 +1,45 @@
 # Anki Template Generator
 
-## Fixed field types
+A small Python CLI that validates structured note data and generates responsive HTML/CSS templates and Anki-importable TSV for configured note types.
 
-- `plain_text` — one plain-text string.
-- `plain_text_list` — a non-empty JSON array of plain-text strings.
-- `term` — object with required `text` and optional `audio`.
-- `examples` — array of objects with required `text`, optional `translation`, optional `audio`.
+## Note types
 
-HTML is not interpreted. Term and definition are mandatory.
+- `basic` — one card with front and back fields.
+- `basic_reversed` — creates forward and reversed card templates.
+- `cloze` — requires exactly one `cloze` field containing valid Anki deletion markers, such as `{{c1::answer}}`; hints use `{{c1::answer::hint}}`. Reusing a number groups deletions.
 
-## CLI
+## HTML templates
+
+Generated templates include:
+
+- Responsive sizing for desktop and mobile cards
+- Anki dark mode support through `.nightMode`
+- Maximum image size and `overflow-wrap` for long text
+- Empty field sections via Anki field guards
+- Separate front/back field placement
+- Reversed card templates for `basic_reversed`
+- Cloze markup on both faces without duplicated extra fields
 
 ```bash
-python3 generator.py generate config.example.json --output generated/example
-python3 generator.py validate config.example.json examples/card.example.json
+python3 generator.py generate config.example.json --output generated/vocabulary
 python3 -m unittest -v
 ```
 
-## Card field values
+## Batch validation
 
-See `examples/card.example.json` for a complete valid example.
+Validation accepts one JSON object, a JSON array, or JSON Lines (`.jsonl`). Batch validation can print every record and continue after errors.
 
-### TermJSON
-
-```json
-{"text":"aufgeben","audio":"aufgeben.mp3"}
+```bash
+python3 generator.py validate config.example.json cards.json --report
+python3 generator.py validate config.example.json cards.jsonl --report
+python3 generator.py validate config.example.json cards.json --media-dir ./media --report
 ```
 
-### DefinitionsJSON
+## TSV export
 
-```json
-["Перестать пытаться.","Отказаться от обязательства."]
+```bash
+python3 generator.py export-tsv config.example.json cards.json notes.tsv
+python3 generator.py export-tsv config.example.json cards.jsonl notes.tsv --media-dir ./media
 ```
 
-## Validation rules
-
-- `term` and `definition` fields are always required.
-- Plain-text values must be non-empty strings.
-- `plain_text_list` must be a non-empty array of non-empty strings.
-- A term object requires `text`; `audio` may be a filename or `null`.
-- Each example requires `text`; `translation` and `audio` may be omitted or `null`.
+The exporter refuses to write output if a record is invalid.
