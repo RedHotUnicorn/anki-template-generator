@@ -76,7 +76,6 @@ def validate_config(config):
 
 
 def parse_cloze_deletions(value):
-    """Return cloze numbers, rejecting malformed or unbalanced Anki cloze markers."""
     numbers = []
     position = 0
     while True:
@@ -194,7 +193,6 @@ def validate_card_input(config, path, media_dir=None, report=False, stream=None)
 
 
 def export_tsv(config, cards_path, output_path, media_dir=None):
-    """Export validated card records as Anki-importable, tab-separated text."""
     entries = read_card_input(cards_path)
     errors = []
     cards = []
@@ -257,9 +255,47 @@ def build_templates(config):
     validate_config(config)
     fields = config["fields"]
     note_type = config["note_type"]
-    css = """.card { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; font-size: 22px; color: #233; background: #f4efe7; text-align: center; }
-.field { margin: 1em auto; max-width: 860px; }
-.card-image { max-width: 100%; max-height: 65vh; object-fit: contain; }
+    css = """.card {
+  box-sizing: border-box;
+  min-height: 70vh;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(18px, 4.5vw, 24px);
+  line-height: 1.55;
+  color: #233;
+  background: #f4efe7;
+  text-align: center;
+}
+.field {
+  margin: 0.75em auto;
+  max-width: 860px;
+  overflow-wrap: anywhere;
+}
+.card-image {
+  max-width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+.cloze {
+  font-weight: 700;
+  color: #9b3a30;
+}
+hr#answer {
+  max-width: 860px;
+  margin: 1.25em auto;
+  border: 0;
+  border-top: 1px solid rgba(35, 51, 51, 0.2);
+}
+@media (max-width: 480px) {
+  .card { padding: 0.75rem; min-height: 60vh; }
+}
+.nightMode.card {
+  color: #e8edf2;
+  background: #20252b;
+}
+.nightMode hr#answer { border-top-color: rgba(232, 237, 242, 0.25); }
+.nightMode .cloze { color: #ff8c82; }
 """
     if note_type == "cloze":
         cloze_field = next(field for field in fields if field["type"] == "cloze")
@@ -326,8 +362,7 @@ def main():
         (args.output / filename).write_text(content, encoding="utf-8")
     lines = ["# Anki note fields", "", "Create fields in this order:", ""]
     for field in config["fields"]:
-        lines.append("- `{}` — `{}`{}".format(
-            field["name"], field["type"], " (required)" if field.get("required", False) else ""))
+        lines.append("- `{}` — `{}`{}".format(field["name"], field["type"], " (required)" if field.get("required", False) else ""))
     lines.extend(["", "Media files must be added to Anki's collection media folder."])
     (args.output / "FIELDS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("Generated templates in", args.output)
