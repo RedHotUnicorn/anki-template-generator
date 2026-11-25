@@ -92,10 +92,10 @@ def parse_cloze_deletions(value):
         if end == -1 or nested_open != -1:
             raise ValueError("unclosed or nested cloze marker")
         body = value[body_start:end]
-        answer, separator, _hint = body.partition("::")
+        answer, separator, hint = body.partition("::")
         if not answer.strip():
             raise ValueError("cloze answer must not be empty")
-        if separator and not _hint.strip():
+        if separator and not hint.strip():
             raise ValueError("cloze hint must not be empty when provided")
         numbers.append(int(opening.group(1)))
         position = end + 2
@@ -184,7 +184,7 @@ def validate_card_input(config, path, media_dir=None, report=False, stream=None)
             message = "{}: {}".format(label, error)
             errors.append(message)
             if report:
-                print("{}: INVALID".format(message), file=output)
+                print("{}: INVALID — {}".format(label, error), file=output)
     if report:
         print("{}/{} card(s) valid".format(valid, len(entries)), file=output)
         return valid, errors
