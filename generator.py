@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import csv
 import json
 import re
 import sys
@@ -10,7 +11,7 @@ SCHEMA_VERSION = 1
 FIELD_TYPES = {"text", "image", "audio", "cloze"}
 SIDES = {"front", "back", "both"}
 FIELD_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
-CLOZE_RE = re.compile(r"\{\{c([1-9][0-9]*)::([^}:]+)(::[^}]*)?\}\}")
+CLOZE_OPEN_RE = re.compile(r"\{\{c([1-9][0-9]*)::")
 
 
 def must_mapping(value, name):
@@ -74,6 +75,32 @@ def validate_config(config):
     return True
 
 
+def parse_cloze_deletions(value):
+    """Return cloze numbers, rejecting malformed or unbalanced Anki cloze markers."""
+    numbers = []
+    position = 0
+    while True:
+        start = value.find("{{c", position)
+        if start == -1:
+            return numbers
+        opening = CLOZE_OPEN_RE.match(value, start)
+        if opening is None:
+            raise ValueError("malformed cloze marker")
+        body_start = opening.end()
+        end = value.find("}}", body_start)
+        nested_open = value.find("{{", body_start, end if end != -1 else len(value))
+        if end == -1 or nested_open != -1:
+            raise ValueError("unclosed or nested cloze marker")
+        body = value[body_start:end]
+        answer, separator, _hint = body.partition("::")
+        if not answer.strip():
+            raise ValueError("cloze answer must not be empty")
+        if separator and not _hint.strip():
+            raise ValueError("cloze hint must not be empty when provided")
+        numbers.append(int(opening.group(1)))
+        position = end + 2
+
+
 def validate_filename(value, name):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("'{}' must be a non-empty media filename".format(name))
@@ -103,13 +130,11 @@ def validate_card_data(config, card, media_dir=None):
             if not isinstance(value, str) or not value.strip():
                 errors.append("'{}' must be a non-empty string".format(name))
             elif field_type == "cloze":
-                deletions = CLOZE_RE.findall(value)
-                if not deletions:
-                    errors.append("'{}' must contain at least one valid Anki cloze deletion, e.g. {{c1::answer}}".format(name))
-                else:
-                    numbers = [int(match[0]) for match in deletions]
-                    if len(set(numbers)) != len(numbers):
-                        pass
+                try:
+                    if not parse_cloze_deletions(value):
+                        errors.append("'{}' must contain at least one valid Anki cloze deletion, e.g. {{c1::answer}}".format(name))
+                except ValueError as error:
+                    errors.append("'{}' has {}".format(name, error))
         elif field_type in ("image", "audio"):
             try:
                 validate_filename(value, name)
@@ -124,39 +149,74 @@ def validate_card_data(config, card, media_dir=None):
 
 def read_card_input(path):
     text = path.read_text(encoding="utf-8")
-    stripped = text.lstrip()
-    if stripped.startswith("["):
-        value = json.loads(text)
-        if not isinstance(value, list):
-            raise ValueError("Card JSON must contain an object or an array of objects")
-        return [("card {}".format(index + 1), card) for index, card in enumerate(value)]
-    if ".jsonl" in path.suffix.lower():
+    if path.suffix.lower() == ".jsonl":
         cards = []
         for line_number, line in enumerate(text.splitlines(), 1):
             if not line.strip():
                 continue
-            card = json.loads(line)
+            try:
+                card = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise ValueError("line {}: invalid JSON: {}".format(line_number, error))
             cards.append(("line {}".format(line_number), card))
         if not cards:
             raise ValueError("JSONL input contains no cards")
         return cards
-    card = json.loads(text)
-    return [("card", card)]
+
+    value = json.loads(text)
+    if isinstance(value, list):
+        return [("card {}".format(index + 1), card) for index, card in enumerate(value)]
+    return [("card", value)]
 
 
-def validate_card_input(config, path, media_dir=None):
+def validate_card_input(config, path, media_dir=None, report=False, stream=None):
     entries = read_card_input(path)
     errors = []
     valid = 0
+    output = stream or sys.stdout
     for label, card in entries:
         try:
             validate_card_data(config, card, media_dir)
             valid += 1
+            if report:
+                print("{}: OK".format(label), file=output)
+        except ValueError as error:
+            message = "{}: {}".format(label, error)
+            errors.append(message)
+            if report:
+                print("{}: INVALID".format(message), file=output)
+    if report:
+        print("{}/{} card(s) valid".format(valid, len(entries)), file=output)
+        return valid, errors
+    if errors:
+        raise ValueError("; ".join(errors))
+    return valid
+
+
+def export_tsv(config, cards_path, output_path, media_dir=None):
+    """Export validated card records as Anki-importable, tab-separated text."""
+    entries = read_card_input(cards_path)
+    errors = []
+    cards = []
+    for label, card in entries:
+        try:
+            validate_card_data(config, card, media_dir)
+            cards.append(card)
         except ValueError as error:
             errors.append("{}: {}".format(label, error))
     if errors:
         raise ValueError("; ".join(errors))
-    return valid
+
+    names = [field["name"] for field in config["fields"]]
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8", newline="") as handle:
+        handle.write("#separator:Tab\n")
+        handle.write("#html:false\n")
+        handle.write("#columns:{}\n".format("\t".join(names)))
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
+        for card in cards:
+            writer.writerow([card.get(name, "") or "" for name in names])
+    return len(cards)
 
 
 def anki_field(name):
@@ -169,32 +229,28 @@ def field_markup(field, cloze=False):
     lang = ' lang="{}"'.format(field["lang"]) if field.get("lang") else ""
     if field_type == "cloze" or cloze:
         content = "{{cloze:" + name + "}}"
-        tag = "div"
     elif field_type == "image":
         content = '<img class="card-image" src="' + anki_field(name) + '" alt="">'
-        tag = "div"
     elif field_type == "audio":
         content = "[sound:" + anki_field(name) + "]"
-        tag = "div"
     else:
         content = anki_field(name)
-        tag = "div"
-    return '{{#' + name + '}}<' + tag + ' class="field field-' + name + '"' + lang + '>' + content + '</' + tag + '>{{/' + name + '}}'
+    return '{{#' + name + '}}<div class="field field-' + name + '"' + lang + '>' + content + '</div>{{/' + name + '}}'
 
 
-def fields_for_side(fields, side):
+def fields_for_side(fields, side, include_both=True):
     result = []
     for field in fields:
         if field["type"] == "cloze":
             continue
         field_side = field.get("side", "back")
-        if field_side in (side, "both"):
+        if field_side == side or (include_both and field_side == "both"):
             result.append(field)
     return result
 
 
-def render_fields(fields, side):
-    return "\n".join(field_markup(field) for field in fields_for_side(fields, side))
+def render_fields(fields, side, include_both=True):
+    return "\n".join(field_markup(field) for field in fields_for_side(fields, side, include_both))
 
 
 def build_templates(config):
@@ -209,27 +265,23 @@ def build_templates(config):
         cloze_field = next(field for field in fields if field["type"] == "cloze")
         cloze_markup = field_markup(cloze_field, cloze=True)
         front_extra = render_fields(fields, "front")
-        both_extra = render_fields(fields, "both")
         back_extra = render_fields(fields, "back")
-        front = cloze_markup + "\n" + both_extra + ("\n" + front_extra if front_extra else "")
-        back = cloze_markup + "\n" + both_extra
-        if front_extra:
-            back += "\n" + front_extra
-        back += "<hr id=answer>"
-        if back_extra:
-            back += "\n" + back_extra
+        front = cloze_markup + ("\n" + front_extra if front_extra else "")
+        back = cloze_markup + "<hr id=answer>" + ("\n" + back_extra if back_extra else "")
         return {"front.html": front, "back.html": back, "style.css": css}
 
     front_fields = render_fields(fields, "front")
     back_fields = render_fields(fields, "back")
+    back_only = render_fields(fields, "back", include_both=False)
+    front_only = render_fields(fields, "front", include_both=False)
     templates = {
         "front.html": front_fields,
-        "back.html": "{{FrontSide}}<hr id=answer>" + back_fields,
+        "back.html": "{{FrontSide}}<hr id=answer>" + back_only,
         "style.css": css,
     }
     if note_type == "basic_reversed":
         templates["reverse_front.html"] = back_fields
-        templates["reverse_back.html"] = "{{FrontSide}}<hr id=answer>" + front_fields
+        templates["reverse_back.html"] = "{{FrontSide}}<hr id=answer>" + front_only
     return templates
 
 
@@ -241,16 +293,31 @@ def main():
     generate_parser.add_argument("--output", type=Path, default=Path("generated"))
     validate_parser = subparsers.add_parser("validate")
     validate_parser.add_argument("config", type=Path)
-    validate_parser.add_argument("card", type=Path)
+    validate_parser.add_argument("cards", type=Path)
     validate_parser.add_argument("--media-dir", type=Path, help="also verify referenced media files exist")
+    validate_parser.add_argument("--report", action="store_true", help="report each record and continue after invalid cards")
+    export_parser = subparsers.add_parser("export-tsv", help="export validated notes as Anki-importable TSV")
+    export_parser.add_argument("config", type=Path)
+    export_parser.add_argument("cards", type=Path)
+    export_parser.add_argument("output", type=Path)
+    export_parser.add_argument("--media-dir", type=Path, help="also verify referenced media files exist")
     args = parser.parse_args()
 
     with args.config.open("r", encoding="utf-8") as handle:
         config = json.load(handle)
     validate_config(config)
     if args.command == "validate":
-        count = validate_card_input(config, args.card, args.media_dir)
-        print("{} card(s) valid".format(count))
+        result = validate_card_input(config, args.cards, args.media_dir, report=args.report)
+        if args.report:
+            valid, errors = result
+            if errors:
+                raise SystemExit(1)
+        else:
+            print("{} card(s) valid".format(result))
+        return
+    if args.command == "export-tsv":
+        count = export_tsv(config, args.cards, args.output, args.media_dir)
+        print("Exported {} note(s) to {}".format(count, args.output))
         return
 
     args.output.mkdir(parents=True, exist_ok=True)

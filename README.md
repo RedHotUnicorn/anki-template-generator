@@ -1,14 +1,14 @@
 # Anki Template Generator
 
-A small Python CLI that validates structured note data and generates HTML/CSS templates for Anki. Configuration is versioned and explicitly selects a note type.
+A small Python CLI that validates structured note data and generates HTML/CSS templates and Anki-importable TSV for configured note types.
 
 ## Note types
 
 - `basic` — one card with front and back fields.
-- `basic_reversed` — adds a reversed card template.
-- `cloze` — requires exactly one `cloze` field and valid `{{c1::answer}}` markers. Optional hints use `{{c1::answer::hint}}`.
+- `basic_reversed` — creates forward and reversed card templates.
+- `cloze` — requires exactly one `cloze` field containing valid Anki deletion markers, such as `{{c1::answer}}`; hints use `{{c1::answer::hint}}`. Reusing a number groups deletions, matching Anki behavior.
 
-Supported field types are `text`, `image`, `audio`, and `cloze`. Field sides are `front`, `back`, or `both`. Cloze fields are rendered on both sides. Extra fields are not duplicated across sides.
+Supported field types are `text`, `image`, `audio`, and `cloze`. Field sides are `front`, `back`, or `both`. Cloze fields render on both card faces. Other fields follow their configured side, and `both` fields do not duplicate on the answer side.
 
 ## Run
 
@@ -20,18 +20,25 @@ python3 generator.py validate examples/cloze.config.json examples/cloze.card.jso
 python3 -m unittest -v
 ```
 
-The validator accepts a single card object, a JSON array of cards, or JSON Lines (`.jsonl`) with one card per line.
+Validation accepts one JSON object, a JSON array, or JSON Lines (`.jsonl`). Batch validation stops only after checking every record; add `--report` to print per-record status and a valid/total summary. Invalid records make the command exit nonzero.
 
 ```bash
-python3 generator.py validate config.example.json cards.json
-python3 generator.py validate config.example.json cards.jsonl
-python3 generator.py validate config.example.json cards.json --media-dir ./media
+python3 generator.py validate config.example.json examples/cards.json --report
+python3 generator.py validate config.example.json examples/cloze.cards.jsonl --report
+python3 generator.py validate config.example.json examples/cards.json --media-dir ./media --report
 ```
 
-Array and JSONL validation reports the record label and field error for invalid entries. Unknown fields are rejected. Legacy configs are intentionally unsupported.
+## Export notes for Anki
 
-Media values must be simple filenames. `--media-dir` additionally checks that files exist; the generator does not copy media into Anki's collection.
+Export validated records as TSV in the configured field order. The file includes Anki import directives and can be imported as notes; templates and media are still installed separately.
+
+```bash
+python3 generator.py export-tsv config.example.json examples/cards.json notes.tsv
+python3 generator.py export-tsv config.example.json examples/cards.jsonl notes.tsv --media-dir ./media
+```
+
+The exporter refuses to write output if any record is invalid. Media values must be simple filenames; `--media-dir` also checks that files exist. The generator does not copy media into Anki's collection.
 
 ## Install generated templates
 
-Create fields in the order listed by generated `FIELDS.md`, paste the generated templates into Anki, and add referenced media to Anki's collection media folder.
+Create fields in the order listed by generated `FIELDS.md`, paste templates into Anki, and add referenced media to Anki's collection media folder. For `basic_reversed`, configure a second card template using `reverse_front.html` and `reverse_back.html`. For `cloze`, use Anki's Cloze note type.
