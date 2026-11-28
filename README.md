@@ -1,6 +1,12 @@
 # Anki Template Generator
 
-A small Python CLI that validates structured note data and generates responsive HTML/CSS templates and Anki-importable TSV for configured note types.
+A small Python CLI that validates structured note data and generates responsive HTML/CSS templates, Anki-importable TSV, or complete `.apkg` packages for configured note types.
+
+## Installation
+
+```bash
+python3 -m pip install -r requirements.txt
+```
 
 ## Note types
 
@@ -43,3 +49,14 @@ python3 generator.py export-tsv config.example.json cards.jsonl notes.tsv --medi
 ```
 
 The exporter refuses to write output if a record is invalid.
+
+## Anki package export
+
+Create a ready-to-import `.apkg` package for all supported note types:
+
+```bash
+python3 generator.py export-apkg config.example.json cards.json vocabulary.apkg --deck-name Vocabulary
+python3 generator.py export-apkg examples/cloze.config.json examples/cloze.cards.jsonl cloze.apkg --media-dir ./media --deck-name Cloze
+```
+
+The package uses the same responsive HTML/CSS templates as `generate`. Referenced image and audio filenames are validated and bundled when `--media-dir` is provided.
