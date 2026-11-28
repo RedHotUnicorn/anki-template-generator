@@ -321,6 +321,76 @@ hr#answer {
     return templates
 
 
+def export_apkg(config, cards_path, output_path, media_dir=None, deck_name=None):
+    try:
+        import genanki
+    except ImportError as error:
+        raise ValueError("genanki is required; install it with 'pip install -r requirements.txt'") from error
+
+    entries = read_card_input(cards_path)
+    cards = []
+    errors = []
+    for label, card in entries:
+        try:
+            validate_card_data(config, card, media_dir)
+            cards.append(card)
+        except ValueError as error:
+            errors.append("{}: {}".format(label, error))
+    if errors:
+        raise ValueError("; ".join(errors))
+
+    templates = build_templates(config)
+    fields = config["fields"]
+    names = [field["name"] for field in fields]
+    note_type = config["note_type"]
+
+    model_id = genanki.guid_for("{}|{}".format(deck_name or "Generated Deck", "|".join(names)))
+    css = templates["style.css"]
+
+    if note_type == "cloze":
+        model = genanki.Model(
+            model_id,
+            "{} Cloze".format(deck_name or "Generated"),
+            fields=[{"name": name} for name in names],
+            templates=[{"name": "Cloze", "qfmt": templates["front.html"], "afmt": templates["back.html"]}],
+            css=css,
+            model_type=genanki.Model.CLOZE,
+        )
+    else:
+        model_templates = [{"name": "Card 1", "qfmt": templates["front.html"], "afmt": templates["back.html"]}]
+        if note_type == "basic_reversed":
+            model_templates.append({"name": "Card 2", "qfmt": templates["reverse_front.html"], "afmt": templates["reverse_back.html"]})
+        model = genanki.Model(
+            model_id,
+            "{} Basic".format(deck_name or "Generated"),
+            fields=[{"name": name} for name in names],
+            templates=model_templates,
+            css=css,
+        )
+
+    deck = genanki.Deck(genanki.guid_for(deck_name or "Generated Deck"), deck_name or "Generated Deck")
+    media_paths = []
+    media_dir_path = Path(media_dir) if media_dir is not None else None
+
+    for card in cards:
+        values = [card.get(name, "") or "" for name in names]
+        note = genanki.Note(model=model, fields=values)
+        deck.add_note(note)
+
+        if media_dir_path is not None:
+            for field in fields:
+                if field["type"] in ("image", "audio"):
+                    filename = card.get(field["name"])
+                    if filename:
+                        media_paths.append(str(media_dir_path / filename))
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    package = genanki.Package(deck)
+    package.media_files = list(dict.fromkeys(media_paths))
+    package.write_to_file(str(output_path))
+    return len(cards)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Generate and validate JSON-configured Anki card templates")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -337,6 +407,12 @@ def main():
     export_parser.add_argument("cards", type=Path)
     export_parser.add_argument("output", type=Path)
     export_parser.add_argument("--media-dir", type=Path, help="also verify referenced media files exist")
+    apkg_parser = subparsers.add_parser("export-apkg", help="export a complete Anki package")
+    apkg_parser.add_argument("config", type=Path)
+    apkg_parser.add_argument("cards", type=Path)
+    apkg_parser.add_argument("output", type=Path)
+    apkg_parser.add_argument("--media-dir", type=Path, help="directory containing referenced media files")
+    apkg_parser.add_argument("--deck-name", default="Generated Deck", help="name of the Anki deck")
     args = parser.parse_args()
 
     with args.config.open("r", encoding="utf-8") as handle:
@@ -353,6 +429,10 @@ def main():
         return
     if args.command == "export-tsv":
         count = export_tsv(config, args.cards, args.output, args.media_dir)
+        print("Exported {} note(s) to {}".format(count, args.output))
+        return
+    if args.command == "export-apkg":
+        count = export_apkg(config, args.cards, args.output, args.media_dir, args.deck_name)
         print("Exported {} note(s) to {}".format(count, args.output))
         return
 

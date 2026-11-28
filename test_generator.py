@@ -139,6 +139,36 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("#separator:Tab", content)
             self.assertIn("aufgeben\tсдаться", content)
 
+    def test_apkg_export(self):
+        try:
+            import genanki
+        except ImportError:
+            self.skipTest("genanki is not installed")
+        with tempfile.TemporaryDirectory() as directory:
+            cards = Path(directory, "cards.json")
+            cards.write_text(json.dumps([self.card]), encoding="utf-8")
+            media = Path(directory, "media")
+            media.mkdir()
+            (media / "aufgeben.jpg").touch()
+            (media / "aufgeben.mp3").touch()
+            output = Path(directory, "out", "cards.apkg")
+            self.assertEqual(generator.export_apkg(self.config, cards, output, media, "Vocabulary"), 1)
+            self.assertTrue(output.is_file())
+            self.assertGreater(output.stat().st_size, 0)
+
+    def test_apkg_cloze_export(self):
+        try:
+            import genanki
+        except ImportError:
+            self.skipTest("genanki is not installed")
+        config = json.loads((ROOT / "examples/cloze.config.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            cards = Path(directory, "cards.jsonl")
+            cards.write_text(json.dumps({"Text":"Er {{c1::gibt nicht auf}}.", "Hint":"Не сдаваться"}) + "\n", encoding="utf-8")
+            output = Path(directory, "cards.apkg")
+            self.assertEqual(generator.export_apkg(config, cards, output), 1)
+            self.assertTrue(output.is_file())
+
     def test_generate_and_validate_examples(self):
         config = json.loads((ROOT / "config.example.json").read_text(encoding="utf-8"))
         card = json.loads((ROOT / "examples/card.example.json").read_text(encoding="utf-8"))
