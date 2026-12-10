@@ -38,6 +38,17 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("@media (max-width: 480px)", css)
         self.assertIn(".nightMode.card", css)
 
+    def test_role_does_not_change_template_output(self):
+        config_with_role = dict(
+            self.config,
+            fields=[dict(self.config["fields"][0], role="term")]
+            + self.config["fields"][1:],
+        )
+        self.assertEqual(
+            generator.build_templates(self.config),
+            generator.build_templates(config_with_role),
+        )
+
     def test_valid_card(self):
         self.assertTrue(generator.validate_card_data(self.config, self.card))
 
