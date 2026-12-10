@@ -1,0 +1,218 @@
+.card-shell {
+  box-sizing: border-box;
+  width: min(100%, 54rem);
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 3.75rem);
+  color: #202b33;
+  background: #f6f4ef;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: clamp(1rem, 2.4vw, 1.2rem);
+  line-height: 1.65;
+  text-align: left;
+}
+
+.card-shell--front {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 72vh;
+}
+
+.eyebrow {
+  margin: 0 0 0.6rem;
+  color: #728087;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.term {
+  max-width: 15ch;
+  margin: 0;
+  color: #18272f;
+  font-size: clamp(2.8rem, 8vw, 5.25rem);
+  font-weight: 680;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+
+.front-prompt {
+  max-width: 32rem;
+  margin: 1.5rem 0 0;
+  color: #65737a;
+  font-size: 1rem;
+}
+
+#answer {
+  height: 1px;
+  margin: 2rem 0;
+  border: 0;
+  background: #dce1df;
+}
+
+.answer-layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.content-section,
+.note-panel {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #e1e5e2;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(27, 44, 49, 0.035);
+}
+
+.section-heading {
+  margin-bottom: 1rem;
+}
+
+.section-heading h2,
+.section-heading h3 {
+  margin: 0;
+  color: #25353c;
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.section-heading--compact {
+  margin-bottom: 0.75rem;
+}
+
+.section-heading--compact h3 {
+  font-size: 1.15rem;
+}
+
+.nested-section {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e8ece9;
+}
+
+.anki-field-list__items {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anki-field-list__item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.anki-field-list__item--definition {
+  padding: 0.85rem 1rem;
+  border-left: 3px solid #587b70;
+  border-radius: 0.25rem 0.65rem 0.65rem 0.25rem;
+  background: #f2f6f3;
+}
+
+.anki-field-list__item--example {
+  padding: 0.8rem 1rem;
+  border-radius: 0.65rem;
+  background: #f6f5f1;
+  color: #46575c;
+}
+
+.anki-field-list__item--mnemonic {
+  padding: 0.8rem 1rem;
+  border: 1px dashed #b5a16e;
+  border-radius: 0.65rem;
+  background: #fbf8ef;
+  color: #574d35;
+}
+
+.anki-field-list__toggle,
+.note-panel button {
+  margin-top: 0.85rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #cad4d0;
+  border-radius: 999px;
+  background: transparent;
+  color: #425f57;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.quiet-note,
+.card-metadata {
+  color: #758188;
+  font-size: 0.86rem;
+}
+
+.card-metadata {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 0 0.25rem;
+}
+
+@media (max-width: 480px) {
+  .card-shell {
+    min-height: 58vh;
+    padding: 1rem;
+  }
+  .card-shell--front { min-height: 62vh; }
+  .card-metadata { flex-direction: column; gap: 0.25rem; }
+}
+
+.nightMode .card-shell {
+  color: #e7ecec;
+  background: #1d272c;
+}
+
+.nightMode .term,
+.nightMode .section-heading h2,
+.nightMode .section-heading h3 {
+  color: #f1f3f1;
+}
+
+.nightMode #answer,
+.nightMode .nested-section {
+  background: #3a474b;
+  border-color: #3a474b;
+}
+
+.nightMode .content-section,
+.nightMode .note-panel {
+  border-color: #354146;
+  background: #263237;
+  box-shadow: none;
+}
+
+.nightMode .anki-field-list__item--definition {
+  border-left-color: #91b6a8;
+  background: #2d403d;
+}
+
+.nightMode .anki-field-list__item--example {
+  background: #303a3d;
+  color: #d6dfdd;
+}
+
+.nightMode .anki-field-list__item--mnemonic {
+  border-color: #8d805b;
+  background: #39362b;
+  color: #e4d7b1;
+}
+
+.nightMode .quiet-note,
+.nightMode .card-metadata {
+  color: #aab8bb;
+}
+
+.nightMode .anki-field-list__toggle,
+.nightMode .note-panel button {
+  border-color: #53625f;
+  color: #c4d9d1;
+}

@@ -147,6 +147,78 @@ and `/tmp/identity-v2.json`:
 
 ## HTML templates
 
+### Custom HTML template generation
+
+The `generate` command also supports a standalone `custom_html` mode. It
+validates and packages user-authored Front, Back, and Styling files without
+reading card data. Paths in `template.json` are relative to that file:
+
+```json
+{
+  "schema_version": 1,
+  "mode": "custom_html",
+  "name": "Vocabulary",
+  "fields": [
+    {"name": "Lemma", "content_hint": "text"},
+    {"name": "MeaningEN", "content_hint": "text"},
+    {"name": "ExampleDE", "content_hint": "html"}
+  ],
+  "front_template": "front.html",
+  "back_template": "back.html",
+  "styling": "styling.css",
+  "javascript": "javascript.js"
+}
+```
+
+```bash
+python3 generator.py generate template.json --output generated
+```
+
+The command creates `generated/Vocabulary/` with `front.html`, `back.html`,
+`styling.css`, and `INSTALL.txt`. `javascript.js` is optional; when supplied,
+its non-empty source is embedded into both HTML templates and retained
+separately. The validator checks declared field references, exact field-name
+case, nested positive/negative conditions, known Anki special fields and
+standard filters. `FrontSide` is only allowed in Back. Unrecognized template
+syntax is reported as a warning.
+
+For event handlers that may be initialized again through `{{FrontSide}}`, the
+generated JavaScript bootstrap exposes
+`window.AnkiTemplate.bindOnce(element, eventName, key, handler, options)`.
+It guards bindings per element rather than disabling JavaScript globally, so
+new card elements can still be initialized.
+
+### Repeatable field renderer
+
+Custom HTML templates can render one Anki field as a list without reading or
+modifying its stored value. The renderer is embedded automatically when either
+template contains `data-anki-list`:
+
+```html
+<div class="anki-field-list"
+     data-anki-list
+     data-separator="|"
+     data-max-items="2"
+     data-overflow="expand"
+     data-item-style="definition">
+  {{Definitions}}
+</div>
+```
+
+`data-overflow` supports `all`, `hide`, and `expand`. `data-item-mode` defaults
+to `text`; use `data-item-mode="html"` when each separated item is a trusted,
+balanced HTML fragment. Separators may contain multiple characters; escape a
+literal separator with `\` (for example, `\|` for a literal pipe). Items are
+trimmed and empty items skipped. `data-item-style` becomes a CSS class suffix,
+so templates can style `definition`, `example`, and `mnemonic` items
+differently. `data-max-items` must be a positive integer for `hide` and
+`expand`; `all` displays every item. The renderer runs in the card view and
+does not create TSV or alter Anki field values.
+
+The output contains templates only. Create the listed fields in Anki and
+install the generated Front, Back, and Styling there; prepare and import TSV
+separately.
+
 Generated templates include:
 
 - Responsive sizing for desktop and mobile cards

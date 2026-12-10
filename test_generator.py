@@ -1,6 +1,10 @@
 import csv
 import io
 import json
+import re
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -65,6 +69,37 @@ class GeneratorTests(unittest.TestCase):
                 {"name": "Answer", "type": "text", "side": "back"},
             ],
         }
+
+    def _custom_html_files(self, directory, javascript=None, front=None, back=None):
+        root = Path(directory)
+        config = {
+            "schema_version": 1,
+            "mode": "custom_html",
+            "name": "Vocabulary",
+            "fields": [
+                {"name": "Lemma", "content_hint": "text"},
+                {"name": "MeaningEN", "content_hint": "text"},
+                {"name": "ExampleDE", "content_hint": "html"},
+            ],
+            "front_template": "front.html",
+            "back_template": "back.html",
+            "styling": "styling.css",
+        }
+        (root / "front.html").write_text(
+            front if front is not None else "<main>{{Lemma}}</main>\n",
+            encoding="utf-8",
+        )
+        (root / "back.html").write_text(
+            back if back is not None else "<main>{{MeaningEN}}</main>\n",
+            encoding="utf-8",
+        )
+        (root / "styling.css").write_text(".card { color: black; }\n", encoding="utf-8")
+        if javascript is not None:
+            config["javascript"] = "javascript.js"
+            (root / "javascript.js").write_text(javascript, encoding="utf-8")
+        config_path = root / "template.json"
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+        return config_path, config
 
     def _capture_apkg_ids(self, genanki):
         captured = {
@@ -946,6 +981,426 @@ class GeneratorTests(unittest.TestCase):
             self.assertTrue(set(ids["deck_ids"]).isdisjoint(ids["model_ids"]))
             self.assertEqual(len(ids["note_guids"]), 1)
             self.assertTrue(type(ids["note_guids"][0]) is str)
+
+    def test_custom_html_cli_generates_required_template_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, _ = self._custom_html_files(directory)
+            output_root = Path(directory, "generated")
+            with patch(
+                "sys.argv",
+                ["generator.py", "generate", str(config_path), "--output", str(output_root)],
+            ):
+                generator.main()
+
+            output = output_root / "Vocabulary"
+            self.assertEqual(
+                {path.name for path in output.iterdir()},
+                {"front.html", "back.html", "styling.css", "INSTALL.txt"},
+            )
+            self.assertEqual(
+                (output / "front.html").read_text(encoding="utf-8"),
+                "<main>{{Lemma}}</main>\n",
+            )
+            self.assertEqual(
+                (output / "back.html").read_text(encoding="utf-8"),
+                "<main>{{MeaningEN}}</main>\n",
+            )
+
+    def test_custom_html_preserves_template_html_without_javascript(self):
+        front = "<article>\r\n  {{Lemma}}\r\n</article>\r\n"
+        back = "<section>{{MeaningEN}}</section>\n"
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front=front, back=back
+            )
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            self.assertEqual((output / "front.html").read_bytes(), front.encode("utf-8"))
+            self.assertEqual((output / "back.html").read_bytes(), back.encode("utf-8"))
+            self.assertFalse((output / "javascript.js").exists())
+            self.assertNotIn(
+                "<script", (output / "front.html").read_text(encoding="utf-8")
+            )
+
+    def test_custom_html_embeds_and_preserves_javascript_source(self):
+        javascript = 'const marker = "</script>";\nwindow.testMarker = marker;'
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, javascript=javascript
+            )
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            for name in ("front.html", "back.html"):
+                result = (output / name).read_text(encoding="utf-8")
+                self.assertIn("data-atg-initialized", result)
+                self.assertIn("window.AnkiTemplate.bindOnce", result)
+                self.assertIn('const marker = "<\\/script>";', result)
+                self.assertEqual(result.count("<script>"), 1)
+                self.assertEqual(result.count("</script>"), 1)
+            self.assertEqual(
+                (output / "javascript.js").read_text(encoding="utf-8"),
+                javascript,
+            )
+
+    def test_custom_html_accepts_nested_conditions_filters_and_special_fields(self):
+        front = (
+            "{{#Lemma}}<h1>{{text:Lemma}}</h1>"
+            "{{^ExampleDE}}<p>Empty</p>{{/ExampleDE}}{{/Lemma}}"
+        )
+        back = "{{FrontSide}}{{#Tags}}{{Tags}}{{/Tags}}{{type:MeaningEN}}"
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front=front, back=back
+            )
+            _, resources = generator.validate_custom_html_config(config, config_path)
+            self.assertEqual(
+                generator.validate_custom_html(
+                    config, "front.html", resources["front_template"], [
+                        field["name"] for field in config["fields"]
+                    ]
+                ),
+                [],
+            )
+            self.assertEqual(
+                generator.validate_custom_html(
+                    config, "back.html", resources["back_template"], [
+                        field["name"] for field in config["fields"]
+                    ]
+                ),
+                [],
+            )
+            self.assertEqual(
+                generator.validate_custom_html(
+                    config,
+                    "front.html",
+                    "{{text:cloze:Lemma}}",
+                    [field["name"] for field in config["fields"]],
+                ),
+                [],
+            )
+
+    def test_custom_html_rejects_unknown_fields_and_field_case_mismatches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front="<main>{{Missing}}</main>"
+            )
+            names, resources = generator.validate_custom_html_config(config, config_path)
+            with self.assertRaisesRegex(ValueError, "unknown field 'Missing'"):
+                generator.validate_custom_html(
+                    config, "front.html", resources["front_template"], names
+                )
+
+            with self.assertRaisesRegex(ValueError, "incorrect case.*'Lemma'"):
+                generator.validate_custom_html(
+                    config, "front.html", "<main>{{lemma}}</main>", names
+                )
+
+    def test_custom_html_rejects_mismatched_and_unclosed_conditions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(directory)
+            names, _ = generator.validate_custom_html_config(config, config_path)
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                generator.validate_custom_html(
+                    config,
+                    "front.html",
+                    "{{#Lemma}}{{/MeaningEN}}",
+                    names,
+                )
+            with self.assertRaisesRegex(ValueError, "unclosed conditional"):
+                generator.validate_custom_html(
+                    config, "front.html", "{{^Lemma}}missing close", names
+                )
+
+    def test_custom_html_rejects_frontside_on_front(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front="<main>{{FrontSide}}</main>"
+            )
+            names, resources = generator.validate_custom_html_config(config, config_path)
+            with self.assertRaisesRegex(ValueError, "FrontSide is only allowed"):
+                generator.validate_custom_html(
+                    config, "front.html", resources["front_template"], names
+                )
+
+    def test_custom_html_warns_for_unrecognized_template_syntax(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front="{{custom:Lemma}}"
+            )
+            names, _ = generator.validate_custom_html_config(config, config_path)
+            warnings = generator.validate_custom_html(
+                config, "front.html", "{{custom:Lemma}}", names
+            )
+            self.assertEqual(len(warnings), 1)
+            self.assertIn("unrecognized Anki template syntax", warnings[0])
+            with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                generator.generate_custom_html(
+                    config, config_path, Path(directory, "generated")
+                )
+            self.assertIn("Warning:", stderr.getvalue())
+
+    def test_custom_html_skips_empty_javascript_tags(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(directory, javascript=" \n ")
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            self.assertTrue((output / "javascript.js").is_file())
+            for name in ("front.html", "back.html"):
+                result = (output / name).read_text(encoding="utf-8")
+                self.assertNotIn("<script", result)
+                self.assertNotIn("</script>", result)
+
+    def test_custom_html_rejects_duplicate_fields_and_missing_resources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(directory)
+            config["fields"].append({"name": "Lemma", "content_hint": "text"})
+            with self.assertRaisesRegex(ValueError, "Duplicate field name"):
+                generator.validate_custom_html_config(config, config_path)
+
+            config["fields"].pop()
+            config["javascript"] = "missing.js"
+            with self.assertRaisesRegex(ValueError, "Template resource not found"):
+                generator.validate_custom_html_config(config, config_path)
+
+    def test_custom_html_rejects_invalid_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory, "template.json")
+            config_path.write_text("{invalid", encoding="utf-8")
+            with patch(
+                "sys.argv", ["generator.py", "generate", str(config_path)]
+            ), self.assertRaises(json.JSONDecodeError):
+                generator.main()
+
+    def test_custom_html_smoke_example_generates_complete_bundle_via_cli(self):
+        example_dir = ROOT / "examples" / "custom_html_smoke"
+        with tempfile.TemporaryDirectory() as output_directory:
+            output_root = Path(output_directory)
+            command = [
+                sys.executable,
+                str(ROOT / "generator.py"),
+                "generate",
+                str(example_dir / "template.json"),
+                "--output",
+                str(output_root),
+            ]
+            result = subprocess.run(
+                command, cwd=ROOT, capture_output=True, text=True, check=True
+            )
+            output = output_root / "Smoke Test"
+            self.assertIn("Generated templates in", result.stdout)
+            self.assertEqual(
+                {path.name for path in output.iterdir()},
+                {
+                    "front.html",
+                    "back.html",
+                    "styling.css",
+                    "INSTALL.txt",
+                    "javascript.js",
+                },
+            )
+
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertTrue(
+                front.startswith(
+                    (example_dir / "front.html").read_text(encoding="utf-8")
+                )
+            )
+            self.assertTrue(
+                back.startswith(
+                    (example_dir / "back.html").read_text(encoding="utf-8")
+                )
+            )
+            self.assertIn("{{FrontSide}}", back)
+            self.assertIn("{{#Definitions}}", back)
+            self.assertIn("{{#Examples}}", back)
+            self.assertIn("{{^Mnemonics}}", back)
+            self.assertIn("{{Tags}}", back)
+            self.assertIn("{{Deck}}", back)
+            self.assertIn("{{Card}}", back)
+            self.assertIn("data-overflow=\"expand\"", back)
+            self.assertIn("data-overflow=\"hide\"", back)
+            self.assertIn("data-overflow=\"all\"", back)
+            self.assertIn("data-item-mode=\"html\"", back)
+            self.assertIn("splitFieldValue", back)
+            self.assertEqual(
+                (output / "styling.css").read_bytes(),
+                (example_dir / "styling.css").read_bytes(),
+            )
+            self.assertEqual(
+                (output / "javascript.js").read_bytes(),
+                (example_dir / "javascript.js").read_bytes(),
+            )
+            self.assertEqual(front.count("<script>"), 1)
+            self.assertEqual(back.count("<script>"), 1)
+            install_text = (output / "INSTALL.txt").read_text(encoding="utf-8")
+            for field_name in ("Term", "Definitions", "Examples", "Mnemonics", "Note"):
+                self.assertIn(field_name, install_text)
+
+    def test_repeatable_runtime_is_added_for_frontside_without_user_javascript(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory,
+                front='<div data-anki-list data-separator="|">{{Lemma}}</div>',
+                back="{{FrontSide}}",
+            )
+            config.pop("javascript", None)
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn("splitFieldValue", front)
+            self.assertIn("splitFieldValue", back)
+            self.assertFalse((output / "javascript.js").exists())
+
+    def test_repeatable_runtime_splits_and_displays_items_in_node(self):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        example_dir = ROOT / "examples" / "custom_html_smoke"
+        config = json.loads(
+            (example_dir / "template.json").read_text(encoding="utf-8")
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_custom_html(
+                config,
+                example_dir / "template.json",
+                Path(directory),
+            )
+            back = (output / "back.html").read_text(encoding="utf-8")
+            embedded = re.search(r"<script>(.*?)</script>", back, re.DOTALL).group(1)
+            node_program = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+class FakeElement {
+  constructor(tagName, attributes, text, html) {
+    this.tagName = tagName;
+    this.attributes = Object.assign({}, attributes || {});
+    this.children = [];
+    this.listeners = {};
+    this.hidden = false;
+    this.className = "";
+    this._text = text || "";
+    this._html = html === undefined ? this._text : html;
+  }
+  getAttribute(name) {
+    return Object.prototype.hasOwnProperty.call(this.attributes, name)
+      ? this.attributes[name] : null;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name); }
+  get firstChild() { return this.children[0] || null; }
+  get textContent() {
+    return this.children.length
+      ? this.children.map((child) => child.textContent).join("") : this._text;
+  }
+  set textContent(value) {
+    this.children = [];
+    this._text = String(value);
+    this._html = this._text;
+  }
+  get innerHTML() { return this._html; }
+  set innerHTML(value) {
+    this.children = [];
+    this._html = String(value);
+    this._text = this._html;
+  }
+  appendChild(child) { this.children.push(child); return child; }
+  removeChild(child) {
+    this.children.splice(this.children.indexOf(child), 1);
+    return child;
+  }
+  addEventListener(eventName, handler) {
+    (this.listeners[eventName] || (this.listeners[eventName] = [])).push(handler);
+  }
+  click() { (this.listeners.click || []).forEach((handler) => handler()); }
+  querySelector(selector) {
+    const matches = (node) => selector[0] === "."
+      ? node.className.split(/\s+/).includes(selector.slice(1))
+      : selector[0] === "[" && node.hasAttribute(selector.slice(1, -1));
+    const pending = this.children.slice();
+    while (pending.length) {
+      const node = pending.shift();
+      if (matches(node)) return node;
+      pending.push(...node.children);
+    }
+    return null;
+  }
+}
+function makeList(attributes, value, html) {
+  const element = new FakeElement("div", attributes, html ? "" : value, html ? value : undefined);
+  element.setAttribute("data-anki-list", "");
+  return element;
+}
+const all = makeList({
+  "data-separator": "||", "data-overflow": "all",
+  "data-item-style": "definition"
+}, " first || second\\||part ||  || ");
+const hidden = makeList({
+  "data-separator": ";", "data-overflow": "hide",
+  "data-max-items": "2", "data-item-style": "example"
+}, "one;two;three");
+const expanded = makeList({
+  "data-separator": "|", "data-overflow": "expand",
+  "data-max-items": "1", "data-item-style": "mnemonic"
+}, "alpha|beta|gamma");
+const htmlItems = makeList({
+  "data-separator": "||", "data-overflow": "all",
+  "data-item-mode": "html", "data-item-style": "example"
+}, "<strong>first</strong>||<em>second</em>", true);
+const lists = [all, hidden, expanded, htmlItems];
+const smokeButton = new FakeElement("button", {
+  "aria-controls": "smoke-panel", "aria-expanded": "false"
+});
+const smokePanel = new FakeElement("span");
+smokePanel.hidden = true;
+global.window = globalThis;
+global.document = {
+  currentScript: new FakeElement("script"),
+  querySelectorAll: (selector) => selector === "[data-anki-list]" ? lists : [smokeButton],
+  getElementById: () => smokePanel,
+  createElement: (tagName) => new FakeElement(tagName)
+};
+vm.runInThisContext(__RUNTIME__);
+function renderedItems(container) { return container.children[0].children; }
+assert.deepEqual(renderedItems(all).map((item) => item.textContent), ["first", "second||part"]);
+assert.equal(renderedItems(all)[0].className, "anki-field-list__item anki-field-list__item--definition");
+assert.deepEqual(renderedItems(hidden).map((item) => item.textContent), ["one", "two"]);
+assert.equal(renderedItems(hidden)[0].className, "anki-field-list__item anki-field-list__item--example");
+assert.equal(renderedItems(expanded).length, 3);
+assert.equal(renderedItems(expanded)[0].className, "anki-field-list__item anki-field-list__item--mnemonic");
+assert.equal(renderedItems(expanded)[1].hidden, true);
+const toggle = expanded.children[1];
+toggle.click();
+assert.equal(renderedItems(expanded)[1].hidden, false);
+assert.equal(toggle.getAttribute("aria-expanded"), "true");
+toggle.click();
+assert.equal(renderedItems(expanded)[1].hidden, true);
+assert.deepEqual(
+  renderedItems(htmlItems).map((item) => item.innerHTML),
+  ["<strong>first</strong>", "<em>second</em>"]
+);
+smokeButton.click();
+assert.equal(smokePanel.hidden, false);
+assert.equal(smokeButton.getAttribute("aria-expanded"), "true");
+window.AnkiTemplate.renderFieldLists(document);
+assert.equal(toggle.listeners.click.length, 1);
+document.currentScript = new FakeElement("script");
+vm.runInThisContext(__RUNTIME__);
+assert.equal(toggle.listeners.click.length, 1);
+assert.equal(smokeButton.listeners.click.length, 1);
+"""
+            node_program = node_program.replace("__RUNTIME__", json.dumps(embedded))
+            result = subprocess.run(
+                ["node", "-e", node_program],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_generate_and_validate_examples(self):
         config = json.loads((ROOT / "config.example.json").read_text(encoding="utf-8"))

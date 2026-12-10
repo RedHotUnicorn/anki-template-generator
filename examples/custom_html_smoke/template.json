@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "mode": "custom_html",
+  "name": "Smoke Test",
+  "fields": [
+    {"name": "Term", "content_hint": "text"},
+    {"name": "Definitions", "content_hint": "text"},
+    {"name": "Examples", "content_hint": "html"},
+    {"name": "Mnemonics", "content_hint": "text"},
+    {"name": "Note", "content_hint": "text"}
+  ],
+  "front_template": "front.html",
+  "back_template": "back.html",
+  "styling": "styling.css",
+  "javascript": "javascript.js"
+}

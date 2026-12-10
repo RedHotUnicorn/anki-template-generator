@@ -39,6 +39,150 @@ ROLE_COMPONENTS = {
 SIDES = {"front", "back", "both"}
 FIELD_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 CLOZE_OPEN_RE = re.compile(r"\{\{c([1-9][0-9]*)::")
+CUSTOM_HTML_FILTERS = {"cloze", "furigana", "hint", "kanji", "text", "type"}
+CUSTOM_HTML_SPECIAL_FIELDS = {
+    "Card",
+    "CardFlag",
+    "Deck",
+    "FrontSide",
+    "Subdeck",
+    "Tags",
+    "Type",
+}
+CUSTOM_HTML_TOKEN_RE = re.compile(r"\{\{(.*?)\}\}", re.DOTALL)
+CUSTOM_HTML_TTS_RE = re.compile(r"^tts\s+[^:]+:(.+)$", re.DOTALL)
+FIELD_LIST_RENDERER_JS = r"""
+(function () {
+  function splitFieldValue(value, separator) {
+    var input = String(value);
+    if (!separator) {
+      var single = input.trim();
+      return single ? [single] : [];
+    }
+
+    var items = [];
+    var current = "";
+    var index = 0;
+    while (index < input.length) {
+      if (input.charAt(index) === "\\") {
+        if (input.slice(index + 1, index + 1 + separator.length) === separator) {
+          current += separator;
+          index += separator.length + 1;
+        } else if (input.charAt(index + 1) === "\\") {
+          current += "\\";
+          index += 2;
+        } else {
+          current += "\\";
+          index += 1;
+        }
+      } else if (input.slice(index, index + separator.length) === separator) {
+        items.push(current.trim());
+        current = "";
+        index += separator.length;
+      } else {
+        current += input.charAt(index);
+        index += 1;
+      }
+    }
+    items.push(current.trim());
+    return items.filter(function (item) { return item.length > 0; });
+  }
+
+  function warn(message) {
+    if (window.console && typeof window.console.warn === "function") {
+      window.console.warn(message);
+    }
+  }
+
+  function renderFieldLists(root) {
+    root.querySelectorAll("[data-anki-list]").forEach(function (container) {
+      if (container.getAttribute("data-anki-list-processed") !== "true") {
+        var itemMode = container.getAttribute("data-item-mode") || "text";
+        if (itemMode !== "text" && itemMode !== "html") {
+          warn("Unknown data-item-mode; rendering list items as text.");
+          itemMode = "text";
+        }
+
+        var separator = container.getAttribute("data-separator");
+        if (separator === null) separator = "|";
+        if (separator === "") warn("Empty data-separator treats the field as one item.");
+        var source = itemMode === "html" ? container.innerHTML : container.textContent;
+        var items = splitFieldValue(source, separator);
+        var overflow = container.getAttribute("data-overflow") || "all";
+        if (overflow !== "all" && overflow !== "hide" && overflow !== "expand") {
+          warn("Unknown data-overflow; showing all list items.");
+          overflow = "all";
+        }
+
+        var maxText = container.getAttribute("data-max-items");
+        var maxItems = Number(maxText);
+        if (overflow !== "all" && (!/^[1-9][0-9]*$/.test(maxText || "") || !isFinite(maxItems))) {
+          warn("data-max-items must be a positive integer; showing all list items.");
+          overflow = "all";
+        }
+
+        var itemStyle = container.getAttribute("data-item-style") || "default";
+        if (!/^[A-Za-z0-9_-]+$/.test(itemStyle)) {
+          warn("Invalid data-item-style; using the default item style.");
+          itemStyle = "default";
+        }
+
+        var list = document.createElement("ul");
+        list.className = "anki-field-list__items";
+        var displayCount = overflow === "all" ? items.length : Math.min(maxItems, items.length);
+        var itemCount = overflow === "hide" ? displayCount : items.length;
+        for (var index = 0; index < itemCount; index += 1) {
+          var item = document.createElement("li");
+          item.className = "anki-field-list__item anki-field-list__item--" + itemStyle;
+          if (itemMode === "html") {
+            item.innerHTML = items[index];
+          } else {
+            item.textContent = items[index];
+          }
+          item.hidden = overflow === "expand" && index >= displayCount;
+          list.appendChild(item);
+        }
+
+        while (container.firstChild) container.removeChild(container.firstChild);
+        container.appendChild(list);
+        if (overflow === "expand" && items.length > displayCount) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "anki-field-list__toggle";
+          button.setAttribute("data-anki-list-toggle", "");
+          button.setAttribute("aria-expanded", "false");
+          button.textContent = "Show more";
+          container.appendChild(button);
+        }
+        container.setAttribute("data-anki-list-processed", "true");
+      }
+
+      var toggle = container.querySelector("[data-anki-list-toggle]");
+      if (toggle) {
+        var renderedList = container.querySelector(".anki-field-list__items");
+        var hiddenAfter = Number(container.getAttribute("data-max-items"));
+        window.AnkiTemplate.bindOnce(
+          toggle,
+          "click",
+          "anki-field-list-toggle",
+          function () {
+            var expanded = toggle.getAttribute("aria-expanded") === "true";
+            Array.prototype.forEach.call(renderedList.children, function (item, index) {
+              if (index >= hiddenAfter) item.hidden = expanded;
+            });
+            toggle.setAttribute("aria-expanded", String(!expanded));
+            toggle.textContent = expanded ? "Show more" : "Show less";
+          }
+        );
+      }
+    });
+  }
+
+  window.AnkiTemplate.splitFieldValue = splitFieldValue;
+  window.AnkiTemplate.renderFieldLists = renderFieldLists;
+  renderFieldLists(document);
+})();
+"""
 
 
 def must_mapping(value, name):
@@ -132,6 +276,307 @@ def validate_config(config):
     elif not {"front", "back"}.issubset(visible_sides):
         raise ValueError("Basic note types need at least one field on both front and back")
     return True
+
+
+def validate_custom_html(config, template_name, template, field_names):
+    errors = []
+    warnings = []
+    stack = []
+    token_starts = set()
+    token_closings = set()
+    declared_fields = set(field_names)
+    folded_fields = {}
+    for name in field_names:
+        folded_fields.setdefault(name.casefold(), []).append(name)
+
+    def line_at(position):
+        return template.count("\n", 0, position) + 1
+
+    def issue(message, position, warning=False):
+        target = warnings if warning else errors
+        target.append("{}:{}: {}".format(template_name, line_at(position), message))
+
+    def resolve_field(name, position):
+        if name in declared_fields or name in CUSTOM_HTML_SPECIAL_FIELDS:
+            if name == "FrontSide" and template_name == "front.html":
+                issue("FrontSide is only allowed in back.html", position)
+            return
+        case_matches = folded_fields.get(name.casefold(), [])
+        if case_matches:
+            issue(
+                "field {!r} has incorrect case; use {!r}".format(name, case_matches[0]),
+                position,
+            )
+        else:
+            issue("unknown field {!r}".format(name), position)
+
+    for match in CUSTOM_HTML_TOKEN_RE.finditer(template):
+        token_starts.add(match.start())
+        token_closings.add(match.end() - 2)
+        expression = match.group(1).strip()
+        if not expression:
+            issue("empty Anki template expression", match.start(), warning=True)
+            continue
+
+        if expression.startswith(("#", "^")):
+            field_name = expression[1:].strip()
+            if not field_name:
+                issue("conditional block has no field name", match.start())
+            else:
+                resolve_field(field_name, match.start())
+                stack.append((field_name, match.start()))
+            continue
+
+        if expression.startswith("/"):
+            field_name = expression[1:].strip()
+            if not field_name:
+                issue("conditional closing block has no field name", match.start())
+            elif not stack:
+                issue("unexpected closing block for {!r}".format(field_name), match.start())
+            elif stack[-1][0] != field_name:
+                issue(
+                    "closing block for {!r} does not match open block for {!r}".format(
+                        field_name, stack[-1][0]
+                    ),
+                    match.start(),
+                )
+            else:
+                stack.pop()
+            continue
+
+        if expression in CUSTOM_HTML_SPECIAL_FIELDS:
+            resolve_field(expression, match.start())
+            continue
+        if expression in declared_fields:
+            continue
+
+        tts_match = CUSTOM_HTML_TTS_RE.fullmatch(expression)
+        if tts_match:
+            resolve_field(tts_match.group(1).strip(), match.start())
+            continue
+
+        if ":" in expression:
+            filters, field_name = expression.rsplit(":", 1)
+            filter_names = [name.strip() for name in filters.split(":")]
+            if all(name in CUSTOM_HTML_FILTERS for name in filter_names):
+                resolve_field(field_name.strip(), match.start())
+            else:
+                issue(
+                    "unrecognized Anki template syntax {!r}".format(expression),
+                    match.start(),
+                    warning=True,
+                )
+            continue
+
+        if re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_ -]*", expression):
+            resolve_field(expression, match.start())
+        else:
+            issue(
+                "unrecognized Anki template syntax {!r}".format(expression),
+                match.start(),
+                warning=True,
+            )
+
+    for opening in re.finditer(r"\{\{", template):
+        if opening.start() not in token_starts:
+            issue("unclosed Anki template expression", opening.start(), warning=True)
+    for closing in re.finditer(r"\}\}", template):
+        if closing.start() not in token_closings:
+            issue("unmatched Anki template closing braces", closing.start(), warning=True)
+
+    for field_name, position in stack:
+        issue("unclosed conditional block for {!r}".format(field_name), position)
+
+    if errors:
+        raise ValueError("; ".join(errors))
+    return warnings
+
+
+def _read_custom_template_resource(config_path, resource_name):
+    resource = config_path.parent / resource_name
+    if not resource.is_file():
+        raise ValueError("Template resource not found: {}".format(resource))
+    try:
+        return resource.read_bytes().decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError("Template resource is not valid UTF-8: {}".format(resource)) from error
+
+
+def validate_custom_html_config(config, config_path):
+    must_mapping(config, "config")
+    if config.get("schema_version") != SCHEMA_VERSION:
+        raise ValueError("'schema_version' must be {}".format(SCHEMA_VERSION))
+    if config.get("mode") != "custom_html":
+        raise ValueError("'mode' must be 'custom_html'")
+    must_string(config.get("name"), "name")
+    if config["name"] in (".", "..") or any(
+        separator in config["name"] for separator in ("/", "\\")
+    ):
+        raise ValueError("'name' must be a single directory name")
+
+    fields = config.get("fields")
+    if not isinstance(fields, list) or not fields:
+        raise ValueError("'fields' must be a non-empty array")
+    field_names = []
+    for index, field in enumerate(fields):
+        label = "fields[{}]".format(index)
+        must_mapping(field, label)
+        name = field.get("name")
+        must_string(name, label + ".name")
+        if any(char in name for char in "{}<>") or any(
+            ord(char) < 32 for char in name
+        ):
+            raise ValueError("'{}.name' contains unsupported characters".format(label))
+        if name in field_names:
+            raise ValueError("Duplicate field name {!r}".format(name))
+        field_names.append(name)
+        content_hint = field.get("content_hint", "text")
+        if content_hint not in ("text", "audio_markup", "image_markup", "html"):
+            raise ValueError(
+                "'{}.content_hint' must be text, audio_markup, image_markup, or html".format(
+                    label
+                )
+            )
+
+    resources = {}
+    for key in ("front_template", "back_template", "styling", "javascript"):
+        if key == "javascript" and (key not in config or config[key] is None):
+            continue
+        resource_name = config.get(key)
+        must_string(resource_name, key)
+        resource_path = Path(resource_name)
+        if resource_path.is_absolute():
+            raise ValueError("'{}' must be relative to template.json".format(key))
+        resources[key] = _read_custom_template_resource(
+            config_path, resource_path
+        )
+    return field_names, resources
+
+
+def _inline_javascript(template, javascript, include_field_list_renderer=False):
+    runtime = FIELD_LIST_RENDERER_JS if include_field_list_renderer else ""
+    user_javascript = javascript if javascript and javascript.strip() else ""
+    if not runtime and not user_javascript:
+        return template
+
+    safe_javascript = re.sub(
+        r"</script", r"<\\/script", user_javascript, flags=re.IGNORECASE
+    )
+    script_source = runtime + safe_javascript
+    script = """<script>
+(function (script) {
+  if (!script || script.getAttribute("data-atg-initialized") === "true") return;
+  script.setAttribute("data-atg-initialized", "true");
+
+  window.AnkiTemplate = window.AnkiTemplate || {};
+  var bindings = window.AnkiTemplate._bindings;
+  if (!bindings) {
+    bindings = new WeakMap();
+    window.AnkiTemplate._bindings = bindings;
+  }
+  window.AnkiTemplate.bindOnce = function (element, eventName, key, handler, options) {
+    if (!element || typeof handler !== "function") return;
+    var elementBindings = bindings.get(element);
+    if (!elementBindings) {
+      elementBindings = new Set();
+      bindings.set(element, elementBindings);
+    }
+    var bindingKey = eventName + ":" + key;
+    if (elementBindings.has(bindingKey)) return;
+    elementBindings.add(bindingKey);
+    element.addEventListener(eventName, handler, options);
+  };
+
+  (function () {
+""" + script_source + """
+  }).call(window);
+})(document.currentScript);
+</script>
+"""
+    body_match = list(re.finditer(r"</body\s*>", template, flags=re.IGNORECASE))
+    html_match = list(re.finditer(r"</html\s*>", template, flags=re.IGNORECASE))
+    insertion = body_match[-1] if body_match else html_match[-1] if html_match else None
+    if insertion:
+        return template[:insertion.start()] + script + template[insertion.start():]
+    return template + ("\n" if template and not template.endswith("\n") else "") + script
+
+
+def generate_custom_html(config, config_path, output_root):
+    field_names, resources = validate_custom_html_config(config, config_path)
+    front_template = resources["front_template"]
+    back_template = resources["back_template"]
+    front_has_lists = bool(
+        re.search(r"\bdata-anki-list(?:\s|=|>)", front_template, re.IGNORECASE)
+    )
+    back_has_lists = bool(
+        re.search(r"\bdata-anki-list(?:\s|=|>)", back_template, re.IGNORECASE)
+    )
+    back_uses_frontside = bool(
+        re.search(r"\{\{\s*FrontSide\s*\}\}", back_template)
+    )
+    warnings = []
+    for key, filename in (
+        ("front_template", "front.html"),
+        ("back_template", "back.html"),
+    ):
+        warnings.extend(
+            validate_custom_html(config, filename, resources[key], field_names)
+        )
+    for warning in warnings:
+        print("Warning: {}".format(warning), file=sys.stderr)
+
+    javascript = resources.get("javascript")
+    front = _inline_javascript(
+        front_template, javascript, include_field_list_renderer=front_has_lists
+    )
+    back = _inline_javascript(
+        back_template,
+        javascript,
+        include_field_list_renderer=back_has_lists
+        or (back_uses_frontside and front_has_lists),
+    )
+    output_dir = output_root / config["name"]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "front.html").write_text(front, encoding="utf-8", newline="")
+    (output_dir / "back.html").write_text(back, encoding="utf-8", newline="")
+    (output_dir / "styling.css").write_text(
+        resources["styling"], encoding="utf-8", newline=""
+    )
+    if "javascript" in resources:
+        (output_dir / "javascript.js").write_text(
+            resources["javascript"], encoding="utf-8", newline=""
+        )
+
+    lines = [
+        "Anki Template: {}".format(config["name"]),
+        "",
+        "1. Create a note type in Anki and add these fields in this order:",
+    ]
+    lines.extend("- {}".format(name) for name in field_names)
+    lines.extend(
+        [
+            "",
+            "2. Open the note type's card template editor.",
+            "3. Copy front.html into Front Template.",
+            "4. Copy back.html into Back Template.",
+            "5. Copy styling.css into Styling.",
+            "6. Import your own TSV separately; this generator does not create or import card content.",
+        ]
+    )
+    if "javascript" in resources and resources["javascript"].strip():
+        lines.extend(
+            [
+                "",
+                "JavaScript is already embedded in front.html and back.html. "
+                "javascript.js is retained as the editable source.",
+                "For repeat-safe event binding, use "
+                "window.AnkiTemplate.bindOnce(element, eventName, key, handler, options).",
+            ]
+        )
+    (output_dir / "INSTALL.txt").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8", newline=""
+    )
+    return output_dir
 
 
 def parse_cloze_deletions(value):
@@ -635,6 +1080,14 @@ def main():
 
     with args.config.open("r", encoding="utf-8") as handle:
         config = json.load(handle)
+    if (
+        args.command == "generate"
+        and isinstance(config, dict)
+        and config.get("mode") == "custom_html"
+    ):
+        output_dir = generate_custom_html(config, args.config.resolve(), args.output)
+        print("Generated templates in", output_dir)
+        return
     validate_config(config)
     if args.command == "validate":
         result = validate_card_input(config, args.cards, args.media_dir, report=args.report)

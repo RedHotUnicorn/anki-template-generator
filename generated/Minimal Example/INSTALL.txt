@@ -1,0 +1,11 @@
+Anki Template: Minimal Example
+
+1. Create a note type in Anki and add these fields in this order:
+- Term
+- Meaning
+
+2. Open the note type's card template editor.
+3. Copy front.html into Front Template.
+4. Copy back.html into Back Template.
+5. Copy styling.css into Styling.
+6. Import your own TSV separately; this generator does not create or import card content.
