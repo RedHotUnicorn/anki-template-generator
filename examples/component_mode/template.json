@@ -1,0 +1,30 @@
+{
+  "name": "Vocabulary Pro",
+  "theme": "editorial",
+  "front": [
+    {"type": "term", "field": "Term"}
+  ],
+  "back": [
+    {
+      "type": "definition_list",
+      "field": "Definitions",
+      "separator": "|",
+      "limit": 2,
+      "overflow": "expand"
+    },
+    {
+      "type": "example_list",
+      "field": "Examples",
+      "separator": "|",
+      "limit": 3,
+      "overflow": "expand",
+      "item_mode": "html"
+    },
+    {
+      "type": "mnemonic",
+      "field": "Mnemonics",
+      "separator": "|",
+      "limit": "all"
+    }
+  ]
+}

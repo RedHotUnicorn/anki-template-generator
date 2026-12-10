@@ -1240,6 +1240,83 @@ class GeneratorTests(unittest.TestCase):
             for field_name in ("Term", "Definitions", "Examples", "Mnemonics", "Note"):
                 self.assertIn(field_name, install_text)
 
+    def test_component_mode_cli_generates_complete_bundle_from_references(self):
+        example_dir = ROOT / "examples" / "component_mode"
+        config_path = example_dir / "template.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        self.assertNotIn("fields", config)
+        with tempfile.TemporaryDirectory() as output_directory:
+            command = [
+                sys.executable,
+                str(ROOT / "generator.py"),
+                "generate",
+                str(config_path),
+                "--output",
+                output_directory,
+            ]
+            result = subprocess.run(
+                command, cwd=ROOT, capture_output=True, text=True, check=True
+            )
+            output = Path(output_directory, "Vocabulary Pro")
+            self.assertIn("Generated component template in", result.stdout)
+            self.assertEqual(
+                {path.name for path in output.iterdir()},
+                {
+                    "front.html",
+                    "back.html",
+                    "styling.css",
+                    "javascript.js",
+                    "INSTALL.txt",
+                },
+            )
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            css = (output / "styling.css").read_text(encoding="utf-8")
+            javascript = (output / "javascript.js").read_text(encoding="utf-8")
+            self.assertIn("{{#Term}}", front)
+            self.assertIn("{{FrontSide}}", back)
+            for field_name in ("Definitions", "Examples", "Mnemonics"):
+                self.assertIn("{{" + field_name + "}}", back)
+            self.assertIn('data-overflow="expand"', back)
+            self.assertIn('data-overflow="all"', back)
+            self.assertIn('data-item-mode="html"', back)
+            self.assertIn("anki-component--term", css)
+            self.assertIn("anki-field-list__item--definition", css)
+            self.assertIn("anki-field-list__item--example", css)
+            self.assertIn("anki-field-list__item--mnemonic", css)
+            self.assertIn("window.AnkiTemplate.bindOnce", javascript)
+            self.assertIn("Term", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+            self.assertIn("Definitions", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+
+    def test_component_mode_term_only_does_not_emit_javascript(self):
+        config = {
+            "name": "Term Only",
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{"type": "term", "field": "Term"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, Path(directory))
+            self.assertFalse((output / "javascript.js").exists())
+            self.assertNotIn(
+                "<script",
+                (output / "front.html").read_text(encoding="utf-8"),
+            )
+
+    def test_component_mode_rejects_fields_list_and_unknown_components(self):
+        config = {
+            "name": "Invalid",
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [],
+        }
+        with self.assertRaisesRegex(ValueError, "inferred from component"):
+            generator.validate_component_config(dict(config, fields=[]))
+        invalid_component = dict(
+            config,
+            back=[{"type": "audio", "field": "Audio"}],
+        )
+        with self.assertRaisesRegex(ValueError, "type.*term"):
+            generator.validate_component_config(invalid_component)
+
     def test_repeatable_runtime_is_added_for_frontside_without_user_javascript(self):
         with tempfile.TemporaryDirectory() as directory:
             config_path, config = self._custom_html_files(

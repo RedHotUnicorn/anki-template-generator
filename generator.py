@@ -51,6 +51,30 @@ CUSTOM_HTML_SPECIAL_FIELDS = {
 }
 CUSTOM_HTML_TOKEN_RE = re.compile(r"\{\{(.*?)\}\}", re.DOTALL)
 CUSTOM_HTML_TTS_RE = re.compile(r"^tts\s+[^:]+:(.+)$", re.DOTALL)
+COMPONENT_TYPES = {"term", "definition_list", "example_list", "mnemonic"}
+COMPONENT_LIST_TYPES = {"definition_list", "example_list", "mnemonic"}
+ANKI_TEMPLATE_JS_BOOTSTRAP = r"""
+(function () {
+  window.AnkiTemplate = window.AnkiTemplate || {};
+  var bindings = window.AnkiTemplate._bindings;
+  if (!bindings) {
+    bindings = new WeakMap();
+    window.AnkiTemplate._bindings = bindings;
+  }
+  window.AnkiTemplate.bindOnce = function (element, eventName, key, handler, options) {
+    if (!element || typeof handler !== "function") return;
+    var elementBindings = bindings.get(element);
+    if (!elementBindings) {
+      elementBindings = new Set();
+      bindings.set(element, elementBindings);
+    }
+    var bindingKey = eventName + ":" + key;
+    if (elementBindings.has(bindingKey)) return;
+    elementBindings.add(bindingKey);
+    element.addEventListener(eventName, handler, options);
+  };
+})();
+"""
 FIELD_LIST_RENDERER_JS = r"""
 (function () {
   function splitFieldValue(value, separator) {
@@ -182,6 +206,150 @@ FIELD_LIST_RENDERER_JS = r"""
   window.AnkiTemplate.renderFieldLists = renderFieldLists;
   renderFieldLists(document);
 })();
+"""
+COMPONENT_EDITORIAL_CSS = """.anki-component-card {
+  box-sizing: border-box;
+  width: min(100%, 54rem);
+  min-height: 68vh;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 3.75rem);
+  color: #202b33;
+  background: #f6f4ef;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: clamp(1rem, 2.4vw, 1.2rem);
+  line-height: 1.65;
+  text-align: left;
+}
+.anki-component-card--front {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 72vh;
+}
+.anki-component--term h1 {
+  max-width: 15ch;
+  margin: 0;
+  color: #18272f;
+  font-size: clamp(2.8rem, 8vw, 5.25rem);
+  font-weight: 680;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+}
+.anki-component__eyebrow {
+  margin: 0 0 0.6rem;
+  color: #728087;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.anki-component__title {
+  margin: 0;
+  color: #25353c;
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.anki-component--definition-list,
+.anki-component--example-list,
+.anki-component--mnemonic {
+  margin: 0 0 1.25rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #e1e5e2;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(27, 44, 49, 0.035);
+}
+.anki-component__list {
+  margin-top: 0.85rem;
+}
+.anki-field-list__items {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.anki-field-list__item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.anki-field-list__item--definition {
+  padding: 0.85rem 1rem;
+  border-left: 3px solid #587b70;
+  border-radius: 0.25rem 0.65rem 0.65rem 0.25rem;
+  background: #f2f6f3;
+}
+.anki-field-list__item--example {
+  padding: 0.8rem 1rem;
+  border-radius: 0.65rem;
+  background: #f6f5f1;
+  color: #46575c;
+}
+.anki-field-list__item--mnemonic {
+  padding: 0.8rem 1rem;
+  border: 1px dashed #b5a16e;
+  border-radius: 0.65rem;
+  background: #fbf8ef;
+  color: #574d35;
+}
+.anki-field-list__toggle {
+  margin-top: 0.85rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #cad4d0;
+  border-radius: 999px;
+  background: transparent;
+  color: #425f57;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+#answer {
+  height: 1px;
+  margin: 2rem auto;
+  border: 0;
+  background: #dce1df;
+}
+@media (max-width: 480px) {
+  .anki-component-card {
+    min-height: 58vh;
+    padding: 1rem;
+  }
+  .anki-component-card--front { min-height: 62vh; }
+}
+.nightMode .anki-component-card {
+  color: #e7ecec;
+  background: #1d272c;
+}
+.nightMode .anki-component--term h1,
+.nightMode .anki-component__title { color: #f1f3f1; }
+.nightMode .anki-component--definition-list,
+.nightMode .anki-component--example-list,
+.nightMode .anki-component--mnemonic {
+  border-color: #354146;
+  background: #263237;
+  box-shadow: none;
+}
+.nightMode .anki-field-list__item--definition {
+  border-left-color: #91b6a8;
+  background: #2d403d;
+}
+.nightMode .anki-field-list__item--example {
+  background: #303a3d;
+  color: #d6dfdd;
+}
+.nightMode .anki-field-list__item--mnemonic {
+  border-color: #8d805b;
+  background: #39362b;
+  color: #e4d7b1;
+}
+.nightMode .anki-field-list__toggle {
+  border-color: #53625f;
+  color: #c4d9d1;
+}
 """
 
 
@@ -462,34 +630,17 @@ def _inline_javascript(template, javascript, include_field_list_renderer=False):
     safe_javascript = re.sub(
         r"</script", r"<\\/script", user_javascript, flags=re.IGNORECASE
     )
-    script_source = runtime + safe_javascript
+    script_source = (
+        ANKI_TEMPLATE_JS_BOOTSTRAP
+        + runtime
+        + "(function () {\n" + safe_javascript + "\n}).call(window);\n"
+    )
     script = """<script>
 (function (script) {
   if (!script || script.getAttribute("data-atg-initialized") === "true") return;
   script.setAttribute("data-atg-initialized", "true");
 
-  window.AnkiTemplate = window.AnkiTemplate || {};
-  var bindings = window.AnkiTemplate._bindings;
-  if (!bindings) {
-    bindings = new WeakMap();
-    window.AnkiTemplate._bindings = bindings;
-  }
-  window.AnkiTemplate.bindOnce = function (element, eventName, key, handler, options) {
-    if (!element || typeof handler !== "function") return;
-    var elementBindings = bindings.get(element);
-    if (!elementBindings) {
-      elementBindings = new Set();
-      bindings.set(element, elementBindings);
-    }
-    var bindingKey = eventName + ":" + key;
-    if (elementBindings.has(bindingKey)) return;
-    elementBindings.add(bindingKey);
-    element.addEventListener(eventName, handler, options);
-  };
-
-  (function () {
 """ + script_source + """
-  }).call(window);
 })(document.currentScript);
 </script>
 """
@@ -573,6 +724,254 @@ def generate_custom_html(config, config_path, output_root):
                 "window.AnkiTemplate.bindOnce(element, eventName, key, handler, options).",
             ]
         )
+    (output_dir / "INSTALL.txt").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8", newline=""
+    )
+    return output_dir
+
+
+def validate_component_config(config):
+    must_mapping(config, "config")
+    if config.get("mode") not in (None, "component"):
+        raise ValueError("'mode' must be 'component' when provided")
+    if "schema_version" in config and config["schema_version"] != SCHEMA_VERSION:
+        raise ValueError("'schema_version' must be {}".format(SCHEMA_VERSION))
+    allowed_config_keys = {
+        "mode", "schema_version", "name", "theme", "front", "back", "fields"
+    }
+    unknown_keys = sorted(set(config) - allowed_config_keys)
+    if unknown_keys:
+        raise ValueError("Unsupported component config key(s): {}".format(", ".join(unknown_keys)))
+    if "fields" in config:
+        raise ValueError("'fields' is inferred from component field references")
+
+    name = config.get("name")
+    must_string(name, "name")
+    if name in (".", "..") or any(
+        separator in name for separator in ("/", "\\")
+    ) or any(ord(char) < 32 for char in name):
+        raise ValueError("'name' must be a single directory name")
+    theme = config.get("theme", "editorial")
+    if theme != "editorial":
+        raise ValueError("'theme' must be 'editorial'")
+
+    field_names = []
+    normalized_sides = {}
+    for side in ("front", "back"):
+        components = config.get(side)
+        if not isinstance(components, list):
+            raise ValueError("'{}' must be an array of components".format(side))
+        normalized = []
+        for index, component in enumerate(components):
+            label = "{}[{}]".format(side, index)
+            must_mapping(component, label)
+            component_type = component.get("type")
+            if not isinstance(component_type, str) or component_type not in COMPONENT_TYPES:
+                raise ValueError(
+                    "'{}.type' must be one of: {}".format(
+                        label, ", ".join(sorted(COMPONENT_TYPES))
+                    )
+                )
+            field_name = component.get("field")
+            must_string(field_name, label + ".field")
+            if any(char in field_name for char in "{}<>") or any(
+                ord(char) < 32 for char in field_name
+            ):
+                raise ValueError("'{}.field' contains unsupported characters".format(label))
+            if field_name not in field_names:
+                field_names.append(field_name)
+
+            allowed_component_keys = {"type", "field"}
+            normalized_component = dict(component)
+            if component_type in COMPONENT_LIST_TYPES:
+                allowed_component_keys.update(
+                    {"separator", "limit", "overflow", "item_mode", "label"}
+                )
+                separator = component.get("separator", "|")
+                if not isinstance(separator, str) or separator == "":
+                    raise ValueError("'{}.separator' must be a non-empty string".format(label))
+                limit = component.get("limit", "all")
+                if limit != "all" and (
+                    not isinstance(limit, int) or isinstance(limit, bool) or limit < 1
+                ):
+                    raise ValueError("'{}.limit' must be a positive integer or 'all'".format(label))
+                default_overflow = "all" if limit == "all" else "hide"
+                overflow = component.get("overflow", default_overflow)
+                allowed_overflows = ("all",) if limit == "all" else ("hide", "expand")
+                if overflow not in allowed_overflows:
+                    raise ValueError(
+                        "'{}.overflow' must be one of: {}".format(
+                            label, ", ".join(allowed_overflows)
+                        )
+                    )
+                item_mode = component.get("item_mode", "text")
+                if item_mode not in ("text", "html"):
+                    raise ValueError("'{}.item_mode' must be 'text' or 'html'".format(label))
+                normalized_component.update(
+                    {
+                        "separator": separator,
+                        "limit": limit,
+                        "overflow": overflow,
+                        "item_mode": item_mode,
+                    }
+                )
+                if "label" in component:
+                    must_string(component["label"], label + ".label")
+
+            unknown_component_keys = sorted(set(component) - allowed_component_keys)
+            if unknown_component_keys:
+                raise ValueError(
+                    "Unsupported option(s) in {}: {}".format(
+                        label, ", ".join(unknown_component_keys)
+                    )
+                )
+            normalized.append(normalized_component)
+        normalized_sides[side] = normalized
+
+    if not field_names:
+        raise ValueError("At least one component is required")
+    return field_names, normalized_sides["front"], normalized_sides["back"]
+
+
+def _component_field_guard(field_name, markup):
+    return "{{#" + field_name + "}}" + markup + "{{/" + field_name + "}}"
+
+
+def _repeatable_component_markup(component, style):
+    field_name = component["field"]
+    limit = component["limit"]
+    attributes = [
+        'class="anki-field-list anki-component__list"',
+        "data-anki-list",
+        'data-separator="{}"'.format(html.escape(component["separator"], quote=True)),
+        'data-overflow="{}"'.format(component["overflow"]),
+        'data-item-style="{}"'.format(style),
+        'data-item-mode="{}"'.format(component["item_mode"]),
+    ]
+    if limit != "all":
+        attributes.append('data-max-items="{}"'.format(limit))
+    return '<div ' + " ".join(attributes) + '>{{' + field_name + '}}</div>'
+
+
+def render_term_component(component):
+    field_name = component["field"]
+    markup = (
+        '<header class="anki-component anki-component--term">'
+        '<p class="anki-component__eyebrow">TERM</p>'
+        '<h1>{{' + field_name + "}}</h1></header>"
+    )
+    return _component_field_guard(field_name, markup)
+
+
+def render_definition_list_component(component):
+    label = html.escape(component.get("label", "Definitions"))
+    content = (
+        '<section class="anki-component anki-component--definition-list">'
+        '<p class="anki-component__eyebrow">CORE</p>'
+        '<h2 class="anki-component__title">{}</h2>'.format(label)
+        + _repeatable_component_markup(component, "definition")
+        + "</section>"
+    )
+    return _component_field_guard(component["field"], content)
+
+
+def render_example_list_component(component):
+    label = html.escape(component.get("label", "Examples"))
+    content = (
+        '<section class="anki-component anki-component--example-list">'
+        '<p class="anki-component__eyebrow">IN CONTEXT</p>'
+        '<h2 class="anki-component__title">{}</h2>'.format(label)
+        + _repeatable_component_markup(component, "example")
+        + "</section>"
+    )
+    return _component_field_guard(component["field"], content)
+
+
+def render_mnemonic_component(component):
+    label = html.escape(component.get("label", "Mnemonics"))
+    content = (
+        '<aside class="anki-component anki-component--mnemonic">'
+        '<p class="anki-component__eyebrow">MEMORY</p>'
+        '<h2 class="anki-component__title">{}</h2>'.format(label)
+        + _repeatable_component_markup(component, "mnemonic")
+        + "</aside>"
+    )
+    return _component_field_guard(component["field"], content)
+
+
+COMPONENT_RENDERERS = {
+    "term": render_term_component,
+    "definition_list": render_definition_list_component,
+    "example_list": render_example_list_component,
+    "mnemonic": render_mnemonic_component,
+}
+
+
+def generate_component_template(config, output_root):
+    field_names, front_components, back_components = validate_component_config(config)
+    front_markup = "\n".join(
+        COMPONENT_RENDERERS[component["type"]](component)
+        for component in front_components
+    )
+    back_markup = "\n".join(
+        COMPONENT_RENDERERS[component["type"]](component)
+        for component in back_components
+    )
+    front_template = (
+        '<main class="anki-component-card anki-component-card--front">\n'
+        + front_markup
+        + "\n</main>"
+    )
+    back_template = (
+        "{{FrontSide}}<hr id=answer>\n"
+        '<main class="anki-component-card anki-component-card--back">\n'
+        + back_markup
+        + "\n</main>"
+    )
+    front_has_lists = any(
+        component["type"] in COMPONENT_LIST_TYPES for component in front_components
+    )
+    back_has_lists = any(
+        component["type"] in COMPONENT_LIST_TYPES for component in back_components
+    )
+    front_output = _inline_javascript(
+        front_template, None, include_field_list_renderer=front_has_lists
+    )
+    back_output = _inline_javascript(
+        back_template,
+        None,
+        include_field_list_renderer=back_has_lists
+        or (front_has_lists and "{{FrontSide}}" in back_template),
+    )
+
+    output_dir = output_root / config["name"]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "front.html").write_text(front_output, encoding="utf-8", newline="")
+    (output_dir / "back.html").write_text(back_output, encoding="utf-8", newline="")
+    (output_dir / "styling.css").write_text(
+        COMPONENT_EDITORIAL_CSS, encoding="utf-8", newline=""
+    )
+    if front_has_lists or back_has_lists:
+        javascript = ANKI_TEMPLATE_JS_BOOTSTRAP + FIELD_LIST_RENDERER_JS
+        (output_dir / "javascript.js").write_text(
+            javascript, encoding="utf-8", newline=""
+        )
+
+    lines = [
+        "Anki Template: {}".format(config["name"]),
+        "",
+        "Create these Anki fields in this order (inferred from components):",
+        "",
+    ]
+    lines.extend("- {}".format(name) for name in field_names)
+    lines.extend(
+        [
+            "",
+            "Install front.html as Front Template, back.html as Back Template, "
+            "and styling.css as Styling.",
+            "Generated JavaScript is embedded automatically when a component needs it.",
+        ]
+    )
     (output_dir / "INSTALL.txt").write_text(
         "\n".join(lines) + "\n", encoding="utf-8", newline=""
     )
@@ -1087,6 +1486,17 @@ def main():
     ):
         output_dir = generate_custom_html(config, args.config.resolve(), args.output)
         print("Generated templates in", output_dir)
+        return
+    if (
+        args.command == "generate"
+        and isinstance(config, dict)
+        and (
+            config.get("mode") == "component"
+            or ("front" in config and "back" in config and "fields" not in config)
+        )
+    ):
+        output_dir = generate_component_template(config, args.output)
+        print("Generated component template in", output_dir)
         return
     validate_config(config)
     if args.command == "validate":

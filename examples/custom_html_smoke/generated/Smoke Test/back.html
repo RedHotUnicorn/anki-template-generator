@@ -77,6 +77,8 @@
   if (!script || script.getAttribute("data-atg-initialized") === "true") return;
   script.setAttribute("data-atg-initialized", "true");
 
+
+(function () {
   window.AnkiTemplate = window.AnkiTemplate || {};
   var bindings = window.AnkiTemplate._bindings;
   if (!bindings) {
@@ -95,8 +97,7 @@
     elementBindings.add(bindingKey);
     element.addEventListener(eventName, handler, options);
   };
-
-  (function () {
+})();
 
 (function () {
   function splitFieldValue(value, separator) {
@@ -228,6 +229,7 @@
   window.AnkiTemplate.renderFieldLists = renderFieldLists;
   renderFieldLists(document);
 })();
+(function () {
 document.querySelectorAll("[data-smoke-toggle]").forEach((button) => {
   const panel = document.getElementById(button.getAttribute("aria-controls"));
   if (!panel) return;
@@ -239,6 +241,7 @@ document.querySelectorAll("[data-smoke-toggle]").forEach((button) => {
   });
 });
 
-  }).call(window);
+}).call(window);
+
 })(document.currentScript);
 </script>

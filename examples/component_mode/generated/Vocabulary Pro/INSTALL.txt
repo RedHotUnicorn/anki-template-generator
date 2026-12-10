@@ -1,0 +1,11 @@
+Anki Template: Vocabulary Pro
+
+Create these Anki fields in this order (inferred from components):
+
+- Term
+- Definitions
+- Examples
+- Mnemonics
+
+Install front.html as Front Template, back.html as Back Template, and styling.css as Styling.
+Generated JavaScript is embedded automatically when a component needs it.

@@ -1,6 +1,8 @@
 # Anki Template Generator
 
-A small Python CLI that validates structured note data and generates responsive HTML/CSS templates, Anki-importable TSV, or complete `.apkg` packages for configured note types.
+A Python CLI that generates Anki Front/Back templates from JSON-defined
+components or user-authored Custom HTML. Legacy card-data validation and
+TSV/APKG export commands remain available.
 
 ## Installation
 
@@ -147,9 +149,61 @@ and `/tmp/identity-v2.json`:
 
 ## HTML templates
 
+### Component Mode
+
+Component Mode is the primary way to build a template. Configure the Front and
+Back with component references; Anki field names are inferred from those
+references, so there is no separate `fields` list:
+
+```json
+{
+  "name": "Vocabulary Pro",
+  "theme": "editorial",
+  "front": [
+    {"type": "term", "field": "Term"}
+  ],
+  "back": [
+    {
+      "type": "definition_list",
+      "field": "Definitions",
+      "separator": "|",
+      "limit": 2,
+      "overflow": "expand"
+    },
+    {
+      "type": "example_list",
+      "field": "Examples",
+      "separator": "|",
+      "limit": 3,
+      "overflow": "expand",
+      "item_mode": "html"
+    },
+    {
+      "type": "mnemonic",
+      "field": "Mnemonics",
+      "separator": "|",
+      "limit": "all"
+    }
+  ]
+}
+```
+
+```bash
+python3 generator.py generate examples/component_mode/template.json --output examples/component_mode/generated
+```
+
+The output contains Front, Back, Styling, and an installation guide listing
+inferred fields. `term`, `definition_list`, `example_list`, and `mnemonic` have
+their own HTML renderers and share the `editorial` visual system. List
+components reuse the repeatable-field runtime. Its JavaScript is embedded and
+written as `javascript.js` only when a list component needs it; a template
+containing only `term` does not emit JavaScript. No card values are read or
+processed.
+
 ### Custom HTML template generation
 
-The `generate` command also supports a standalone `custom_html` mode. It
+Custom HTML Mode remains available as an advanced alternative. The `generate`
+command supports a standalone `custom_html` mode. It
 validates and packages user-authored Front, Back, and Styling files without
 reading card data. Paths in `template.json` are relative to that file:
 
