@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "model_key": "german-cloze-vocabulary",
+  "model_name": "German Vocabulary Cloze",
   "note_type": "cloze",
   "fields": [
     {"name": "Text", "type": "cloze", "required": true, "side": "front", "lang": "de"},

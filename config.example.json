@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "model_key": "german-vocabulary",
+  "model_name": "German Vocabulary",
   "note_type": "basic_reversed",
   "fields": [
     {"name": "Term", "type": "text", "required": true, "side": "front", "lang": "de"},

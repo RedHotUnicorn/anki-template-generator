@@ -2,13 +2,40 @@
 
 import argparse
 import csv
+import hashlib
+import html
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 SCHEMA_VERSION = 1
 FIELD_TYPES = {"text", "image", "audio", "cloze"}
+CONTENT_FORMATS = {"json"}
+NOTE_ID_FIELD = "_note_id"
+MAX_NOTE_ID_LENGTH = 256
+MODEL_ID_PREFIX = 1 << 61
+MODEL_ID_MASK = MODEL_ID_PREFIX - 1
+DECK_ID_PREFIX = 1 << 62
+DECK_ID_MASK = DECK_ID_PREFIX - 1
+MODEL_KEY_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+FIELD_ROLES = {
+    "term",
+    "translation",
+    "pronunciation",
+    "transcription",
+    "example",
+    "mnemonic",
+    "grammar",
+    "definition",
+    "note",
+}
+ROLE_COMPONENTS = {
+    "term": "primary",
+    "translation": "translation",
+    "mnemonic": "callout",
+}
 SIDES = {"front", "back", "both"}
 FIELD_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 CLOZE_OPEN_RE = re.compile(r"\{\{c([1-9][0-9]*)::")
@@ -24,10 +51,28 @@ def must_string(value, name):
         raise ValueError("'{}' must be a non-empty string".format(name))
 
 
+def validate_note_id(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("'{}' must be a non-empty string".format(NOTE_ID_FIELD))
+    if len(value) > MAX_NOTE_ID_LENGTH:
+        raise ValueError("'{}' must be at most {} Unicode code points".format(
+            NOTE_ID_FIELD, MAX_NOTE_ID_LENGTH
+        ))
+    if any(unicodedata.category(char) in ("Cc", "Cs") for char in value):
+        raise ValueError("'{}' must not contain control characters or unpaired surrogates".format(
+            NOTE_ID_FIELD
+        ))
+    return True
+
+
 def validate_config(config):
     must_mapping(config, "config")
     if config.get("schema_version") != SCHEMA_VERSION:
         raise ValueError("'schema_version' must be {}".format(SCHEMA_VERSION))
+    model_key = config.get("model_key")
+    if not isinstance(model_key, str) or not MODEL_KEY_RE.fullmatch(model_key):
+        raise ValueError("'model_key' must use lowercase ASCII kebab-case")
+    must_string(config.get("model_name"), "model_name")
     note_type = config.get("note_type")
     if note_type not in ("basic", "basic_reversed", "cloze"):
         raise ValueError("'note_type' must be basic, basic_reversed, or cloze")
@@ -51,6 +96,20 @@ def validate_config(config):
         field_type = field.get("type")
         if field_type not in FIELD_TYPES:
             raise ValueError("Unsupported type '{}' for '{}'".format(field_type, name))
+        if "role" in field and (
+            not isinstance(field["role"], str) or field["role"] not in FIELD_ROLES
+        ):
+            raise ValueError("'{}.role' must be one of the supported field roles".format(label))
+        if "content_format" in field:
+            if note_type == "cloze":
+                raise ValueError("'{}.content_format' is not supported with note_type 'cloze'".format(label))
+            if (
+                not isinstance(field["content_format"], str)
+                or field["content_format"] not in CONTENT_FORMATS
+            ):
+                raise ValueError("'{}.content_format' must be 'json'".format(label))
+            if field_type != "text":
+                raise ValueError("'{}.content_format' is only supported for type 'text'".format(label))
         if not isinstance(field.get("required", False), bool):
             raise ValueError("'{}.required' must be true or false".format(label))
         side = field.get("side", "both" if field_type == "cloze" else "back")
@@ -112,14 +171,35 @@ def validate_card_data(config, card, media_dir=None):
     must_mapping(card, "card")
     errors = []
     allowed_names = {field["name"] for field in config["fields"]}
-    unknown_names = sorted(set(card) - allowed_names)
+    unknown_names = sorted(set(card) - allowed_names - {NOTE_ID_FIELD})
     if unknown_names:
         errors.append("Unknown field(s): {}".format(", ".join(unknown_names)))
+    try:
+        validate_note_id(card.get(NOTE_ID_FIELD))
+    except ValueError as error:
+        errors.append(str(error))
 
     for field in config["fields"]:
         name = field["name"]
-        value = card.get(name)
         required = field.get("required", False)
+        if field.get("content_format") == "json":
+            if name not in card:
+                if required:
+                    errors.append("Missing required field '{}'".format(name))
+                continue
+            value = card[name]
+            if not isinstance(value, list):
+                errors.append("'{}' must be an array of non-empty strings".format(name))
+            elif not value:
+                if required:
+                    errors.append("Missing required field '{}'".format(name))
+            else:
+                for item_index, item in enumerate(value, 1):
+                    if not isinstance(item, str) or not item.strip():
+                        errors.append("'{}[{}]' must be a non-empty string".format(name, item_index))
+            continue
+
+        value = card.get(name)
         if value is None or value == "":
             if required:
                 errors.append("Missing required field '{}'".format(name))
@@ -146,6 +226,35 @@ def validate_card_data(config, card, media_dir=None):
     return True
 
 
+def render_content(items):
+    if not items:
+        return ""
+    rendered_items = "".join(
+        '<li class="content-list-item">{}</li>'.format(html.escape(item))
+        for item in items
+    )
+    return '<ul class="content-list">{}</ul>'.format(rendered_items)
+
+
+def has_json_content_format(config):
+    return any(field.get("content_format") == "json" for field in config["fields"])
+
+
+def prepare_card_data(config, card):
+    prepared = dict(card)
+    prepared.pop(NOTE_ID_FIELD, None)
+    mixed_html = has_json_content_format(config)
+    for field in config["fields"]:
+        name = field["name"]
+        if name not in card:
+            continue
+        if field.get("content_format") == "json":
+            prepared[name] = render_content(card[name])
+        elif mixed_html and field["type"] == "text" and isinstance(card[name], str):
+            prepared[name] = html.escape(card[name])
+    return prepared
+
+
 def read_card_input(path):
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".jsonl":
@@ -168,52 +277,100 @@ def read_card_input(path):
     return [("card", value)]
 
 
-def validate_card_input(config, path, media_dir=None, report=False, stream=None):
-    entries = read_card_input(path)
-    errors = []
-    valid = 0
-    output = stream or sys.stdout
+def validate_card_entries(config, entries, media_dir=None):
+    record_errors = {}
+    identities = {}
     for label, card in entries:
         try:
             validate_card_data(config, card, media_dir)
-            valid += 1
-            if report:
-                print("{}: OK".format(label), file=output)
         except ValueError as error:
-            message = "{}: {}".format(label, error)
-            errors.append(message)
-            if report:
-                print("{}: INVALID — {}".format(label, error), file=output)
+            record_errors.setdefault(label, []).append(str(error))
+
+        if isinstance(card, dict):
+            try:
+                validate_note_id(card.get(NOTE_ID_FIELD))
+            except ValueError:
+                continue
+            identity = (config["model_key"], card[NOTE_ID_FIELD])
+            identities.setdefault(identity, []).append(label)
+
+    for (model_key, note_id), labels in identities.items():
+        if len(labels) > 1:
+            locations = ", ".join(labels)
+            message = "Duplicate note identity (model_key={!r}, {}={!r}) in {}".format(
+                model_key, NOTE_ID_FIELD, note_id, locations
+            )
+            for label in labels:
+                record_errors.setdefault(label, []).append(message)
+
+    errors = [
+        (label, "; ".join(record_errors[label]))
+        for label, _ in entries
+        if label in record_errors
+    ]
+    valid_entries = [
+        (label, card)
+        for label, card in entries
+        if label not in record_errors
+    ]
+    return valid_entries, errors
+
+
+def validate_card_input(config, path, media_dir=None, report=False, stream=None):
+    entries = read_card_input(path)
+    valid_entries, record_errors = validate_card_entries(config, entries, media_dir)
+    errors = [
+        "{}: {}".format(label, message)
+        for label, message in record_errors
+    ]
+    errors_by_label = dict(record_errors)
+    output = stream or sys.stdout
+    for label, card in entries:
+        if report:
+            if label in errors_by_label:
+                print("{}: INVALID — {}".format(label, errors_by_label[label]), file=output)
+            else:
+                print("{}: OK".format(label), file=output)
     if report:
-        print("{}/{} card(s) valid".format(valid, len(entries)), file=output)
-        return valid, errors
+        print("{}/{} card(s) valid".format(len(valid_entries), len(entries)), file=output)
+        return len(valid_entries), errors
     if errors:
         raise ValueError("; ".join(errors))
-    return valid
+    return len(valid_entries)
 
 
 def export_tsv(config, cards_path, output_path, media_dir=None):
+    try:
+        import genanki
+    except ImportError as error:
+        raise ValueError("genanki is required; install it with 'pip install -r requirements.txt'") from error
+
     entries = read_card_input(cards_path)
-    errors = []
-    cards = []
-    for label, card in entries:
-        try:
-            validate_card_data(config, card, media_dir)
-            cards.append(card)
-        except ValueError as error:
-            errors.append("{}: {}".format(label, error))
+    valid_entries, record_errors = validate_card_entries(config, entries, media_dir)
+    errors = [
+        "{}: {}".format(label, message)
+        for label, message in record_errors
+    ]
     if errors:
         raise ValueError("; ".join(errors))
 
     names = [field["name"] for field in config["fields"]]
+    cards = [
+        (
+            prepare_card_data(config, card),
+            genanki.guid_for(note_identity_payload(config, card)),
+        )
+        for _, card in valid_entries
+    ]
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8", newline="") as handle:
         handle.write("#separator:Tab\n")
-        handle.write("#html:false\n")
-        handle.write("#columns:{}\n".format("\t".join(names)))
+        handle.write("#html:{}\n".format("true" if has_json_content_format(config) else "false"))
+        handle.write("#guid column:1\n")
+        handle.write("#columns:{}\n".format("\t".join(["GUID"] + names)))
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
-        for card in cards:
-            writer.writerow([card.get(name, "") or "" for name in names])
+        for card, guid in cards:
+            writer.writerow([guid] + [card.get(name, "") or "" for name in names])
     return len(cards)
 
 
@@ -225,6 +382,10 @@ def field_markup(field, cloze=False):
     name = field["name"]
     field_type = field["type"]
     lang = ' lang="{}"'.format(field["lang"]) if field.get("lang") else ""
+    classes = ["field", "field-" + name]
+    component = ROLE_COMPONENTS.get(field.get("role"))
+    if component:
+        classes.append("component-" + component)
     if field_type == "cloze" or cloze:
         content = "{{cloze:" + name + "}}"
     elif field_type == "image":
@@ -233,7 +394,7 @@ def field_markup(field, cloze=False):
         content = "[sound:" + anki_field(name) + "]"
     else:
         content = anki_field(name)
-    return '{{#' + name + '}}<div class="field field-' + name + '"' + lang + '>' + content + '</div>{{/' + name + '}}'
+    return '{{#' + name + '}}<div class="' + " ".join(classes) + '"' + lang + '>' + content + '</div>{{/' + name + '}}'
 
 
 def fields_for_side(fields, side, include_both=True):
@@ -271,6 +432,38 @@ def build_templates(config):
   max-width: 860px;
   overflow-wrap: anywhere;
 }
+.content-list {
+  margin: 0.75em 0;
+  padding-left: 1.25em;
+  text-align: left;
+}
+.content-list-item {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.content-list-item + .content-list-item {
+  margin-top: 0.35em;
+}
+.field.component-primary {
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.field.component-translation {
+  margin-top: 0.4em;
+  color: #53656c;
+  font-size: clamp(1rem, 3.5vw, 1.25rem);
+  line-height: 1.5;
+}
+.field.component-callout {
+  box-sizing: border-box;
+  padding: 0.85em 1em;
+  border-left: 4px solid #9b6b32;
+  border-radius: 0.5rem;
+  background: #e9e1d5;
+  text-align: left;
+}
 .card-image {
   max-width: 100%;
   max-height: 65vh;
@@ -293,6 +486,13 @@ hr#answer {
 .nightMode.card {
   color: #e8edf2;
   background: #20252b;
+}
+.nightMode.card .component-primary { color: #f3f4f6; }
+.nightMode.card .component-translation { color: #c4d2df; }
+.nightMode.card .component-callout {
+  color: #e8edf2;
+  border-left-color: #e0ad63;
+  background: #2b333b;
 }
 .nightMode hr#answer { border-top-color: rgba(232, 237, 242, 0.25); }
 .nightMode .cloze { color: #ff8c82; }
@@ -321,6 +521,19 @@ hr#answer {
     return templates
 
 
+def stable_numeric_id(namespace, value, prefix, mask):
+    digest = hashlib.sha256((namespace + "\0" + value).encode("utf-8")).digest()
+    return prefix | (int.from_bytes(digest[:8], "big") & mask)
+
+
+def note_identity_payload(config, card):
+    return json.dumps(
+        [config["model_key"], card[NOTE_ID_FIELD]],
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+
+
 def export_apkg(config, cards_path, output_path, media_dir=None, deck_name=None):
     try:
         import genanki
@@ -328,29 +541,32 @@ def export_apkg(config, cards_path, output_path, media_dir=None, deck_name=None)
         raise ValueError("genanki is required; install it with 'pip install -r requirements.txt'") from error
 
     entries = read_card_input(cards_path)
-    cards = []
-    errors = []
-    for label, card in entries:
-        try:
-            validate_card_data(config, card, media_dir)
-            cards.append(card)
-        except ValueError as error:
-            errors.append("{}: {}".format(label, error))
+    valid_entries, record_errors = validate_card_entries(config, entries, media_dir)
+    errors = [
+        "{}: {}".format(label, message)
+        for label, message in record_errors
+    ]
     if errors:
         raise ValueError("; ".join(errors))
+    cards = [
+        (card, prepare_card_data(config, card))
+        for _, card in valid_entries
+    ]
 
     templates = build_templates(config)
     fields = config["fields"]
     names = [field["name"] for field in fields]
     note_type = config["note_type"]
 
-    model_id = genanki.guid_for("{}|{}".format(deck_name or "Generated Deck", "|".join(names)))
+    resolved_deck_name = deck_name or "Generated Deck"
+    model_id = stable_numeric_id("model", config["model_key"], MODEL_ID_PREFIX, MODEL_ID_MASK)
+    model_name = config["model_name"]
     css = templates["style.css"]
 
     if note_type == "cloze":
         model = genanki.Model(
             model_id,
-            "{} Cloze".format(deck_name or "Generated"),
+            model_name,
             fields=[{"name": name} for name in names],
             templates=[{"name": "Cloze", "qfmt": templates["front.html"], "afmt": templates["back.html"]}],
             css=css,
@@ -362,25 +578,27 @@ def export_apkg(config, cards_path, output_path, media_dir=None, deck_name=None)
             model_templates.append({"name": "Card 2", "qfmt": templates["reverse_front.html"], "afmt": templates["reverse_back.html"]})
         model = genanki.Model(
             model_id,
-            "{} Basic".format(deck_name or "Generated"),
+            model_name,
             fields=[{"name": name} for name in names],
             templates=model_templates,
             css=css,
         )
 
-    deck = genanki.Deck(genanki.guid_for(deck_name or "Generated Deck"), deck_name or "Generated Deck")
+    deck_id = stable_numeric_id("deck", resolved_deck_name, DECK_ID_PREFIX, DECK_ID_MASK)
+    deck = genanki.Deck(deck_id, resolved_deck_name)
     media_paths = []
     media_dir_path = Path(media_dir) if media_dir is not None else None
 
-    for card in cards:
+    for source_card, card in cards:
         values = [card.get(name, "") or "" for name in names]
-        note = genanki.Note(model=model, fields=values)
+        guid = genanki.guid_for(note_identity_payload(config, source_card))
+        note = genanki.Note(model=model, fields=values, guid=guid)
         deck.add_note(note)
 
         if media_dir_path is not None:
             for field in fields:
                 if field["type"] in ("image", "audio"):
-                    filename = card.get(field["name"])
+                    filename = source_card.get(field["name"])
                     if filename:
                         media_paths.append(str(media_dir_path / filename))
 
