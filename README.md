@@ -167,8 +167,7 @@ references, so there is no separate `fields` list:
       "type": "definition_list",
       "field": "Definitions",
       "separator": "|",
-      "limit": 2,
-      "overflow": "expand"
+      "display": {"mode": "step"}
     },
     {
       "type": "example_list",
@@ -199,6 +198,14 @@ components reuse the repeatable-field runtime. Its JavaScript is embedded and
 written as `javascript.js` only when a list component needs it; a template
 containing only `term` does not emit JavaScript. No card values are read or
 processed.
+
+Each list component can use `display` to choose how its independent field is
+shown: `{"mode":"all"}`, `{"mode":"limit","count":2}`,
+`{"mode":"expand","count":2}`, or `{"mode":"step"}`. Step mode shows one
+item at a time with its position and Previous/Next controls. The controls work
+with keyboard focus, and Left/Right arrow keys navigate while focus is inside
+that list's controls. Existing component configs using top-level `limit` and
+`overflow` remain supported; `overflow: "hide"` maps to the new `limit` mode.
 
 ### Custom HTML template generation
 
@@ -259,15 +266,24 @@ template contains `data-anki-list`:
 </div>
 ```
 
-`data-overflow` supports `all`, `hide`, and `expand`. `data-item-mode` defaults
-to `text`; use `data-item-mode="html"` when each separated item is a trusted,
-balanced HTML fragment. Separators may contain multiple characters; escape a
-literal separator with `\` (for example, `\|` for a literal pipe). Items are
-trimmed and empty items skipped. `data-item-style` becomes a CSS class suffix,
-so templates can style `definition`, `example`, and `mnemonic` items
-differently. `data-max-items` must be a positive integer for `hide` and
-`expand`; `all` displays every item. The renderer runs in the card view and
-does not create TSV or alter Anki field values.
+`data-overflow` supports the legacy values `all`, `hide`, and `expand`.
+Templates may instead use `data-display-mode="all|limit|expand|step"` and
+`data-display-count="N"` for `limit` or `expand`; `hide` remains an alias for
+`limit`. In step mode, `data-item-label` optionally names the displayed item
+(for example, `Definition`), and the renderer adds an independent position,
+Previous, and Next control for that list. Buttons are keyboard accessible and
+Left/Right arrows navigate while focus is inside the controls. Both attribute
+styles use the same renderer.
+
+`data-item-mode` defaults to `text`; use `data-item-mode="html"` only when each
+separated item is a trusted, balanced HTML fragment. Separators may contain
+multiple characters; escape a literal separator with `\` (for example, `\|`
+for a literal pipe). Items are trimmed and empty items skipped.
+`data-item-style` becomes a CSS class suffix, so templates can style
+`definition`, `example`, and `mnemonic` items differently. Legacy
+`data-max-items` remains accepted and must be positive for `hide` and `expand`;
+`all` displays every item. The renderer runs in the card view and does not
+create TSV or alter Anki field values.
 
 The output contains templates only. Create the listed fields in Anki and
 install the generated Front, Back, and Styling there; prepare and import TSV

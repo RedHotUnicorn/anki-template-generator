@@ -9,8 +9,9 @@
       "type": "definition_list",
       "field": "Definitions",
       "separator": "|",
-      "limit": 2,
-      "overflow": "expand"
+      "display": {
+        "mode": "step"
+      }
     },
     {
       "type": "example_list",

@@ -3,7 +3,7 @@
   "mode": "custom_html",
   "name": "Smoke Test",
   "fields": [
-    {"name": "Term2", "content_hint": "text"},
+    {"name": "Term", "content_hint": "text"},
     {"name": "Definitions", "content_hint": "text"},
     {"name": "Examples", "content_hint": "html"},
     {"name": "Mnemonics", "content_hint": "text"},

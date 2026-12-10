@@ -132,17 +132,23 @@ FIELD_LIST_RENDERER_JS = r"""
         if (separator === "") warn("Empty data-separator treats the field as one item.");
         var source = itemMode === "html" ? container.innerHTML : container.textContent;
         var items = splitFieldValue(source, separator);
-        var overflow = container.getAttribute("data-overflow") || "all";
-        if (overflow !== "all" && overflow !== "hide" && overflow !== "expand") {
-          warn("Unknown data-overflow; showing all list items.");
-          overflow = "all";
+        var displayMode = container.getAttribute("data-display-mode");
+        var legacyOverflow = container.getAttribute("data-overflow") || "all";
+        if (displayMode === null) {
+          displayMode = legacyOverflow === "hide" ? "limit" : legacyOverflow;
+        }
+        if (["all", "limit", "expand", "step"].indexOf(displayMode) === -1) {
+          warn("Unknown list display mode; showing all list items.");
+          displayMode = "all";
         }
 
-        var maxText = container.getAttribute("data-max-items");
-        var maxItems = Number(maxText);
-        if (overflow !== "all" && (!/^[1-9][0-9]*$/.test(maxText || "") || !isFinite(maxItems))) {
-          warn("data-max-items must be a positive integer; showing all list items.");
-          overflow = "all";
+        var countText = container.getAttribute("data-display-count");
+        if (countText === null) countText = container.getAttribute("data-max-items");
+        var displayCount = Number(countText);
+        if ((displayMode === "limit" || displayMode === "expand") &&
+            (!/^[1-9][0-9]*$/.test(countText || "") || !isFinite(displayCount))) {
+          warn("A positive display count is required for limit and expand; showing all list items.");
+          displayMode = "all";
         }
 
         var itemStyle = container.getAttribute("data-item-style") || "default";
@@ -153,8 +159,10 @@ FIELD_LIST_RENDERER_JS = r"""
 
         var list = document.createElement("ul");
         list.className = "anki-field-list__items";
-        var displayCount = overflow === "all" ? items.length : Math.min(maxItems, items.length);
-        var itemCount = overflow === "hide" ? displayCount : items.length;
+        var visibleCount = displayMode === "all" || displayMode === "step"
+          ? items.length
+          : Math.min(displayCount, items.length);
+        var itemCount = displayMode === "limit" ? visibleCount : items.length;
         for (var index = 0; index < itemCount; index += 1) {
           var item = document.createElement("li");
           item.className = "anki-field-list__item anki-field-list__item--" + itemStyle;
@@ -163,20 +171,58 @@ FIELD_LIST_RENDERER_JS = r"""
           } else {
             item.textContent = items[index];
           }
-          item.hidden = overflow === "expand" && index >= displayCount;
+          item.hidden = (displayMode === "expand" && index >= visibleCount) ||
+            (displayMode === "step" && index !== 0);
           list.appendChild(item);
         }
 
         while (container.firstChild) container.removeChild(container.firstChild);
         container.appendChild(list);
-        if (overflow === "expand" && items.length > displayCount) {
+        if (displayMode === "expand" && items.length > visibleCount) {
           var button = document.createElement("button");
           button.type = "button";
           button.className = "anki-field-list__toggle";
           button.setAttribute("data-anki-list-toggle", "");
           button.setAttribute("aria-expanded", "false");
+          button.setAttribute("aria-label", "Show all list items");
           button.textContent = "Show more";
           container.appendChild(button);
+        }
+        if (displayMode === "step") {
+          container.setAttribute("data-step-index", items.length ? "0" : "-1");
+          var navigation = document.createElement("div");
+          navigation.className = "anki-field-list__step-navigation";
+          navigation.setAttribute("data-anki-list-step-navigation", "");
+
+          var previous = document.createElement("button");
+          previous.type = "button";
+          previous.className = "anki-field-list__step-button anki-field-list__step-button--previous";
+          previous.setAttribute("data-anki-list-step-previous", "");
+          previous.setAttribute(
+            "aria-label",
+            "Previous " + (container.getAttribute("data-item-label") || "item").toLowerCase()
+          );
+          previous.textContent = "Previous";
+          navigation.appendChild(previous);
+
+          var position = document.createElement("span");
+          position.className = "anki-field-list__step-position";
+          position.setAttribute("data-anki-list-step-position", "");
+          position.setAttribute("role", "status");
+          position.setAttribute("aria-live", "polite");
+          navigation.appendChild(position);
+
+          var next = document.createElement("button");
+          next.type = "button";
+          next.className = "anki-field-list__step-button anki-field-list__step-button--next";
+          next.setAttribute("data-anki-list-step-next", "");
+          next.setAttribute(
+            "aria-label",
+            "Next " + (container.getAttribute("data-item-label") || "item").toLowerCase()
+          );
+          next.textContent = "Next";
+          navigation.appendChild(next);
+          container.appendChild(navigation);
         }
         container.setAttribute("data-anki-list-processed", "true");
       }
@@ -184,7 +230,9 @@ FIELD_LIST_RENDERER_JS = r"""
       var toggle = container.querySelector("[data-anki-list-toggle]");
       if (toggle) {
         var renderedList = container.querySelector(".anki-field-list__items");
-        var hiddenAfter = Number(container.getAttribute("data-max-items"));
+        var hiddenAfterText = container.getAttribute("data-display-count");
+        if (hiddenAfterText === null) hiddenAfterText = container.getAttribute("data-max-items");
+        var hiddenAfter = Number(hiddenAfterText);
         window.AnkiTemplate.bindOnce(
           toggle,
           "click",
@@ -196,6 +244,63 @@ FIELD_LIST_RENDERER_JS = r"""
             });
             toggle.setAttribute("aria-expanded", String(!expanded));
             toggle.textContent = expanded ? "Show more" : "Show less";
+            toggle.setAttribute("aria-label", expanded ? "Show all list items" : "Show fewer list items");
+          }
+        );
+      }
+
+      var navigation = container.querySelector("[data-anki-list-step-navigation]");
+      if (navigation) {
+        var stepItems = container.querySelector(".anki-field-list__items").children;
+        var previousButton = navigation.querySelector("[data-anki-list-step-previous]");
+        var nextButton = navigation.querySelector("[data-anki-list-step-next]");
+        var position = navigation.querySelector("[data-anki-list-step-position]");
+        function updateStep(nextIndex) {
+          var current = stepItems.length
+            ? Math.max(0, Math.min(stepItems.length - 1, nextIndex))
+            : -1;
+          container.setAttribute("data-step-index", String(current));
+          Array.prototype.forEach.call(stepItems, function (item, index) {
+            item.hidden = index !== current;
+          });
+          previousButton.disabled = current <= 0;
+          nextButton.disabled = current < 0 || current >= stepItems.length - 1;
+          previousButton.setAttribute("aria-disabled", String(previousButton.disabled));
+          nextButton.setAttribute("aria-disabled", String(nextButton.disabled));
+          var itemLabel = container.getAttribute("data-item-label") || "Item";
+          position.textContent = current < 0
+            ? "0 / 0"
+            : itemLabel + " " + (current + 1) + " / " + stepItems.length;
+        }
+        updateStep(Number(container.getAttribute("data-step-index")) || 0);
+        window.AnkiTemplate.bindOnce(
+          previousButton,
+          "click",
+          "anki-field-list-step-previous",
+          function () {
+            updateStep(Number(container.getAttribute("data-step-index")) - 1);
+          }
+        );
+        window.AnkiTemplate.bindOnce(
+          nextButton,
+          "click",
+          "anki-field-list-step-next",
+          function () {
+            updateStep(Number(container.getAttribute("data-step-index")) + 1);
+          }
+        );
+        window.AnkiTemplate.bindOnce(
+          navigation,
+          "keydown",
+          "anki-field-list-step-keyboard",
+          function (event) {
+            if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              updateStep(Number(container.getAttribute("data-step-index")) - 1);
+            } else if (event.key === "ArrowRight") {
+              event.preventDefault();
+              updateStep(Number(container.getAttribute("data-step-index")) + 1);
+            }
           }
         );
       }
@@ -307,6 +412,32 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   font-size: 0.82rem;
   cursor: pointer;
 }
+.anki-field-list__step-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+.anki-field-list__step-button {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #cad4d0;
+  border-radius: 999px;
+  background: transparent;
+  color: #425f57;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.anki-field-list__step-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.anki-field-list__step-position {
+  color: #728087;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
 #answer {
   height: 1px;
   margin: 2rem auto;
@@ -350,6 +481,11 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   border-color: #53625f;
   color: #c4d9d1;
 }
+.nightMode .anki-field-list__step-button {
+  border-color: #53625f;
+  color: #c4d9d1;
+}
+.nightMode .anki-field-list__step-position { color: #a9b8b7; }
 """
 
 
@@ -785,33 +921,78 @@ def validate_component_config(config):
             normalized_component = dict(component)
             if component_type in COMPONENT_LIST_TYPES:
                 allowed_component_keys.update(
-                    {"separator", "limit", "overflow", "item_mode", "label"}
+                    {"separator", "limit", "overflow", "display", "item_mode", "label"}
                 )
                 separator = component.get("separator", "|")
                 if not isinstance(separator, str) or separator == "":
                     raise ValueError("'{}.separator' must be a non-empty string".format(label))
-                limit = component.get("limit", "all")
-                if limit != "all" and (
-                    not isinstance(limit, int) or isinstance(limit, bool) or limit < 1
-                ):
-                    raise ValueError("'{}.limit' must be a positive integer or 'all'".format(label))
-                default_overflow = "all" if limit == "all" else "hide"
-                overflow = component.get("overflow", default_overflow)
-                allowed_overflows = ("all",) if limit == "all" else ("hide", "expand")
-                if overflow not in allowed_overflows:
-                    raise ValueError(
-                        "'{}.overflow' must be one of: {}".format(
-                            label, ", ".join(allowed_overflows)
+                if "display" in component:
+                    if "limit" in component or "overflow" in component:
+                        raise ValueError(
+                            "'{}.display' cannot be combined with legacy 'limit' or 'overflow'".format(label)
                         )
+                    display = component["display"]
+                    must_mapping(display, label + ".display")
+                    unknown_display_keys = sorted(set(display) - {"mode", "count"})
+                    if unknown_display_keys:
+                        raise ValueError(
+                            "Unsupported option(s) in {}.display: {}".format(
+                                label, ", ".join(unknown_display_keys)
+                            )
+                        )
+                    display_mode = display.get("mode")
+                    if display_mode not in ("all", "limit", "expand", "step"):
+                        raise ValueError(
+                            "'{}.display.mode' must be 'all', 'limit', 'expand', or 'step'".format(label)
+                        )
+                    display_count = display.get("count")
+                    if display_mode in ("limit", "expand"):
+                        if (
+                            not isinstance(display_count, int)
+                            or isinstance(display_count, bool)
+                            or display_count < 1
+                        ):
+                            raise ValueError(
+                                "'{}.display.count' must be a positive integer for mode '{}'".format(
+                                    label, display_mode
+                                )
+                            )
+                    elif "count" in display:
+                        raise ValueError(
+                            "'{}.display.count' is only valid for 'limit' and 'expand'".format(label)
+                        )
+                    legacy_overflow = {
+                        "all": "all", "limit": "hide", "expand": "expand", "step": "all"
+                    }[display_mode]
+                else:
+                    limit = component.get("limit", "all")
+                    if limit != "all" and (
+                        not isinstance(limit, int) or isinstance(limit, bool) or limit < 1
+                    ):
+                        raise ValueError("'{}.limit' must be a positive integer or 'all'".format(label))
+                    legacy_overflow = component.get(
+                        "overflow", "all" if limit == "all" else "hide"
                     )
+                    allowed_overflows = ("all",) if limit == "all" else ("hide", "expand")
+                    if legacy_overflow not in allowed_overflows:
+                        raise ValueError(
+                            "'{}.overflow' must be one of: {}".format(
+                                label, ", ".join(allowed_overflows)
+                            )
+                        )
+                    display_mode = (
+                        "limit" if legacy_overflow == "hide" else legacy_overflow
+                    )
+                    display_count = limit if limit != "all" else None
                 item_mode = component.get("item_mode", "text")
                 if item_mode not in ("text", "html"):
                     raise ValueError("'{}.item_mode' must be 'text' or 'html'".format(label))
                 normalized_component.update(
                     {
                         "separator": separator,
-                        "limit": limit,
-                        "overflow": overflow,
+                        "display_mode": display_mode,
+                        "display_count": display_count,
+                        "legacy_overflow": legacy_overflow,
                         "item_mode": item_mode,
                     }
                 )
@@ -839,17 +1020,25 @@ def _component_field_guard(field_name, markup):
 
 def _repeatable_component_markup(component, style):
     field_name = component["field"]
-    limit = component["limit"]
+    display_count = component["display_count"]
+    item_labels = {
+        "definition": "Definition",
+        "example": "Example",
+        "mnemonic": "Mnemonic",
+    }
     attributes = [
         'class="anki-field-list anki-component__list"',
         "data-anki-list",
         'data-separator="{}"'.format(html.escape(component["separator"], quote=True)),
-        'data-overflow="{}"'.format(component["overflow"]),
+        'data-display-mode="{}"'.format(component["display_mode"]),
+        'data-overflow="{}"'.format(component["legacy_overflow"]),
         'data-item-style="{}"'.format(style),
         'data-item-mode="{}"'.format(component["item_mode"]),
+        'data-item-label="{}"'.format(item_labels[style]),
     ]
-    if limit != "all":
-        attributes.append('data-max-items="{}"'.format(limit))
+    if display_count is not None:
+        attributes.append('data-display-count="{}"'.format(display_count))
+        attributes.append('data-max-items="{}"'.format(display_count))
     return '<div ' + " ".join(attributes) + '>{{' + field_name + '}}</div>'
 
 

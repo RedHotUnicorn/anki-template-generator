@@ -98,6 +98,32 @@
   font-size: 0.82rem;
   cursor: pointer;
 }
+.anki-field-list__step-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+.anki-field-list__step-button {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #cad4d0;
+  border-radius: 999px;
+  background: transparent;
+  color: #425f57;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.anki-field-list__step-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.anki-field-list__step-position {
+  color: #728087;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
 #answer {
   height: 1px;
   margin: 2rem auto;
@@ -141,3 +167,8 @@
   border-color: #53625f;
   color: #c4d9d1;
 }
+.nightMode .anki-field-list__step-button {
+  border-color: #53625f;
+  color: #c4d9d1;
+}
+.nightMode .anki-field-list__step-position { color: #a9b8b7; }
