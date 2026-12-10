@@ -1,4 +1,4 @@
-Anki Template: Vocabulary Pro
+Anki Template: Vocabulary Starter
 
 Create these Anki fields in this order (inferred from components):
 
@@ -6,6 +6,8 @@ Create these Anki fields in this order (inferred from components):
 - Definitions
 - Examples
 - Mnemonics
+- POS
+- CEFR
 
 Install front.html as Front Template, back.html as Back Template, and styling.css as Styling.
-Generated JavaScript is embedded automatically when a component needs it.
+Generated JavaScript is embedded automatically; do not install javascript.js separately.

@@ -23,9 +23,19 @@ python3 generator.py generate examples/component_mode/template.json --output /tm
 - `example_list` — список примеров со стилем example.
 - `mnemonic` — блок мнемоники со стилем mnemonic.
 
-Три list-компонента используют `separator` (по умолчанию `|`), `item_mode` (`text` или `html`, по умолчанию `text`) и необязательный `label`. Новый `display` задаёт `mode`: `all`, `limit`, `expand` или `step`; для `limit` и `expand` обязателен положительный `count`. Старые компонентные настройки `limit`/`overflow` сохранены, включая `overflow: "hide"` как alias для `limit`. Компоненты оборачиваются в условие Anki, поэтому пустое поле не показывает секцию. Можно менять порядок компонентов на каждой стороне. Тема пока только `editorial`.
+Три list-компонента используют `separator` (по умолчанию `|`), `item_mode` (`text` или `html`, по умолчанию `text`) и необязательный `label`. `display.mode` поддерживает `all`, `limit`, `expand` и `step`. Для `limit` задаётся максимальное `limit`; у `expand` отдельно задаются `initial_visible` и необязательный максимальный `limit`. Если режим и количество не указаны, Component Mode использует `expand` и показывает один элемент изначально. Явный `all` показывает всё. Старые настройки `limit`/`overflow`, включая `hide`, сохранены; старый `display.count` тоже поддержан как совместимый alias. Компоненты оборачиваются в условие Anki, поэтому пустое поле не показывает секцию.
+
+`back_context` поддерживает `none`, `primary` и `full`. Отсутствие настройки сохраняет прежний `{{FrontSide}}` на Back. Starter example явно использует `primary`: он показывает выбранное Front-поле компактно и не дублирует лицевую разметку. `header` задаёт статический текст и/или условные Anki-поля с позициями left/center/right и `show_on` для Front/Back; значения полей попадают в inferred fields. При `full` Front header повторно приходит через `FrontSide`, поэтому отдельная копия на Back не создаётся.
 
 Для списков генератор вставляет общий Repeatable Field Renderer и соответствующие CSS-классы. JS встраивается в результирующие HTML; отдельный `javascript.js` выдаётся, когда конфигурация использует списки. Обычный компонентный сценарий не требует редактирования HTML или JavaScript.
+
+### Interaction Layer
+
+Component Mode поддерживает `interaction.keyboard` и `interaction.user_actions`. Единый runtime регистрирует действия компонентов для конкретных экземпляров списков и глобальные `audio.replay`, `card.scroll_up`, `card.scroll_down`. Для repeatable-компонента доступны `scope.next`/`scope.previous` в `step` и `scope.expand` в `expand`; `scope` — заданный `id` или имя поля в нижнем регистре. Это позволяет различать несколько списков на карточке. Действия пользовательского JS вызываются как `custom.name` и разрешаются только через функции в `window.customActions`.
+
+Клавиатурные назначения поддерживают клавиши и модификаторы `ctrl`, `alt`, `shift`, а также `prevent_default`. По умолчанию нормальное поведение клиента не отменяется; события из `input`, `textarea`, `select` и `contenteditable` игнорируются. Для AnkiMobile конфигурация `user_actions` связывает слоты 1–8 с действиями через мосты `window.userJs1` … `window.userJs8`, но не настраивает кнопки клиента. Уже существующие функции с такими именами сохраняются; конфликт записывается в консоль, отсутствующие действия безопасно ничего не делают.
+
+Пример текущей конфигурации и `customActions` находится в `examples/component_mode/template.json` и `examples/component_mode/javascript.js`. Пользовательский JS читается относительно JSON и встраивается до конфигурации взаимодействий; сгенерированный `javascript.js` — диагностическая копия bundle, отдельно в Anki его не устанавливают. Runtime повторно использует `bindOnce`, реестр обработчиков по элементам и актуальный DOM карточки; при копировании Front через `FrontSide` предпочитается соответствующий экземпляр Back. Это покрыто тестами Node, но поведение ещё нужно проверить в целевых клиентах.
 
 ## Реализовано: Custom HTML Mode
 
@@ -49,21 +59,21 @@ Custom HTML подходит для полного ручного контрол
 - кнопка раскрытия и повторного сворачивания для `expand`;
 - независимые элементы управления и позиция для каждого списка, с `bindOnce` для безопасной повторной инициализации через `FrontSide`.
 
-Component Mode задаёт режим через `display: {"mode":"step"}` или, для лимитируемых режимов, `display: {"mode":"limit","count":2}` / `display: {"mode":"expand","count":2}`. Custom HTML может использовать `data-display-mode` и `data-display-count`; прежние `data-overflow` и `data-max-items` продолжают работать.
+Component Mode задаёт режим через `display: {"mode":"step"}` или `display: {"mode":"limit","limit":2}` / `display: {"mode":"expand","initial_visible":1,"limit":4}`. В `expand` начальное количество по умолчанию равно одному; максимальный `limit` необязателен. Custom HTML может использовать `data-display-mode`, `data-initial-visible` и `data-display-limit`; прежние `data-overflow`, `data-max-items` и `data-display-count` продолжают работать.
 
-В `examples/component_mode/template.json` Definitions теперь демонстрирует `step`; Examples сохраняет сценарий `expand` через старые top-level `limit`/`overflow`, Mnemonics показывает `all`.
+В `examples/component_mode/template.json` используется `Vocabulary Starter`: Header с `GW`, `POS`, `CEFR`, compact primary Back Context по `Term`, и default expand на Definitions, Examples и Mnemonics.
 
 Для `html` каждый элемент должен быть корректным сбалансированным HTML-фрагментом; HTML-интерпретация содержимого требует осознанного выбора автора шаблона.
 
 ## Компонентный пример и ручная проверка в Anki Desktop
 
-Источник примера: `examples/component_mode/template.json`. Готовый на данный момент результат лежит в `examples/component_mode/generated/Vocabulary Pro/`, но для воспроизводимой проверки сначала выполните команду генерации из раздела Component Mode. Она создаст:
+Источник примера: `examples/component_mode/template.json`. Готовый на данный момент результат лежит в `examples/component_mode/generated/Vocabulary Starter/`, но для воспроизводимой проверки сначала выполните команду генерации из раздела Component Mode. Она создаст:
 
-`/tmp/anki-template-generator-component-test/Vocabulary Pro/`
+`/tmp/anki-template-generator-component-test/Vocabulary Starter/`
 
 1. В Anki Desktop создайте отдельный профиль для проверки через **File → Switch Profile → Add**. Не используйте основную коллекцию. Зафиксируйте версию Anki Desktop и ОС.
-2. Откройте **Tools → Manage Note Types → Add → Add: Basic** (название пунктов может немного отличаться в вашей версии). Создайте тестовый тип заметки, например `Vocabulary Pro QA`.
-3. В управлении полями добавьте в этом порядке: `Term`, `Definitions`, `Examples`, `Mnemonics`. Имена и порядок берите из сгенерированного `INSTALL.txt`.
+2. Откройте **Tools → Manage Note Types → Add → Add: Basic** (название пунктов может немного отличаться в вашей версии). Создайте тестовый тип заметки, например `Vocabulary Starter QA`.
+3. В управлении полями добавьте в этом порядке: `Term`, `Definitions`, `Examples`, `Mnemonics`, `POS`, `CEFR`. Имена и порядок берите из сгенерированного `INSTALL.txt`.
 4. Откройте **Cards…** для этого типа заметки. Из сгенерированной папки скопируйте содержимое `front.html` в Front Template, `back.html` в Back Template, а `styling.css` в Styling. Вставлять нужно содержимое файлов, а не их имена. Не добавляйте отдельный JS: он уже встроен в Front и Back; `javascript.js` дан как исходник/для диагностики.
 5. Создайте одну заметку и задайте значения:
 
@@ -71,11 +81,13 @@ Component Mode задаёт режим через `display: {"mode":"step"}` и�
    - `Definitions`: `to leave behind | to give up completely | a third definition`
    - `Examples`: `<em>She abandoned the plan.</em> | They abandoned the old house. | The team abandoned the project. | A fourth example.`
    - `Mnemonics`: `Think of a band on the run. | Imagine leaving a banner behind.`
+   - `POS`: `verb`
+   - `CEFR`: `B2`
 
-6. Проверьте Front: отображается крупный `abandon`, без Back-секций и без пустого места от них.
-7. Переверните карточку. Проверьте Back: виден FrontSide и разделитель ответа; присутствуют отдельные блоки Definitions, Examples, Mnemonics. Definitions показывает один элемент и позицию `Definition 1 / 3`; Previous отключена, Next активна. Переключите элементы кнопками, проверьте позиции до `Definition 3 / 3`, отключение Next на последнем и отключение Previous на первом. Проверьте переход стрелками Left/Right при фокусе внутри навигации. Examples показывает первые 3 из 4 элементов с кнопкой **Show more**; раскрытие показывает четвёртый элемент, повторное нажатие сворачивает его. Mnemonics сразу показывает оба элемента.
-8. В первом примере проверьте курсив на словах `She abandoned the plan.` (это поле настроено с `item_mode: "html"`). Термин, определения и мнемоники должны отображаться как текст. Проверьте также стили трёх видов блоков, перенос длинных строк и читаемость в обычной и ночной теме, если она включена.
-9. При желании создайте вторую заметку с пустым `Mnemonics` и подтвердите, что соответствующая секция на Back скрыта. Запишите любые отличия, ошибки JS или поведения кнопок, а также точную версию Anki Desktop. До фактического прохождения этих шагов статус визуальной/ручной QA остаётся «не проверено».
+6. Проверьте Front: видны сдержанная шапка (GW слева, verb по центру, B2 справа) и крупный `abandon`.
+7. Переверните карточку. Убедитесь, что Header не дублируется, `abandon` показан компактно один раз, а не весь Front. Все три списка сначала показывают по одному элементу и компактную кнопку `Show 2 more`; каждую кнопку можно раскрыть независимо. При вводе пустого `POS` или `CEFR` соответствующее место Header должно скрыться; при пустом `Term` скрываются и Front term, и Back context.
+8. Для проверки `step` поменяйте временно display Definitions на `{"mode":"step"}` и пересоберите: виден один элемент с позицией, стрелки работают мышью и клавиатурой, disabled на краях. Для отдельных проверок попробуйте `{"mode":"all"}` и `{"mode":"limit","limit":2}`.
+9. В первом примере проверьте курсив на `She abandoned the plan.` (Examples настроен с `item_mode: "html"`), кнопки раскрытия/сворачивания, независимость нескольких списков, а также Night Mode и мобильную ширину. Сравните `back_context: none`, `primary` и `full`; для full проверьте, что FrontSide приносит header один раз. Запишите ошибки, точную версию Anki Desktop и ОС. До фактического прохождения этих шагов статус визуальной QA остаётся «не проверено».
 
 ## Реализовано, но не подтверждено в Anki Desktop
 

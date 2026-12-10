@@ -1,6 +1,35 @@
 {
-  "name": "Vocabulary Pro",
+  "name": "Vocabulary Starter",
   "theme": "editorial",
+  "back_context": {
+    "mode": "primary",
+    "field": "Term",
+    "style": "compact"
+  },
+  "header": {
+    "enabled": true,
+    "show_on": ["front", "back"],
+    "items": [
+      {"type": "text", "text": "GW", "position": "left"},
+      {"type": "field", "field": "POS", "position": "center"},
+      {"type": "field", "field": "CEFR", "position": "right", "style": "level"}
+    ]
+  },
+  "javascript": "javascript.js",
+  "interaction": {
+    "keyboard": [
+      {"key": "ArrowRight", "action": "examples.next"},
+      {"key": "ArrowLeft", "action": "examples.previous"},
+      {"key": "r", "action": "audio.replay", "prevent_default": true},
+      {"key": "p", "action": "custom.replayWord"},
+      {"key": "ArrowDown", "action": "card.scroll_down", "prevent_default": true}
+    ],
+    "user_actions": {
+      "1": "audio.replay",
+      "2": "examples.next",
+      "3": "examples.previous"
+    }
+  },
   "front": [
     {"type": "term", "field": "Term"}
   ],
@@ -8,24 +37,20 @@
     {
       "type": "definition_list",
       "field": "Definitions",
-      "separator": "|",
-      "display": {
-        "mode": "step"
-      }
+      "separator": "|"
     },
     {
       "type": "example_list",
       "field": "Examples",
+      "id": "examples",
       "separator": "|",
-      "limit": 3,
-      "overflow": "expand",
-      "item_mode": "html"
+      "item_mode": "html",
+      "display": {"mode": "step"}
     },
     {
       "type": "mnemonic",
       "field": "Mnemonics",
-      "separator": "|",
-      "limit": "all"
+      "separator": "|"
     }
   ]
 }

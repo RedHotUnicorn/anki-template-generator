@@ -75,6 +75,201 @@ ANKI_TEMPLATE_JS_BOOTSTRAP = r"""
   };
 })();
 """
+INTERACTION_RUNTIME_JS = r"""
+(function () {
+  var api = window.AnkiTemplate = window.AnkiTemplate || {};
+  var handlersByElement = api._interactionHandlersByElement;
+  if (!handlersByElement) {
+    handlersByElement = new WeakMap();
+    api._interactionHandlersByElement = handlersByElement;
+  }
+  var userActionBridges = api._userActionBridges;
+  if (!userActionBridges) {
+    userActionBridges = Object.create(null);
+    api._userActionBridges = userActionBridges;
+  }
+  var globalActions = api._globalActions;
+  if (!globalActions) {
+    globalActions = Object.create(null);
+    api._globalActions = globalActions;
+  }
+
+  api.registerAction = function (element, actionName, handler) {
+    if (!element || typeof actionName !== "string" || typeof handler !== "function") return;
+    var handlers = handlersByElement.get(element);
+    if (!handlers) {
+      handlers = Object.create(null);
+      handlersByElement.set(element, handlers);
+    }
+    handlers[actionName] = handler;
+  };
+
+  function currentCardRoot() {
+    return document.querySelector(".anki-component-card--back") ||
+      document.querySelector(".anki-component-card--front") || document;
+  }
+
+  function replayAudio() {
+    var root = currentCardRoot();
+    var target = root.querySelector(".gw-word-audio") ||
+      root.querySelector("[data-anki-audio]") ||
+      root.querySelector(".replay-button") ||
+      document.querySelector(".gw-word-audio") ||
+      document.querySelector("[data-anki-audio]") ||
+      document.querySelector(".replay-button");
+    if (!target) return false;
+    if (typeof target.play === "function") {
+      target.play();
+      return true;
+    }
+    var replayButton = typeof target.querySelector === "function"
+      ? target.querySelector(".replay-button") : null;
+    if (replayButton && typeof replayButton.click === "function") {
+      replayButton.click();
+      return true;
+    }
+    if (typeof target.click === "function") {
+      target.click();
+      return true;
+    }
+    return false;
+  }
+
+  function scrollCard(direction) {
+    if (typeof window.scrollBy !== "function") return false;
+    var amount = Math.max(160, Math.round((window.innerHeight || 600) * 0.7));
+    try {
+      window.scrollBy({ top: direction * amount, behavior: "smooth" });
+    } catch (error) {
+      window.scrollBy(0, direction * amount);
+    }
+    return true;
+  }
+
+  globalActions["audio.replay"] = replayAudio;
+  globalActions["card.scroll_up"] = function () { return scrollCard(-1); };
+  globalActions["card.scroll_down"] = function () { return scrollCard(1); };
+
+  function actionTargets(scope) {
+    return Array.prototype.filter.call(
+      document.querySelectorAll("[data-anki-action-scope]"),
+      function (element) {
+        return element.getAttribute("data-anki-action-scope") === scope &&
+          handlersByElement.has(element);
+      }
+    );
+  }
+
+  function dispatchAction(actionName) {
+    if (typeof actionName !== "string") return false;
+    var globalHandler = globalActions[actionName];
+    if (globalHandler) return globalHandler() !== false;
+
+    if (actionName.indexOf("custom.") === 0) {
+      var customName = actionName.slice("custom.".length);
+      var customActions = window.customActions;
+      if (!customActions || !Object.prototype.hasOwnProperty.call(customActions, customName) ||
+          typeof customActions[customName] !== "function") return false;
+      customActions[customName].call(customActions);
+      return true;
+    }
+
+    var separator = actionName.lastIndexOf(".");
+    if (separator <= 0) return false;
+    var scope = actionName.slice(0, separator);
+    var targets = actionTargets(scope);
+    var backRoot = document.querySelector(".anki-component-card--back");
+    if (backRoot && targets.length && typeof targets[0].closest === "function") {
+      var backTargets = targets.filter(function (element) {
+        return element.closest(".anki-component-card--back") === backRoot;
+      });
+      if (backTargets.length) targets = backTargets;
+    }
+    for (var index = targets.length - 1; index >= 0; index -= 1) {
+      var handlers = handlersByElement.get(targets[index]);
+      var handler = handlers && handlers[actionName];
+      if (handler) return handler() !== false;
+    }
+    return false;
+  }
+
+  api.dispatchAction = dispatchAction;
+  api.getAvailableActions = function () {
+    var available = Object.keys(globalActions);
+    document.querySelectorAll("[data-anki-action-scope]").forEach(function (element) {
+      var handlers = handlersByElement.get(element);
+      if (handlers) available = available.concat(Object.keys(handlers));
+    });
+    return Array.from(new Set(available)).sort();
+  };
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    if (target.isContentEditable) return true;
+    return typeof target.closest === "function" && Boolean(
+      target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')
+    );
+  }
+
+  function keysMatch(binding, event) {
+    var pressedKey = event.key || "";
+    var configuredKey = binding.key;
+    if (pressedKey.length === 1 && configuredKey.length === 1) {
+      pressedKey = pressedKey.toLowerCase();
+      configuredKey = configuredKey.toLowerCase();
+    }
+    return pressedKey === configuredKey &&
+      Boolean(event.ctrlKey) === binding.ctrl &&
+      Boolean(event.altKey) === binding.alt &&
+      Boolean(event.shiftKey) === binding.shift;
+  }
+
+  api.configureInteractions = function (config) {
+    api._interactionConfig = config || { keyboard: [], user_actions: {} };
+    var userActions = api._interactionConfig.user_actions || {};
+    api._userActionConflicts = [];
+
+    Object.keys(userActionBridges).forEach(function (slot) {
+      var name = "userJs" + slot;
+      if (window[name] === userActionBridges[slot] && !userActions[slot]) {
+        delete window[name];
+        delete userActionBridges[slot];
+      }
+    });
+    Object.keys(userActions).forEach(function (slot) {
+      var name = "userJs" + slot;
+      var current = window[name];
+      if (current !== undefined && current !== userActionBridges[slot]) {
+        var conflict = name + " is already defined; keeping the existing function/value";
+        api._userActionConflicts.push(conflict);
+        if (window.console && typeof window.console.warn === "function") {
+          window.console.warn(conflict);
+        }
+        return;
+      }
+      var actionName = userActions[slot];
+      var bridge = function () { return dispatchAction(actionName); };
+      userActionBridges[slot] = bridge;
+      window[name] = bridge;
+    });
+
+    var keyboard = api._interactionConfig.keyboard || [];
+    if (keyboard.length && typeof api.bindOnce === "function") {
+      api.bindOnce(document, "keydown", "anki-interaction-keyboard", function (event) {
+        if (isEditableTarget(event.target)) return;
+        var bindings = (api._interactionConfig && api._interactionConfig.keyboard) || [];
+        bindings.forEach(function (binding) {
+          if (!keysMatch(binding, event)) return;
+          var invoked = dispatchAction(binding.action);
+          if (invoked && binding.prevent_default && event.cancelable !== false) {
+            event.preventDefault();
+          }
+        });
+      });
+    }
+  };
+})();
+"""
 FIELD_LIST_RENDERER_JS = r"""
 (function () {
   function splitFieldValue(value, separator) {
@@ -134,6 +329,7 @@ FIELD_LIST_RENDERER_JS = r"""
         var items = splitFieldValue(source, separator);
         var displayMode = container.getAttribute("data-display-mode");
         var legacyOverflow = container.getAttribute("data-overflow") || "all";
+        var usesNewDisplayApi = displayMode !== null;
         if (displayMode === null) {
           displayMode = legacyOverflow === "hide" ? "limit" : legacyOverflow;
         }
@@ -142,12 +338,34 @@ FIELD_LIST_RENDERER_JS = r"""
           displayMode = "all";
         }
 
-        var countText = container.getAttribute("data-display-count");
-        if (countText === null) countText = container.getAttribute("data-max-items");
-        var displayCount = Number(countText);
-        if ((displayMode === "limit" || displayMode === "expand") &&
-            (!/^[1-9][0-9]*$/.test(countText || "") || !isFinite(displayCount))) {
-          warn("A positive display count is required for limit and expand; showing all list items.");
+        var displayLimitText = container.getAttribute("data-display-limit");
+        var displayCountText = container.getAttribute("data-display-count");
+        var legacyCountText = container.getAttribute("data-max-items");
+        if (displayLimitText === null && displayMode === "limit") {
+          displayLimitText = displayCountText === null ? legacyCountText : displayCountText;
+        }
+        var initialVisibleText = container.getAttribute("data-initial-visible");
+        if (initialVisibleText === null && displayMode === "expand") {
+          if (displayCountText !== null) initialVisibleText = displayCountText;
+          else if (!usesNewDisplayApi) initialVisibleText = legacyCountText;
+          else initialVisibleText = "1";
+        }
+        var displayLimit = displayLimitText === null ? null : Number(displayLimitText);
+        var initialVisible = initialVisibleText === null ? null : Number(initialVisibleText);
+        function isPositiveIntegerText(value) {
+          return /^[1-9][0-9]*$/.test(value || "") && isFinite(Number(value));
+        }
+        if (displayMode === "limit" && !isPositiveIntegerText(displayLimitText)) {
+          warn("A positive display limit is required for limit mode; showing all list items.");
+          displayMode = "all";
+        }
+        if (displayMode === "expand" && !isPositiveIntegerText(initialVisibleText)) {
+          warn("A positive initial visible count is required for expand mode; showing all list items.");
+          displayMode = "all";
+        }
+        if (displayMode === "expand" && displayLimitText !== null &&
+            (!isPositiveIntegerText(displayLimitText) || displayLimit < initialVisible)) {
+          warn("The display limit must be at least initial_visible; showing all list items.");
           displayMode = "all";
         }
 
@@ -159,10 +377,14 @@ FIELD_LIST_RENDERER_JS = r"""
 
         var list = document.createElement("ul");
         list.className = "anki-field-list__items";
-        var visibleCount = displayMode === "all" || displayMode === "step"
-          ? items.length
-          : Math.min(displayCount, items.length);
-        var itemCount = displayMode === "limit" ? visibleCount : items.length;
+        var itemCount = items.length;
+        if (displayMode === "limit") itemCount = Math.min(displayLimit, items.length);
+        if (displayMode === "expand" && displayLimit !== null) {
+          itemCount = Math.min(displayLimit, items.length);
+        }
+        var visibleCount = displayMode === "expand"
+          ? Math.min(initialVisible, itemCount)
+          : itemCount;
         for (var index = 0; index < itemCount; index += 1) {
           var item = document.createElement("li");
           item.className = "anki-field-list__item anki-field-list__item--" + itemStyle;
@@ -178,14 +400,14 @@ FIELD_LIST_RENDERER_JS = r"""
 
         while (container.firstChild) container.removeChild(container.firstChild);
         container.appendChild(list);
-        if (displayMode === "expand" && items.length > visibleCount) {
+        if (displayMode === "expand" && itemCount > visibleCount) {
           var button = document.createElement("button");
           button.type = "button";
           button.className = "anki-field-list__toggle";
           button.setAttribute("data-anki-list-toggle", "");
           button.setAttribute("aria-expanded", "false");
-          button.setAttribute("aria-label", "Show all list items");
-          button.textContent = "Show more";
+          button.setAttribute("aria-label", "Show " + (itemCount - visibleCount) + " more items");
+          button.textContent = "Show " + (itemCount - visibleCount) + " more";
           container.appendChild(button);
         }
         if (displayMode === "step") {
@@ -202,7 +424,7 @@ FIELD_LIST_RENDERER_JS = r"""
             "aria-label",
             "Previous " + (container.getAttribute("data-item-label") || "item").toLowerCase()
           );
-          previous.textContent = "Previous";
+          previous.textContent = "‹";
           navigation.appendChild(previous);
 
           var position = document.createElement("span");
@@ -220,7 +442,7 @@ FIELD_LIST_RENDERER_JS = r"""
             "aria-label",
             "Next " + (container.getAttribute("data-item-label") || "item").toLowerCase()
           );
-          next.textContent = "Next";
+          next.textContent = "›";
           navigation.appendChild(next);
           container.appendChild(navigation);
         }
@@ -230,7 +452,8 @@ FIELD_LIST_RENDERER_JS = r"""
       var toggle = container.querySelector("[data-anki-list-toggle]");
       if (toggle) {
         var renderedList = container.querySelector(".anki-field-list__items");
-        var hiddenAfterText = container.getAttribute("data-display-count");
+        var hiddenAfterText = container.getAttribute("data-initial-visible");
+        if (hiddenAfterText === null) hiddenAfterText = container.getAttribute("data-display-count");
         if (hiddenAfterText === null) hiddenAfterText = container.getAttribute("data-max-items");
         var hiddenAfter = Number(hiddenAfterText);
         window.AnkiTemplate.bindOnce(
@@ -243,8 +466,12 @@ FIELD_LIST_RENDERER_JS = r"""
               if (index >= hiddenAfter) item.hidden = expanded;
             });
             toggle.setAttribute("aria-expanded", String(!expanded));
-            toggle.textContent = expanded ? "Show more" : "Show less";
-            toggle.setAttribute("aria-label", expanded ? "Show all list items" : "Show fewer list items");
+            var hiddenCount = Math.max(0, renderedList.children.length - hiddenAfter);
+            toggle.textContent = expanded ? "Show " + hiddenCount + " more" : "Show less";
+            toggle.setAttribute(
+              "aria-label",
+              expanded ? "Show " + hiddenCount + " more items" : "Show fewer list items"
+            );
           }
         );
       }
@@ -304,6 +531,42 @@ FIELD_LIST_RENDERER_JS = r"""
           }
         );
       }
+
+      var actionScope = container.getAttribute("data-anki-action-scope");
+      if (actionScope && typeof window.AnkiTemplate.registerAction === "function") {
+        if (navigation) {
+          window.AnkiTemplate.registerAction(
+            container,
+            actionScope + ".next",
+            function () {
+              var button = container.querySelector("[data-anki-list-step-next]");
+              if (!button || button.disabled) return Boolean(button);
+              button.click();
+              return true;
+            }
+          );
+          window.AnkiTemplate.registerAction(
+            container,
+            actionScope + ".previous",
+            function () {
+              var button = container.querySelector("[data-anki-list-step-previous]");
+              if (!button || button.disabled) return Boolean(button);
+              button.click();
+              return true;
+            }
+          );
+        }
+        if (toggle) {
+          window.AnkiTemplate.registerAction(
+            container,
+            actionScope + ".expand",
+            function () {
+              if (toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+              return true;
+            }
+          );
+        }
+      }
     });
   }
 
@@ -315,7 +578,6 @@ FIELD_LIST_RENDERER_JS = r"""
 COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   box-sizing: border-box;
   width: min(100%, 54rem);
-  min-height: 68vh;
   margin: 0 auto;
   padding: clamp(1.25rem, 5vw, 3.75rem);
   color: #202b33;
@@ -326,10 +588,7 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   text-align: left;
 }
 .anki-component-card--front {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 72vh;
+  display: block;
 }
 .anki-component--term h1 {
   max-width: 15ch;
@@ -402,39 +661,50 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   color: #574d35;
 }
 .anki-field-list__toggle {
-  margin-top: 0.85rem;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid #cad4d0;
-  border-radius: 999px;
+  min-height: 40px;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0;
+  border: 0;
   background: transparent;
-  color: #425f57;
+  color: #728087;
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
+}
+.anki-field-list__toggle:hover { color: #304941; }
+.anki-field-list__toggle:focus-visible,
+.anki-field-list__step-button:focus-visible {
+  outline: 2px solid #587b70;
+  outline-offset: 3px;
 }
 .anki-field-list__step-navigation {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 0.85rem;
+  margin-top: 0.5rem;
 }
 .anki-field-list__step-button {
-  padding: 0.45rem 0.75rem;
-  border: 1px solid #cad4d0;
-  border-radius: 999px;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 0.65rem;
+  border: 0;
+  border-radius: 0.5rem;
   background: transparent;
-  color: #425f57;
+  color: #899391;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 1.35rem;
+  line-height: 1;
   cursor: pointer;
 }
+.anki-field-list__step-button:hover:not(:disabled) { color: #344a43; }
 .anki-field-list__step-button:disabled {
-  opacity: 0.45;
+  color: #bdc4c1;
   cursor: default;
 }
 .anki-field-list__step-position {
-  color: #728087;
+  color: #899391;
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
 }
@@ -445,11 +715,45 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   background: #dce1df;
 }
 @media (max-width: 480px) {
-  .anki-component-card {
-    min-height: 58vh;
-    padding: 1rem;
-  }
-  .anki-component-card--front { min-height: 62vh; }
+  .anki-component-card { padding: 1rem; }
+}
+.anki-component-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0.2rem 0 0.75rem;
+  border-bottom: 1px solid #e1e5e2;
+  color: #788580;
+  font-size: 0.72rem;
+  font-weight: 560;
+  letter-spacing: 0.045em;
+}
+.anki-component-header__item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.anki-component-header__item--left { grid-column: 1; justify-self: start; text-align: left; }
+.anki-component-header__item--center { grid-column: 2; justify-self: center; text-align: center; }
+.anki-component-header__item--right { grid-column: 3; justify-self: end; text-align: right; }
+.anki-component-header__item--level {
+  padding: 0.16rem 0.45rem;
+  border-radius: 999px;
+  background: #e9efec;
+  color: #526a60;
+  letter-spacing: 0.04em;
+}
+.anki-back-context--compact {
+  margin: 0 0 1.25rem;
+  color: #64736f;
+  font-size: clamp(1.05rem, 3vw, 1.45rem);
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 .nightMode .anki-component-card {
   color: #e7ecec;
@@ -457,6 +761,15 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
 }
 .nightMode .anki-component--term h1,
 .nightMode .anki-component__title { color: #f1f3f1; }
+.nightMode .anki-component-header {
+  border-color: #354146;
+  color: #a9b8b7;
+}
+.nightMode .anki-component-header__item--level {
+  background: #34423e;
+  color: #c4d9d1;
+}
+.nightMode .anki-back-context--compact { color: #b6c3c0; }
 .nightMode .anki-component--definition-list,
 .nightMode .anki-component--example-list,
 .nightMode .anki-component--mnemonic {
@@ -478,13 +791,14 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   color: #e4d7b1;
 }
 .nightMode .anki-field-list__toggle {
-  border-color: #53625f;
-  color: #c4d9d1;
+  color: #a9b8b7;
 }
 .nightMode .anki-field-list__step-button {
-  border-color: #53625f;
-  color: #c4d9d1;
+  color: #a9b8b7;
 }
+.nightMode .anki-field-list__step-button:hover:not(:disabled) { color: #e7ecec; }
+.nightMode .anki-field-list__step-button:disabled { color: #596764; }
+.nightMode .anki-field-list__toggle:hover { color: #e7ecec; }
 .nightMode .anki-field-list__step-position { color: #a9b8b7; }
 """
 
@@ -757,19 +1071,46 @@ def validate_custom_html_config(config, config_path):
     return field_names, resources
 
 
-def _inline_javascript(template, javascript, include_field_list_renderer=False):
-    runtime = FIELD_LIST_RENDERER_JS if include_field_list_renderer else ""
+def _component_javascript_source(
+    javascript,
+    include_field_list_renderer,
+    include_interaction_runtime,
+    interaction_config,
+):
     user_javascript = javascript if javascript and javascript.strip() else ""
-    if not runtime and not user_javascript:
-        return template
-
     safe_javascript = re.sub(
         r"</script", r"<\\/script", user_javascript, flags=re.IGNORECASE
     )
-    script_source = (
-        ANKI_TEMPLATE_JS_BOOTSTRAP
-        + runtime
-        + "(function () {\n" + safe_javascript + "\n}).call(window);\n"
+    script_source = ANKI_TEMPLATE_JS_BOOTSTRAP
+    if include_interaction_runtime:
+        script_source += INTERACTION_RUNTIME_JS
+    if include_field_list_renderer:
+        script_source += FIELD_LIST_RENDERER_JS
+    if safe_javascript:
+        script_source += "(function () {\n" + safe_javascript + "\n}).call(window);\n"
+    if interaction_config is not None:
+        serialized = json.dumps(interaction_config, ensure_ascii=True, separators=(",", ":"))
+        serialized = serialized.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+        script_source += "window.AnkiTemplate.configureInteractions(" + serialized + ");\n"
+    return script_source
+
+
+def _inline_javascript(
+    template,
+    javascript,
+    include_field_list_renderer=False,
+    include_interaction_runtime=False,
+    interaction_config=None,
+):
+    user_javascript = javascript if javascript and javascript.strip() else ""
+    if not include_field_list_renderer and not include_interaction_runtime and not user_javascript and interaction_config is None:
+        return template
+
+    script_source = _component_javascript_source(
+        javascript,
+        include_field_list_renderer,
+        include_interaction_runtime,
+        interaction_config,
     )
     script = """<script>
 (function (script) {
@@ -873,7 +1214,8 @@ def validate_component_config(config):
     if "schema_version" in config and config["schema_version"] != SCHEMA_VERSION:
         raise ValueError("'schema_version' must be {}".format(SCHEMA_VERSION))
     allowed_config_keys = {
-        "mode", "schema_version", "name", "theme", "front", "back", "fields"
+        "mode", "schema_version", "name", "theme", "front", "back", "fields",
+        "back_context", "header", "interaction", "javascript",
     }
     unknown_keys = sorted(set(config) - allowed_config_keys)
     if unknown_keys:
@@ -898,6 +1240,7 @@ def validate_component_config(config):
         if not isinstance(components, list):
             raise ValueError("'{}' must be an array of components".format(side))
         normalized = []
+        action_scopes = set()
         for index, component in enumerate(components):
             label = "{}[{}]".format(side, index)
             must_mapping(component, label)
@@ -921,8 +1264,31 @@ def validate_component_config(config):
             normalized_component = dict(component)
             if component_type in COMPONENT_LIST_TYPES:
                 allowed_component_keys.update(
-                    {"separator", "limit", "overflow", "display", "item_mode", "label"}
+                    {
+                        "id", "separator", "limit", "overflow", "display",
+                        "item_mode", "label",
+                    }
                 )
+                component_id = component.get("id")
+                if component_id is not None and (
+                    not isinstance(component_id, str)
+                    or not re.fullmatch(r"[a-z][a-z0-9_-]*", component_id)
+                ):
+                    raise ValueError(
+                        "'{}.id' must use lowercase letters, digits, '_' or '-' and start with a letter".format(label)
+                    )
+                action_scope = component_id or re.sub(
+                    r"[^a-z0-9_-]+", "-", field_name.lower()
+                ).strip("-")
+                if not action_scope:
+                    action_scope = "list-{}-{}".format(side, index + 1)
+                if action_scope in action_scopes:
+                    raise ValueError(
+                        "Duplicate repeatable action scope {!r} on {}; assign distinct component ids".format(
+                            action_scope, side
+                        )
+                    )
+                action_scopes.add(action_scope)
                 separator = component.get("separator", "|")
                 if not isinstance(separator, str) or separator == "":
                     raise ValueError("'{}.separator' must be a non-empty string".format(label))
@@ -933,57 +1299,111 @@ def validate_component_config(config):
                         )
                     display = component["display"]
                     must_mapping(display, label + ".display")
-                    unknown_display_keys = sorted(set(display) - {"mode", "count"})
+                    unknown_display_keys = sorted(
+                        set(display) - {"mode", "count", "initial_visible", "limit"}
+                    )
                     if unknown_display_keys:
                         raise ValueError(
                             "Unsupported option(s) in {}.display: {}".format(
                                 label, ", ".join(unknown_display_keys)
                             )
                         )
-                    display_mode = display.get("mode")
+                    display_mode = display.get("mode", "expand")
                     if display_mode not in ("all", "limit", "expand", "step"):
                         raise ValueError(
                             "'{}.display.mode' must be 'all', 'limit', 'expand', or 'step'".format(label)
                         )
-                    display_count = display.get("count")
-                    if display_mode in ("limit", "expand"):
-                        if (
-                            not isinstance(display_count, int)
-                            or isinstance(display_count, bool)
-                            or display_count < 1
+                    if "count" in display and (
+                        "initial_visible" in display or "limit" in display
+                    ):
+                        raise ValueError(
+                            "'{}.display.count' cannot be combined with 'initial_visible' or 'limit'".format(label)
+                        )
+                    if "count" in display:
+                        # Compatibility with the first Component Mode display API.
+                        if display_mode == "expand":
+                            initial_visible = display["count"]
+                            max_items = None
+                        elif display_mode == "limit":
+                            initial_visible = None
+                            max_items = display["count"]
+                        else:
+                            raise ValueError(
+                                "'{}.display.count' is only valid for 'limit' and 'expand'".format(label)
+                            )
+                    elif display_mode == "expand":
+                        initial_visible = display.get("initial_visible", 1)
+                        max_items = display.get("limit")
+                    elif display_mode == "limit":
+                        initial_visible = None
+                        max_items = display.get("limit")
+                    else:
+                        initial_visible = None
+                        max_items = None
+                        if "initial_visible" in display or "limit" in display:
+                            raise ValueError(
+                                "'{}.display.initial_visible' and 'limit' are only valid for 'expand' or 'limit'".format(label)
+                            )
+
+                    if display_mode == "limit" and max_items is None:
+                        raise ValueError("'{}.display.limit' is required for mode 'limit'".format(label))
+                    for count_name, count_value in (
+                        ("initial_visible", initial_visible), ("limit", max_items)
+                    ):
+                        if count_value is not None and (
+                            not isinstance(count_value, int)
+                            or isinstance(count_value, bool)
+                            or count_value < 1
                         ):
                             raise ValueError(
-                                "'{}.display.count' must be a positive integer for mode '{}'".format(
-                                    label, display_mode
-                                )
+                                "'{}.display.{}' must be a positive integer".format(label, count_name)
                             )
-                    elif "count" in display:
+                    if (
+                        display_mode == "expand"
+                        and max_items is not None
+                        and max_items < initial_visible
+                    ):
                         raise ValueError(
-                            "'{}.display.count' is only valid for 'limit' and 'expand'".format(label)
+                            "'{}.display.limit' cannot be less than 'initial_visible'".format(label)
                         )
                     legacy_overflow = {
                         "all": "all", "limit": "hide", "expand": "expand", "step": "all"
                     }[display_mode]
                 else:
+                    has_legacy_display = "limit" in component or "overflow" in component
                     limit = component.get("limit", "all")
                     if limit != "all" and (
                         not isinstance(limit, int) or isinstance(limit, bool) or limit < 1
                     ):
                         raise ValueError("'{}.limit' must be a positive integer or 'all'".format(label))
-                    legacy_overflow = component.get(
-                        "overflow", "all" if limit == "all" else "hide"
-                    )
-                    allowed_overflows = ("all",) if limit == "all" else ("hide", "expand")
-                    if legacy_overflow not in allowed_overflows:
-                        raise ValueError(
-                            "'{}.overflow' must be one of: {}".format(
-                                label, ", ".join(allowed_overflows)
-                            )
+                    if not has_legacy_display:
+                        display_mode = "expand"
+                        initial_visible = 1
+                        max_items = None
+                        legacy_overflow = "expand"
+                    else:
+                        legacy_overflow = component.get(
+                            "overflow", "all" if limit == "all" else "hide"
                         )
-                    display_mode = (
-                        "limit" if legacy_overflow == "hide" else legacy_overflow
-                    )
-                    display_count = limit if limit != "all" else None
+                        allowed_overflows = ("all",) if limit == "all" else ("hide", "expand")
+                        if legacy_overflow not in allowed_overflows:
+                            raise ValueError(
+                                "'{}.overflow' must be one of: {}".format(
+                                    label, ", ".join(allowed_overflows)
+                                )
+                            )
+                        display_mode = (
+                            "limit" if legacy_overflow == "hide" else legacy_overflow
+                        )
+                        if display_mode == "expand":
+                            initial_visible = limit
+                            max_items = None
+                        elif display_mode == "limit":
+                            initial_visible = None
+                            max_items = limit
+                        else:
+                            initial_visible = None
+                            max_items = None
                 item_mode = component.get("item_mode", "text")
                 if item_mode not in ("text", "html"):
                     raise ValueError("'{}.item_mode' must be 'text' or 'html'".format(label))
@@ -991,9 +1411,11 @@ def validate_component_config(config):
                     {
                         "separator": separator,
                         "display_mode": display_mode,
-                        "display_count": display_count,
+                        "initial_visible": initial_visible,
+                        "display_limit": max_items,
                         "legacy_overflow": legacy_overflow,
                         "item_mode": item_mode,
+                        "action_scope": action_scope,
                     }
                 )
                 if "label" in component:
@@ -1009,9 +1431,221 @@ def validate_component_config(config):
             normalized.append(normalized_component)
         normalized_sides[side] = normalized
 
+    front_field_names = {component["field"] for component in normalized_sides["front"]}
+    back_context_config = config.get("back_context")
+    if back_context_config is None:
+        # Configurations created before back_context always included FrontSide.
+        back_context = {"mode": "full", "field": None, "style": None}
+    else:
+        must_mapping(back_context_config, "back_context")
+        unknown_context_keys = sorted(set(back_context_config) - {"mode", "field", "style"})
+        if unknown_context_keys:
+            raise ValueError(
+                "Unsupported option(s) in back_context: {}".format(", ".join(unknown_context_keys))
+            )
+        context_mode = back_context_config.get("mode")
+        if context_mode not in ("none", "primary", "full"):
+            raise ValueError("'back_context.mode' must be 'none', 'primary', or 'full'")
+        context_field = back_context_config.get("field")
+        context_style = back_context_config.get("style")
+        if context_mode == "primary":
+            must_string(context_field, "back_context.field")
+            if any(char in context_field for char in "{}<>") or any(
+                ord(char) < 32 for char in context_field
+            ):
+                raise ValueError("'back_context.field' contains unsupported characters")
+            if context_field not in front_field_names:
+                raise ValueError("'back_context.field' must reference a field used on Front")
+            context_style = context_style or "compact"
+            if context_style != "compact":
+                raise ValueError("'back_context.style' must be 'compact'")
+            if context_field not in field_names:
+                field_names.append(context_field)
+        elif "field" in back_context_config or "style" in back_context_config:
+            raise ValueError("'back_context.field' and 'style' are only valid for mode 'primary'")
+        back_context = {
+            "mode": context_mode,
+            "field": context_field,
+            "style": context_style,
+        }
+
+    header_config = config.get("header")
+    header = {"enabled": False, "show_on": [], "items": []}
+    if header_config is not None:
+        must_mapping(header_config, "header")
+        unknown_header_keys = sorted(set(header_config) - {"enabled", "show_on", "items"})
+        if unknown_header_keys:
+            raise ValueError(
+                "Unsupported option(s) in header: {}".format(", ".join(unknown_header_keys))
+            )
+        enabled = header_config.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise ValueError("'header.enabled' must be a boolean")
+        show_on = header_config.get("show_on", ["front", "back"])
+        if (
+            not isinstance(show_on, list)
+            or any(side not in ("front", "back") for side in show_on)
+            or len(show_on) != len(set(show_on))
+        ):
+            raise ValueError("'header.show_on' must be a unique array containing 'front' and/or 'back'")
+        items = header_config.get("items", [])
+        if not isinstance(items, list):
+            raise ValueError("'header.items' must be an array")
+        normalized_items = []
+        for index, item in enumerate(items):
+            item_label = "header.items[{}]".format(index)
+            must_mapping(item, item_label)
+            item_type = item.get("type")
+            if item_type == "text":
+                allowed_item_keys = {"type", "text", "position", "style"}
+                must_string(item.get("text"), item_label + ".text")
+            elif item_type == "field":
+                allowed_item_keys = {"type", "field", "position", "style"}
+                header_field = item.get("field")
+                must_string(header_field, item_label + ".field")
+                if any(char in header_field for char in "{}<>") or any(
+                    ord(char) < 32 for char in header_field
+                ):
+                    raise ValueError("'{}.field' contains unsupported characters".format(item_label))
+                if enabled and header_field not in field_names:
+                    field_names.append(header_field)
+            else:
+                raise ValueError("'{}.type' must be 'text' or 'field'".format(item_label))
+            unknown_item_keys = sorted(set(item) - allowed_item_keys)
+            if unknown_item_keys:
+                raise ValueError(
+                    "Unsupported option(s) in {}: {}".format(
+                        item_label, ", ".join(unknown_item_keys)
+                    )
+                )
+            position = item.get("position", "left")
+            if position not in ("left", "center", "right"):
+                raise ValueError("'{}.position' must be 'left', 'center', or 'right'".format(item_label))
+            style = item.get("style")
+            if style is not None and (
+                not isinstance(style, str)
+                or not re.fullmatch(r"[A-Za-z0-9_-]+", style)
+            ):
+                raise ValueError("'{}.style' must contain only letters, digits, '_' or '-'".format(item_label))
+            normalized_item = dict(item)
+            normalized_item["position"] = position
+            if style is not None:
+                normalized_item["style"] = style
+            normalized_items.append(normalized_item)
+        header = {"enabled": enabled, "show_on": show_on, "items": normalized_items}
+
+    javascript_path = config.get("javascript")
+    if javascript_path is not None:
+        must_string(javascript_path, "javascript")
+        if Path(javascript_path).is_absolute():
+            raise ValueError("'javascript' must be relative to template.json")
+
+    interaction = None
+    if "interaction" in config:
+        interaction_config = config["interaction"]
+        must_mapping(interaction_config, "interaction")
+        unknown_interaction_keys = sorted(
+            set(interaction_config) - {"keyboard", "user_actions"}
+        )
+        if unknown_interaction_keys:
+            raise ValueError(
+                "Unsupported option(s) in interaction: {}".format(
+                    ", ".join(unknown_interaction_keys)
+                )
+            )
+
+        available_scoped_actions = {}
+        for side_components in normalized_sides.values():
+            for component in side_components:
+                if component["type"] not in COMPONENT_LIST_TYPES:
+                    continue
+                actions = available_scoped_actions.setdefault(
+                    component["action_scope"], set()
+                )
+                if component["display_mode"] == "step":
+                    actions.update(("next", "previous"))
+                if component["display_mode"] == "expand":
+                    actions.add("expand")
+
+        def validate_interaction_action(action, label):
+            must_string(action, label)
+            if action in ("audio.replay", "card.scroll_up", "card.scroll_down"):
+                return
+            if action.startswith("custom.") and re.fullmatch(
+                r"custom\.[A-Za-z_$][A-Za-z0-9_$]*", action
+            ):
+                return
+            if "." in action:
+                scope, action_name = action.rsplit(".", 1)
+                if action_name in available_scoped_actions.get(scope, set()):
+                    return
+            raise ValueError("'{}' references an unavailable action {!r}".format(label, action))
+
+        keyboard = interaction_config.get("keyboard", [])
+        if not isinstance(keyboard, list):
+            raise ValueError("'interaction.keyboard' must be an array")
+        normalized_keyboard = []
+        seen_chords = set()
+        for index, binding in enumerate(keyboard):
+            label = "interaction.keyboard[{}]".format(index)
+            must_mapping(binding, label)
+            allowed_binding_keys = {
+                "key", "action", "ctrl", "alt", "shift", "prevent_default"
+            }
+            unknown_binding_keys = sorted(set(binding) - allowed_binding_keys)
+            if unknown_binding_keys:
+                raise ValueError(
+                    "Unsupported option(s) in {}: {}".format(
+                        label, ", ".join(unknown_binding_keys)
+                    )
+                )
+            key = binding.get("key")
+            must_string(key, label + ".key")
+            if len(key) > 30 or any(ord(char) < 32 and char != "\t" for char in key):
+                raise ValueError("'{}.key' must be a browser keyboard key name".format(label))
+            action = binding.get("action")
+            validate_interaction_action(action, label + ".action")
+            normalized_binding = {"key": key, "action": action}
+            for modifier in ("ctrl", "alt", "shift", "prevent_default"):
+                value = binding.get(modifier, False)
+                if not isinstance(value, bool):
+                    raise ValueError("'{}.{}' must be a boolean".format(label, modifier))
+                normalized_binding[modifier] = value
+            canonical_key = key.lower() if len(key) == 1 else key
+            chord = (
+                canonical_key,
+                normalized_binding["ctrl"],
+                normalized_binding["alt"],
+                normalized_binding["shift"],
+            )
+            if chord in seen_chords:
+                raise ValueError("Duplicate keyboard chord in {}: {!r}".format(label, key))
+            seen_chords.add(chord)
+            normalized_keyboard.append(normalized_binding)
+
+        user_actions_config = interaction_config.get("user_actions", {})
+        must_mapping(user_actions_config, "interaction.user_actions")
+        normalized_user_actions = {}
+        for slot, action in user_actions_config.items():
+            if slot not in {str(number) for number in range(1, 9)}:
+                raise ValueError("'interaction.user_actions' keys must be strings '1' through '8'")
+            validate_interaction_action(action, "interaction.user_actions." + slot)
+            normalized_user_actions[slot] = action
+        interaction = {
+            "keyboard": normalized_keyboard,
+            "user_actions": normalized_user_actions,
+        }
+
     if not field_names:
         raise ValueError("At least one component is required")
-    return field_names, normalized_sides["front"], normalized_sides["back"]
+    return (
+        field_names,
+        normalized_sides["front"],
+        normalized_sides["back"],
+        back_context,
+        header,
+        interaction,
+    )
 
 
 def _component_field_guard(field_name, markup):
@@ -1020,7 +1654,8 @@ def _component_field_guard(field_name, markup):
 
 def _repeatable_component_markup(component, style):
     field_name = component["field"]
-    display_count = component["display_count"]
+    initial_visible = component["initial_visible"]
+    display_limit = component["display_limit"]
     item_labels = {
         "definition": "Definition",
         "example": "Example",
@@ -1035,10 +1670,17 @@ def _repeatable_component_markup(component, style):
         'data-item-style="{}"'.format(style),
         'data-item-mode="{}"'.format(component["item_mode"]),
         'data-item-label="{}"'.format(item_labels[style]),
+        'data-anki-action-scope="{}"'.format(
+            html.escape(component["action_scope"], quote=True)
+        ),
     ]
-    if display_count is not None:
-        attributes.append('data-display-count="{}"'.format(display_count))
-        attributes.append('data-max-items="{}"'.format(display_count))
+    if initial_visible is not None:
+        attributes.append('data-initial-visible="{}"'.format(initial_visible))
+        attributes.append('data-max-items="{}"'.format(initial_visible))
+    if display_limit is not None:
+        attributes.append('data-display-limit="{}"'.format(display_limit))
+        if component["display_mode"] == "limit":
+            attributes.append('data-max-items="{}"'.format(display_limit))
     return '<div ' + " ".join(attributes) + '>{{' + field_name + '}}</div>'
 
 
@@ -1096,8 +1738,64 @@ COMPONENT_RENDERERS = {
 }
 
 
-def generate_component_template(config, output_root):
-    field_names, front_components, back_components = validate_component_config(config)
+def render_component_header(header):
+    if not header["enabled"] or not header["items"]:
+        return ""
+    rendered_items = []
+    for item in header["items"]:
+        classes = [
+            "anki-component-header__item",
+            "anki-component-header__item--" + item["position"],
+        ]
+        if item.get("style"):
+            classes.append("anki-component-header__item--" + item["style"])
+        class_attribute = html.escape(" ".join(classes), quote=True)
+        if item["type"] == "text":
+            rendered_items.append(
+                '<span class="{}">{}</span>'.format(
+                    class_attribute, html.escape(item["text"])
+                )
+            )
+        else:
+            field_name = item["field"]
+            rendered_items.append(
+                "{{#" + field_name + '}}<span class="' + class_attribute + '">{{'
+                + field_name + "}}</span>{{/" + field_name + "}}"
+            )
+    return (
+        '<header class="anki-component-header" aria-label="Card metadata">'
+        + "".join(rendered_items)
+        + "</header>"
+    )
+
+
+def render_back_context(back_context):
+    if back_context["mode"] != "primary":
+        return ""
+    field_name = back_context["field"]
+    markup = (
+        '<aside class="anki-back-context anki-back-context--compact">'
+        '<span class="anki-back-context__value">{{' + field_name + "}}</span></aside>"
+    )
+    return _component_field_guard(field_name, markup)
+
+
+def generate_component_template(config, output_root, config_path=None):
+    (
+        field_names,
+        front_components,
+        back_components,
+        back_context,
+        header,
+        interaction,
+    ) = validate_component_config(config)
+    user_javascript = None
+    if config.get("javascript") is not None:
+        if config_path is None:
+            raise ValueError("'config_path' is required when Component Mode uses 'javascript'")
+        user_javascript = _read_custom_template_resource(
+            Path(config_path), Path(config["javascript"])
+        )
     front_markup = "\n".join(
         COMPONENT_RENDERERS[component["type"]](component)
         for component in front_components
@@ -1106,14 +1804,26 @@ def generate_component_template(config, output_root):
         COMPONENT_RENDERERS[component["type"]](component)
         for component in back_components
     )
+    front_header = (
+        render_component_header(header) if "front" in header["show_on"] else ""
+    )
+    # Full context already carries the Front header through {{FrontSide}}.
+    back_header_visible = "back" in header["show_on"] and not (
+        back_context["mode"] == "full" and "front" in header["show_on"]
+    )
+    back_header = render_component_header(header) if back_header_visible else ""
     front_template = (
         '<main class="anki-component-card anki-component-card--front">\n'
+        + front_header
         + front_markup
         + "\n</main>"
     )
+    front_side = "{{FrontSide}}" if back_context["mode"] == "full" else ""
     back_template = (
-        "{{FrontSide}}<hr id=answer>\n"
+        front_side + "<hr id=answer>\n"
         '<main class="anki-component-card anki-component-card--back">\n'
+        + back_header
+        + render_back_context(back_context)
         + back_markup
         + "\n</main>"
     )
@@ -1123,14 +1833,23 @@ def generate_component_template(config, output_root):
     back_has_lists = any(
         component["type"] in COMPONENT_LIST_TYPES for component in back_components
     )
+    include_interaction_runtime = bool(
+        front_has_lists or back_has_lists or interaction is not None or user_javascript
+    )
     front_output = _inline_javascript(
-        front_template, None, include_field_list_renderer=front_has_lists
+        front_template,
+        user_javascript,
+        include_field_list_renderer=front_has_lists,
+        include_interaction_runtime=include_interaction_runtime,
+        interaction_config=interaction,
     )
     back_output = _inline_javascript(
         back_template,
-        None,
+        user_javascript,
         include_field_list_renderer=back_has_lists
         or (front_has_lists and "{{FrontSide}}" in back_template),
+        include_interaction_runtime=include_interaction_runtime,
+        interaction_config=interaction,
     )
 
     output_dir = output_root / config["name"]
@@ -1140,8 +1859,13 @@ def generate_component_template(config, output_root):
     (output_dir / "styling.css").write_text(
         COMPONENT_EDITORIAL_CSS, encoding="utf-8", newline=""
     )
-    if front_has_lists or back_has_lists:
-        javascript = ANKI_TEMPLATE_JS_BOOTSTRAP + FIELD_LIST_RENDERER_JS
+    if include_interaction_runtime or user_javascript:
+        javascript = _component_javascript_source(
+            user_javascript,
+            front_has_lists or back_has_lists,
+            include_interaction_runtime,
+            interaction,
+        )
         (output_dir / "javascript.js").write_text(
             javascript, encoding="utf-8", newline=""
         )
@@ -1158,7 +1882,7 @@ def generate_component_template(config, output_root):
             "",
             "Install front.html as Front Template, back.html as Back Template, "
             "and styling.css as Styling.",
-            "Generated JavaScript is embedded automatically when a component needs it.",
+            "Generated JavaScript is embedded automatically; do not install javascript.js separately.",
         ]
     )
     (output_dir / "INSTALL.txt").write_text(
@@ -1684,7 +2408,7 @@ def main():
             or ("front" in config and "back" in config and "fields" not in config)
         )
     ):
-        output_dir = generate_component_template(config, args.output)
+        output_dir = generate_component_template(config, args.output, args.config.resolve())
         print("Generated component template in", output_dir)
         return
     validate_config(config)

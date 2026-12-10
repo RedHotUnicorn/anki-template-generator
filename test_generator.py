@@ -1257,7 +1257,7 @@ class GeneratorTests(unittest.TestCase):
             result = subprocess.run(
                 command, cwd=ROOT, capture_output=True, text=True, check=True
             )
-            output = Path(output_directory, "Vocabulary Pro")
+            output = Path(output_directory, "Vocabulary Starter")
             self.assertIn("Generated component template in", result.stdout)
             self.assertEqual(
                 {path.name for path in output.iterdir()},
@@ -1274,19 +1274,145 @@ class GeneratorTests(unittest.TestCase):
             css = (output / "styling.css").read_text(encoding="utf-8")
             javascript = (output / "javascript.js").read_text(encoding="utf-8")
             self.assertIn("{{#Term}}", front)
-            self.assertIn("{{FrontSide}}", back)
+            self.assertNotIn("{{FrontSide}}", back)
+            self.assertEqual(front.count("anki-component-header\""), 1)
+            self.assertEqual(back.count("anki-component-header\""), 1)
+            self.assertIn('aria-label="Card metadata"', front)
+            self.assertIn('{{#POS}}<span class="anki-component-header__item', front)
+            self.assertIn('{{#CEFR}}<span class="anki-component-header__item', back)
+            self.assertIn("{{#Term}}<aside class=\"anki-back-context", back)
+            self.assertEqual(back.count("{{Term}}"), 1)
+            self.assertIn('data-display-mode="expand" data-overflow="expand"', back)
+            self.assertIn('data-initial-visible="1"', back)
+            self.assertIn('data-display-mode="step"', back)
+            self.assertIn('data-anki-action-scope="examples"', back)
             for field_name in ("Definitions", "Examples", "Mnemonics"):
                 self.assertIn("{{" + field_name + "}}", back)
-            self.assertIn('data-overflow="expand"', back)
-            self.assertIn('data-overflow="all"', back)
+            self.assertIn('data-display-mode="expand"', back)
+            self.assertIn('data-initial-visible="1"', back)
             self.assertIn('data-item-mode="html"', back)
             self.assertIn("anki-component--term", css)
+            self.assertIn("anki-component-header", css)
+            self.assertIn("anki-back-context--compact", css)
+            self.assertIn(".nightMode .anki-component-header", css)
+            self.assertIn("@media (max-width: 480px)", css)
+            self.assertNotIn("min-height: 68vh", css)
+            self.assertNotIn("min-height: 72vh", css)
             self.assertIn("anki-field-list__item--definition", css)
             self.assertIn("anki-field-list__item--example", css)
             self.assertIn("anki-field-list__item--mnemonic", css)
             self.assertIn("window.AnkiTemplate.bindOnce", javascript)
+            self.assertIn("configureInteractions", javascript)
+            self.assertIn("customActions.replayWord", javascript)
+            self.assertIn('"1":"audio.replay"', back)
+            self.assertIn("ArrowRight", back)
             self.assertIn("Term", (output / "INSTALL.txt").read_text(encoding="utf-8"))
             self.assertIn("Definitions", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+            self.assertIn("POS", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+            self.assertIn("CEFR", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+
+    def test_component_back_context_modes_and_legacy_default(self):
+        base = {
+            "name": "Context Modes",
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{"type": "definition_list", "field": "Definition"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            full = generator.generate_component_template(base, root / "legacy")
+            full_back = (full / "back.html").read_text(encoding="utf-8")
+            self.assertIn("{{FrontSide}}", full_back)
+            self.assertNotIn("anki-back-context", full_back)
+
+            none = generator.generate_component_template(
+                dict(base, name="None", back_context={"mode": "none"}), root / "none"
+            )
+            none_back = (none / "back.html").read_text(encoding="utf-8")
+            self.assertNotIn("{{FrontSide}}", none_back)
+            self.assertNotIn("anki-back-context", none_back)
+
+            primary = generator.generate_component_template(
+                dict(
+                    base,
+                    name="Primary",
+                    back_context={"mode": "primary", "field": "Term"},
+                ),
+                root / "primary",
+            )
+            primary_back = (primary / "back.html").read_text(encoding="utf-8")
+            self.assertNotIn("{{FrontSide}}", primary_back)
+            self.assertEqual(primary_back.count("{{Term}}"), 1)
+            self.assertIn("anki-back-context--compact", primary_back)
+
+            explicit_full = generator.generate_component_template(
+                dict(
+                    base,
+                    name="Full",
+                    back_context={"mode": "full"},
+                    header={
+                        "enabled": True,
+                        "show_on": ["front", "back"],
+                        "items": [{"type": "text", "text": "GW", "position": "left"}],
+                    },
+                ),
+                root / "explicit-full",
+            )
+            explicit_full_back = (explicit_full / "back.html").read_text(encoding="utf-8")
+            explicit_full_front = (explicit_full / "front.html").read_text(encoding="utf-8")
+            self.assertIn("{{FrontSide}}", explicit_full_back)
+            self.assertNotIn("anki-back-context", explicit_full_back)
+            self.assertNotIn("anki-component-header", explicit_full_back)
+            self.assertEqual(
+                explicit_full_front.count('<header class="anki-component-header"'), 1
+            )
+
+            front_only = generator.generate_component_template(
+                dict(
+                    base,
+                    name="Front Header",
+                    back_context={"mode": "none"},
+                    header={
+                        "enabled": True,
+                        "show_on": ["front"],
+                        "items": [{"type": "text", "text": "GW", "position": "left"}],
+                    },
+                ),
+                root / "front-header",
+            )
+            self.assertNotIn(
+                "anki-component-header",
+                (front_only / "back.html").read_text(encoding="utf-8"),
+            )
+
+    def test_component_display_modes_and_initial_visible_normalization(self):
+        base = {
+            "name": "Display Modes",
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{"type": "definition_list", "field": "Definitions"}],
+        }
+        cases = [
+            ({}, "expand", 1, None),
+            ({"display": {"mode": "all"}}, "all", None, None),
+            ({"display": {"mode": "limit", "limit": 2}}, "limit", None, 2),
+            (
+                {"display": {"mode": "expand", "initial_visible": 2, "limit": 4}},
+                "expand", 2, 4,
+            ),
+            ({"display": {"mode": "step"}}, "step", None, None),
+            ({"display": {"mode": "expand", "count": 2}}, "expand", 2, None),
+            ({"limit": 2, "overflow": "hide"}, "limit", None, 2),
+            ({"limit": 2, "overflow": "expand"}, "expand", 2, None),
+            ({"limit": "all"}, "all", None, None),
+        ]
+        for component_options, mode, initial_visible, maximum in cases:
+            with self.subTest(component_options=component_options):
+                config = dict(base)
+                config["back"] = [dict(base["back"][0], **component_options)]
+                _, _, back_components, _, _, _ = generator.validate_component_config(config)
+                component = back_components[0]
+                self.assertEqual(component["display_mode"], mode)
+                self.assertEqual(component["initial_visible"], initial_visible)
+                self.assertEqual(component["display_limit"], maximum)
 
     def test_component_mode_term_only_does_not_emit_javascript(self):
         config = {
@@ -1359,6 +1485,7 @@ class FakeElement {
     this.children = [];
     this.listeners = {};
     this.hidden = false;
+    this.disabled = false;
     this.className = "";
     this._text = text || "";
     this._html = html === undefined ? this._text : html;
@@ -1394,6 +1521,13 @@ class FakeElement {
     (this.listeners[eventName] || (this.listeners[eventName] = [])).push(handler);
   }
   click() { (this.listeners.click || []).forEach((handler) => handler()); }
+  keyDown(key) {
+    let prevented = false;
+    (this.listeners.keydown || []).forEach((handler) => handler({
+      key, preventDefault() { prevented = true; }
+    }));
+    return prevented;
+  }
   querySelector(selector) {
     const matches = (node) => selector[0] === "."
       ? node.className.split(/\s+/).includes(selector.slice(1))
@@ -1428,7 +1562,21 @@ const htmlItems = makeList({
   "data-separator": "||", "data-overflow": "all",
   "data-item-mode": "html", "data-item-style": "example"
 }, "<strong>first</strong>||<em>second</em>", true);
-const lists = [all, hidden, expanded, htmlItems];
+const defaultExpand = makeList({
+  "data-display-mode": "expand", "data-initial-visible": "1",
+  "data-display-limit": "2", "data-item-style": "definition"
+}, "one|two|three");
+const limited = makeList({
+  "data-display-mode": "limit", "data-display-limit": "2",
+  "data-item-style": "example"
+}, "one|two|three");
+const stepA = makeList({
+  "data-display-mode": "step", "data-item-label": "Definition"
+}, "first|second|third");
+const stepB = makeList({
+  "data-display-mode": "step", "data-item-label": "Example"
+}, "alpha|beta");
+const lists = [all, hidden, expanded, htmlItems, defaultExpand, limited, stepA, stepB];
 const smokeButton = new FakeElement("button", {
   "aria-controls": "smoke-panel", "aria-expanded": "false"
 });
@@ -1450,6 +1598,32 @@ assert.equal(renderedItems(hidden)[0].className, "anki-field-list__item anki-fie
 assert.equal(renderedItems(expanded).length, 3);
 assert.equal(renderedItems(expanded)[0].className, "anki-field-list__item anki-field-list__item--mnemonic");
 assert.equal(renderedItems(expanded)[1].hidden, true);
+assert.deepEqual(renderedItems(defaultExpand).map((item) => item.textContent), ["one", "two"]);
+assert.equal(renderedItems(defaultExpand)[0].hidden, false);
+assert.equal(renderedItems(defaultExpand)[1].hidden, true);
+assert.equal(defaultExpand.children[1].textContent, "Show 1 more");
+assert.deepEqual(renderedItems(limited).map((item) => item.textContent), ["one", "two"]);
+assert.equal(limited.children.length, 1);
+assert.deepEqual(renderedItems(stepA).map((item) => item.hidden), [false, true, true]);
+const navA = stepA.children[1];
+const previousA = navA.querySelector("[data-anki-list-step-previous]");
+const nextA = navA.querySelector("[data-anki-list-step-next]");
+const positionA = navA.querySelector("[data-anki-list-step-position]");
+const navB = stepB.children[1];
+assert.equal(positionA.textContent, "Definition 1 / 3");
+assert.equal(previousA.disabled, true);
+assert.equal(nextA.disabled, false);
+assert.equal(previousA.getAttribute("aria-label"), "Previous definition");
+assert.equal(nextA.getAttribute("aria-label"), "Next definition");
+nextA.click();
+assert.equal(positionA.textContent, "Definition 2 / 3");
+assert.deepEqual(renderedItems(stepA).map((item) => item.hidden), [true, false, true]);
+assert.equal(navB.querySelector("[data-anki-list-step-position]").textContent, "Example 1 / 2");
+assert.equal(navA.keyDown("ArrowRight"), true);
+assert.equal(positionA.textContent, "Definition 3 / 3");
+assert.equal(nextA.disabled, true);
+assert.equal(navA.keyDown("ArrowLeft"), true);
+assert.equal(positionA.textContent, "Definition 2 / 3");
 const toggle = expanded.children[1];
 toggle.click();
 assert.equal(renderedItems(expanded)[1].hidden, false);
@@ -1469,6 +1643,8 @@ document.currentScript = new FakeElement("script");
 vm.runInThisContext(__RUNTIME__);
 assert.equal(toggle.listeners.click.length, 1);
 assert.equal(smokeButton.listeners.click.length, 1);
+assert.equal(nextA.listeners.click.length, 1);
+assert.equal(navA.listeners.keydown.length, 1);
 """
             node_program = node_program.replace("__RUNTIME__", json.dumps(embedded))
             result = subprocess.run(
@@ -1478,6 +1654,186 @@ assert.equal(smokeButton.listeners.click.length, 1);
                 text=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_interaction_layer_dispatches_actions_and_reinitializes_safely(self):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        runtime = (
+            generator.ANKI_TEMPLATE_JS_BOOTSTRAP
+            + generator.INTERACTION_RUNTIME_JS
+            + generator.FIELD_LIST_RENDERER_JS
+        )
+        node_program = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+class FakeElement {
+  constructor(tagName, attributes, text) {
+    this.tagName = tagName.toLowerCase();
+    this.attributes = Object.assign({}, attributes || {});
+    this.children = [];
+    this.listeners = {};
+    this.className = this.attributes.class || "";
+    this._text = text || "";
+    this._html = this._text;
+    this.hidden = false;
+    this.disabled = false;
+    this.parentNode = null;
+  }
+  getAttribute(name) { return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  hasAttribute(name) { return Object.hasOwn(this.attributes, name); }
+  get firstChild() { return this.children[0] || null; }
+  get textContent() { return this.children.length ? this.children.map((child) => child.textContent).join("") : this._text; }
+  set textContent(value) { this.children = []; this._text = String(value); this._html = this._text; }
+  get innerHTML() { return this._html; }
+  set innerHTML(value) { this.children = []; this._html = String(value); this._text = this._html; }
+  appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  removeChild(child) { this.children.splice(this.children.indexOf(child), 1); child.parentNode = null; return child; }
+  addEventListener(name, handler) { (this.listeners[name] || (this.listeners[name] = [])).push(handler); }
+  click() { if (!this.disabled) (this.listeners.click || []).forEach((handler) => handler({ target: this })); }
+  matches(selector) {
+    if (selector[0] === ".") return this.className.split(/\s+/).includes(selector.slice(1));
+    if (selector[0] === "[") {
+      const attr = selector.slice(1, selector.indexOf("]")).split("=")[0].replace(/['\"]|\s/g, "");
+      return this.hasAttribute(attr);
+    }
+    return this.tagName === selector.toLowerCase();
+  }
+  querySelectorAll(selector) {
+    const result = [];
+    const pending = this.children.slice();
+    while (pending.length) {
+      const node = pending.shift();
+      if (node.matches(selector)) result.push(node);
+      pending.push(...node.children);
+    }
+    return result;
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  closest(selector) {
+    const selectors = selector.split(",").map((part) => part.trim());
+    for (let node = this; node; node = node.parentNode) {
+      if (selectors.some((part) => {
+        if (part.startsWith("[contenteditable]")) return node.hasAttribute("contenteditable") && node.getAttribute("contenteditable") !== "false";
+        return node.matches(part);
+      })) return node;
+    }
+    return null;
+  }
+  keyDown(key, options) {
+    const event = Object.assign({ key, target: this, ctrlKey: false, altKey: false, shiftKey: false, cancelable: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } }, options || {});
+    (this.listeners.keydown || []).forEach((handler) => handler(event));
+    return event;
+  }
+}
+class FakeDocument extends FakeElement {
+  constructor() { super("document"); }
+  createElement(tag) { return new FakeElement(tag); }
+  dispatchKey(key, options) { return this.keyDown(key, Object.assign({ target: this }, options || {})); }
+  replaceChildren(...children) { this.children = []; children.forEach((child) => this.appendChild(child)); }
+}
+function makeList(scope, value) {
+  return new FakeElement("div", {
+    "data-anki-list": "", "data-separator": "|", "data-display-mode": "step",
+    "data-item-label": scope, "data-item-style": "example", "data-item-mode": "text",
+    "data-anki-action-scope": scope
+  }, value);
+}
+function makeCard(side, lists, replay) {
+  const root = new FakeElement("main", { class: "anki-component-card--" + side });
+  lists.forEach((list) => root.appendChild(list));
+  if (replay) root.appendChild(replay);
+  return root;
+}
+const document = new FakeDocument();
+global.document = document;
+global.window = globalThis;
+window.innerHeight = 500;
+let scrollDelta = 0;
+window.scrollBy = (amount) => { scrollDelta += typeof amount === "number" ? amount : amount.top; };
+let customReplayCount = 0;
+window.customActions = { replayWord() { customReplayCount += 1; } };
+let preservedUserActionCount = 0;
+window.userJs1 = function () { preservedUserActionCount += 1; };
+let audioReplayCount = 0;
+const replay = new FakeElement("button", { class: "replay-button" });
+replay.addEventListener("click", () => { audioReplayCount += 1; });
+const examples = makeList("examples", "one|two|three|four");
+const definitions = makeList("definitions", "first|second");
+document.replaceChildren(makeCard("back", [examples, definitions], replay));
+vm.runInThisContext(__RUNTIME__);
+const config = {
+  keyboard: [
+    { key: "ArrowRight", action: "examples.next", ctrl: false, alt: false, shift: false, prevent_default: false },
+    { key: "ArrowLeft", action: "examples.previous", ctrl: false, alt: false, shift: false, prevent_default: false },
+    { key: "r", action: "custom.replayWord", ctrl: true, alt: false, shift: false, prevent_default: true },
+    { key: "x", action: "audio.replay", ctrl: false, alt: false, shift: false, prevent_default: false },
+    { key: "ArrowDown", action: "card.scroll_down", ctrl: false, alt: false, shift: false, prevent_default: true }
+  ],
+  user_actions: { "1": "audio.replay", "2": "examples.next", "3": "definitions.next", "4": "custom.missing" }
+};
+window.AnkiTemplate.configureInteractions(config);
+const api = window.AnkiTemplate;
+const examplesPosition = examples.querySelector("[data-anki-list-step-position]");
+const definitionsPosition = definitions.querySelector("[data-anki-list-step-position]");
+assert.ok(api.getAvailableActions().includes("examples.next"));
+assert.ok(api.getAvailableActions().includes("definitions.previous"));
+assert.equal(document.listeners.keydown.length, 1);
+document.dispatchKey("ArrowRight");
+assert.equal(examplesPosition.textContent, "examples 2 / 4");
+assert.equal(definitionsPosition.textContent, "definitions 1 / 2");
+const input = new FakeElement("input");
+document.dispatchKey("ArrowRight", { target: input });
+assert.equal(examplesPosition.textContent, "examples 2 / 4");
+const combo = document.dispatchKey("r", { ctrlKey: true });
+assert.equal(customReplayCount, 1);
+assert.equal(combo.defaultPrevented, true);
+document.dispatchKey("x");
+assert.equal(audioReplayCount, 1);
+const scroll = document.dispatchKey("ArrowDown");
+assert.equal(scrollDelta, 350);
+assert.equal(scroll.defaultPrevented, true);
+window.userJs1();
+assert.equal(preservedUserActionCount, 1);
+assert.equal(audioReplayCount, 1);
+window.userJs2();
+assert.equal(examplesPosition.textContent, "examples 3 / 4");
+window.userJs3();
+assert.equal(definitionsPosition.textContent, "definitions 2 / 2");
+assert.doesNotThrow(() => window.userJs4());
+
+// Re-evaluating the layer and reconfiguring a reused WebView keeps one key listener.
+vm.runInThisContext(__RUNTIME__);
+window.AnkiTemplate.configureInteractions(config);
+assert.equal(document.listeners.keydown.length, 1);
+document.dispatchKey("ArrowRight");
+assert.equal(examplesPosition.textContent, "examples 4 / 4");
+
+// New card nodes receive actions; FrontSide copies resolve to the active Back instance.
+const frontExamples = makeList("examples", "front one|front two");
+const backExamples = makeList("examples", "back one|back two|back three");
+const newDefinitions = makeList("definitions", "only definition");
+document.replaceChildren(
+  makeCard("front", [frontExamples]),
+  makeCard("back", [backExamples, newDefinitions])
+);
+api.renderFieldLists(document);
+api.configureInteractions(config);
+const frontPosition = frontExamples.querySelector("[data-anki-list-step-position]");
+const backPosition = backExamples.querySelector("[data-anki-list-step-position]");
+document.dispatchKey("ArrowRight");
+assert.equal(frontPosition.textContent, "examples 1 / 2");
+assert.equal(backPosition.textContent, "examples 2 / 3");
+assert.equal(document.listeners.keydown.length, 1);
+""";
+        node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
+        result = subprocess.run(
+            ["node", "-e", node_program],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_generate_and_validate_examples(self):
         config = json.loads((ROOT / "config.example.json").read_text(encoding="utf-8"))

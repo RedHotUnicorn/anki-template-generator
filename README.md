@@ -157,8 +157,33 @@ references, so there is no separate `fields` list:
 
 ```json
 {
-  "name": "Vocabulary Pro",
+  "name": "Vocabulary Starter",
   "theme": "editorial",
+  "back_context": {"mode": "primary", "field": "Term", "style": "compact"},
+  "header": {
+    "enabled": true,
+    "show_on": ["front", "back"],
+    "items": [
+      {"type": "text", "text": "GW", "position": "left"},
+      {"type": "field", "field": "POS", "position": "center"},
+      {"type": "field", "field": "CEFR", "position": "right", "style": "level"}
+    ]
+  },
+  "javascript": "javascript.js",
+  "interaction": {
+    "keyboard": [
+      {"key": "ArrowRight", "action": "examples.next"},
+      {"key": "ArrowLeft", "action": "examples.previous"},
+      {"key": "r", "action": "audio.replay", "prevent_default": true},
+      {"key": "p", "action": "custom.replayWord"},
+      {"key": "ArrowDown", "action": "card.scroll_down", "prevent_default": true}
+    ],
+    "user_actions": {
+      "1": "audio.replay",
+      "2": "examples.next",
+      "3": "examples.previous"
+    }
+  },
   "front": [
     {"type": "term", "field": "Term"}
   ],
@@ -166,22 +191,20 @@ references, so there is no separate `fields` list:
     {
       "type": "definition_list",
       "field": "Definitions",
-      "separator": "|",
-      "display": {"mode": "step"}
+      "separator": "|"
     },
     {
       "type": "example_list",
       "field": "Examples",
+      "id": "examples",
       "separator": "|",
-      "limit": 3,
-      "overflow": "expand",
-      "item_mode": "html"
+      "item_mode": "html",
+      "display": {"mode": "step"}
     },
     {
       "type": "mnemonic",
       "field": "Mnemonics",
-      "separator": "|",
-      "limit": "all"
+      "separator": "|"
     }
   ]
 }
@@ -195,17 +218,63 @@ The output contains Front, Back, Styling, and an installation guide listing
 inferred fields. `term`, `definition_list`, `example_list`, and `mnemonic` have
 their own HTML renderers and share the `editorial` visual system. List
 components reuse the repeatable-field runtime. Its JavaScript is embedded and
-written as `javascript.js` only when a list component needs it; a template
-containing only `term` does not emit JavaScript. No card values are read or
-processed.
+written as `javascript.js` when lists, interactions, or user JavaScript need it;
+a template containing only `term` does not emit JavaScript. No card values are
+read or processed.
 
 Each list component can use `display` to choose how its independent field is
-shown: `{"mode":"all"}`, `{"mode":"limit","count":2}`,
-`{"mode":"expand","count":2}`, or `{"mode":"step"}`. Step mode shows one
-item at a time with its position and Previous/Next controls. The controls work
-with keyboard focus, and Left/Right arrow keys navigate while focus is inside
-that list's controls. Existing component configs using top-level `limit` and
-`overflow` remain supported; `overflow: "hide"` maps to the new `limit` mode.
+shown: `{"mode":"all"}`, `{"mode":"limit","limit":2}`,
+`{"mode":"expand","initial_visible":1,"limit":4}`, or
+`{"mode":"step"}`. When `display` and legacy quantity options are omitted,
+the default is `expand` with one item initially visible. `initial_visible` is
+the starting number of elements; `limit` caps the total rendered elements.
+Explicit `all` displays every item. Step mode shows one item at a time with its
+position and unobtrusive Previous/Next arrows; keyboard arrows navigate while
+focus is inside that list's controls. Legacy top-level `limit` and `overflow`
+remain supported, and `overflow: "hide"` maps to the new `limit` mode.
+
+## Component interactions
+
+List action scopes default to the lowercased field name (`Examples` becomes
+`examples`). Set a repeatable component's optional `id` to target that instance
+explicitly when multiple lists share a field. Available list actions depend on
+its display mode: `scope.next` / `scope.previous` for `step`, and `scope.expand`
+for `expand`. Built-in global actions are `audio.replay`, `card.scroll_up`, and
+`card.scroll_down`. Custom actions use `custom.<functionName>` and call a
+function in `window.customActions`; JSON never contains executable code.
+
+Keyboard entries accept `key`, optional `ctrl`, `alt`, `shift`, and
+`prevent_default` (all modifiers default to false). By default the layer does
+not cancel browser or host behavior, and it ignores events inside input,
+textarea, select, and contenteditable elements. Set `prevent_default: true`
+only when the configured action should replace the matching key's normal
+behavior. It does not stop event propagation.
+
+`user_actions` maps AnkiMobile action slots `"1"` through `"8"` to an action.
+The generated `window.userJs1` … `window.userJs8` bridges are callable from
+AnkiMobile's configured User Actions; they do not create or configure those
+buttons. If a `userJsN` function/value already exists, the bridge leaves it
+untouched and reports the conflict in the WebView console. A missing custom
+action is a no-op.
+
+The optional Component Mode `javascript` path is relative to the template JSON.
+Its source is embedded in Front and Back before interaction configuration is
+applied. For example, `examples/component_mode/javascript.js` defines
+`custom.replayWord`. The generated `javascript.js` contains the bundled runtime
+and user source for inspection; do not install it as a fourth Anki template.
+
+The keyboard layer relies on WebView `keydown` events, which may depend on the
+client and attached keyboard. The AnkiMobile bridge relies on that client's
+User Actions calling `window.userJs1` … `window.userJs8`; it does not provide a
+cross-client action UI, and this repository has no AnkiDroid adapter. Anki's
+host shortcuts can vary by client/version. `prevent_default` is false unless
+configured, so both host and template actions may respond to the same key; test
+intentional overrides on the target client.
+
+`back_context` controls what the Back repeats: `none`, compact `primary`, or
+`full` (`{{FrontSide}}`). Configurations without this option preserve their
+previous `FrontSide` behavior. `header` can show static text and conditional
+field metadata on either side; its fields are inferred for the note type.
 
 ### Custom HTML template generation
 
@@ -267,13 +336,14 @@ template contains `data-anki-list`:
 ```
 
 `data-overflow` supports the legacy values `all`, `hide`, and `expand`.
-Templates may instead use `data-display-mode="all|limit|expand|step"` and
-`data-display-count="N"` for `limit` or `expand`; `hide` remains an alias for
-`limit`. In step mode, `data-item-label` optionally names the displayed item
-(for example, `Definition`), and the renderer adds an independent position,
-Previous, and Next control for that list. Buttons are keyboard accessible and
-Left/Right arrows navigate while focus is inside the controls. Both attribute
-styles use the same renderer.
+Templates may instead use `data-display-mode="all|limit|expand|step"`.
+`limit` uses `data-display-limit`; `expand` uses `data-initial-visible` and an
+optional `data-display-limit`. The previous `data-display-count` remains
+accepted as an alias (total limit for `limit`, initial visible count for
+`expand`); `hide` remains an alias for `limit`. Step mode adds an independent
+position and Previous/Next arrow controls for each list. Buttons are keyboard
+accessible and Left/Right arrows navigate while focus is inside that list's
+controls. Expand displays a compact `Show N more` action.
 
 `data-item-mode` defaults to `text`; use `data-item-mode="html"` only when each
 separated item is a trusted, balanced HTML fragment. Separators may contain
@@ -365,3 +435,5 @@ python3 generator.py export-apkg examples/cloze.config.json examples/cloze.cards
 ```
 
 The package uses the same responsive HTML/CSS templates as `generate`. Referenced image and audio filenames are validated and bundled when `--media-dir` is provided.
+
+python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-component-test
