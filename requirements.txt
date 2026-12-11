@@ -1,1 +1,1 @@
-genanki>=0.13.1
+# Runtime dependencies: none.

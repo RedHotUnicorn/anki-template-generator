@@ -24,9 +24,9 @@
   overflow-wrap: anywhere;
 }
 .anki-component__eyebrow {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.25rem;
   color: #728087;
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.13em;
   line-height: 1.4;
@@ -40,18 +40,32 @@
   letter-spacing: -0.025em;
   line-height: 1.25;
 }
+.anki-component__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.25rem;
+}
 .anki-component--definition-list,
-.anki-component--example-list,
+.anki-component--example-list {
+  margin: 0 0 0.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .anki-component--mnemonic {
-  margin: 0 0 1.25rem;
-  padding: clamp(1rem, 3vw, 1.75rem);
+  margin: 0 0 0.9rem;
+  padding: clamp(0.75rem, 2.5vw, 1.1rem);
   border: 1px solid #e1e5e2;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   background: #fff;
-  box-shadow: 0 8px 24px rgba(27, 44, 49, 0.035);
 }
 .anki-component__list {
-  margin-top: 0.85rem;
+  margin-top: 0.4rem;
 }
 .anki-field-list__items {
   display: grid;
@@ -65,15 +79,13 @@
   overflow-wrap: anywhere;
 }
 .anki-field-list__item--definition {
-  padding: 0.85rem 1rem;
+  padding: 0.55rem 0.75rem;
   border-left: 3px solid #587b70;
   border-radius: 0.25rem 0.65rem 0.65rem 0.25rem;
   background: #f2f6f3;
 }
 .anki-field-list__item--example {
-  padding: 0.8rem 1rem;
-  border-radius: 0.65rem;
-  background: #f6f5f1;
+  padding: 0.4rem 0;
   color: #46575c;
 }
 .anki-field-list__item--mnemonic {
@@ -103,9 +115,10 @@
 .anki-field-list__step-navigation {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
+  justify-content: center;
+  gap: 0.1rem;
+  margin: 0 0 0 auto;
+  flex: 0 0 auto;
 }
 .anki-field-list__step-button {
   box-sizing: border-box;
@@ -128,7 +141,7 @@
 }
 .anki-field-list__step-position {
   color: #899391;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
 #answer {
@@ -194,18 +207,20 @@
 }
 .nightMode .anki-back-context--compact { color: #b6c3c0; }
 .nightMode .anki-component--definition-list,
-.nightMode .anki-component--example-list,
+.nightMode .anki-component--example-list {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
 .nightMode .anki-component--mnemonic {
   border-color: #354146;
   background: #263237;
-  box-shadow: none;
 }
 .nightMode .anki-field-list__item--definition {
   border-left-color: #91b6a8;
   background: #2d403d;
 }
 .nightMode .anki-field-list__item--example {
-  background: #303a3d;
   color: #d6dfdd;
 }
 .nightMode .anki-field-list__item--mnemonic {

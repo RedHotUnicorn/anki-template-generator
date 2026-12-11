@@ -1,14 +1,3 @@
-<hr id=answer>
-<main class="anki-component-card anki-component-card--back">
-<header class="anki-component-header" aria-label="Card metadata"><span class="anki-component-header__item anki-component-header__item--left">GW</span>{{#POS}}<span class="anki-component-header__item anki-component-header__item--center">{{POS}}</span>{{/POS}}{{#CEFR}}<span class="anki-component-header__item anki-component-header__item--right anki-component-header__item--level">{{CEFR}}</span>{{/CEFR}}</header>{{#Term}}<aside class="anki-back-context anki-back-context--compact"><span class="anki-back-context__value">{{Term}}</span></aside>{{/Term}}{{#Definitions}}<section class="anki-component anki-component--definition-list"><p class="anki-component__eyebrow">CORE</p><h2 class="anki-component__title">Definitions</h2><div class="anki-field-list anki-component__list" data-anki-list data-separator="|" data-display-mode="expand" data-overflow="expand" data-item-style="definition" data-item-mode="text" data-item-label="Definition" data-anki-action-scope="definitions" data-initial-visible="1" data-max-items="1">{{Definitions}}</div></section>{{/Definitions}}
-{{#Examples}}<section class="anki-component anki-component--example-list"><p class="anki-component__eyebrow">IN CONTEXT</p><h2 class="anki-component__title">Examples</h2><div class="anki-field-list anki-component__list" data-anki-list data-separator="|" data-display-mode="step" data-overflow="all" data-item-style="example" data-item-mode="html" data-item-label="Example" data-anki-action-scope="examples">{{Examples}}</div></section>{{/Examples}}
-{{#Mnemonics}}<aside class="anki-component anki-component--mnemonic"><p class="anki-component__eyebrow">MEMORY</p><h2 class="anki-component__title">Mnemonics</h2><div class="anki-field-list anki-component__list" data-anki-list data-separator="|" data-display-mode="expand" data-overflow="expand" data-item-style="mnemonic" data-item-mode="text" data-item-label="Mnemonic" data-anki-action-scope="mnemonics" data-initial-visible="1" data-max-items="1">{{Mnemonics}}</div></aside>{{/Mnemonics}}
-</main>
-<script>
-(function (script) {
-  if (!script || script.getAttribute("data-atg-initialized") === "true") return;
-  script.setAttribute("data-atg-initialized", "true");
-
 
 (function () {
   window.AnkiTemplate = window.AnkiTemplate || {};
@@ -398,7 +387,12 @@
           );
           next.textContent = "›";
           navigation.appendChild(next);
-          container.appendChild(navigation);
+          var component = container.parentNode;
+          var titleRow = component && component.querySelector
+            ? component.querySelector(".anki-component__title-row")
+            : null;
+          if (titleRow) titleRow.appendChild(navigation);
+          else container.appendChild(navigation);
         }
         container.setAttribute("data-anki-list-processed", "true");
       }
@@ -430,7 +424,7 @@
         );
       }
 
-      var navigation = container.querySelector("[data-anki-list-step-navigation]");
+      navigation = navigation || container.querySelector("[data-anki-list-step-navigation]");
       if (navigation) {
         var stepItems = container.querySelector(".anki-field-list__items").children;
         var previousButton = navigation.querySelector("[data-anki-list-step-previous]");
@@ -448,10 +442,9 @@
           nextButton.disabled = current < 0 || current >= stepItems.length - 1;
           previousButton.setAttribute("aria-disabled", String(previousButton.disabled));
           nextButton.setAttribute("aria-disabled", String(nextButton.disabled));
-          var itemLabel = container.getAttribute("data-item-label") || "Item";
           position.textContent = current < 0
             ? "0 / 0"
-            : itemLabel + " " + (current + 1) + " / " + stepItems.length;
+            : (current + 1) + " / " + stepItems.length;
         }
         updateStep(Number(container.getAttribute("data-step-index")) || 0);
         window.AnkiTemplate.bindOnce(
@@ -545,6 +538,3 @@ window.customActions.replayWord = function () {
 
 }).call(window);
 window.AnkiTemplate.configureInteractions({"keyboard":[{"key":"ArrowRight","action":"examples.next","ctrl":false,"alt":false,"shift":false,"prevent_default":false},{"key":"ArrowLeft","action":"examples.previous","ctrl":false,"alt":false,"shift":false,"prevent_default":false},{"key":"r","action":"audio.replay","ctrl":false,"alt":false,"shift":false,"prevent_default":true},{"key":"p","action":"custom.replayWord","ctrl":false,"alt":false,"shift":false,"prevent_default":false},{"key":"ArrowDown","action":"card.scroll_down","ctrl":false,"alt":false,"shift":false,"prevent_default":true}],"user_actions":{"1":"audio.replay","2":"examples.next","3":"examples.previous"}});
-
-})(document.currentScript);
-</script>
