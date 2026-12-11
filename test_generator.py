@@ -283,6 +283,9 @@ class GeneratorTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             self.assertIn("data-display-mode=\"step\"", back)
             self.assertIn("splitFieldValue", back)
+            self.assertNotIn(
+                'data-preserve-html-wrappers="true"', back.split("<script>", 1)[0]
+            )
             self.assertEqual(back.count("<script>"), 1)
             self.assertIn("MeaningEN", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
@@ -333,9 +336,20 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn('data-initial-visible="1"', back)
             self.assertIn('data-display-mode="step"', back)
             self.assertIn(
-                'class="anki-component__title-row"><h2 class="anki-component__title">Examples</h2></div>',
+                'data-item-style="callout" data-item-mode="html"', back
+            )
+            self.assertIn('data-preserve-html-wrappers="true"', back)
+            self.assertIn(
+                'class="anki-component__heading"><p class="anki-component__eyebrow">EXAMPLE</p>'
+                '<h2 class="anki-component__title">Examples</h2></div>',
                 back,
             )
+            self.assertIn(
+                '<p class="anki-component__eyebrow">HINT</p>'
+                '<h2 class="anki-component__title">Mnemonics</h2>',
+                back,
+            )
+            self.assertNotIn("<hr id=answer>", back)
             self.assertIn('data-anki-action-scope="examples"', back)
             for field_name in ("Definitions", "Examples", "Mnemonics"):
                 self.assertIn("{{" + field_name + "}}", back)
@@ -352,9 +366,56 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("anki-field-list__item--definition", css)
             self.assertIn("anki-field-list__item--example", css)
             self.assertIn("anki-field-list__item--mnemonic", css)
+            self.assertIn(
+                ".anki-field-list__item--mnemonic,\n.anki-field-list__item--callout",
+                css,
+            )
+            self.assertIn("min-height: 28px", css)
+            self.assertIn("min-height: 44px", css)
+            heading_css = css.split(".anki-component__heading {", 1)[1].split("}", 1)[0]
+            self.assertNotIn("min-height", heading_css)
+            self.assertIn("position: absolute", css.split(
+                ".anki-field-list__step-navigation {", 1
+            )[1].split("}", 1)[0])
             self.assertIn("titleRow.appendChild(navigation)", javascript)
-            self.assertIn("flex-wrap: wrap", css)
+            self.assertIn(".anki-component__heading", javascript)
+            self.assertIn(
+                "grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)", css
+            )
             self.assertIn(".anki-component--definition-list,\n.anki-component--example-list", css)
+            back_surface = (
+                ".anki-component-card--back .anki-component--definition-list,\n"
+                ".anki-component-card--back .anki-component--example-list,\n"
+                ".anki-component-card--back .anki-component--mnemonic {\n"
+                "  padding: clamp(0.75rem, 2.5vw, 1.1rem);\n"
+                "  border: 1px solid #e1e5e2;\n"
+                "  border-radius: 0.75rem;\n"
+                "  background: #fff;"
+            )
+            self.assertIn(back_surface, css)
+            night_surface = (
+                ".nightMode .anki-component-card--back .anki-component--definition-list,\n"
+                ".nightMode .anki-component-card--back .anki-component--example-list,\n"
+                ".nightMode .anki-component-card--back .anki-component--mnemonic {\n"
+                "  border-color: #354146;\n"
+                "  background: #263237;"
+            )
+            self.assertIn(night_surface, css)
+            self.assertNotIn(
+                ".anki-component-card--front .anki-component--definition-list", css
+            )
+            for class_name, close_tag in (
+                ("anki-component--definition-list", "</section>"),
+                ("anki-component--example-list", "</section>"),
+                ("anki-component--mnemonic", "</aside>"),
+            ):
+                component_markup = back.split(
+                    'class="anki-component ' + class_name + '"', 1
+                )[1].split(close_tag, 1)[0]
+                self.assertIn('class="anki-component__heading"', component_markup)
+                self.assertIn(
+                    'class="anki-field-list anki-component__list"', component_markup
+                )
             self.assertIn("window.AnkiTemplate.bindOnce", javascript)
             self.assertIn("configureInteractions", javascript)
             self.assertIn("customActions.replayWord", javascript)
@@ -467,6 +528,40 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(component["display_mode"], mode)
                 self.assertEqual(component["initial_visible"], initial_visible)
                 self.assertEqual(component["display_limit"], maximum)
+
+    def test_repeatable_component_heading_uses_type_and_field_label(self):
+        inferred = generator._repeatable_component_heading(
+            {"field": "Memory_Hint"}, "HINT"
+        )
+        explicit = generator._repeatable_component_heading(
+            {"field": "ExampleText", "label": "Study <trick>"}, "EXAMPLE"
+        )
+        self.assertIn('<p class="anki-component__eyebrow">HINT</p>', inferred)
+        self.assertIn('<h2 class="anki-component__title">Memory Hint</h2>', inferred)
+        self.assertIn('<p class="anki-component__eyebrow">EXAMPLE</p>', explicit)
+        self.assertIn(
+            '<h2 class="anki-component__title">Study &lt;trick&gt;</h2>', explicit
+        )
+
+    def test_repeatable_component_front_keeps_legacy_heading(self):
+        config = {
+            "name": "Front Repeatable",
+            "front": [{"type": "example_list", "field": "Examples"}],
+            "back": [{"type": "definition_list", "field": "Meaning"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, Path(directory))
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn(
+                '<p class="anki-component__eyebrow">IN CONTEXT</p>'
+                '<div class="anki-component__title-row">',
+                front,
+            )
+            self.assertNotIn('class="anki-component__heading"', front)
+            self.assertIn(
+                '<p class="anki-component__eyebrow">DEFINITION</p>', back
+            )
 
     def test_component_mode_term_only_does_not_emit_javascript(self):
         config = {
@@ -633,15 +728,17 @@ const limited = makeList({
   "data-item-style": "example"
 }, "one|two|three");
 const stepA = makeList({
-  "data-display-mode": "step", "data-item-label": "Definition"
-}, "first|second|third");
+  "data-display-mode": "step", "data-item-label": "Example",
+  "data-item-style": "callout", "data-item-mode": "html",
+  "data-preserve-html-wrappers": "true"
+}, '<aside class="anki-component anki-component--mnemonic"><strong>first</strong>|<strong>second</strong>|<strong>third</strong>|<strong>fourth</strong></aside>', true);
 const stepB = makeList({
   "data-display-mode": "step", "data-item-label": "Example"
 }, "alpha|beta");
 const titleRowA = new FakeElement("div");
-titleRowA.className = "anki-component__title-row";
+titleRowA.className = "anki-component__heading";
 const titleRowB = new FakeElement("div");
-titleRowB.className = "anki-component__title-row";
+titleRowB.className = "anki-component__heading";
 const componentA = new FakeElement("section");
 const componentB = new FakeElement("section");
 componentA.appendChild(titleRowA);
@@ -658,8 +755,10 @@ global.document = {
 vm.runInThisContext(__RUNTIME__);
 function renderedItems(container) { return container.children[0].children; }
 assert.deepEqual(renderedItems(all).map((item) => item.textContent), ["first", "second||part"]);
+assert.equal(all.children.length, 1, "all mode has no step navigation");
 assert.equal(renderedItems(all)[0].className, "anki-field-list__item anki-field-list__item--definition");
 assert.deepEqual(renderedItems(hidden).map((item) => item.textContent), ["one", "two"]);
+assert.equal(hidden.children.length, 1, "hide/limit mode has no step navigation");
 assert.equal(renderedItems(hidden)[0].className, "anki-field-list__item anki-field-list__item--example");
 assert.equal(renderedItems(expanded).length, 3);
 assert.equal(renderedItems(expanded)[0].className, "anki-field-list__item anki-field-list__item--mnemonic");
@@ -668,29 +767,64 @@ assert.deepEqual(renderedItems(defaultExpand).map((item) => item.textContent), [
 assert.equal(renderedItems(defaultExpand)[0].hidden, false);
 assert.equal(renderedItems(defaultExpand)[1].hidden, true);
 assert.equal(defaultExpand.children[1].textContent, "Show 1 more");
+assert.equal(defaultExpand.children.length, 2, "expand control stays after list content");
 assert.deepEqual(renderedItems(limited).map((item) => item.textContent), ["one", "two"]);
 assert.equal(limited.children.length, 1);
-assert.deepEqual(renderedItems(stepA).map((item) => item.hidden), [false, true, true]);
+assert.deepEqual(renderedItems(stepA).map((item) => item.hidden), [false, true, true, true]);
+assert.deepEqual(
+  renderedItems(stepA).map((item) => item.className),
+  Array(4).fill("anki-field-list__item anki-field-list__item--callout")
+);
+assert.deepEqual(
+  renderedItems(stepA).map((item) => item.innerHTML),
+  ["first", "second", "third", "fourth"].map((text) =>
+    '<aside class="anki-component anki-component--mnemonic"><strong>' +
+      text + "</strong></aside>"
+  )
+);
 const navA = titleRowA.children[0];
 const previousA = navA.querySelector("[data-anki-list-step-previous]");
 const nextA = navA.querySelector("[data-anki-list-step-next]");
 const positionA = navA.querySelector("[data-anki-list-step-position]");
 const navB = titleRowB.children[0];
 assert.equal(stepA.children.length, 1);
-assert.equal(positionA.textContent, "1 / 3");
+assert.equal(positionA.textContent, "1 / 4");
 assert.equal(previousA.disabled, true);
 assert.equal(nextA.disabled, false);
-assert.equal(previousA.getAttribute("aria-label"), "Previous definition");
-assert.equal(nextA.getAttribute("aria-label"), "Next definition");
+assert.equal(previousA.getAttribute("aria-label"), "Previous example");
+assert.equal(nextA.getAttribute("aria-label"), "Next example");
 nextA.click();
-assert.equal(positionA.textContent, "2 / 3");
-assert.deepEqual(renderedItems(stepA).map((item) => item.hidden), [true, false, true]);
+assert.equal(positionA.textContent, "2 / 4");
+assert.deepEqual(renderedItems(stepA).map((item) => item.hidden), [true, false, true, true]);
+assert.deepEqual(
+  renderedItems(stepA).map((item) => item.className),
+  Array(4).fill("anki-field-list__item anki-field-list__item--callout")
+);
+assert.deepEqual(
+  renderedItems(stepA).map((item) => item.innerHTML),
+  ["first", "second", "third", "fourth"].map((text) =>
+    '<aside class="anki-component anki-component--mnemonic"><strong>' +
+      text + "</strong></aside>"
+  )
+);
 assert.equal(navB.querySelector("[data-anki-list-step-position]").textContent, "1 / 2");
+assert.equal(
+  renderedItems(stepB)[0].className,
+  "anki-field-list__item anki-field-list__item--default",
+  "default items remain unstyled callouts unless configured"
+);
 assert.equal(navA.keyDown("ArrowRight"), true);
-assert.equal(positionA.textContent, "3 / 3");
-assert.equal(nextA.disabled, true);
+assert.equal(positionA.textContent, "3 / 4");
 assert.equal(navA.keyDown("ArrowLeft"), true);
-assert.equal(positionA.textContent, "2 / 3");
+assert.equal(positionA.textContent, "2 / 4");
+nextA.click();
+nextA.click();
+assert.equal(positionA.textContent, "4 / 4");
+assert.equal(nextA.disabled, true);
+nextA.click();
+assert.equal(positionA.textContent, "4 / 4");
+previousA.click();
+assert.equal(positionA.textContent, "3 / 4");
 const toggle = expanded.children[1];
 toggle.click();
 assert.equal(renderedItems(expanded)[1].hidden, false);

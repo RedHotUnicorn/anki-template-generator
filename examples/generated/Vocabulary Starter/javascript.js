@@ -215,7 +215,45 @@
 })();
 
 (function () {
-  function splitFieldValue(value, separator) {
+  function readHtmlTag(input, start) {
+    if (input.slice(start, start + 4) === "<!--") {
+      var commentEnd = input.indexOf("-->", start + 4);
+      if (commentEnd === -1) return null;
+      return { raw: input.slice(start, commentEnd + 3) };
+    }
+    var quote = "";
+    var end = start + 1;
+    for (; end < input.length; end += 1) {
+      var character = input.charAt(end);
+      if (quote) {
+        if (character === quote) quote = "";
+      } else if (character === "\"" || character === "'") {
+        quote = character;
+      } else if (character === ">") {
+        break;
+      }
+    }
+    if (end === input.length) return null;
+    var raw = input.slice(start, end + 1);
+    var match = raw.match(/^<\s*(\/?)\s*([A-Za-z][A-Za-z0-9:-]*)/);
+    if (!match) return { raw: raw };
+    return {
+      raw: raw,
+      name: match[2].toLowerCase(),
+      closing: Boolean(match[1]),
+      selfClosing: /\/\s*>$/.test(raw)
+    };
+  }
+
+  function closeHtmlTags(tags) {
+    var closing = "";
+    for (var index = tags.length - 1; index >= 0; index -= 1) {
+      closing += "</" + tags[index].name + ">";
+    }
+    return closing;
+  }
+
+  function splitFieldValue(value, separator, preserveHtmlWrappers) {
     var input = String(value);
     if (!separator) {
       var single = input.trim();
@@ -224,6 +262,12 @@
 
     var items = [];
     var current = "";
+    var openHtmlTags = [];
+    var voidHtmlTags = {
+      area: true, base: true, br: true, col: true, embed: true,
+      hr: true, img: true, input: true, link: true, meta: true,
+      param: true, source: true, track: true, wbr: true
+    };
     var index = 0;
     while (index < input.length) {
       if (input.charAt(index) === "\\") {
@@ -238,15 +282,36 @@
           index += 1;
         }
       } else if (input.slice(index, index + separator.length) === separator) {
-        items.push(current.trim());
-        current = "";
+        items.push((current + closeHtmlTags(openHtmlTags)).trim());
+        current = preserveHtmlWrappers
+          ? openHtmlTags.map(function (tag) { return tag.raw; }).join("")
+          : "";
         index += separator.length;
+      } else if (preserveHtmlWrappers && input.charAt(index) === "<") {
+        var tag = readHtmlTag(input, index);
+        if (tag) {
+          current += tag.raw;
+          if (tag.name && tag.closing) {
+            for (var openIndex = openHtmlTags.length - 1; openIndex >= 0; openIndex -= 1) {
+              if (openHtmlTags[openIndex].name === tag.name) {
+                openHtmlTags.length = openIndex;
+                break;
+              }
+            }
+          } else if (tag.name && !tag.selfClosing && !voidHtmlTags[tag.name]) {
+            openHtmlTags.push(tag);
+          }
+          index += tag.raw.length;
+        } else {
+          current += input.charAt(index);
+          index += 1;
+        }
       } else {
         current += input.charAt(index);
         index += 1;
       }
     }
-    items.push(current.trim());
+    items.push((current + closeHtmlTags(openHtmlTags)).trim());
     return items.filter(function (item) { return item.length > 0; });
   }
 
@@ -269,7 +334,12 @@
         if (separator === null) separator = "|";
         if (separator === "") warn("Empty data-separator treats the field as one item.");
         var source = itemMode === "html" ? container.innerHTML : container.textContent;
-        var items = splitFieldValue(source, separator);
+        var items = splitFieldValue(
+          source,
+          separator,
+          itemMode === "html" &&
+            container.getAttribute("data-preserve-html-wrappers") === "true"
+        );
         var displayMode = container.getAttribute("data-display-mode");
         var legacyOverflow = container.getAttribute("data-overflow") || "all";
         var usesNewDisplayApi = displayMode !== null;
@@ -389,7 +459,8 @@
           navigation.appendChild(next);
           var component = container.parentNode;
           var titleRow = component && component.querySelector
-            ? component.querySelector(".anki-component__title-row")
+            ? component.querySelector(".anki-component__heading") ||
+              component.querySelector(".anki-component__title-row")
             : null;
           if (titleRow) titleRow.appendChild(navigation);
           else container.appendChild(navigation);

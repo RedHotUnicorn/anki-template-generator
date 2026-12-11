@@ -241,7 +241,45 @@ INTERACTION_RUNTIME_JS = r"""
 """
 FIELD_LIST_RENDERER_JS = r"""
 (function () {
-  function splitFieldValue(value, separator) {
+  function readHtmlTag(input, start) {
+    if (input.slice(start, start + 4) === "<!--") {
+      var commentEnd = input.indexOf("-->", start + 4);
+      if (commentEnd === -1) return null;
+      return { raw: input.slice(start, commentEnd + 3) };
+    }
+    var quote = "";
+    var end = start + 1;
+    for (; end < input.length; end += 1) {
+      var character = input.charAt(end);
+      if (quote) {
+        if (character === quote) quote = "";
+      } else if (character === "\"" || character === "'") {
+        quote = character;
+      } else if (character === ">") {
+        break;
+      }
+    }
+    if (end === input.length) return null;
+    var raw = input.slice(start, end + 1);
+    var match = raw.match(/^<\s*(\/?)\s*([A-Za-z][A-Za-z0-9:-]*)/);
+    if (!match) return { raw: raw };
+    return {
+      raw: raw,
+      name: match[2].toLowerCase(),
+      closing: Boolean(match[1]),
+      selfClosing: /\/\s*>$/.test(raw)
+    };
+  }
+
+  function closeHtmlTags(tags) {
+    var closing = "";
+    for (var index = tags.length - 1; index >= 0; index -= 1) {
+      closing += "</" + tags[index].name + ">";
+    }
+    return closing;
+  }
+
+  function splitFieldValue(value, separator, preserveHtmlWrappers) {
     var input = String(value);
     if (!separator) {
       var single = input.trim();
@@ -250,6 +288,12 @@ FIELD_LIST_RENDERER_JS = r"""
 
     var items = [];
     var current = "";
+    var openHtmlTags = [];
+    var voidHtmlTags = {
+      area: true, base: true, br: true, col: true, embed: true,
+      hr: true, img: true, input: true, link: true, meta: true,
+      param: true, source: true, track: true, wbr: true
+    };
     var index = 0;
     while (index < input.length) {
       if (input.charAt(index) === "\\") {
@@ -264,15 +308,36 @@ FIELD_LIST_RENDERER_JS = r"""
           index += 1;
         }
       } else if (input.slice(index, index + separator.length) === separator) {
-        items.push(current.trim());
-        current = "";
+        items.push((current + closeHtmlTags(openHtmlTags)).trim());
+        current = preserveHtmlWrappers
+          ? openHtmlTags.map(function (tag) { return tag.raw; }).join("")
+          : "";
         index += separator.length;
+      } else if (preserveHtmlWrappers && input.charAt(index) === "<") {
+        var tag = readHtmlTag(input, index);
+        if (tag) {
+          current += tag.raw;
+          if (tag.name && tag.closing) {
+            for (var openIndex = openHtmlTags.length - 1; openIndex >= 0; openIndex -= 1) {
+              if (openHtmlTags[openIndex].name === tag.name) {
+                openHtmlTags.length = openIndex;
+                break;
+              }
+            }
+          } else if (tag.name && !tag.selfClosing && !voidHtmlTags[tag.name]) {
+            openHtmlTags.push(tag);
+          }
+          index += tag.raw.length;
+        } else {
+          current += input.charAt(index);
+          index += 1;
+        }
       } else {
         current += input.charAt(index);
         index += 1;
       }
     }
-    items.push(current.trim());
+    items.push((current + closeHtmlTags(openHtmlTags)).trim());
     return items.filter(function (item) { return item.length > 0; });
   }
 
@@ -295,7 +360,12 @@ FIELD_LIST_RENDERER_JS = r"""
         if (separator === null) separator = "|";
         if (separator === "") warn("Empty data-separator treats the field as one item.");
         var source = itemMode === "html" ? container.innerHTML : container.textContent;
-        var items = splitFieldValue(source, separator);
+        var items = splitFieldValue(
+          source,
+          separator,
+          itemMode === "html" &&
+            container.getAttribute("data-preserve-html-wrappers") === "true"
+        );
         var displayMode = container.getAttribute("data-display-mode");
         var legacyOverflow = container.getAttribute("data-overflow") || "all";
         var usesNewDisplayApi = displayMode !== null;
@@ -415,7 +485,8 @@ FIELD_LIST_RENDERER_JS = r"""
           navigation.appendChild(next);
           var component = container.parentNode;
           var titleRow = component && component.querySelector
-            ? component.querySelector(".anki-component__title-row")
+            ? component.querySelector(".anki-component__heading") ||
+              component.querySelector(".anki-component__title-row")
             : null;
           if (titleRow) titleRow.appendChild(navigation);
           else container.appendChild(navigation);
@@ -573,6 +644,16 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   line-height: 1.02;
   overflow-wrap: anywhere;
 }
+.anki-component__heading {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid #e1e5e2;
+}
 .anki-component__eyebrow {
   margin: 0 0 0.25rem;
   color: #728087;
@@ -582,6 +663,12 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   line-height: 1.4;
   text-transform: uppercase;
 }
+.anki-component__heading .anki-component__eyebrow {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+}
 .anki-component__title {
   margin: 0;
   color: #25353c;
@@ -589,6 +676,18 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   font-weight: 620;
   letter-spacing: -0.025em;
   line-height: 1.25;
+}
+.anki-component__heading .anki-component__title {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  color: #587b70;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  text-align: right;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 .anki-component__title-row {
   display: flex;
@@ -614,6 +713,15 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   border-radius: 0.75rem;
   background: #fff;
 }
+.anki-component-card--back .anki-component--definition-list,
+.anki-component-card--back .anki-component--example-list,
+.anki-component-card--back .anki-component--mnemonic {
+  padding: clamp(0.75rem, 2.5vw, 1.1rem);
+  border: 1px solid #e1e5e2;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none;
+}
 .anki-component__list {
   margin-top: 0.4rem;
 }
@@ -638,7 +746,8 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   padding: 0.4rem 0;
   color: #46575c;
 }
-.anki-field-list__item--mnemonic {
+.anki-field-list__item--mnemonic,
+.anki-field-list__item--callout {
   padding: 0.8rem 1rem;
   border: 1px dashed #b5a16e;
   border-radius: 0.65rem;
@@ -663,17 +772,29 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   outline-offset: 3px;
 }
 .anki-field-list__step-navigation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.1rem;
-  margin: 0 0 0 auto;
+  margin: 0;
   flex: 0 0 auto;
+}
+.anki-component__title-row .anki-field-list__step-navigation {
+  position: static;
+  transform: none;
+  grid-column: auto;
+  grid-row: auto;
+  justify-self: auto;
+  margin: 0 0 0 auto;
 }
 .anki-field-list__step-button {
   box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 32px;
+  min-height: 28px;
   padding: 0.25rem 0.65rem;
   border: 0;
   border-radius: 0.5rem;
@@ -694,14 +815,9 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
-#answer {
-  height: 1px;
-  margin: 2rem auto;
-  border: 0;
-  background: #dce1df;
-}
 @media (max-width: 480px) {
   .anki-component-card { padding: 1rem; }
+  .anki-field-list__step-button { min-width: 44px; min-height: 44px; }
 }
 .anki-component-header {
   display: grid;
@@ -747,6 +863,7 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
 }
 .nightMode .anki-component--term h1,
 .nightMode .anki-component__title { color: #f1f3f1; }
+.nightMode .anki-component__heading .anki-component__title { color: #a9c5b9; }
 .nightMode .anki-component-header {
   border-color: #354146;
   color: #a9b8b7;
@@ -766,6 +883,12 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
   border-color: #354146;
   background: #263237;
 }
+.nightMode .anki-component-card--back .anki-component--definition-list,
+.nightMode .anki-component-card--back .anki-component--example-list,
+.nightMode .anki-component-card--back .anki-component--mnemonic {
+  border-color: #354146;
+  background: #263237;
+}
 .nightMode .anki-field-list__item--definition {
   border-left-color: #91b6a8;
   background: #2d403d;
@@ -773,7 +896,8 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
 .nightMode .anki-field-list__item--example {
   color: #d6dfdd;
 }
-.nightMode .anki-field-list__item--mnemonic {
+.nightMode .anki-field-list__item--mnemonic,
+.nightMode .anki-field-list__item--callout {
   border-color: #8d805b;
   background: #39362b;
   color: #e4d7b1;
@@ -788,6 +912,7 @@ COMPONENT_EDITORIAL_CSS = """.anki-component-card {
 .nightMode .anki-field-list__step-button:disabled { color: #596764; }
 .nightMode .anki-field-list__toggle:hover { color: #e7ecec; }
 .nightMode .anki-field-list__step-position { color: #a9b8b7; }
+.nightMode .anki-component__heading { border-bottom-color: #354146; }
 """
 
 
@@ -1175,9 +1300,17 @@ def validate_component_config(config):
                 allowed_component_keys.update(
                     {
                         "id", "separator", "limit", "overflow", "display",
-                        "item_mode", "label",
+                        "item_mode", "item_style", "label",
                     }
                 )
+                default_item_style = {
+                    "definition_list": "definition",
+                    "example_list": "example",
+                    "mnemonic": "mnemonic",
+                }[component_type]
+                item_style = component.get("item_style", default_item_style)
+                if not isinstance(item_style, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", item_style):
+                    raise ValueError("'{}.item_style' must contain only letters, digits, '_' or '-'".format(label))
                 component_id = component.get("id")
                 if component_id is not None and (
                     not isinstance(component_id, str)
@@ -1324,6 +1457,7 @@ def validate_component_config(config):
                         "display_limit": max_items,
                         "legacy_overflow": legacy_overflow,
                         "item_mode": item_mode,
+                        "item_style": item_style,
                         "action_scope": action_scope,
                     }
                 )
@@ -1565,6 +1699,12 @@ def _repeatable_component_markup(component, style):
     field_name = component["field"]
     initial_visible = component["initial_visible"]
     display_limit = component["display_limit"]
+    preserve_html_wrappers = (
+        style == "example"
+        and component["display_mode"] == "step"
+        and component["item_mode"] == "html"
+    )
+    item_style = component.get("item_style", style)
     item_labels = {
         "definition": "Definition",
         "example": "Example",
@@ -1576,13 +1716,15 @@ def _repeatable_component_markup(component, style):
         'data-separator="{}"'.format(html.escape(component["separator"], quote=True)),
         'data-display-mode="{}"'.format(component["display_mode"]),
         'data-overflow="{}"'.format(component["legacy_overflow"]),
-        'data-item-style="{}"'.format(style),
+        'data-item-style="{}"'.format(item_style),
         'data-item-mode="{}"'.format(component["item_mode"]),
         'data-item-label="{}"'.format(item_labels[style]),
         'data-anki-action-scope="{}"'.format(
             html.escape(component["action_scope"], quote=True)
         ),
     ]
+    if preserve_html_wrappers:
+        attributes.append('data-preserve-html-wrappers="true"')
     if initial_visible is not None:
         attributes.append('data-initial-visible="{}"'.format(initial_visible))
         attributes.append('data-max-items="{}"'.format(initial_visible))
@@ -1603,39 +1745,65 @@ def render_term_component(component):
     return _component_field_guard(field_name, markup)
 
 
-def render_definition_list_component(component):
-    label = html.escape(component.get("label", "Definitions"))
+def _repeatable_component_heading(component, component_type, legacy=None):
+    if legacy:
+        eyebrow, default_label = legacy
+        return (
+            '<p class="anki-component__eyebrow">{}</p>'
+            '<div class="anki-component__title-row">'
+            '<h2 class="anki-component__title">{}</h2></div>'.format(
+                eyebrow, html.escape(component.get("label", default_label))
+            )
+        )
+    field_label = component.get("label")
+    if not field_label:
+        field_label = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", component["field"])
+        field_label = re.sub(r"[_-]+", " ", field_label)
+    return (
+        '<div class="anki-component__heading">'
+        '<p class="anki-component__eyebrow">{}</p>'
+        '<h2 class="anki-component__title">{}</h2></div>'.format(
+            component_type, html.escape(field_label)
+        )
+    )
+
+
+def render_definition_list_component(component, *, legacy_heading=False):
     content = (
         '<section class="anki-component anki-component--definition-list">'
-        '<p class="anki-component__eyebrow">CORE</p>'
-        '<div class="anki-component__title-row">'
-        '<h2 class="anki-component__title">{}</h2></div>'.format(label)
+        + _repeatable_component_heading(
+            component,
+            "DEFINITION",
+            ("CORE", "Definitions") if legacy_heading else None,
+        )
         + _repeatable_component_markup(component, "definition")
         + "</section>"
     )
     return _component_field_guard(component["field"], content)
 
 
-def render_example_list_component(component):
-    label = html.escape(component.get("label", "Examples"))
+def render_example_list_component(component, *, legacy_heading=False):
     content = (
         '<section class="anki-component anki-component--example-list">'
-        '<p class="anki-component__eyebrow">IN CONTEXT</p>'
-        '<div class="anki-component__title-row">'
-        '<h2 class="anki-component__title">{}</h2></div>'.format(label)
+        + _repeatable_component_heading(
+            component,
+            "EXAMPLE",
+            ("IN CONTEXT", "Examples") if legacy_heading else None,
+        )
         + _repeatable_component_markup(component, "example")
         + "</section>"
     )
     return _component_field_guard(component["field"], content)
 
 
-def render_mnemonic_component(component):
-    label = html.escape(component.get("label", "Mnemonics"))
+def render_mnemonic_component(component, *, legacy_heading=False):
     content = (
         '<aside class="anki-component anki-component--mnemonic">'
-        '<p class="anki-component__eyebrow">MEMORY</p>'
-        '<div class="anki-component__title-row">'
-        '<h2 class="anki-component__title">{}</h2></div>'.format(label)
+        + _repeatable_component_heading(
+            component,
+            "HINT",
+            ("MEMORY", "Mnemonics") if legacy_heading else None,
+        )
         + _repeatable_component_markup(component, "mnemonic")
         + "</aside>"
     )
@@ -1648,6 +1816,13 @@ COMPONENT_RENDERERS = {
     "example_list": render_example_list_component,
     "mnemonic": render_mnemonic_component,
 }
+
+
+def render_component_for_side(component, side):
+    renderer = COMPONENT_RENDERERS[component["type"]]
+    if side == "front" and component["type"] in COMPONENT_LIST_TYPES:
+        return renderer(component, legacy_heading=True)
+    return renderer(component)
 
 
 def render_component_header(header):
@@ -1709,11 +1884,11 @@ def generate_component_template(config, output_root, config_path=None):
             Path(config_path), Path(config["javascript"])
         )
     front_markup = "\n".join(
-        COMPONENT_RENDERERS[component["type"]](component)
+        render_component_for_side(component, "front")
         for component in front_components
     )
     back_markup = "\n".join(
-        COMPONENT_RENDERERS[component["type"]](component)
+        render_component_for_side(component, "back")
         for component in back_components
     )
     front_header = (
@@ -1732,7 +1907,7 @@ def generate_component_template(config, output_root, config_path=None):
     )
     front_side = "{{FrontSide}}" if back_context["mode"] == "full" else ""
     back_template = (
-        front_side + "<hr id=answer>\n"
+        front_side + "\n"
         '<main class="anki-component-card anki-component-card--back">\n'
         + back_header
         + render_back_context(back_context)

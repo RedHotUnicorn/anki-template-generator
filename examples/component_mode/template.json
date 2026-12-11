@@ -45,6 +45,7 @@
       "id": "examples",
       "separator": "|",
       "item_mode": "html",
+      "item_style": "callout",
       "display": {"mode": "step"}
     },
     {

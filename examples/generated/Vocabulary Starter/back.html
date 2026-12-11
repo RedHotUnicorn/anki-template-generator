@@ -1,8 +1,8 @@
-<hr id=answer>
+
 <main class="anki-component-card anki-component-card--back">
-<header class="anki-component-header" aria-label="Card metadata"><span class="anki-component-header__item anki-component-header__item--left">GW</span>{{#POS}}<span class="anki-component-header__item anki-component-header__item--center">{{POS}}</span>{{/POS}}{{#CEFR}}<span class="anki-component-header__item anki-component-header__item--right anki-component-header__item--level">{{CEFR}}</span>{{/CEFR}}</header>{{#Term}}<aside class="anki-back-context anki-back-context--compact"><span class="anki-back-context__value">{{Term}}</span></aside>{{/Term}}{{#Definitions}}<section class="anki-component anki-component--definition-list"><p class="anki-component__eyebrow">CORE</p><div class="anki-component__title-row"><h2 class="anki-component__title">Definitions</h2></div><div class="anki-field-list anki-component__list" data-anki-list data-separator="|" data-display-mode="expand" data-overflow="expand" data-item-style="definition" data-item-mode="text" data-item-label="Definition" data-anki-action-scope="definitions" data-initial-visible="1" data-max-items="1">{{Definitions}}</div></section>{{/Definitions}}
-{{#Examples}}<section class="anki-component anki-component--example-list"><p class="anki-component__eyebrow">IN CONTEXT</p><div class="anki-component__title-row"><h2 class="anki-component__title">Examples</h2></div><div class="anki-field-list anki-component__list" data-anki-list data-separator="|" data-display-mode="step" data-overflow="all" data-item-style="example" data-item-mode="html" data-item-label="Example" data-anki-action-scope="examples">{{Examples}}</div></section>{{/Examples}}
-{{#Mnemonics}}<aside class="anki-component anki-component--mnemonic"><p class="anki-component__eyebrow">MEMORY</p><div class="anki-component__title-row"><h2 class="anki-component__title">Mnemonics</h2></div><div class="anki-field-list anki-component__list" data-anki-list data-separator="|" data-display-mode="expand" data-overflow="expand" data-item-style="mnemonic" data-item-mode="text" data-item-label="Mnemonic" data-anki-action-scope="mnemonics" data-initial-visible="1" data-max-items="1">{{Mnemonics}}</div></aside>{{/Mnemonics}}
+<header class="anki-component-header" aria-label="Card metadata"><span class="anki-component-header__item anki-component-header__item--left">GW</span>{{#POS}}<span class="anki-component-header__item anki-component-header__item--center">{{POS}}</span>{{/POS}}{{#CEFR}}<span class="anki-component-header__item anki-component-header__item--right anki-component-header__item--level">{{CEFR}}</span>{{/CEFR}}</header>{{#Term}}<aside class="anki-back-context anki-back-context--compact"><span class="anki-back-context__value">{{Term}}</span></aside>{{/Term}}{{#Definitions}}<section class="anki-component anki-component--definition-list"><div class="anki-component__heading"><p class="anki-component__eyebrow">DEFINITION</p><h2 class="anki-component__title">Definitions</h2></div><div class="anki-field-list anki-component__list" data-anki-list data-separator="|" data-display-mode="expand" data-overflow="expand" data-item-style="definition" data-item-mode="text" data-item-label="Definition" data-anki-action-scope="definitions" data-initial-visible="1" data-max-items="1">{{Definitions}}</div></section>{{/Definitions}}
+{{#Examples}}<section class="anki-component anki-component--example-list"><div class="anki-component__heading"><p class="anki-component__eyebrow">EXAMPLE</p><h2 class="anki-component__title">Examples</h2></div><div class="anki-field-list anki-component__list" data-anki-list data-separator="|" data-display-mode="step" data-overflow="all" data-item-style="callout" data-item-mode="html" data-item-label="Example" data-anki-action-scope="examples" data-preserve-html-wrappers="true">{{Examples}}</div></section>{{/Examples}}
+{{#Mnemonics}}<aside class="anki-component anki-component--mnemonic"><div class="anki-component__heading"><p class="anki-component__eyebrow">HINT</p><h2 class="anki-component__title">Mnemonics</h2></div><div class="anki-field-list anki-component__list" data-anki-list data-separator="|" data-display-mode="expand" data-overflow="expand" data-item-style="mnemonic" data-item-mode="text" data-item-label="Mnemonic" data-anki-action-scope="mnemonics" data-initial-visible="1" data-max-items="1">{{Mnemonics}}</div></aside>{{/Mnemonics}}
 </main>
 <script>
 (function (script) {
@@ -226,7 +226,45 @@
 })();
 
 (function () {
-  function splitFieldValue(value, separator) {
+  function readHtmlTag(input, start) {
+    if (input.slice(start, start + 4) === "<!--") {
+      var commentEnd = input.indexOf("-->", start + 4);
+      if (commentEnd === -1) return null;
+      return { raw: input.slice(start, commentEnd + 3) };
+    }
+    var quote = "";
+    var end = start + 1;
+    for (; end < input.length; end += 1) {
+      var character = input.charAt(end);
+      if (quote) {
+        if (character === quote) quote = "";
+      } else if (character === "\"" || character === "'") {
+        quote = character;
+      } else if (character === ">") {
+        break;
+      }
+    }
+    if (end === input.length) return null;
+    var raw = input.slice(start, end + 1);
+    var match = raw.match(/^<\s*(\/?)\s*([A-Za-z][A-Za-z0-9:-]*)/);
+    if (!match) return { raw: raw };
+    return {
+      raw: raw,
+      name: match[2].toLowerCase(),
+      closing: Boolean(match[1]),
+      selfClosing: /\/\s*>$/.test(raw)
+    };
+  }
+
+  function closeHtmlTags(tags) {
+    var closing = "";
+    for (var index = tags.length - 1; index >= 0; index -= 1) {
+      closing += "</" + tags[index].name + ">";
+    }
+    return closing;
+  }
+
+  function splitFieldValue(value, separator, preserveHtmlWrappers) {
     var input = String(value);
     if (!separator) {
       var single = input.trim();
@@ -235,6 +273,12 @@
 
     var items = [];
     var current = "";
+    var openHtmlTags = [];
+    var voidHtmlTags = {
+      area: true, base: true, br: true, col: true, embed: true,
+      hr: true, img: true, input: true, link: true, meta: true,
+      param: true, source: true, track: true, wbr: true
+    };
     var index = 0;
     while (index < input.length) {
       if (input.charAt(index) === "\\") {
@@ -249,15 +293,36 @@
           index += 1;
         }
       } else if (input.slice(index, index + separator.length) === separator) {
-        items.push(current.trim());
-        current = "";
+        items.push((current + closeHtmlTags(openHtmlTags)).trim());
+        current = preserveHtmlWrappers
+          ? openHtmlTags.map(function (tag) { return tag.raw; }).join("")
+          : "";
         index += separator.length;
+      } else if (preserveHtmlWrappers && input.charAt(index) === "<") {
+        var tag = readHtmlTag(input, index);
+        if (tag) {
+          current += tag.raw;
+          if (tag.name && tag.closing) {
+            for (var openIndex = openHtmlTags.length - 1; openIndex >= 0; openIndex -= 1) {
+              if (openHtmlTags[openIndex].name === tag.name) {
+                openHtmlTags.length = openIndex;
+                break;
+              }
+            }
+          } else if (tag.name && !tag.selfClosing && !voidHtmlTags[tag.name]) {
+            openHtmlTags.push(tag);
+          }
+          index += tag.raw.length;
+        } else {
+          current += input.charAt(index);
+          index += 1;
+        }
       } else {
         current += input.charAt(index);
         index += 1;
       }
     }
-    items.push(current.trim());
+    items.push((current + closeHtmlTags(openHtmlTags)).trim());
     return items.filter(function (item) { return item.length > 0; });
   }
 
@@ -280,7 +345,12 @@
         if (separator === null) separator = "|";
         if (separator === "") warn("Empty data-separator treats the field as one item.");
         var source = itemMode === "html" ? container.innerHTML : container.textContent;
-        var items = splitFieldValue(source, separator);
+        var items = splitFieldValue(
+          source,
+          separator,
+          itemMode === "html" &&
+            container.getAttribute("data-preserve-html-wrappers") === "true"
+        );
         var displayMode = container.getAttribute("data-display-mode");
         var legacyOverflow = container.getAttribute("data-overflow") || "all";
         var usesNewDisplayApi = displayMode !== null;
@@ -400,7 +470,8 @@
           navigation.appendChild(next);
           var component = container.parentNode;
           var titleRow = component && component.querySelector
-            ? component.querySelector(".anki-component__title-row")
+            ? component.querySelector(".anki-component__heading") ||
+              component.querySelector(".anki-component__title-row")
             : null;
           if (titleRow) titleRow.appendChild(navigation);
           else container.appendChild(navigation);
