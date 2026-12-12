@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "name": "Baseline Term Only",
   "front": [{"type": "term", "field": "Term"}],
   "back": [{"type": "term", "field": "Term"}]

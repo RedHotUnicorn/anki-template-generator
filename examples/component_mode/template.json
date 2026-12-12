@@ -1,7 +1,27 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "name": "Vocabulary Starter",
   "theme": "editorial",
+  "field_content": {
+  "Definitions": {
+    "format": "delimited",
+    "shape": "list",
+    "separator": "|",
+    "item_mode": "text"
+  },
+  "Examples": {
+    "format": "delimited",
+    "shape": "list",
+    "separator": "|",
+    "item_mode": "html"
+  },
+  "Mnemonics": {
+    "format": "delimited",
+    "shape": "list",
+    "separator": "|",
+    "item_mode": "text"
+  }
+},
   "header": {
     "enabled": true,
     "show_on": ["front", "back"],
@@ -37,22 +57,18 @@
     },
     {
       "type": "definition_list",
-      "field": "Definitions",
-      "separator": "|"
+      "field": "Definitions"
     },
     {
       "type": "example_list",
       "field": "Examples",
       "id": "examples",
-      "separator": "|",
-      "item_mode": "html",
       "item_style": "callout",
       "display": {"mode": "step"}
     },
     {
       "type": "mnemonic",
-      "field": "Mnemonics",
-      "separator": "|"
+      "field": "Mnemonics"
     },
     {
       "type": "rich_content",

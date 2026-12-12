@@ -584,7 +584,7 @@ class GeneratorTests(unittest.TestCase):
         }
         self.assertEqual(generator.validate_component_config(valid)[0], ["Term"])
 
-        for invalid_version in (None, 0, 2, True, "1"):
+        for invalid_version in (None, 0, 1, True, "2"):
             with self.subTest(schema_version=invalid_version):
                 invalid = dict(valid)
                 if invalid_version is None:
@@ -603,6 +603,14 @@ class GeneratorTests(unittest.TestCase):
         config = {
             "schema_version": 2,
             "name": "Independent Sides",
+            "field_content": {
+                "BackFirst": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
             "header": {
                 "enabled": True,
                 "show_on": ["front", "back"],
@@ -683,6 +691,14 @@ class GeneratorTests(unittest.TestCase):
         base = {
             "schema_version": 2,
             "name": "Display Modes",
+            "field_content": {
+                "Definitions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
             "front": [{"type": "term", "field": "Term"}],
             "back": [{"type": "definition_list", "field": "Definitions"}],
         }
@@ -728,6 +744,20 @@ class GeneratorTests(unittest.TestCase):
         config = {
             "schema_version": 2,
             "name": "Front Repeatable",
+            "field_content": {
+                "Examples": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                },
+                "Meaning": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                },
+            },
             "front": [{"type": "example_list", "field": "Examples"}],
             "back": [{"type": "definition_list", "field": "Meaning"}],
         }
@@ -794,6 +824,14 @@ class GeneratorTests(unittest.TestCase):
                 config = {
                     "schema_version": 2,
                     "name": "Registry Check",
+                    "field_content": {
+                        "Value": {
+                            "format": "delimited",
+                            "shape": "list",
+                            "separator": "|",
+                            "item_mode": "text",
+                        }
+                    } if component_type in expected_repeatable_types else {},
                     "front": [{"type": "term", "field": "Term"}],
                     "back": [{"type": component_type, "field": "Value"}],
                 }
@@ -807,16 +845,26 @@ class GeneratorTests(unittest.TestCase):
                         back[0]["item_style"], definition.default_item_style
                     )
                     self.assertTrue(
-                        {"item_mode", "item_style", "display"}.issubset(
+                        {"item_style", "display"}.issubset(
                             definition.allowed_options
                         )
                     )
+                    self.assertNotIn("item_mode", definition.allowed_options)
+                    self.assertNotIn("separator", definition.allowed_options)
                 else:
                     self.assertIsNone(definition.default_item_style)
 
         invalid = {
             "schema_version": 2,
             "name": "Registry Error Path",
+            "field_content": {
+                    "Examples": {
+                        "format": "delimited",
+                        "shape": "list",
+                        "separator": "|",
+                        "item_mode": "text",
+                    }
+                },
             "front": [{"type": "term", "field": "Term"}],
             "back": [{"type": "example_list", "field": "Examples", "unknown": True}],
         }
