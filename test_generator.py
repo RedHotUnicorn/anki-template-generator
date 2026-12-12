@@ -575,9 +575,9 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("POS", (output / "INSTALL.txt").read_text(encoding="utf-8"))
             self.assertIn("CEFR", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
-    def test_component_schema_version_is_required_and_only_v1_is_supported(self):
+    def test_component_schema_version_is_required_and_only_v2_is_supported(self):
         valid = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Schema One",
             "front": [{"type": "term", "field": "Term"}],
             "back": [],
@@ -601,7 +601,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_front_and_back_are_independent_and_header_visibility_is_explicit(self):
         config = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Independent Sides",
             "header": {
                 "enabled": True,
@@ -655,7 +655,7 @@ class GeneratorTests(unittest.TestCase):
         self.assertNotIn("anki-component--term-compact", default_markup)
 
         config = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Term Appearances",
             "front": [
                 {"type": "term", "field": "Term"},
@@ -681,7 +681,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_display_modes_and_initial_visible_normalization(self):
         base = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Display Modes",
             "front": [{"type": "term", "field": "Term"}],
             "back": [{"type": "definition_list", "field": "Definitions"}],
@@ -726,7 +726,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_repeatable_component_front_keeps_legacy_heading(self):
         config = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Front Repeatable",
             "front": [{"type": "example_list", "field": "Examples"}],
             "back": [{"type": "definition_list", "field": "Meaning"}],
@@ -747,7 +747,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_mode_term_only_does_not_emit_javascript(self):
         config = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Term Only",
             "front": [{"type": "term", "field": "Term"}],
             "back": [{"type": "term", "field": "Term"}],
@@ -762,7 +762,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_mode_rejects_fields_list_and_unknown_components(self):
         config = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Invalid",
             "front": [{"type": "term", "field": "Term"}],
             "back": [],
@@ -792,7 +792,7 @@ class GeneratorTests(unittest.TestCase):
                     definition.renderer,
                 )
                 config = {
-                    "schema_version": 1,
+                    "schema_version": 2,
                     "name": "Registry Check",
                     "front": [{"type": "term", "field": "Term"}],
                     "back": [{"type": component_type, "field": "Value"}],
@@ -815,7 +815,7 @@ class GeneratorTests(unittest.TestCase):
                     self.assertIsNone(definition.default_item_style)
 
         invalid = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Registry Error Path",
             "front": [{"type": "term", "field": "Term"}],
             "back": [{"type": "example_list", "field": "Examples", "unknown": True}],
@@ -823,7 +823,7 @@ class GeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"back\[0\].*unknown"):
             generator.validate_component_config(invalid)
 
-    def test_rich_content_component_validates_and_renders_on_both_sides(self):
+    def test_rich_content_rejects_repeatable_options_with_parameter_path(self):
         definition = generator.COMPONENT_REGISTRY["rich_content"]
         self.assertEqual(definition.identifier, "rich_content")
         self.assertFalse(definition.repeatable)
@@ -832,7 +832,7 @@ class GeneratorTests(unittest.TestCase):
         self.assertIs(generator.COMPONENT_RENDERERS["rich_content"], definition.renderer)
 
         config = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Rich Content Check",
             "front": [
                 {"type": "term", "field": "Term"},
@@ -888,7 +888,7 @@ class GeneratorTests(unittest.TestCase):
                 component = {"type": "rich_content", "field": "Explanation"}
                 component[option] = {"mode": "step"} if option == "display" else 1
                 config = {
-                    "schema_version": 1,
+                    "schema_version": 2,
                     "name": "Invalid Rich Content",
                     "front": [{"type": "term", "field": "Term"}],
                     "back": [component],
@@ -897,7 +897,7 @@ class GeneratorTests(unittest.TestCase):
                     generator.validate_component_config(config)
 
         invalid_label = {
-            "schema_version": 1,
+            "schema_version": 2,
             "name": "Invalid Rich Content Label",
             "front": [{"type": "term", "field": "Term"}],
             "back": [
