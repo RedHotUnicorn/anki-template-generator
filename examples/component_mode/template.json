@@ -1,11 +1,7 @@
 {
+  "schema_version": 1,
   "name": "Vocabulary Starter",
   "theme": "editorial",
-  "back_context": {
-    "mode": "primary",
-    "field": "Term",
-    "style": "compact"
-  },
   "header": {
     "enabled": true,
     "show_on": ["front", "back"],
@@ -35,6 +31,11 @@
   ],
   "back": [
     {
+      "type": "term",
+      "field": "Term",
+      "appearance": "compact"
+    },
+    {
       "type": "definition_list",
       "field": "Definitions",
       "separator": "|"
@@ -52,6 +53,11 @@
       "type": "mnemonic",
       "field": "Mnemonics",
       "separator": "|"
+    },
+    {
+      "type": "rich_content",
+      "field": "DecisionMedia",
+      "label": "Visual & Audio"
     }
   ]
 }

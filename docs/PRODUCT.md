@@ -9,24 +9,28 @@ The product saves users from hand-authoring template HTML and CSS. It does not a
 ## User scenarios
 
 1. **Compose from components.** A user names Anki fields and arranges supported components on Front and Back in JSON. The generator infers the field list and emits a ready-to-install template bundle.
-2. **Author HTML directly.** A user supplies their own Front, Back, CSS, and optional JavaScript. The generator checks template references and packages those resources.
-3. **Display several values in one field.** A user stores a delimiter-separated independent list in one Anki field and chooses whether to show all values, cap the list, expand it, or step through it.
-4. **Add simple interactions.** In Component Mode a user maps keyboard keys or AnkiMobile User Actions to registered component actions, built-in actions, or functions in their own JavaScript.
+2. **Display a complete rich field.** A user places one Anki field containing text and user-authored HTML on Front or Back. For example, `{"type": "rich_content", "field": "Explanation", "label": "Explanation"}` displays that complete field. Anki handles its normal field substitutions, including its own media references; the generator only adds a component wrapper.
+3. **Author HTML directly.** A user supplies their own Front, Back, CSS, and optional JavaScript. The generator checks template references and packages those resources.
+4. **Display several values in one field.** A user stores a delimiter-separated independent list in one Anki field and chooses whether to show all values, cap the list, expand it, or step through it.
+5. **Add simple interactions.** In Component Mode a user maps keyboard keys or AnkiMobile User Actions to registered component actions, built-in actions, or functions in their own JavaScript.
 
 ## Product boundaries
 
 Included:
 
 - Component Mode and Custom HTML Mode.
+- The `rich_content` Component Mode renderer, which displays a whole user-authored Anki field without parsing or transforming its contents.
 - Generation of HTML, CSS, optional/bundled JavaScript, and install instructions.
 - Validation of template configuration and referenced Anki fields.
 - Runtime rendering of independent repeatable lists in the card WebView.
+- Component Mode schema version 1, with independent ordered Front and Back compositions; a component appears on a side only when configured in that side's array.
 
 Excluded from the active product:
 
 - Creating, validating, or transforming note content.
 - Importing notes or generating TSV/APKG decks.
 - Generating GUIDs, note identities, or media packages.
+- Dedicated Image/Audio Components or media-file processing and management.
 - Related repeatable groups, matching values across fields by index, or authoring card content with AI.
 
 ## Client boundary

@@ -1,59 +1,91 @@
 # Architecture
 
-This document describes the current implementation, not a proposed design.
+This document describes the implementation currently present in the repository.
 
-## Entry point and module layout
+## Package and entry points
 
-The implementation is intentionally concentrated in `generator.py`. The CLI exposes one command, `generate`, and dispatches based on the JSON configuration:
+The Python implementation is the `anki_template_generator` package under `src/anki_template_generator/`. Setuptools discovers packages from `src/`; the installed `anki-template-generator` console command calls `anki_template_generator.cli:main`. The package requires Python 3.11 or newer and declares no runtime dependencies.
 
-- `mode: "custom_html"` selects Custom HTML Mode.
-- `mode: "component"` selects Component Mode.
-- Component Mode may omit `mode` when it has `front` and `back` and no `fields` array.
+The root `generator.py` is a source-checkout and legacy-import compatibility wrapper. When run from a checkout, it adds that checkout's `src/` directory to `sys.path`, delegates command handling to the package CLI, and re-exports names used by existing direct imports. It does not contain a second implementation. The installed command imports the installed package and does not rely on the repository or current working directory.
 
-The command writes a subdirectory named after the configured template, containing `front.html`, `back.html`, `styling.css`, and `INSTALL.txt`. It writes a `javascript.js` bundle when the configuration needs the renderer, interactions, or user JavaScript. JavaScript is also embedded in the generated card HTML; the bundle is for inspection and is not installed as a fourth Anki template.
+## Module responsibilities
 
-## Component Mode
+- `cli.py` parses `generate`, reads JSON, dispatches Component Mode or Custom HTML Mode, and reports successful output paths.
+- `config/common.py`, `config/component.py`, and `config/custom_html.py` validate and normalize common values and mode-specific configuration. The Component Mode validator uses the registry for component types and options.
+- `components/registry.py` defines the static `COMPONENT_REGISTRY`. Each `ComponentDefinition` records its identifier, whether it is repeatable, allowed options, default `item_style`, and HTML renderer. The derived type/renderer collections are compatibility views of this registry, not independent sources of component metadata.
+- `components/term.py`, `components/repeatable.py`, and `components/rich_content.py` render component markup. `components/rendering.py` selects a registered renderer and builds Header markup. Renderers do not import the CLI or validators.
+- `component_mode/generator.py` orchestrates Component Mode: it validates configuration, renders Front and Back, selects runtime code, loads Editorial CSS, and hands the result to the file writer.
+- `custom_html/validation.py` checks user-authored Anki template syntax. `custom_html/resources.py` reads resources declared by the user, and `custom_html/generator.py` validates, embeds applicable scripts, and packages Custom HTML output.
+- `rendering/html.py` and `rendering/scripts.py` provide shared HTML helpers and inline JavaScript insertion.
+- `runtime/resources.py` loads the package's CSS/JS assets; `runtime/bundle.py` assembles JavaScript sources in their declared order.
+- `packaging.py` writes the final files without owning template semantics.
 
-Component configuration describes `front`, `back`, and a template `name`. Field names are inferred from component and header references; a separate `fields` array is rejected. The only supported theme value is `editorial` (also the default).
+The static Component Registry keeps validation metadata and render dispatch aligned. The dependency direction is from orchestration to validation/rendering/runtime/writing; component validation reads registry metadata, while registered renderers have no dependency on validation.
 
-Registered component types in `COMPONENT_RENDERERS` are:
+```mermaid
+flowchart TD
+    CLI[cli.py] --> CM[component_mode/generator.py]
+    CLI --> CHG[custom_html/generator.py]
+    CM --> CC[config/component.py]
+    CC --> REG[components/registry.py]
+    REG --> RENDERERS[components/term.py, repeatable.py, and rich_content.py]
+    CM --> CR[components/rendering.py]
+    CR --> REG
+    CM --> RT[runtime/bundle.py and resources.py]
+    CHG --> CCH[config/custom_html.py]
+    CCH --> CHR[custom_html/resources.py]
+    CHG --> CHV[custom_html/validation.py]
+    CM --> SCRIPT[rendering/scripts.py]
+    CHG --> SCRIPT
+    SCRIPT --> RT
+    CM --> WRITE[packaging.py]
+    CHG --> WRITE
+    RT --> ASSETS[package CSS and JS assets]
+```
 
-- `term`: guarded primary heading.
-- `definition_list`: independent repeatable field styled as a definition; CORE eyebrow.
-- `example_list`: independent repeatable field styled as an example; IN CONTEXT eyebrow.
-- `mnemonic`: independent repeatable field styled as a mnemonic callout.
+## Component Mode and Custom HTML Mode
 
-Header and Back Context are configuration features rendered around components; they are not component types. Header accepts text or field items with left/center/right positions and Front/Back visibility. Back Context supports `none`, compact `primary`, and `full`; an omitted setting normalizes to the legacy `full` behavior using `{{FrontSide}}`.
+Component Mode requires `schema_version: 1` and accepts `term`, `definition_list`, `example_list`, `mnemonic`, and `rich_content`. The `front` and `back` arrays are independent compositions: each side renders only its own configured components, in array order. The generator does not insert `FrontSide` or copy Front components to Back. A Term needed on Back must be explicitly listed there. It infers fields from component and metadata references and rejects a separate `fields` array. The Editorial theme is the only supported Component Mode theme. Header remains a separate page-level feature; `header.show_on` selects Front and/or Back independently.
 
-## Custom HTML Mode
+The non-repeatable `term` component accepts the optional instance-level `appearance` setting: `default` (also the default when omitted) or `compact`. Compact styling is scoped to the marked Term instance and adds no JavaScript.
 
-Custom HTML configuration declares note fields and paths relative to its JSON file for Front HTML, Back HTML, Styling, and optional JavaScript. Resource paths are read as UTF-8. Validation checks declared field use and field-name case, conditional blocks, supported filters, special fields, and the placement of `FrontSide`; unfamiliar template syntax is a warning. The source HTML and CSS are packaged, and optional JavaScript is embedded on both sides and retained in the output bundle.
+`rich_content` is a non-repeatable whole-field renderer. Its configuration requires `type` and `field`, and accepts optional `label`, which defaults to a readable form of the field name:
 
-Custom HTML can opt into the shared repeatable renderer with `data-anki-list`. It does not expose Component Mode's JSON Interaction Layer configuration.
+```json
+{"type": "rich_content", "field": "Explanation", "label": "Explanation"}
+```
 
-## Repeatable Field Renderer
+The renderer wraps the direct Anki substitution `{{Explanation}}` in a field guard, so Anki hides the component for an empty field. The inserted field value is not parsed or escaped by Python. Anki handles its own field and media processing; the generator does not recognize image, audio, or other content formats and does not manage media files. The component adds no JavaScript and is not repeatable.
 
-`FIELD_LIST_RENDERER_JS` is the shared browser runtime used by Component Mode and Custom HTML. It:
+Custom HTML Mode accepts user-authored Front, Back, CSS, and optional JavaScript. It checks declared fields, known Anki template constructs, conditional blocks, and `FrontSide`; unfamiliar syntax can be reported as a warning because this validator is not Anki's template engine. Custom HTML can opt into the shared repeatable renderer with `data-anki-list`.
 
-- splits one field into independent values using a configurable delimiter; a backslash escapes the delimiter and another backslash;
-- trims values and skips empty values;
-- renders values as text (`textContent`) or trusted HTML (`innerHTML`);
-- supports `all`, `limit`, `expand`, and `step`, including earlier `hide`/`overflow`/count attributes;
-- creates an expand button below the list, or step controls mounted into a Component Mode title row when one exists;
-- keeps per-list state and event bindings on each DOM element.
+## Package assets and user resources
 
-For `expand`, `initial_visible` is the initial number of visible values; optional `limit` caps the number rendered. The default is one visible value. `limit` requires a positive count. `all` renders all values. Step displays one value and `N / Total`; in Component Mode its navigation sits beside the component title and may wrap on narrow screens. In standalone Custom HTML without a component title row, navigation stays with that list.
+The package-owned assets are stored under `src/anki_template_generator/assets/`:
 
-## JavaScript and repeat-safe initialization
+- `themes/editorial/` contains the seven CSS files used to build Component Mode's Editorial stylesheet, including scoped `rich-content.css` rules.
+- `runtime/` contains `bootstrap.js`, `interactions.js`, and `repeatable.js`.
 
-`ANKI_TEMPLATE_JS_BOOTSTRAP` provides `window.AnkiTemplate.bindOnce(...)`, with event registrations tracked per element. The generated script also has a per-script initialization marker. The list renderer marks processed lists, and the Interaction Layer registers scoped handlers against individual list elements. These guards permit new elements on later cards to initialize while avoiding duplicate handlers on reused or `FrontSide` DOM.
+Setuptools explicitly includes `assets/themes/editorial/*.css` and `assets/runtime/*.js` in the wheel. Python reads these package resources using `importlib.resources.files("anki_template_generator")`; resource lookup is independent of `Path.cwd()` and the repository checkout.
 
-Component Mode's Interaction Layer owns one document keyboard handler. List actions are scoped by an explicit component `id` or a normalized field name. Global actions are `audio.replay`, `card.scroll_up`, and `card.scroll_down`; `custom.name` calls a function in `window.customActions`. User Action bridges expose configured actions as `window.userJs1` through `window.userJs8`, while preserving a pre-existing global of the same name. The runtime does not execute code from JSON.
+Custom HTML files and optional Component Mode user JavaScript are different: they are user resources named in JSON, must use relative paths, and are read relative to that JSON file. They are not loaded from Python package assets.
 
-`audio.replay` triggers existing card audio/replay markup (`.gw-word-audio`, `[data-anki-audio]`, or `.replay-button`); it does not add an audio field or provide an audio file. The current Vocabulary Starter example has no audio field, so its replay binding only has an effect if the user's note type/template supplies matching audio markup.
+## Runtime assembly and output bundle
 
-Keyboard bindings support key names and Ctrl/Alt/Shift modifiers, ignore editable controls, and call `preventDefault()` only when configured. AnkiMobile slots must still be configured in that client.
+JavaScript assembly uses one builder. Its order is:
 
-## Styling and preview
+1. `bootstrap.js` for one-time event binding.
+2. `interactions.js` when the selected Component Mode features require the Interaction Layer.
+3. `repeatable.js` when a side (or a Custom HTML template) opts into repeatable lists.
+4. User JavaScript, when configured and non-empty.
+5. Serialized Interaction Layer configuration, when present.
 
-The stylesheet is the embedded `COMPONENT_EDITORIAL_CSS` constant. It includes responsive sizing and `.nightMode` rules. This is one visual system, not a selectable Theme System. There is no Preview Engine that implements Anki's template parser; generated HTML alone cannot confirm how Anki will render conditions or `FrontSide`.
+The selected runtime is embedded in generated HTML. Component Mode also writes `javascript.js` when its interaction/runtime features or user JavaScript require it. Custom HTML keeps the configured user JavaScript source in `javascript.js` when that resource is supplied; its required shared runtime is embedded in the HTML. A term-only Component Mode configuration has no `javascript.js`.
+
+Component Mode's stylesheet is assembled by concatenating the Editorial CSS assets in this order: `base.css`, `components.css`, `repeatable.css`, `responsive.css`, `components-metadata.css`, `night-mode.css`, and `rich-content.css`. Compact Term rules target only `.anki-component--term-compact`; Rich Content rules are scoped to its component/content classes and provide its Back surface, Night Mode surface colors, bounded proportional images, and overflow handling. They do not change the styles of other components. Custom HTML uses the user's CSS resource unchanged.
+
+Both modes write the bundle into `<output>/<template name>/`: `front.html`, `back.html`, `styling.css`, optional `javascript.js`, and `INSTALL.txt`. `packaging.py` preserves this write sequence and UTF-8 output. The separate JavaScript file is for inspection or editing according to the mode's installation instructions; it is not installed as another Anki template.
+
+## Client boundary
+
+Python validation and Node tests do not run Anki's template engine or confirm rendering in Anki's WebView. Front/Back composition, `FrontSide`, Night Mode, narrow layouts, JavaScript behavior, and client-specific interactions still require the manual Anki procedure in [Testing](TESTING.md). No visual Anki-client QA is recorded as complete.

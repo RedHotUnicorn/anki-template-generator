@@ -1,0 +1,93 @@
+.anki-component__list {
+  margin-top: 0.4rem;
+}
+.anki-field-list__items {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.anki-field-list__item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.anki-field-list__item--definition {
+  padding: 0.55rem 0.75rem;
+  border-left: 3px solid #587b70;
+  border-radius: 0.25rem 0.65rem 0.65rem 0.25rem;
+  background: #f2f6f3;
+}
+.anki-field-list__item--example {
+  padding: 0.4rem 0;
+  color: #46575c;
+}
+.anki-field-list__item--mnemonic,
+.anki-field-list__item--callout {
+  padding: 0.8rem 1rem;
+  border: 1px dashed #b5a16e;
+  border-radius: 0.65rem;
+  background: #fbf8ef;
+  color: #574d35;
+}
+.anki-field-list__toggle {
+  min-height: 40px;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: #728087;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.anki-field-list__toggle:hover { color: #304941; }
+.anki-field-list__toggle:focus-visible,
+.anki-field-list__step-button:focus-visible {
+  outline: 2px solid #587b70;
+  outline-offset: 3px;
+}
+.anki-field-list__step-navigation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  margin: 0;
+  flex: 0 0 auto;
+}
+.anki-component__title-row .anki-field-list__step-navigation {
+  position: static;
+  transform: none;
+  grid-column: auto;
+  grid-row: auto;
+  justify-self: auto;
+  margin: 0 0 0 auto;
+}
+.anki-field-list__step-button {
+  box-sizing: border-box;
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0.25rem 0.65rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #899391;
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.anki-field-list__step-button:hover:not(:disabled) { color: #344a43; }
+.anki-field-list__step-button:disabled {
+  color: #bdc4c1;
+  cursor: default;
+}
+.anki-field-list__step-position {
+  color: #899391;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}

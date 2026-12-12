@@ -92,6 +92,15 @@
   border-radius: 0.75rem;
   background: #fff;
 }
+.anki-component--term-compact h1 {
+  max-width: none;
+  font-size: clamp(1.65rem, 5vw, 2.6rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.anki-component-card--back > .anki-component--term + .anki-component {
+  margin-top: 0.65rem;
+}
 .anki-component-card--back .anki-component--definition-list,
 .anki-component-card--back .anki-component--example-list,
 .anki-component-card--back .anki-component--mnemonic {
@@ -227,15 +236,6 @@
   color: #526a60;
   letter-spacing: 0.04em;
 }
-.anki-back-context--compact {
-  margin: 0 0 1.25rem;
-  color: #64736f;
-  font-size: clamp(1.05rem, 3vw, 1.45rem);
-  font-weight: 560;
-  letter-spacing: -0.025em;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
 .nightMode .anki-component-card {
   color: #e7ecec;
   background: #1d272c;
@@ -251,7 +251,6 @@
   background: #34423e;
   color: #c4d9d1;
 }
-.nightMode .anki-back-context--compact { color: #b6c3c0; }
 .nightMode .anki-component--definition-list,
 .nightMode .anki-component--example-list {
   border-color: transparent;
@@ -292,3 +291,42 @@
 .nightMode .anki-field-list__toggle:hover { color: #e7ecec; }
 .nightMode .anki-field-list__step-position { color: #a9b8b7; }
 .nightMode .anki-component__heading { border-bottom-color: #354146; }
+.anki-component--rich-content {
+  min-width: 0;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.anki-component-card--back .anki-component--rich-content {
+  padding: clamp(0.75rem, 2.5vw, 1.1rem);
+  border: 1px solid #e1e5e2;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none;
+}
+.anki-rich-content {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.anki-rich-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.anki-rich-content table,
+.anki-rich-content pre {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.anki-rich-content pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nightMode .anki-component-card--back .anki-component--rich-content {
+  border-color: #354146;
+  background: #263237;
+}

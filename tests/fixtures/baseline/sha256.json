@@ -1,0 +1,28 @@
+{
+  "component_example": {
+    "INSTALL.txt": "6b7353f113407364674667c60f27957bd3e4da8b4c94cd24dd2149d40ccb8221",
+    "back.html": "b77ac4611f578b6346745d66267bbe4bdc3e189670a16c03bf94dceacbe1c027",
+    "front.html": "2bf2eb32402a8b3b0260b7d2bc11d46570f6b318862916ab2d2410ea4fd987ab",
+    "javascript.js": "1ba7aa4a0b56bc60e2188c81b7a694564a9454ec76761fa01f8acc0c096e8a17",
+    "styling.css": "abb1a20939964c5ba283ca31c0fa5a46a60e3ae38adfe5ef74a1d7d24aa1f46c"
+  },
+  "component_term_only": {
+    "INSTALL.txt": "7fed9d299435394948617831e47d8aa5c2d7542aebdc7e466bd68db4137ea405",
+    "back.html": "d42969240b3437b940c02713e0a859aa4ad83fee3446ba08356328c4abbbdaaf",
+    "front.html": "09f94f2cc901a03d2ef2e2715be1567e04fb8749c79389e747b99959cf08e812",
+    "styling.css": "abb1a20939964c5ba283ca31c0fa5a46a60e3ae38adfe5ef74a1d7d24aa1f46c"
+  },
+  "custom_html_repeatable": {
+    "INSTALL.txt": "517fdff14ede8441b834ed6b6b682fa6235f8b213b18e0b20c1c9460a722401d",
+    "back.html": "4bc84d129c6f98242a62227f9e4c60540c665caa118605f07b7ece901b48bea7",
+    "front.html": "5ba1e27e50404aff3d1d50be972f6ba912df7a3a2248290bcde4ab9ba09919b8",
+    "javascript.js": "2162c645cfe3abf45d5cd60ebf7477154a8b4a806ed60f8ee91f9ce114b2d866",
+    "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
+  },
+  "custom_html_repeatable_no_source_js": {
+    "INSTALL.txt": "1ebe95e96438ede1730912fa8b306196c6abfbfabe98479a9c59573263bb4e83",
+    "back.html": "d154a6a4a93b9ae94555590ede4c999072fa60bc80d3dbe1ed4ad82053e690a0",
+    "front.html": "54bf88d1f7e68e7dff526979a5e5a1085bc16e51e4c67f6b88624e3ffe19c05a",
+    "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
+  }
+}

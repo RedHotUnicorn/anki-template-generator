@@ -16,7 +16,11 @@ These instructions apply to Codex, GitHub Copilot, and other agents working in t
 
 - Keep the product focused on generating Anki Front, Back, Styling, and installation bundles.
 - Do not add card-content generation, note-data validation/import, deck packaging, TSV/APKG export, GUID or `_note_id` processing unless the user explicitly changes the product scope.
-- Preserve the current Component Mode, Custom HTML Mode, and shared Repeatable Field Renderer. Prefer small changes within the existing `generator.py` module; do not introduce a plugin system, server, UI, or dependencies without an explicit request.
+- The main implementation is the `src/anki_template_generator/` package. The root `generator.py` is a compatibility wrapper for source-checkout execution and legacy imports; do not add new implementation there.
+- Preserve Component Mode, Custom HTML Mode, and the shared Repeatable Field Renderer. Add a component through `components/registry.py` and its corresponding renderer module, keeping registry metadata and validation aligned.
+- Edit theme CSS in `src/anki_template_generator/assets/themes/`; edit runtime JavaScript in `src/anki_template_generator/assets/runtime/`. Do not add large CSS/JavaScript strings to Python modules.
+- Preserve `importlib.resources` package-asset loading and explicit wheel package-data inclusion. Changes to package layout or asset paths must remain compatible with a built wheel and its installed CLI.
+- Respect the existing boundaries between config validation, component rendering, mode orchestration, runtime/resource loading, file packaging, and CLI. Do not introduce a plugin API, server, UI, dependency injection framework, or dependencies without an explicit request and separate architectural decision.
 - Preserve compatibility behavior and existing examples unless the task specifically asks to change them.
 - Follow the user's requested scope. An explicit task authorizes the work it describes; do not add unrelated work or impose an extra approval step.
 

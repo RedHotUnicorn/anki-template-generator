@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "mode": "custom_html",
+  "name": "Baseline Custom HTML",
+  "fields": [
+    {"name": "Term", "content_hint": "text"},
+    {"name": "Examples", "content_hint": "html"}
+  ],
+  "front_template": "front.html",
+  "back_template": "back.html",
+  "styling": "styling.css",
+  "javascript": "javascript.js"
+}

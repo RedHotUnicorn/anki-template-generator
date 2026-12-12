@@ -8,12 +8,96 @@ From the repository root:
 python3 -m unittest -v
 python3 generator.py --help
 python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-check
+python3 generator.py generate examples/rich_content/template.json --output /tmp/anki-template-generator-rich-content
 git diff --check
 ```
 
-The unit suite covers both generation modes and the shared renderer. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list only `generate` as a CLI command. Generation should create `Vocabulary Starter/front.html`, `back.html`, `styling.css`, `INSTALL.txt`, and the bundled `javascript.js` under the requested output root.
+The unit suite currently has 30 tests and covers both generation modes, the shared renderer, schema version 1, independent Front/Back composition, Header visibility, instance-scoped Term appearance, and Rich Content. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list only `generate` as a CLI command. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
+
+`python3 -m unittest -v` also runs a byte-level output baseline check. The compact input fixtures are under `tests/fixtures/baseline/`; `sha256.json` records a digest for each output file in four scenarios rather than storing copies of generated HTML/CSS/JavaScript. The test generates each scenario twice into temporary directories and reports mismatches by scenario and filename. The manifest includes Component Mode with and without JavaScript, and Custom HTML with the repeatable renderer both with and without a separate user JavaScript source. A missing `javascript.js` is part of each scenario's expected file set. Update this baseline only as a deliberate, reviewed behavior change after inspecting the per-file diff.
+
+The Component Mode CSS hashes also include scoped Rich Content and compact Term rules. Back HTML hashes reflect the schema 1 change from automatic `FrontSide`/Back Context behavior to independent configured arrays. The Component example's INSTALL hash reflects its explicitly configured DecisionMedia field. Custom HTML baseline hashes remain unchanged. Inspect per-file differences before changing the manifest.
+
+The baseline test invokes `generator.py` with config and output paths outside its working directory; this also checks that Custom HTML resource paths remain relative to their config file. Separate tests check JS assembly order and its relationship to the inline script. Filesystem directory iteration order is not a portable contract; the generated file names, exact contents, and declared JavaScript assembly order are the baseline.
 
 These checks do not run Anki's template engine and do not count as visual QA.
+
+## Wheel and installed CLI checks
+
+The project uses the setuptools backend declared in `pyproject.toml`. Build a wheel from the repository root without editable installation:
+
+```bash
+python3 -m pip wheel --no-deps --no-build-isolation --wheel-dir /tmp/anki-template-generator-wheel .
+```
+
+`--no-build-isolation` uses the current environment's setuptools and avoids installing build tools during the check. It requires the declared backend (`setuptools>=68`) to already be available. Inspect the resulting `.whl` as a ZIP archive and confirm it contains every `*.py` module under `src/anki_template_generator/`, all files under `assets/runtime/` and `assets/themes/editorial/`, and the `anki_template_generator.cli:main` console entry point. Confirm that wheel metadata has no `Requires-Dist` entries and that the archive has no `tests/`, baseline, or `examples/` files.
+
+This command checks the wheel against the source tree (run it from the repository root):
+
+```bash
+python3 - <<'PY'
+from pathlib import Path
+from zipfile import ZipFile
+
+wheel = next(Path("/tmp/anki-template-generator-wheel").glob("*.whl"))
+source = Path("src/anki_template_generator")
+python_files = {path.relative_to("src").as_posix() for path in source.rglob("*.py")}
+asset_files = {
+    path.relative_to("src").as_posix()
+    for path in (source / "assets").rglob("*")
+    if path.is_file()
+}
+with ZipFile(wheel) as archive:
+    names = set(archive.namelist())
+    assert python_files <= names, python_files - names
+    assert asset_files <= names, asset_files - names
+    assert not any(
+        "baseline" in name or name.startswith(("tests/", "examples/", "test_generator"))
+        for name in names
+    )
+    metadata = archive.read(next(name for name in names if name.endswith(".dist-info/METADATA"))).decode()
+    entry_points = archive.read(next(name for name in names if name.endswith(".dist-info/entry_points.txt"))).decode()
+    assert "Requires-Dist:" not in metadata
+    assert "anki-template-generator = anki_template_generator.cli:main" in entry_points
+print("wheel modules, assets, metadata, and console entry point verified")
+PY
+```
+
+Install the wheel into a separate, non-editable virtual environment. For example, where Python's `venv` support is installed:
+
+```bash
+python3 -m venv /tmp/anki-template-generator-venv
+/tmp/anki-template-generator-venv/bin/python -m pip install --no-deps /tmp/anki-template-generator-wheel/*.whl
+```
+
+If the Python installation has no `ensurepip`/`venv` support, an already available `virtualenv` utility can create the same isolated environment; this was needed in the environment used for the Stage D check:
+
+```bash
+virtualenv --no-download --python "$(command -v python3)" /tmp/anki-template-generator-venv
+/tmp/anki-template-generator-venv/bin/python -m pip install --no-deps /tmp/anki-template-generator-wheel/*.whl
+```
+
+This fallback requires the `virtualenv` utility to be present; it is not a project runtime dependency. Do not use `pip install -e .` for this verification.
+
+From a directory outside the repository, check the installed command and both modes. Keep the Custom HTML fixture's JSON and relative resources together:
+
+```bash
+mkdir -p /tmp/anki-template-generator-custom-html
+cp tests/fixtures/baseline/custom_html/template.json /tmp/anki-template-generator-custom-html/
+cp tests/fixtures/baseline/custom_html/front.html /tmp/anki-template-generator-custom-html/
+cp tests/fixtures/baseline/custom_html/back.html /tmp/anki-template-generator-custom-html/
+cp tests/fixtures/baseline/custom_html/styling.css /tmp/anki-template-generator-custom-html/
+cp tests/fixtures/baseline/custom_html/javascript.js /tmp/anki-template-generator-custom-html/
+
+REPO="$(pwd)"
+cd /tmp
+/tmp/anki-template-generator-venv/bin/python -c 'import anki_template_generator; print(anki_template_generator.__file__)'
+/tmp/anki-template-generator-venv/bin/anki-template-generator --help
+/tmp/anki-template-generator-venv/bin/anki-template-generator generate "$REPO/examples/component_mode/template.json" --output /tmp/anki-template-generator-installed-component
+/tmp/anki-template-generator-venv/bin/anki-template-generator generate /tmp/anki-template-generator-custom-html/template.json --output /tmp/anki-template-generator-installed-custom-html
+```
+
+Run the installed CLI command block from the repository root so the `REPO` variable captures the checkout path before changing directories. Confirm that the printed module path is inside the virtual environment rather than the checkout, both outputs contain the expected bundle files, and package CSS/JS loads from the wheel. Compare generated files by name and SHA-256 with `tests/fixtures/baseline/sha256.json`; the unit suite performs this comparison for four scenarios and also checks that term-only Component Mode omits `javascript.js`. Check the wheel's metadata for the absence of runtime dependency declarations rather than inferring this from a successful local import.
 
 ## Manual Anki Desktop check
 
@@ -31,10 +115,14 @@ Use a separate Anki profile. Record the Anki Desktop version and OS.
    - `POS`: `verb`
    - `CEFR`: `B2`
 
-5. On Front, check the Header and primary term. On Back, check that Header is not duplicated and Term appears once as compact primary context.
+5. On Front, check the Header and primary term. On Back, check that the configured Header appears according to `header.show_on`, and that Term appears as compact context because it is explicitly present in the Back array.
 6. Confirm the three repeatable lists work independently. Definitions and Mnemonics initially show one value with `Show more` below the list; Examples show one value with `N / Total` navigation in the Examples title row. Check arrows, disabled states at both ends, mouse and keyboard navigation, and that moving one list does not change another.
 7. Check the `Examples` HTML item renders italic text. Switch Anki to Night Mode and check contrast, title/navigation wrapping, and a narrow/mobile-sized window without clipping.
-8. Temporarily test `display.mode` values `all`, `limit` (with a positive `limit`), `expand`, and `step`. Compare Back Context values `none`, `primary`, and `full`; check empty fields and FrontSide behavior.
+8. Temporarily test `display.mode` values `all`, `limit` (with a positive `limit`), `expand`, and `step`. Check empty fields and confirm each side contains only its configured components; Custom HTML `FrontSide` behavior is covered separately by its own templates.
 9. If validating interactions on a client with a keyboard, check key bindings and host shortcut conflicts. In AnkiMobile, configure User Actions in the app and check the configured slots. These client checks are not covered by the unit suite.
 
 Record the client version, OS, steps completed, and any rendering/interaction differences. Until this procedure is performed, visual and client-specific status remains unverified.
+
+## Manual Rich Content check
+
+Use the separate [Rich Content example](../examples/rich_content/README.md) to create a note type with `Term` and `Explanation`. Test a field containing ordinary text, HTML, an image inserted by Anki's editor, and an Anki audio reference inserted by Anki. Confirm on Back that the field is wrapped as expected and that Anki handles media references. To check Front manually, also place a `rich_content` component in the example's `front` array. The generator itself does not inspect, convert, or manage this content. Record the Anki client/version and results; Python and Node checks do not verify image or audio rendering in Anki.

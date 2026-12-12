@@ -6,6 +6,7 @@ Create these Anki fields in this order (inferred from components):
 - Definitions
 - Examples
 - Mnemonics
+- DecisionMedia
 - POS
 - CEFR
 

@@ -1,0 +1,566 @@
+"""Validation and normalization for Component Mode."""
+
+import re
+from pathlib import Path
+
+from anki_template_generator.components.registry import (
+    COMPONENT_REGISTRY,
+)
+from anki_template_generator.config.common import (
+    COMPONENT_SCHEMA_VERSION,
+    must_mapping,
+    must_string,
+)
+
+
+def validate_component_config(config):
+    must_mapping(config, "config")
+    if config.get("mode") not in (None, "component"):
+        raise ValueError("'mode' must be 'component' when provided")
+    if "schema_version" not in config:
+        raise ValueError("'schema_version' is required for Component Mode")
+    if (
+        type(config["schema_version"]) is not int
+        or config["schema_version"] != COMPONENT_SCHEMA_VERSION
+    ):
+        raise ValueError(
+            "'schema_version' must be {} for Component Mode".format(
+                COMPONENT_SCHEMA_VERSION
+            )
+        )
+    allowed_config_keys = {
+        "mode", "schema_version", "name", "theme", "front", "back", "fields",
+        "field_content",
+        "header", "interaction", "javascript",
+    }
+    unknown_keys = sorted(set(config) - allowed_config_keys)
+    if unknown_keys:
+        raise ValueError("Unsupported component config key(s): {}".format(", ".join(unknown_keys)))
+    if "fields" in config:
+        raise ValueError("'fields' is inferred from component field references")
+
+    field_content = config.get("field_content", {})
+    must_mapping(field_content, "field_content")
+    normalized_field_content = {}
+    for field_name, descriptor in field_content.items():
+        field_path = "field_content.{}".format(field_name)
+        must_string(field_name, "field_content field name")
+        if any(char in field_name for char in "{}<>") or any(
+            ord(char) < 32 for char in field_name
+        ):
+            raise ValueError("'{}' contains unsupported characters".format(field_path))
+        must_mapping(descriptor, field_path)
+        unknown_content_keys = sorted(
+            set(descriptor) - {"format", "shape", "separator", "item_mode"}
+        )
+        if unknown_content_keys:
+            raise ValueError(
+                "Unsupported option(s) in {}: {}".format(
+                    field_path, ", ".join(unknown_content_keys)
+                )
+            )
+
+        content_format = descriptor.get("format")
+        if content_format not in ("anki_html", "delimited"):
+            raise ValueError(
+                "'{}.format' must be 'anki_html' or 'delimited'".format(field_path)
+            )
+        shape = descriptor.get("shape")
+        if shape not in ("single", "list", "document"):
+            raise ValueError(
+                "'{}.shape' must be 'single', 'list', or 'document'".format(
+                    field_path
+                )
+            )
+
+        if content_format == "anki_html":
+            if shape not in ("single", "document"):
+                raise ValueError(
+                    "'{}.shape' must be 'single' or 'document' for anki_html".format(
+                        field_path
+                    )
+                )
+            if "separator" in descriptor or "item_mode" in descriptor:
+                raise ValueError(
+                    "'{}' does not accept 'separator' or 'item_mode' for anki_html".format(
+                        field_path
+                    )
+                )
+            normalized_field_content[field_name] = {
+                "format": content_format,
+                "shape": shape,
+            }
+        else:
+            if shape != "list":
+                raise ValueError(
+                    "'{}.shape' must be 'list' for delimited".format(field_path)
+                )
+            separator = descriptor.get("separator")
+            if not isinstance(separator, str) or separator == "":
+                raise ValueError(
+                    "'{}.separator' must be a non-empty string for delimited".format(
+                        field_path
+                    )
+                )
+            item_mode = descriptor.get("item_mode", "text")
+            if item_mode not in ("text", "html"):
+                raise ValueError(
+                    "'{}.item_mode' must be 'text' or 'html'".format(field_path)
+                )
+            normalized_field_content[field_name] = {
+                "format": content_format,
+                "shape": shape,
+                "separator": separator,
+                "item_mode": item_mode,
+            }
+
+    name = config.get("name")
+    must_string(name, "name")
+    if name in (".", "..") or any(
+        separator in name for separator in ("/", "\\")
+    ) or any(ord(char) < 32 for char in name):
+        raise ValueError("'name' must be a single directory name")
+    theme = config.get("theme", "editorial")
+    if theme != "editorial":
+        raise ValueError("'theme' must be 'editorial'")
+
+    field_names = []
+    normalized_sides = {}
+    for side in ("front", "back"):
+        components = config.get(side)
+        if not isinstance(components, list):
+            raise ValueError("'{}' must be an array of components".format(side))
+        normalized = []
+        action_scopes = set()
+        for index, component in enumerate(components):
+            label = "{}[{}]".format(side, index)
+            must_mapping(component, label)
+            component_type = component.get("type")
+            component_definition = (
+                COMPONENT_REGISTRY.get(component_type)
+                if isinstance(component_type, str)
+                else None
+            )
+            if component_definition is None:
+                raise ValueError(
+                    "'{}.type' must be one of: {}".format(
+                        label, ", ".join(sorted(COMPONENT_REGISTRY))
+                    )
+                )
+            field_name = component.get("field")
+            must_string(field_name, label + ".field")
+            if any(char in field_name for char in "{}<>") or any(
+                ord(char) < 32 for char in field_name
+            ):
+                raise ValueError("'{}.field' contains unsupported characters".format(label))
+            if field_name not in field_names:
+                field_names.append(field_name)
+
+            allowed_component_keys = {"type", "field"} | set(
+                component_definition.allowed_options
+            )
+            normalized_component = dict(component)
+            if component_definition.repeatable:
+                for field_option in ("separator", "item_mode"):
+                    if field_option in component:
+                        raise ValueError(
+                            "'{}.{}' belongs in 'field_content.{}'".format(
+                                label, field_option, field_name
+                            )
+                        )
+            if component_type == "term":
+                appearance = component.get("appearance", "default")
+                if appearance not in ("default", "compact"):
+                    raise ValueError(
+                        "'{}.appearance' must be 'default' or 'compact'".format(label)
+                    )
+            if component_definition.repeatable:
+                content_config = normalized_field_content.get(field_name)
+                if content_config is None:
+                    raise ValueError(
+                        "'{}.field' must be declared in field_content for repeatable components".format(
+                            label
+                        )
+                    )
+                if (
+                    content_config["format"] != "delimited"
+                    or content_config["shape"] != "list"
+                ):
+                    raise ValueError(
+                        "'field_content.{}' must use format 'delimited' and shape 'list' for {}".format(
+                            field_name, component_type
+                        )
+                    )
+                normalized_component["field_content"] = content_config
+                default_item_style = component_definition.default_item_style
+                item_style = component.get("item_style", default_item_style)
+                if not isinstance(item_style, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", item_style):
+                    raise ValueError("'{}.item_style' must contain only letters, digits, '_' or '-'".format(label))
+                component_id = component.get("id")
+                if component_id is not None and (
+                    not isinstance(component_id, str)
+                    or not re.fullmatch(r"[a-z][a-z0-9_-]*", component_id)
+                ):
+                    raise ValueError(
+                        "'{}.id' must use lowercase letters, digits, '_' or '-' and start with a letter".format(label)
+                    )
+                action_scope = component_id or re.sub(
+                    r"[^a-z0-9_-]+", "-", field_name.lower()
+                ).strip("-")
+                if not action_scope:
+                    action_scope = "list-{}-{}".format(side, index + 1)
+                if action_scope in action_scopes:
+                    raise ValueError(
+                        "Duplicate repeatable action scope {!r} on {}; assign distinct component ids".format(
+                            action_scope, side
+                        )
+                    )
+                action_scopes.add(action_scope)
+                if "display" in component:
+                    if "limit" in component or "overflow" in component:
+                        raise ValueError(
+                            "'{}.display' cannot be combined with legacy 'limit' or 'overflow'".format(label)
+                        )
+                    display = component["display"]
+                    must_mapping(display, label + ".display")
+                    unknown_display_keys = sorted(
+                        set(display) - {"mode", "count", "initial_visible", "limit"}
+                    )
+                    if unknown_display_keys:
+                        raise ValueError(
+                            "Unsupported option(s) in {}.display: {}".format(
+                                label, ", ".join(unknown_display_keys)
+                            )
+                        )
+                    display_mode = display.get("mode", "expand")
+                    if display_mode not in ("all", "limit", "expand", "step"):
+                        raise ValueError(
+                            "'{}.display.mode' must be 'all', 'limit', 'expand', or 'step'".format(label)
+                        )
+                    if "count" in display and (
+                        "initial_visible" in display or "limit" in display
+                    ):
+                        raise ValueError(
+                            "'{}.display.count' cannot be combined with 'initial_visible' or 'limit'".format(label)
+                        )
+                    if "count" in display:
+                        # Compatibility with the first Component Mode display API.
+                        if display_mode == "expand":
+                            initial_visible = display["count"]
+                            max_items = None
+                        elif display_mode == "limit":
+                            initial_visible = None
+                            max_items = display["count"]
+                        else:
+                            raise ValueError(
+                                "'{}.display.count' is only valid for 'limit' and 'expand'".format(label)
+                            )
+                    elif display_mode == "expand":
+                        initial_visible = display.get("initial_visible", 1)
+                        max_items = display.get("limit")
+                    elif display_mode == "limit":
+                        initial_visible = None
+                        max_items = display.get("limit")
+                    else:
+                        initial_visible = None
+                        max_items = None
+                        if "initial_visible" in display or "limit" in display:
+                            raise ValueError(
+                                "'{}.display.initial_visible' and 'limit' are only valid for 'expand' or 'limit'".format(label)
+                            )
+
+                    if display_mode == "limit" and max_items is None:
+                        raise ValueError("'{}.display.limit' is required for mode 'limit'".format(label))
+                    for count_name, count_value in (
+                        ("initial_visible", initial_visible), ("limit", max_items)
+                    ):
+                        if count_value is not None and (
+                            not isinstance(count_value, int)
+                            or isinstance(count_value, bool)
+                            or count_value < 1
+                        ):
+                            raise ValueError(
+                                "'{}.display.{}' must be a positive integer".format(label, count_name)
+                            )
+                    if (
+                        display_mode == "expand"
+                        and max_items is not None
+                        and max_items < initial_visible
+                    ):
+                        raise ValueError(
+                            "'{}.display.limit' cannot be less than 'initial_visible'".format(label)
+                        )
+                    legacy_overflow = {
+                        "all": "all", "limit": "hide", "expand": "expand", "step": "all"
+                    }[display_mode]
+                else:
+                    has_legacy_display = "limit" in component or "overflow" in component
+                    limit = component.get("limit", "all")
+                    if limit != "all" and (
+                        not isinstance(limit, int) or isinstance(limit, bool) or limit < 1
+                    ):
+                        raise ValueError("'{}.limit' must be a positive integer or 'all'".format(label))
+                    if not has_legacy_display:
+                        display_mode = "expand"
+                        initial_visible = 1
+                        max_items = None
+                        legacy_overflow = "expand"
+                    else:
+                        legacy_overflow = component.get(
+                            "overflow", "all" if limit == "all" else "hide"
+                        )
+                        allowed_overflows = ("all",) if limit == "all" else ("hide", "expand")
+                        if legacy_overflow not in allowed_overflows:
+                            raise ValueError(
+                                "'{}.overflow' must be one of: {}".format(
+                                    label, ", ".join(allowed_overflows)
+                                )
+                            )
+                        display_mode = (
+                            "limit" if legacy_overflow == "hide" else legacy_overflow
+                        )
+                        if display_mode == "expand":
+                            initial_visible = limit
+                            max_items = None
+                        elif display_mode == "limit":
+                            initial_visible = None
+                            max_items = limit
+                        else:
+                            initial_visible = None
+                            max_items = None
+                normalized_component.update(
+                    {
+                        "display_mode": display_mode,
+                        "initial_visible": initial_visible,
+                        "display_limit": max_items,
+                        "legacy_overflow": legacy_overflow,
+                        "item_style": item_style,
+                        "action_scope": action_scope,
+                    }
+                )
+
+            elif field_name in normalized_field_content:
+                content_config = normalized_field_content[field_name]
+                expected_shape = "single" if component_type == "term" else "document"
+                if (
+                    content_config["format"] != "anki_html"
+                    or content_config["shape"] != expected_shape
+                ):
+                    raise ValueError(
+                        "'field_content.{}' must use format 'anki_html' and shape '{}' for {}".format(
+                            field_name, expected_shape, component_type
+                        )
+                    )
+                normalized_component["field_content"] = content_config
+
+            if (
+                "label" in component
+                and "label" in component_definition.allowed_options
+            ):
+                must_string(component["label"], label + ".label")
+
+            unknown_component_keys = sorted(set(component) - allowed_component_keys)
+            if unknown_component_keys:
+                raise ValueError(
+                    "Unsupported option(s) in {}: {}".format(
+                        label, ", ".join(unknown_component_keys)
+                    )
+                )
+            normalized.append(normalized_component)
+        normalized_sides[side] = normalized
+
+    header_field_names = set()
+    header_config = config.get("header")
+    header = {"enabled": False, "show_on": [], "items": []}
+    if header_config is not None:
+        must_mapping(header_config, "header")
+        unknown_header_keys = sorted(set(header_config) - {"enabled", "show_on", "items"})
+        if unknown_header_keys:
+            raise ValueError(
+                "Unsupported option(s) in header: {}".format(", ".join(unknown_header_keys))
+            )
+        enabled = header_config.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise ValueError("'header.enabled' must be a boolean")
+        show_on = header_config.get("show_on", ["front", "back"])
+        if (
+            not isinstance(show_on, list)
+            or any(side not in ("front", "back") for side in show_on)
+            or len(show_on) != len(set(show_on))
+        ):
+            raise ValueError("'header.show_on' must be a unique array containing 'front' and/or 'back'")
+        items = header_config.get("items", [])
+        if not isinstance(items, list):
+            raise ValueError("'header.items' must be an array")
+        normalized_items = []
+        for index, item in enumerate(items):
+            item_label = "header.items[{}]".format(index)
+            must_mapping(item, item_label)
+            item_type = item.get("type")
+            if item_type == "text":
+                allowed_item_keys = {"type", "text", "position", "style"}
+                must_string(item.get("text"), item_label + ".text")
+            elif item_type == "field":
+                allowed_item_keys = {"type", "field", "position", "style"}
+                header_field = item.get("field")
+                must_string(header_field, item_label + ".field")
+                if any(char in header_field for char in "{}<>") or any(
+                    ord(char) < 32 for char in header_field
+                ):
+                    raise ValueError("'{}.field' contains unsupported characters".format(item_label))
+                if enabled and header_field not in field_names:
+                    field_names.append(header_field)
+                    header_field_names.add(header_field)
+                elif enabled:
+                    header_field_names.add(header_field)
+            else:
+                raise ValueError("'{}.type' must be 'text' or 'field'".format(item_label))
+            unknown_item_keys = sorted(set(item) - allowed_item_keys)
+            if unknown_item_keys:
+                raise ValueError(
+                    "Unsupported option(s) in {}: {}".format(
+                        item_label, ", ".join(unknown_item_keys)
+                    )
+                )
+            position = item.get("position", "left")
+            if position not in ("left", "center", "right"):
+                raise ValueError("'{}.position' must be 'left', 'center', or 'right'".format(item_label))
+            style = item.get("style")
+            if style is not None and (
+                not isinstance(style, str)
+                or not re.fullmatch(r"[A-Za-z0-9_-]+", style)
+            ):
+                raise ValueError("'{}.style' must contain only letters, digits, '_' or '-'".format(item_label))
+            normalized_item = dict(item)
+            normalized_item["position"] = position
+            if style is not None:
+                normalized_item["style"] = style
+            normalized_items.append(normalized_item)
+        header = {"enabled": enabled, "show_on": show_on, "items": normalized_items}
+
+    for field_name, content_config in normalized_field_content.items():
+        if field_name not in field_names:
+            raise ValueError(
+                "'field_content.{}' refers to an unused field".format(field_name)
+            )
+        if field_name in header_field_names and (
+            content_config["format"] != "anki_html"
+            or content_config["shape"] != "single"
+        ):
+            raise ValueError(
+                "'field_content.{}' must use format 'anki_html' and shape 'single' when used in header".format(
+                    field_name
+                )
+            )
+
+    javascript_path = config.get("javascript")
+    if javascript_path is not None:
+        must_string(javascript_path, "javascript")
+        if Path(javascript_path).is_absolute():
+            raise ValueError("'javascript' must be relative to template.json")
+
+    interaction = None
+    if "interaction" in config:
+        interaction_config = config["interaction"]
+        must_mapping(interaction_config, "interaction")
+        unknown_interaction_keys = sorted(
+            set(interaction_config) - {"keyboard", "user_actions"}
+        )
+        if unknown_interaction_keys:
+            raise ValueError(
+                "Unsupported option(s) in interaction: {}".format(
+                    ", ".join(unknown_interaction_keys)
+                )
+            )
+
+        available_scoped_actions = {}
+        for side_components in normalized_sides.values():
+            for component in side_components:
+                if not COMPONENT_REGISTRY[component["type"]].repeatable:
+                    continue
+                actions = available_scoped_actions.setdefault(
+                    component["action_scope"], set()
+                )
+                if component["display_mode"] == "step":
+                    actions.update(("next", "previous"))
+                if component["display_mode"] == "expand":
+                    actions.add("expand")
+
+        def validate_interaction_action(action, label):
+            must_string(action, label)
+            if action in ("audio.replay", "card.scroll_up", "card.scroll_down"):
+                return
+            if action.startswith("custom.") and re.fullmatch(
+                r"custom\.[A-Za-z_$][A-Za-z0-9_$]*", action
+            ):
+                return
+            if "." in action:
+                scope, action_name = action.rsplit(".", 1)
+                if action_name in available_scoped_actions.get(scope, set()):
+                    return
+            raise ValueError("'{}' references an unavailable action {!r}".format(label, action))
+
+        keyboard = interaction_config.get("keyboard", [])
+        if not isinstance(keyboard, list):
+            raise ValueError("'interaction.keyboard' must be an array")
+        normalized_keyboard = []
+        seen_chords = set()
+        for index, binding in enumerate(keyboard):
+            label = "interaction.keyboard[{}]".format(index)
+            must_mapping(binding, label)
+            allowed_binding_keys = {
+                "key", "action", "ctrl", "alt", "shift", "prevent_default"
+            }
+            unknown_binding_keys = sorted(set(binding) - allowed_binding_keys)
+            if unknown_binding_keys:
+                raise ValueError(
+                    "Unsupported option(s) in {}: {}".format(
+                        label, ", ".join(unknown_binding_keys)
+                    )
+                )
+            key = binding.get("key")
+            must_string(key, label + ".key")
+            if len(key) > 30 or any(ord(char) < 32 and char != "\t" for char in key):
+                raise ValueError("'{}.key' must be a browser keyboard key name".format(label))
+            action = binding.get("action")
+            validate_interaction_action(action, label + ".action")
+            normalized_binding = {"key": key, "action": action}
+            for modifier in ("ctrl", "alt", "shift", "prevent_default"):
+                value = binding.get(modifier, False)
+                if not isinstance(value, bool):
+                    raise ValueError("'{}.{}' must be a boolean".format(label, modifier))
+                normalized_binding[modifier] = value
+            canonical_key = key.lower() if len(key) == 1 else key
+            chord = (
+                canonical_key,
+                normalized_binding["ctrl"],
+                normalized_binding["alt"],
+                normalized_binding["shift"],
+            )
+            if chord in seen_chords:
+                raise ValueError("Duplicate keyboard chord in {}: {!r}".format(label, key))
+            seen_chords.add(chord)
+            normalized_keyboard.append(normalized_binding)
+
+        user_actions_config = interaction_config.get("user_actions", {})
+        must_mapping(user_actions_config, "interaction.user_actions")
+        normalized_user_actions = {}
+        for slot, action in user_actions_config.items():
+            if slot not in {str(number) for number in range(1, 9)}:
+                raise ValueError("'interaction.user_actions' keys must be strings '1' through '8'")
+            validate_interaction_action(action, "interaction.user_actions." + slot)
+            normalized_user_actions[slot] = action
+        interaction = {
+            "keyboard": normalized_keyboard,
+            "user_actions": normalized_user_actions,
+        }
+
+    if not field_names:
+        raise ValueError("At least one component is required")
+    return (
+        field_names,
+        normalized_sides["front"],
+        normalized_sides["back"],
+        header,
+        interaction,
+    )

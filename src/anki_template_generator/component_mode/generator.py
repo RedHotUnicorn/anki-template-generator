@@ -1,0 +1,115 @@
+"""Orchestration for Component Mode output."""
+
+from pathlib import Path
+
+from anki_template_generator.components.registry import COMPONENT_REGISTRY
+from anki_template_generator.components.rendering import (
+    render_component_for_side,
+    render_component_header,
+)
+from anki_template_generator.config.component import validate_component_config
+from anki_template_generator.custom_html.resources import _read_custom_template_resource
+from anki_template_generator.packaging import write_template_files
+from anki_template_generator.rendering.scripts import _inline_javascript
+from anki_template_generator.runtime.bundle import _component_javascript_source
+from anki_template_generator.runtime.resources import load_editorial_css
+
+
+def generate_component_template(config, output_root, config_path=None):
+    (
+        field_names,
+        front_components,
+        back_components,
+        header,
+        interaction,
+    ) = validate_component_config(config)
+    user_javascript = None
+    if config.get("javascript") is not None:
+        if config_path is None:
+            raise ValueError("'config_path' is required when Component Mode uses 'javascript'")
+        user_javascript = _read_custom_template_resource(
+            Path(config_path), Path(config["javascript"])
+        )
+    front_markup = "\n".join(
+        render_component_for_side(component, "front")
+        for component in front_components
+    )
+    back_markup = "\n".join(
+        render_component_for_side(component, "back")
+        for component in back_components
+    )
+    front_header = (
+        render_component_header(header) if "front" in header["show_on"] else ""
+    )
+    back_header = render_component_header(header) if "back" in header["show_on"] else ""
+    front_template = (
+        '<main class="anki-component-card anki-component-card--front">\n'
+        + front_header
+        + front_markup
+        + "\n</main>"
+    )
+    back_template = (
+        '<main class="anki-component-card anki-component-card--back">\n'
+        + back_header
+        + back_markup
+        + "\n</main>"
+    )
+    front_has_lists = any(
+        COMPONENT_REGISTRY[component["type"]].repeatable
+        for component in front_components
+    )
+    back_has_lists = any(
+        COMPONENT_REGISTRY[component["type"]].repeatable
+        for component in back_components
+    )
+    include_interaction_runtime = bool(
+        front_has_lists or back_has_lists or interaction is not None or user_javascript
+    )
+    front_output = _inline_javascript(
+        front_template,
+        user_javascript,
+        include_field_list_renderer=front_has_lists,
+        include_interaction_runtime=include_interaction_runtime,
+        interaction_config=interaction,
+    )
+    back_output = _inline_javascript(
+        back_template,
+        user_javascript,
+        include_field_list_renderer=back_has_lists,
+        include_interaction_runtime=include_interaction_runtime,
+        interaction_config=interaction,
+    )
+
+    javascript = None
+    if include_interaction_runtime or user_javascript:
+        javascript = _component_javascript_source(
+            user_javascript,
+            front_has_lists or back_has_lists,
+            include_interaction_runtime,
+            interaction,
+        )
+
+    lines = [
+        "Anki Template: {}".format(config["name"]),
+        "",
+        "Create these Anki fields in this order (inferred from components):",
+        "",
+    ]
+    lines.extend("- {}".format(name) for name in field_names)
+    lines.extend(
+        [
+            "",
+            "Install front.html as Front Template, back.html as Back Template, "
+            "and styling.css as Styling.",
+            "Generated JavaScript is embedded automatically; do not install javascript.js separately.",
+        ]
+    )
+    return write_template_files(
+        output_root,
+        config["name"],
+        front_output,
+        back_output,
+        load_editorial_css(),
+        javascript,
+        "\n".join(lines) + "\n",
+    )

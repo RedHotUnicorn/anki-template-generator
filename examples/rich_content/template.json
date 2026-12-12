@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "mode": "component",
+  "name": "Rich Content Example",
+  "front": [
+    {"type": "term", "field": "Term"}
+  ],
+  "back": [
+    {"type": "rich_content", "field": "Explanation", "label": "Explanation"}
+  ]
+}

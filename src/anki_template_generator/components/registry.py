@@ -1,0 +1,79 @@
+"""Static component metadata and renderer registry."""
+
+from dataclasses import dataclass
+from typing import Callable
+
+from anki_template_generator.components.repeatable import (
+    render_definition_list_component,
+    render_example_list_component,
+    render_mnemonic_component,
+)
+from anki_template_generator.components.rich_content import render_rich_content_component
+from anki_template_generator.components.term import render_term_component
+
+
+@dataclass(frozen=True)
+class ComponentDefinition:
+    identifier: str
+    repeatable: bool
+    allowed_options: frozenset[str]
+    default_item_style: str | None
+    renderer: Callable[..., str]
+
+
+_REPEATABLE_OPTIONS = frozenset(
+    {"id", "limit", "overflow", "display", "item_style", "label"}
+)
+
+
+COMPONENT_REGISTRY = {
+    "term": ComponentDefinition(
+        identifier="term",
+        repeatable=False,
+        allowed_options=frozenset({"appearance"}),
+        default_item_style=None,
+        renderer=render_term_component,
+    ),
+    "rich_content": ComponentDefinition(
+        identifier="rich_content",
+        repeatable=False,
+        allowed_options=frozenset({"label"}),
+        default_item_style=None,
+        renderer=render_rich_content_component,
+    ),
+    "definition_list": ComponentDefinition(
+        identifier="definition_list",
+        repeatable=True,
+        allowed_options=_REPEATABLE_OPTIONS,
+        default_item_style="definition",
+        renderer=render_definition_list_component,
+    ),
+    "example_list": ComponentDefinition(
+        identifier="example_list",
+        repeatable=True,
+        allowed_options=_REPEATABLE_OPTIONS,
+        default_item_style="example",
+        renderer=render_example_list_component,
+    ),
+    "mnemonic": ComponentDefinition(
+        identifier="mnemonic",
+        repeatable=True,
+        allowed_options=_REPEATABLE_OPTIONS,
+        default_item_style="mnemonic",
+        renderer=render_mnemonic_component,
+    ),
+}
+
+COMPONENT_TYPES = frozenset(COMPONENT_REGISTRY)
+COMPONENT_LIST_TYPES = frozenset(
+    component_type
+    for component_type, definition in COMPONENT_REGISTRY.items()
+    if definition.repeatable
+)
+COMPONENT_RENDERERS = {
+    component_type: definition.renderer
+    for component_type, definition in COMPONENT_REGISTRY.items()
+}
+
+
+

@@ -1,41 +1,33 @@
 # Implementation status
 
-Status is based on the current source, unit tests, and `examples/component_mode/`. An automated test proves code behavior in its test environment; it does not prove that the same behavior has been visually accepted in Anki Desktop or works identically in every Anki client.
+Status reflects the current package source, automated test suite, baseline, and recorded Stage A–D verification. Passing Python or Node checks does not establish client-side rendering acceptance.
 
 ## Implemented
 
-- CLI `generate` for Component Mode and Custom HTML Mode.
-- Component types `term`, `definition_list`, `example_list`, and `mnemonic`; inferred field list; Header; Back Context.
-- Repeatable independent field rendering with delimiter escaping, whitespace trimming, empty-item omission, `text`/`html`, `all`, `limit`, `expand`, and `step`.
-- Compatibility for the existing hide/overflow/count display attributes.
-- Component Mode keyboard actions, registered list actions, built-ins, `customActions`, and AnkiMobile `userJs1`–`userJs8` bridges.
-- Repeat-safe event setup through `bindOnce`, processed-element markers, and per-element action registrations.
-- Custom HTML field/resource validation, supported Anki template syntax checks, JavaScript bundling, and repeatable renderer opt-in.
-- Responsive editorial CSS and Night Mode selectors.
-- Generated example source: `examples/component_mode/template.json` and `examples/component_mode/javascript.js`; current bundle: `examples/generated/Vocabulary Starter/`.
+- The modular Python Core migration (Stages A–D) is complete. The implementation uses the `src/anki_template_generator/` package; the root `generator.py` remains a compatibility wrapper.
+- Setuptools discovers the package from `src/`, includes CSS/JS package data, and exposes the `anki-template-generator` console command. The project requires Python 3.11 or newer and has no runtime dependencies.
+- A wheel was built and inspected: it contained all 25 Python modules and all 10 CSS/JS assets, had no runtime dependency metadata, and did not include tests, baseline fixtures, or examples. The wheel was installed into a temporary non-editable environment and the installed command generated both modes from outside the repository.
+- Package CSS and JavaScript are loaded through `importlib.resources`, independent of the current working directory. Custom HTML resources remain relative to their configuration file.
+- Component Mode and Custom HTML Mode remain implemented. The static Component Registry holds component identifiers, repeatability, allowed options, default `item_style`, and renderers. The non-repeatable `rich_content` component wraps and directly inserts one complete Anki field on Front or Back; it does not parse the field or process media. Dedicated Image and Audio Components are not implemented.
+- Component Mode uses required schema version 1. Front and Back are independent ordered component arrays; nothing is copied automatically between sides. Headers are controlled independently by `header.show_on`. `term.appearance` supports instance-scoped `default` and `compact` styles.
 
-## Automated coverage
+## Automated coverage and baseline
 
-The current `test_generator.py` suite has 20 tests covering Component Mode generation and validation, Custom HTML validation and bundling, list modes and item parsing in Node, and Interaction Layer initialization/actions in Node. Node-dependent tests skip when Node is unavailable. Test results are recorded by the run described in the current task; this document does not imply a permanent pass for future revisions.
+The current `test_generator.py` suite contains **30 tests**. It covers both modes, schema version validation, independent Front/Back composition, Header visibility, Term appearance, component registry behavior, Rich Content validation/rendering, repeatable list modes, runtime ordering, inline and standalone JavaScript relationships, and CLI error behavior. Node-backed runtime checks run when Node is available.
+
+The SHA-256 baseline has four scenarios: Component Mode with and without generated JavaScript, and Custom HTML with the repeatable renderer with and without a separate user JavaScript source. Every expected output file is checked by name and digest, and generation is repeated to check reproducibility. The Component Mode Back and INSTALL hashes are updated for independent-side rendering and the already-present DecisionMedia field in the example; CSS hashes include the previously added scoped Rich Content and compact Term rules. Custom HTML output hashes remain unchanged. Wheel smoke checks additionally verified installed generation and package resources from a working directory outside the repository.
 
 ## Not confirmed in Anki clients
 
-Manual visual/functional acceptance in Anki Desktop has not been recorded. The current unit tests do not establish:
-
-- final Front/Back composition, line wrapping, spacing, or mobile readability in Anki;
-- Night Mode visual contrast in the actual client;
-- behavior of JavaScript and `FrontSide` during card flips or WebView reuse in every supported Anki version;
-- keyboard event availability or conflicts with Anki shortcuts on a given device;
-- actual AnkiMobile User Action setup and dispatch.
-
-AnkiDroid-specific User Action integration is not implemented. See [Testing](TESTING.md) for a manual QA procedure.
+No manual Anki-client QA is recorded as complete. Python tests, Node execution, baseline comparison, and installed-wheel smoke tests do not run Anki's template engine or confirm client rendering. These still require the separate manual procedure in [Testing](TESTING.md), including Front/Back composition, `FrontSide`, Night Mode, narrow layouts, WebView reuse, keyboard behavior, and AnkiMobile User Actions. AnkiDroid-specific User Action integration is not implemented.
 
 ## Remaining product gaps
 
-- **Theme System:** only the `editorial` visual system is accepted by Component Mode.
-- **Preview Engine:** no renderer emulates Anki's conditions, filters, special fields, and `FrontSide` before installation.
-- **Visual verification:** perform and record the manual Anki Desktop checks before claiming client-side acceptance.
+- **Image/Audio Components:** absent. Rich Content displays a complete field, while Anki remains responsible for processing its HTML and native media references. The generator does not add dedicated media components or manage media files.
+- **Theme System:** Component Mode supports only the `editorial` theme.
+- **Preview Engine:** no renderer emulates Anki conditions, filters, special fields, and `FrontSide` before installation.
+- **Visual verification:** perform and record the manual Anki checks before claiming client-side acceptance.
 
-## Removed from the active product
+## Outside the active product
 
-Card-data validation/transformation, TSV and APKG export, `genanki`, note identity (`_note_id`/GUID), and media packaging are not present in the current CLI or generator module. Historical generated snapshots may remain in the workspace; they are artifacts, not supported commands.
+Card-data validation or transformation, TSV/APKG export, note identity (`_note_id`/GUID), and media packaging are not part of the current package or CLI. Historical generated snapshots may remain in the workspace; they are artifacts, not supported commands.

@@ -10,7 +10,14 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.scripts]
-anki-template-generator = "generator:main"
+anki-template-generator = "anki_template_generator.cli:main"
 
 [tool.setuptools]
-py-modules = ["generator"]
+package-dir = {"" = "src"}
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+anki_template_generator = ["assets/runtime/*.js", "assets/themes/editorial/*.css"]

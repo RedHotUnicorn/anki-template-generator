@@ -7,11 +7,16 @@ CLI для генерации Anki Front Template, Back Template, Styling и ins
 Требуется Python 3.11 или новее. Runtime-зависимостей нет.
 
 ```bash
-python3 -m pip install -e .
+python3 -m pip install .
+anki-template-generator generate examples/component_mode/template.json --output /tmp/anki-template-generator-output
+
+# Локальный запуск из исходного репозитория без установки
 python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-output
 ```
 
 Подробное описание режимов, конфигураций, клиентских ограничений и ручной Anki QA находится в документации ниже.
+
+Конфигурации Component Mode используют обязательное поле `"schema_version": 1`; массивы `front` и `back` задают независимые композиции.
 
 ## Документация
 
