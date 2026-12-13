@@ -2299,6 +2299,7 @@ assert.equal(empty.result.textContent, "");
 assert.equal(empty.result.attributes["data-state"], "incorrect");
 assert.equal(error.result.textContent, "");
 assert.equal(error.result.attributes["data-state"], "error");
+assert.equal(error.result.attributes["aria-label"], "Regular expression could not be evaluated");
 """
         result = subprocess.run(
             [shutil.which("node"), "-e", script, str(runtime)],
@@ -2332,6 +2333,14 @@ assert.equal(error.result.attributes["data-state"], "error");
         )
         self.assertIn(
             'background: #fff4e5;\n  color: #bf7200;',
+            css,
+        )
+        self.assertIn(
+            '.anki-answer-reveal__result[data-state="error"] {',
+            css,
+        )
+        self.assertIn(
+            'background: #f0f3f5;\n  color: #718096;',
             css,
         )
         self.assertIn(
