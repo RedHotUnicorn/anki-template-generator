@@ -1845,6 +1845,7 @@ Math.random = originalRandom;
                 }
             ],
             "back": [
+                {"type": "term", "field": "Term"},
                 {"type": "answer_reveal", "for": "main_qa"},
             ],
         }
