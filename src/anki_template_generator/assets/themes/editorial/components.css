@@ -20,8 +20,12 @@
   letter-spacing: -0.035em;
   line-height: 1.15;
 }
-.anki-component-card--back > .anki-component--term + .anki-component {
+.anki-component-card--back > .anki-component--term + .anki-component:not(.anki-component--answer-reveal) {
   margin-top: 0.65rem;
+}
+.anki-component-card--back > .anki-component--term + .anki-component--answer-reveal,
+.anki-component-card--back > .anki-component--answer-reveal + .anki-component--term {
+  margin-top: 1.5rem;
 }
 .anki-component-card--back .anki-component--definition-list,
 .anki-component-card--back .anki-component--example-list,
