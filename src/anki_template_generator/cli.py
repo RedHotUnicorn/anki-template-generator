@@ -32,4 +32,4 @@ def main():
             return
         raise ValueError("Config must use Component Mode or mode: 'custom_html'")
     except (OSError, ValueError) as error:
-        parser.exit(1, "Error: {}\\n".format(error))
+        parser.exit(1, "Error: {}\n".format(error))
