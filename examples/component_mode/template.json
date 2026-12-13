@@ -49,7 +49,11 @@
     "user_actions": {
       "1": "audio.replay",
       "2": "examples.next",
-      "3": "examples.previous"
+      "3": "examples.previous",
+      "4": "card.section_next",
+      "5": "card.section_previous",
+      "6": "list.active.next",
+      "7": "list.active.previous"
     }
   },
   "front": [
@@ -70,7 +74,8 @@
     },
     {
       "type": "definition_list",
-      "field": "Definitions"
+      "field": "Definitions",
+      "display": {"mode": "step"}
     },
     {
       "type": "example_list",
