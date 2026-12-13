@@ -13,7 +13,7 @@ The root `generator.py` is a source-checkout and legacy-import compatibility wra
 - `cli.py` parses `generate`, reads JSON, dispatches Component Mode or Custom HTML Mode, and reports successful output paths.
 - `config/common.py`, `config/component.py`, and `config/custom_html.py` validate and normalize common values and mode-specific configuration. The Component Mode validator uses the registry for component types and options.
 - `components/registry.py` defines the static `COMPONENT_REGISTRY`. Each `ComponentDefinition` records its identifier, whether it is repeatable, allowed options, default `item_style`, and HTML renderer. The derived type/renderer collections are compatibility views of this registry, not independent sources of component metadata.
-- `components/term.py`, `components/repeatable.py`, and `components/rich_content.py` render component markup. `components/rendering.py` selects a registered renderer and builds Header markup. Renderers do not import the CLI or validators.
+- `components/term.py`, `components/repeatable.py`, `components/rich_content.py`, and `components/hint.py` render component markup. `components/rendering.py` selects a registered renderer and builds Header markup. Renderers do not import the CLI or validators.
 - `component_mode/generator.py` orchestrates Component Mode: it validates configuration, renders Front and Back, selects runtime code, loads Editorial CSS, and hands the result to the file writer.
 - `custom_html/validation.py` checks user-authored Anki template syntax. `custom_html/resources.py` reads resources declared by the user, and `custom_html/generator.py` validates, embeds applicable scripts, and packages Custom HTML output.
 - `rendering/html.py` and `rendering/scripts.py` provide shared HTML helpers and inline JavaScript insertion.
@@ -28,7 +28,7 @@ flowchart TD
     CLI --> CHG[custom_html/generator.py]
     CM --> CC[config/component.py]
     CC --> REG[components/registry.py]
-    REG --> RENDERERS[components/term.py, repeatable.py, and rich_content.py]
+    REG --> RENDERERS[components/term.py, repeatable.py, rich_content.py, and hint.py]
     CM --> CR[components/rendering.py]
     CR --> REG
     CM --> RT[runtime/bundle.py and resources.py]
@@ -45,9 +45,11 @@ flowchart TD
 
 ## Component Mode and Custom HTML Mode
 
-Component Mode requires `schema_version: 1` and accepts `term`, `definition_list`, `example_list`, `mnemonic`, and `rich_content`. The `front` and `back` arrays are independent compositions: each side renders only its own configured components, in array order. The generator does not insert `FrontSide` or copy Front components to Back. A Term needed on Back must be explicitly listed there. It infers fields from component and metadata references and rejects a separate `fields` array. The Editorial theme is the only supported Component Mode theme. Header remains a separate page-level feature; `header.show_on` selects Front and/or Back independently.
+Component Mode requires `schema_version: 2` and accepts `term`, `hint`, `definition_list`, `example_list`, `mnemonic`, and `rich_content`. The `front` and `back` arrays are independent compositions: each side renders only its own configured components, in array order. The generator does not insert `FrontSide` or copy Front components to Back. A Term needed on Back must be explicitly listed there. It infers fields from component and metadata references and rejects a separate `fields` array. The Editorial theme is the only supported Component Mode theme. Header remains a separate page-level feature; `header.show_on` selects Front and/or Back independently.
 
 The non-repeatable `term` component accepts the optional instance-level `appearance` setting: `default` (also the default when omitted) or `compact`. Compact styling is scoped to the marked Term instance and adds no JavaScript.
+
+The non-repeatable `hint` component displays delimited plain-text levels from an Anki field. Its `field_content` descriptor must use `format: "delimited"`, `shape: "list"`, and `item_mode: "text"`. `placeholder` defaults to `?`; `behavior` is `stop` (default) or `cycle`. The level counter starts at `0 / N`; empty fields hide the component.
 
 `rich_content` is a non-repeatable whole-field renderer. Its configuration requires `type` and `field`, and accepts optional `label`, which defaults to a readable form of the field name:
 
@@ -63,8 +65,8 @@ Custom HTML Mode accepts user-authored Front, Back, CSS, and optional JavaScript
 
 The package-owned assets are stored under `src/anki_template_generator/assets/`:
 
-- `themes/editorial/` contains the seven CSS files used to build Component Mode's Editorial stylesheet, including scoped `rich-content.css` rules.
-- `runtime/` contains `bootstrap.js`, `interactions.js`, and `repeatable.js`.
+- `themes/editorial/` contains the base Editorial CSS files; `hint.css` is appended only when a Hint component is configured.
+- `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, and `hint.js`.
 
 Setuptools explicitly includes `assets/themes/editorial/*.css` and `assets/runtime/*.js` in the wheel. Python reads these package resources using `importlib.resources.files("anki_template_generator")`; resource lookup is independent of `Path.cwd()` and the repository checkout.
 
@@ -77,12 +79,13 @@ JavaScript assembly uses one builder. Its order is:
 1. `bootstrap.js` for one-time event binding.
 2. `interactions.js` when the selected Component Mode features require the Interaction Layer.
 3. `repeatable.js` when a side (or a Custom HTML template) opts into repeatable lists.
-4. User JavaScript, when configured and non-empty.
-5. Serialized Interaction Layer configuration, when present.
+4. `hint.js` when a side contains a Hint component.
+5. User JavaScript, when configured and non-empty.
+6. Serialized Interaction Layer configuration, when present.
 
 The selected runtime is embedded in generated HTML. Component Mode also writes `javascript.js` when its interaction/runtime features or user JavaScript require it. Custom HTML keeps the configured user JavaScript source in `javascript.js` when that resource is supplied; its required shared runtime is embedded in the HTML. A term-only Component Mode configuration has no `javascript.js`.
 
-Component Mode's stylesheet is assembled by concatenating the Editorial CSS assets in this order: `base.css`, `components.css`, `repeatable.css`, `responsive.css`, `components-metadata.css`, `night-mode.css`, and `rich-content.css`. Compact Term rules target only `.anki-component--term-compact`; Rich Content rules are scoped to its component/content classes and provide its Back surface, Night Mode surface colors, bounded proportional images, and overflow handling. They do not change the styles of other components. Custom HTML uses the user's CSS resource unchanged.
+Component Mode's stylesheet is assembled from the Editorial CSS assets in this order: `base.css`, `components.css`, `repeatable.css`, `responsive.css`, `components-metadata.css`, `night-mode.css`, and `rich-content.css`. `hint.css` is appended only when a Hint component is configured, so templates without Hint keep their previous CSS output. Compact Term rules target only `.anki-component--term-compact`; Rich Content rules are scoped to its component/content classes and provide its Back surface, Night Mode surface colors, bounded proportional images, and overflow handling. Custom HTML uses the user's CSS resource unchanged.
 
 Both modes write the bundle into `<output>/<template name>/`: `front.html`, `back.html`, `styling.css`, optional `javascript.js`, and `INSTALL.txt`. `packaging.py` preserves this write sequence and UTF-8 output. The separate JavaScript file is for inspection or editing according to the mode's installation instructions; it is not installed as another Anki template.
 
