@@ -77,6 +77,45 @@ class GeneratorTests(unittest.TestCase):
 
 
 
+    def test_generate_all_recursively_preserves_subdirectories_and_continues_after_errors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "templates"
+            first_dir = source / "words"
+            nested_dir = source / "ideas" / "philosophy"
+            first_dir.mkdir(parents=True)
+            nested_dir.mkdir(parents=True)
+            for path, name, field in (
+                (first_dir / "template.json", "Words", "Term"),
+                (nested_dir / "template.json", "Ideas", "Idea"),
+            ):
+                path.write_text(json.dumps({
+                    "schema_version": 2, "name": name,
+                    "front": [{"type": "term", "field": field}],
+                    "back": [{"type": "term", "field": field}],
+                }), encoding="utf-8")
+            (source / "broken.json").write_text("{invalid", encoding="utf-8")
+            output = root / ".generated"
+            succeeded, failed = generator.generate_all_configs(source, output)
+            self.assertEqual(len(succeeded), 2)
+            self.assertEqual(len(failed), 1)
+            self.assertTrue((output / "words" / "Words" / "front.html").is_file())
+            self.assertTrue((output / "ideas" / "philosophy" / "Ideas" / "front.html").is_file())
+
+    def test_generate_all_cli_returns_nonzero_when_any_config_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "templates"
+            source.mkdir()
+            (source / "bad.json").write_text("{invalid", encoding="utf-8")
+            with patch("sys.argv", [
+                "generator.py", "generate-all", str(source),
+                "--output", str(root / ".generated")
+            ]):
+                with self.assertRaises(SystemExit) as error:
+                    generator.main()
+            self.assertEqual(error.exception.code, 1)
+
     def test_custom_html_cli_generates_required_template_files(self):
         with tempfile.TemporaryDirectory() as directory:
             config_path, _ = self._custom_html_files(directory)
