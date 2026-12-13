@@ -2337,20 +2337,23 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
         self.assertIn('text-underline-offset: 0.18em;', css)
         self.assertIn('text-decoration-skip-ink: none;', css)
         self.assertIn(
-            '.anki-component--term[data-answer-state="correct"] h1 {\\n'
-            '  text-decoration-color: #2e7d32;',
+            '.anki-component--term[data-answer-state="correct"] h1 {',
             css,
         )
         self.assertIn(
-            '.anki-component--term[data-answer-state="incorrect"] h1 {\\n'
-            '  text-decoration-color: #bf7200;',
+            '.anki-component--term[data-answer-state="incorrect"] h1 {',
             css,
         )
         self.assertIn(
-            '.nightMode .anki-component--term[data-answer-state="correct"] h1 {\\n'
-            '  text-decoration-color: #8ed1a9;',
+            '.anki-component--term[data-answer-state="error"] h1 {',
             css,
         )
+        self.assertIn('text-decoration-color: #2e7d32;', css)
+        self.assertIn('text-decoration-color: #bf7200;', css)
+        self.assertIn('text-decoration-color: #718096;', css)
+        self.assertIn('text-decoration-color: #8ed1a9;', css)
+        self.assertIn('text-decoration-color: #ffb74d;', css)
+        self.assertIn('text-decoration-color: #aab4ba;', css)
         self.assertNotIn('.anki-answer-reveal__result::before', css)
         self.assertNotIn('border-left-width: 3px;', css)
 
