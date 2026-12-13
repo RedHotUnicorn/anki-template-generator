@@ -2363,8 +2363,6 @@ Math.random = originalRandom;
             self.assertNotIn("Проверить", front)
             self.assertNotIn("data-anki-regex-result", front)
 
-    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
-
     def test_component_interaction_accepts_section_and_active_list_actions(self):
         config = {
             "schema_version": 2,
@@ -2577,6 +2575,8 @@ assert.equal(api.dispatchAction("card.section_next"), false);
             text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
 
     def test_answer_reveal_checks_saved_input_without_submit_action(self):
         runtime = ROOT / "src/anki_template_generator/assets/runtime/regex_input.js"
