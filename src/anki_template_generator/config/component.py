@@ -224,13 +224,10 @@ def validate_component_config(config):
                     if (
                         questions_content["format"] != "delimited"
                         or questions_content["shape"] != "list"
-                        or questions_content["item_mode"] != "text"
                     ):
                         raise ValueError(
-                            "'field_content.{}' must use format 'delimited', shape 'list', "
-                            "and item_mode 'text' for regex_input questions".format(
-                                questions_field
-                            )
+                            "'field_content.{}' must use format 'delimited' and shape 'list' "
+                            "for regex_input questions".format(questions_field)
                         )
                     normalized_component["questions_field_content"] = questions_content
             elif component_type == "answer_reveal":
