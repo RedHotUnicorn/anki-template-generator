@@ -2254,7 +2254,7 @@ handlers.input();
 assert.equal(api.checkStoredAnswer("/Hund/i", key), "incorrect");
 input.value = "";
 handlers.input();
-assert.equal(api.checkStoredAnswer("/Hund/i", key), "empty");
+assert.equal(api.checkStoredAnswer("/Hund/i", key), "incorrect");
 input.value = "Hund";
 handlers.input();
 assert.equal(api.checkStoredAnswer("/(/", key), "error");
@@ -2289,12 +2289,16 @@ const error = makeReveal("(", "Hund", "error");
 api.renderAnswerReveals({
   querySelectorAll: () => [correct, incorrect, empty, error].map((item) => item.container)
 });
-assert.equal(correct.result.textContent, "Верно");
+assert.equal(correct.result.textContent, "");
 assert.equal(correct.result.attributes["data-state"], "correct");
-assert.equal(incorrect.result.textContent, "Неверно");
+assert.equal(correct.result.attributes["aria-label"], "Answer matches the expected pattern");
+assert.equal(incorrect.result.textContent, "");
 assert.equal(incorrect.result.attributes["data-state"], "incorrect");
+assert.equal(incorrect.result.attributes["aria-label"], "Answer does not match the expected pattern");
 assert.equal(empty.result.textContent, "");
-assert.equal(error.result.textContent, "Ошибка проверки");
+assert.equal(empty.result.attributes["data-state"], "incorrect");
+assert.equal(error.result.textContent, "");
+assert.equal(error.result.attributes["data-state"], "error");
 """
         result = subprocess.run(
             [shutil.which("node"), "-e", script, str(runtime)],
@@ -2315,14 +2319,26 @@ assert.equal(error.result.textContent, "Ошибка проверки");
             css,
         )
         self.assertIn(
-            '.anki-answer-reveal__result[data-state="incorrect"],\n'
-            '.anki-answer-reveal__result[data-state="error"] { color: #c62828; }',
+            '.anki-answer-reveal__result[data-state="correct"] {',
             css,
         )
         self.assertIn(
-            '.anki-answer-reveal__result[data-state="correct"] { color: #2e7d32; }',
+            'background: #edf5ee;\n  color: #2e7d32;',
             css,
         )
+        self.assertIn(
+            '.anki-answer-reveal__result[data-state="incorrect"] {',
+            css,
+        )
+        self.assertIn(
+            'background: #fff4e5;\n  color: #bf7200;',
+            css,
+        )
+        self.assertIn(
+            '.anki-answer-reveal__result::before {',
+            css,
+        )
+        self.assertIn('content: "";', css)
 
 
 if __name__ == "__main__":
