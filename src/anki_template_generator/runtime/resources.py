@@ -36,6 +36,10 @@ def load_javascript_assets():
         for name, parts in JAVASCRIPT_ASSETS
     }
 
+def load_hint_css():
+    """Return styles used only by templates containing a Hint component."""
+    return _read_asset(("assets", "themes", "editorial", "hint.css"))
+
 
 def load_editorial_css():
     """Return the Editorial stylesheet in its established rule order."""
