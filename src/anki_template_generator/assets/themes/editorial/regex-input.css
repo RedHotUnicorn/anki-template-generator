@@ -67,3 +67,8 @@
 .nightMode .anki-component--term[data-answer-state="error"] h1 {
   text-decoration-color: #aab4ba;
 }
+
+.anki-component-card--back > .anki-component--term + .anki-component--answer-reveal,
+.anki-component-card--back > .anki-component--answer-reveal + .anki-component--term {
+  margin-top: 1.5rem;
+}
