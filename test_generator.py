@@ -2563,9 +2563,10 @@ assert.equal(definitionsPosition.textContent, "1 / 2");
 assert.equal(window.userJs7(), true);
 assert.equal(definitionsPosition.textContent, "1 / 2", "stepping does not wrap");
 
-mnemonics.section.rect = { top: 600, bottom: 700, height: 100, width: 320 };
-definitions.section.rect = { top: -400, bottom: -300, height: 100, width: 320 };
-examples.section.rect = { top: -200, bottom: -100, height: 100, width: 320 };
+term.section.rect = { top: -700, bottom: -600, height: 100, width: 320 };
+definitions.section.rect = { top: -500, bottom: -400, height: 100, width: 320 };
+examples.section.rect = { top: -300, bottom: -200, height: 100, width: 320 };
+mnemonics.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
 assert.equal(api.dispatchAction("card.section_next"), false);
 """;
         node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
