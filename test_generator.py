@@ -266,8 +266,12 @@ class GeneratorTests(unittest.TestCase):
             config_path.write_text("{invalid", encoding="utf-8")
             with patch(
                 "sys.argv", ["generator.py", "generate", str(config_path)]
-            ), self.assertRaises(json.JSONDecodeError):
-                generator.main()
+            ), patch("sys.stderr", new=io.StringIO()) as stderr:
+                with self.assertRaises(SystemExit) as raised:
+                    generator.main()
+            self.assertEqual(raised.exception.code, 1)
+            self.assertIn("Error:", stderr.getvalue())
+            self.assertIn("Expecting property name", stderr.getvalue())
 
     def test_cli_errors_return_nonzero_and_report_the_problem(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -282,6 +286,52 @@ class GeneratorTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("Error:", result.stderr)
             self.assertIn("Expecting property name", result.stderr)
+
+    def test_installed_cli_reports_errors_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory, "invalid.json")
+            config_path.write_text("{invalid", encoding="utf-8")
+            code = (
+                "import sys; "
+                "sys.path.insert(0, {!r}); "
+                "from anki_template_generator.cli import main; "
+                "main()"
+            ).format(str(ROOT / "src"))
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    code,
+                    "generate",
+                    str(config_path),
+                ],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Error:", result.stderr)
+            self.assertIn("Expecting property name", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
+    def test_regeneration_removes_stale_javascript_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, javascript="window.firstGeneration = true;"
+            )
+            output_root = Path(directory, "generated")
+            first_output = generator.generate_custom_html(
+                config, config_path, output_root
+            )
+            javascript_path = first_output / "javascript.js"
+            self.assertTrue(javascript_path.is_file())
+
+            config.pop("javascript")
+            second_output = generator.generate_custom_html(
+                config, config_path, output_root
+            )
+            self.assertEqual(first_output, second_output)
+            self.assertFalse(javascript_path.exists())
 
     def test_output_baseline_matches_sha256_manifest_and_repeats(self):
         manifest = json.loads(
@@ -368,9 +418,14 @@ class GeneratorTests(unittest.TestCase):
                 scripts = re.findall(r"<script>(.*?)</script>", markup, re.DOTALL)
                 self.assertEqual(len(scripts), 1)
                 if side == "back.html":
-                    self.assertEqual(scripts[0].count(component_js), 1)
+                    self.assertIn("function splitFieldValue", scripts[0])
+                    self.assertNotIn("function renderHints", scripts[0])
                 else:
+                    self.assertIn("function renderHints", scripts[0])
                     self.assertNotIn("function splitFieldValue", scripts[0])
+                self.assertIn(
+                    "window.AnkiTemplate.configureInteractions(", scripts[0]
+                )
 
             custom_source = "window.baselineCustom = true;"
             config_path, config = self._custom_html_files(
@@ -876,7 +931,7 @@ class GeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"back\[0\].*unknown"):
             generator.validate_component_config(invalid)
 
-    def test_rich_content_rejects_repeatable_options_with_parameter_path(self):
+    def test_rich_content_renders_front_and_back_fields(self):
         definition = generator.COMPONENT_REGISTRY["rich_content"]
         self.assertEqual(definition.identifier, "rich_content")
         self.assertFalse(definition.repeatable)
