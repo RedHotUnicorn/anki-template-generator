@@ -2364,6 +2364,219 @@ Math.random = originalRandom;
             self.assertNotIn("data-anki-regex-result", front)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+
+    def test_component_interaction_accepts_section_and_active_list_actions(self):
+        config = {
+            "schema_version": 2,
+            "name": "Navigation",
+            "field_content": {
+                "Definitions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                }
+            },
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [
+                {
+                    "type": "definition_list",
+                    "field": "Definitions",
+                    "display": {"mode": "step"},
+                }
+            ],
+            "interaction": {
+                "keyboard": [
+                    {"key": "PageDown", "action": "card.section_next"},
+                    {"key": "PageUp", "action": "card.section_previous"},
+                ],
+                "user_actions": {
+                    "4": "card.section_next",
+                    "5": "card.section_previous",
+                    "6": "list.active.next",
+                    "7": "list.active.previous",
+                },
+            },
+        }
+        normalized = generator.validate_component_config(config)
+        self.assertEqual(
+            normalized[4]["user_actions"],
+            {
+                "4": "card.section_next",
+                "5": "card.section_previous",
+                "6": "list.active.next",
+                "7": "list.active.previous",
+            },
+        )
+
+        no_step_list = dict(
+            config,
+            back=[{"type": "definition_list", "field": "Definitions"}],
+        )
+        with self.assertRaisesRegex(ValueError, "unavailable action.*list.active.next"):
+            generator.validate_component_config(no_step_list)
+
+    def test_component_navigation_and_active_list_actions(self):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        runtime = (
+            generator.ANKI_TEMPLATE_JS_BOOTSTRAP
+            + generator.INTERACTION_RUNTIME_JS
+            + generator.FIELD_LIST_RENDERER_JS
+        )
+        node_program = r"""
+const assert = require("node:assert/strict");
+const vm = require("vm");
+class FakeElement {
+  constructor(tagName, attributes, text) {
+    this.tagName = tagName.toLowerCase();
+    this.attributes = Object.assign({}, attributes || {});
+    this.children = [];
+    this.listeners = {};
+    this.className = this.attributes.class || "";
+    this._text = text || "";
+    this._html = this._text;
+    this.hidden = false;
+    this.disabled = false;
+    this.parentNode = null;
+    this.rect = null;
+    this.scrollOptions = null;
+  }
+  getAttribute(name) { return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  hasAttribute(name) { return Object.hasOwn(this.attributes, name); }
+  get firstChild() { return this.children[0] || null; }
+  get textContent() { return this.children.length ? this.children.map((child) => child.textContent).join("") : this._text; }
+  set textContent(value) { this.children = []; this._text = String(value); this._html = this._text; }
+  get innerHTML() { return this._html; }
+  set innerHTML(value) { this.children = []; this._html = String(value); this._text = this._html; }
+  appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  removeChild(child) { this.children.splice(this.children.indexOf(child), 1); child.parentNode = null; return child; }
+  addEventListener(name, handler) { (this.listeners[name] || (this.listeners[name] = [])).push(handler); }
+  click() { if (!this.disabled) (this.listeners.click || []).forEach((handler) => handler({ target: this })); }
+  getBoundingClientRect() { return this.rect || { top: 0, bottom: 0, height: 0, width: 0 }; }
+  scrollIntoView(options) { this.scrollOptions = options; }
+  matches(selector) {
+    if (selector[0] === ".") return this.className.split(/\s+/).includes(selector.slice(1));
+    if (selector[0] === "[") {
+      const attr = selector.slice(1, selector.indexOf("]")).split("=")[0].replace(/['\"]|\s/g, "");
+      return this.hasAttribute(attr);
+    }
+    return this.tagName === selector.toLowerCase();
+  }
+  querySelectorAll(selector) {
+    const result = [];
+    const pending = this.children.slice();
+    while (pending.length) {
+      const node = pending.shift();
+      if (node.matches(selector)) result.push(node);
+      pending.push(...node.children);
+    }
+    return result;
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  closest(selector) {
+    for (let node = this; node; node = node.parentNode) {
+      if (node.matches(selector)) return node;
+    }
+    return null;
+  }
+}
+class FakeDocument extends FakeElement {
+  constructor() { super("document"); }
+  createElement(tag) { return new FakeElement(tag); }
+  replaceChildren(...children) { this.children = []; children.forEach((child) => this.appendChild(child)); }
+}
+function makeList(scope, value) {
+  return new FakeElement("div", {
+    "data-anki-list": "",
+    "data-separator": "|",
+    "data-display-mode": "step",
+    "data-item-label": scope,
+    "data-item-style": "example",
+    "data-item-mode": "text",
+    "data-anki-action-scope": scope
+  }, value);
+}
+function makeSection(top, bottom, scope, value) {
+  const section = new FakeElement("section", { class: "anki-component" });
+  section.rect = { top, bottom, height: bottom - top, width: 320 };
+  const list = scope ? makeList(scope, value) : null;
+  if (list) section.appendChild(list);
+  return { section, list };
+}
+function makeCard(side, sections) {
+  const root = new FakeElement("main", { class: "anki-component-card--" + side });
+  sections.forEach((section) => root.appendChild(section.section || section));
+  return root;
+}
+const document = new FakeDocument();
+global.document = document;
+global.window = globalThis;
+window.innerHeight = 500;
+
+const front = makeSection(200, 300, "examples", "front one|front two");
+const term = makeSection(-250, -150, null, null);
+const definitions = makeSection(-100, 0, "definitions", "first|second");
+const examples = makeSection(180, 280, "examples", "one|two|three");
+const mnemonics = makeSection(400, 500, "mnemonics", "memory one|memory two");
+const frontCard = makeCard("front", [front]);
+const backCard = makeCard("back", [term, definitions, examples, mnemonics]);
+document.replaceChildren(frontCard, backCard);
+
+vm.runInThisContext(__RUNTIME__);
+const api = window.AnkiTemplate;
+api.renderFieldLists(document);
+api.configureInteractions({
+  user_actions: {
+    "4": "card.section_next",
+    "5": "card.section_previous",
+    "6": "list.active.next",
+    "7": "list.active.previous"
+  }
+});
+
+const definitionsPosition = definitions.list.querySelector("[data-anki-list-step-position]");
+const examplesPosition = examples.list.querySelector("[data-anki-list-step-position]");
+const frontPosition = front.list.querySelector("[data-anki-list-step-position]");
+assert.equal(definitionsPosition.textContent, "1 / 2");
+assert.equal(examplesPosition.textContent, "1 / 3");
+assert.equal(frontPosition.textContent, "1 / 2");
+assert.ok(api.getAvailableActions().includes("card.section_next"));
+assert.ok(api.getAvailableActions().includes("list.active.previous"));
+
+assert.equal(window.userJs4(), true);
+assert.equal(mnemonics.section.scrollOptions.behavior, "smooth");
+assert.equal(mnemonics.section.scrollOptions.block, "center");
+assert.equal(window.userJs5(), true);
+assert.equal(definitions.section.scrollOptions.block, "center");
+
+assert.equal(window.userJs6(), true);
+assert.equal(examplesPosition.textContent, "2 / 3");
+assert.equal(frontPosition.textContent, "1 / 2");
+definitions.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
+examples.section.rect = { top: 350, bottom: 450, height: 100, width: 320 };
+assert.equal(window.userJs6(), true);
+assert.equal(definitionsPosition.textContent, "2 / 2");
+assert.equal(examplesPosition.textContent, "2 / 3");
+assert.equal(window.userJs7(), true);
+assert.equal(definitionsPosition.textContent, "1 / 2");
+assert.equal(window.userJs7(), true);
+assert.equal(definitionsPosition.textContent, "1 / 2", "stepping does not wrap");
+
+mnemonics.section.rect = { top: 600, bottom: 700, height: 100, width: 320 };
+definitions.section.rect = { top: -400, bottom: -300, height: 100, width: 320 };
+examples.section.rect = { top: -200, bottom: -100, height: 100, width: 320 };
+assert.equal(api.dispatchAction("card.section_next"), false);
+""";
+        node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
+        result = subprocess.run(
+            ["node", "-e", node_program],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_answer_reveal_checks_saved_input_without_submit_action(self):
         runtime = ROOT / "src/anki_template_generator/assets/runtime/regex_input.js"
         script = r"""
