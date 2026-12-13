@@ -7,6 +7,7 @@ From the repository root:
 ```bash
 python3 -m unittest -v
 python3 generator.py --help
+python3 generator.py generate-all examples --output /tmp/anki-template-generator-batch-check
 python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-check
 python3 generator.py generate examples/rich_content/template.json --output /tmp/anki-template-generator-rich-content
 python3 generator.py generate examples/hint/template.json --output /tmp/anki-template-generator-hint
