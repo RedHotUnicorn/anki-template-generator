@@ -642,9 +642,21 @@ def validate_component_config(config):
                 if component["display_mode"] == "expand":
                     actions.add("expand")
 
+        has_step_lists = any(
+            "next" in actions for actions in available_scoped_actions.values()
+        )
+
         def validate_interaction_action(action, label):
             must_string(action, label)
-            if action in ("audio.replay", "card.scroll_up", "card.scroll_down"):
+            if action in (
+                "audio.replay",
+                "card.scroll_up",
+                "card.scroll_down",
+                "card.section_next",
+                "card.section_previous",
+            ):
+                return
+            if action in ("list.active.next", "list.active.previous") and has_step_lists:
                 return
             if action.startswith("custom.") and re.fullmatch(
                 r"custom\.[A-Za-z_$][A-Za-z0-9_$]*", action
