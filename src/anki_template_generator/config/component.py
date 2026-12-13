@@ -328,6 +328,17 @@ def validate_component_config(config):
                         else:
                             initial_visible = None
                             max_items = None
+                normalized_component.update(
+                    {
+                        "display_mode": display_mode,
+                        "initial_visible": initial_visible,
+                        "display_limit": max_items,
+                        "legacy_overflow": legacy_overflow,
+                        "item_style": item_style,
+                        "action_scope": action_scope,
+                    }
+                )
+
             elif component_definition.requires_list_content:
                 content_config = normalized_field_content.get(field_name)
                 if content_config is None:
@@ -357,17 +368,6 @@ def validate_component_config(config):
                     raise ValueError("'{}.placeholder' must not be empty".format(label))
                 normalized_component.update(
                     {"behavior": behavior, "placeholder": placeholder}
-                )
-
-                normalized_component.update(
-                    {
-                        "display_mode": display_mode,
-                        "initial_visible": initial_visible,
-                        "display_limit": max_items,
-                        "legacy_overflow": legacy_overflow,
-                        "item_style": item_style,
-                        "action_scope": action_scope,
-                    }
                 )
 
             elif field_name in normalized_field_content:
