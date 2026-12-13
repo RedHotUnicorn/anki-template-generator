@@ -1450,8 +1450,8 @@ assert.equal(document.listeners.keydown.length, 1);
             self.assertIn('data-behavior="cycle"', front_html)
             self.assertIn('data-placeholder="?"', front_html)
             self.assertIn('{{Hints}}', front_html)
-            self.assertIn("HINT_COMPONENT_RUNTIME", javascript) if False else None
             self.assertIn("function renderHints", javascript)
+            self.assertIn("function renderHints", front_html)
             self.assertNotIn("data-anki-hint", back_html)
             self.assertIn(".anki-hint__button", stylesheet)
             self.assertIn(".nightMode .anki-hint__button", stylesheet)
