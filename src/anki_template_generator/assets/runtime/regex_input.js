@@ -177,10 +177,10 @@
           container.getAttribute("data-anki-answer-storage-key")
         );
         var labels = {
-          correct: ["✓", "Correct"],
-          incorrect: ["✗", "Incorrect"],
-          empty: ["", "No answer entered"],
-          error: ["!", "Invalid regular expression"]
+          correct: ["Верно", "Верно"],
+          incorrect: ["Неверно", "Неверно"],
+          empty: ["", "Ответ не введён"],
+          error: ["Ошибка проверки", "Ошибка регулярного выражения"]
         };
         var label = labels[state] || labels.error;
         result.textContent = label[0];
