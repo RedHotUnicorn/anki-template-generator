@@ -117,10 +117,10 @@ Use a separate Anki profile. Record the Anki Desktop version and OS.
    - `CEFR`: `B2`
 
 5. On Front, check the Header and primary term. On Back, check that the configured Header appears according to `header.show_on`, and that Term appears as compact context because it is explicitly present in the Back array.
-6. Confirm the three repeatable lists work independently. Definitions and Mnemonics initially show one value with `Show more` below the list; Examples show one value with `N / Total` navigation in the Examples title row. Check arrows, disabled states at both ends, mouse and keyboard navigation, and that moving one list does not change another.
+6. Confirm the three repeatable lists work independently. Definitions and Examples initially show one value with `N / Total` navigation in their title rows; Mnemonics use `Show more`. Check arrows, disabled states at both ends, mouse and keyboard navigation, and that moving one list does not change another.
 7. Check the `Examples` HTML item renders italic text. Switch Anki to Night Mode and check contrast, title/navigation wrapping, and a narrow/mobile-sized window without clipping.
 8. Temporarily test `display.mode` values `all`, `limit` (with a positive `limit`), `expand`, and `step`. Check empty fields and confirm each side contains only its configured components; Custom HTML `FrontSide` behavior is covered separately by its own templates.
-9. If validating interactions on a client with a keyboard, check key bindings and host shortcut conflicts. In AnkiMobile, configure User Actions in the app and check the configured slots. These client checks are not covered by the unit suite.
+9. If validating interactions on a client with a keyboard, check key bindings and host shortcut conflicts. In AnkiMobile, map User Actions slots 4–7 from the example to the generated functions. Slots 4/5 jump to the next/previous component; slots 6/7 step the list whose component is closest to the viewport center. Move the card by scrolling and confirm the active list changes between Definitions and Examples. These client checks are not covered by the Node tests.
 
 Record the client version, OS, steps completed, and any rendering/interaction differences. Until this procedure is performed, visual and client-specific status remains unverified.
 
