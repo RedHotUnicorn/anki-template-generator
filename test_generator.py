@@ -808,9 +808,10 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_registry_drives_validation_and_renderers(self):
         expected_types = {
-            "term", "definition_list", "example_list", "mnemonic", "rich_content"
+            "term", "hint", "definition_list", "example_list", "mnemonic", "rich_content"
         }
         expected_repeatable_types = {"definition_list", "example_list", "mnemonic"}
+        expected_list_content_types = expected_repeatable_types | {"hint"}
         self.assertEqual(set(generator.COMPONENT_REGISTRY), expected_types)
         self.assertEqual(set(generator.COMPONENT_RENDERERS), expected_types)
         self.assertNotIn("rich_content", generator.COMPONENT_LIST_TYPES)
@@ -831,7 +832,7 @@ class GeneratorTests(unittest.TestCase):
                             "separator": "|",
                             "item_mode": "text",
                         }
-                    } if component_type in expected_repeatable_types else {},
+                    } if component_type in expected_list_content_types else {},
                     "front": [{"type": "term", "field": "Term"}],
                     "back": [{"type": component_type, "field": "Value"}],
                 }
@@ -839,6 +840,10 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(
                     definition.repeatable,
                     component_type in expected_repeatable_types,
+                )
+                self.assertEqual(
+                    definition.requires_list_content,
+                    component_type == "hint",
                 )
                 if definition.repeatable:
                     self.assertEqual(
