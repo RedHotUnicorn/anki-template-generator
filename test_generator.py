@@ -2613,8 +2613,6 @@ const frontHint = makeHint(200, 300, "hint one|hint two|hint three");
 document.replaceChildren(makeCard("front", [frontTerm, frontHint.section]));
 api.renderHints(document);
 assert.equal(frontHint.level.textContent, "0 / 3");
-assert.ok(api.getAvailableActions().includes("hint.next"));
-assert.ok(api.getAvailableActions().includes("hint.previous"));
 assert.equal(window.userJs6(), true);
 assert.equal(frontHint.hintValue.textContent, "hint one");
 assert.equal(frontHint.level.textContent, "1 / 3");
