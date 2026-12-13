@@ -12,7 +12,7 @@ from anki_template_generator.custom_html.resources import _read_custom_template_
 from anki_template_generator.packaging import write_template_files
 from anki_template_generator.rendering.scripts import _inline_javascript
 from anki_template_generator.runtime.bundle import _component_javascript_source
-from anki_template_generator.runtime.resources import load_editorial_css
+from anki_template_generator.runtime.resources import load_editorial_css, load_hint_css
 
 
 def generate_component_template(config, output_root, config_path=None):
@@ -98,6 +98,10 @@ def generate_component_template(config, output_root, config_path=None):
             front_has_hints or back_has_hints,
         )
 
+    stylesheet = load_editorial_css()
+    if front_has_hints or back_has_hints:
+        stylesheet += load_hint_css()
+
     lines = [
         "Anki Template: {}".format(config["name"]),
         "",
@@ -118,7 +122,7 @@ def generate_component_template(config, output_root, config_path=None):
         config["name"],
         front_output,
         back_output,
-        load_editorial_css(),
+        stylesheet,
         javascript,
         "\n".join(lines) + "\n",
     )
