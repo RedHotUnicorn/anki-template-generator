@@ -92,8 +92,3 @@
   font-variant-numeric: tabular-nums;
 }
 
-.anki-field-list__item img {
-  max-width: 100%;
-  height: auto;
-  vertical-align: middle;
-}
