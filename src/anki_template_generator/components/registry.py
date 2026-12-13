@@ -9,6 +9,7 @@ from anki_template_generator.components.repeatable import (
     render_mnemonic_component,
 )
 from anki_template_generator.components.rich_content import render_rich_content_component
+from anki_template_generator.components.hint import render_hint_component
 from anki_template_generator.components.term import render_term_component
 
 
@@ -19,6 +20,7 @@ class ComponentDefinition:
     allowed_options: frozenset[str]
     default_item_style: str | None
     renderer: Callable[..., str]
+    requires_list_content: bool = False
 
 
 _REPEATABLE_OPTIONS = frozenset(
@@ -40,6 +42,14 @@ COMPONENT_REGISTRY = {
         allowed_options=frozenset({"label"}),
         default_item_style=None,
         renderer=render_rich_content_component,
+    ),
+    "hint": ComponentDefinition(
+        identifier="hint",
+        repeatable=False,
+        allowed_options=frozenset({"placeholder", "behavior"}),
+        default_item_style=None,
+        renderer=render_hint_component,
+        requires_list_content=True,
     ),
     "definition_list": ComponentDefinition(
         identifier="definition_list",
