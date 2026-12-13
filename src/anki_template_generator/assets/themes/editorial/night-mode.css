@@ -53,16 +53,3 @@
 .nightMode .anki-field-list__toggle:hover { color: #e7ecec; }
 .nightMode .anki-field-list__step-position { color: #a9b8b7; }
 .nightMode .anki-component__heading { border-bottom-color: #354146; }
-
-.nightMode .anki-hint__button {
-  border-color: #354a45;
-  background: #293a37;
-  color: #e1ece7;
-}
-.nightMode .anki-hint__button:hover:not(:disabled) {
-  border-color: #64877a;
-  background: #30443f;
-}
-.nightMode .anki-hint__level {
-  color: #a9b8b7;
-}
