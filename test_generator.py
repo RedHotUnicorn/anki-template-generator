@@ -2428,7 +2428,7 @@ Math.random = originalRandom;
         )
         hint_normalized = generator.validate_component_config(hint_only)
         self.assertEqual(
-            hint_normalized[4]["user_actions"]["6"], "list.active.next"
+            hint_normalized[4]["user_actions"]["4"], "list.active.next"
         )
 
     def test_component_navigation_and_active_list_actions(self):
