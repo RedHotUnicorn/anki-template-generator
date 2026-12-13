@@ -44,15 +44,57 @@
   color: #e1ece7;
 }
 .anki-answer-reveal__result {
-  display: inline-block;
-  margin-top: 0.35rem;
-  font-size: 0.88rem;
-  font-weight: 650;
-  line-height: 1.35;
+  display: inline-flex;
+  box-sizing: border-box;
+  min-width: 1.8rem;
+  min-height: 1.4rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #dfe6e2;
+  border-left-width: 3px;
+  border-radius: 0.4rem;
+  background: #f3f6f4;
 }
-.anki-answer-reveal__result[data-state="correct"] { color: #2e7d32; }
-.anki-answer-reveal__result[data-state="incorrect"],
-.anki-answer-reveal__result[data-state="error"] { color: #c62828; }
-.nightMode .anki-answer-reveal__result[data-state="correct"] { color: #8ed1a9; }
-.nightMode .anki-answer-reveal__result[data-state="incorrect"],
-.nightMode .anki-answer-reveal__result[data-state="error"] { color: #ff8a80; }
+.anki-answer-reveal__result::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+.anki-answer-reveal__result[data-state="correct"] {
+  border-color: #cfe1d1;
+  background: #edf5ee;
+  color: #2e7d32;
+}
+.anki-answer-reveal__result[data-state="incorrect"] {
+  border-color: #f0d7b4;
+  background: #fff4e5;
+  color: #bf7200;
+}
+.anki-answer-reveal__result[data-state="error"] {
+  border-color: #d7dfe3;
+  background: #f0f3f5;
+  color: #718096;
+}
+.nightMode .anki-answer-reveal__result {
+  border-color: #354a45;
+  background: #202d2b;
+}
+.nightMode .anki-answer-reveal__result[data-state="correct"] {
+  border-color: #42644b;
+  background: #23372b;
+  color: #8ed1a9;
+}
+.nightMode .anki-answer-reveal__result[data-state="incorrect"] {
+  border-color: #72522b;
+  background: #3a3023;
+  color: #ffb74d;
+}
+.nightMode .anki-answer-reveal__result[data-state="error"] {
+  border-color: #48545b;
+  background: #263237;
+  color: #aab4ba;
+}

@@ -93,7 +93,7 @@
   function checkStoredAnswer(pattern, storageKey) {
     var answer = safeStorageGet(storageKey);
     safeStorageRemove(storageKey);
-    if (answer === null || String(answer).trim() === "") return "empty";
+    if (answer === null || String(answer).trim() === "") return "incorrect";
     try {
       return matchesEntireInput(pattern, answer) ? "correct" : "incorrect";
     } catch (error) {
@@ -177,15 +177,13 @@
           container.getAttribute("data-anki-answer-storage-key")
         );
         var labels = {
-          correct: ["Верно", "Верно"],
-          incorrect: ["Неверно", "Неверно"],
-          empty: ["", "Ответ не введён"],
-          error: ["Ошибка проверки", "Ошибка регулярного выражения"]
+          correct: "Answer matches the expected pattern",
+          incorrect: "Answer does not match the expected pattern",
+          error: "Regular expression could not be evaluated"
         };
-        var label = labels[state] || labels.error;
-        result.textContent = label[0];
+        result.textContent = "";
         result.setAttribute("data-state", state);
-        result.setAttribute("aria-label", label[1]);
+        result.setAttribute("aria-label", labels[state] || labels.error);
       }
       container.setAttribute("data-anki-answer-reveal-processed", "true");
     });

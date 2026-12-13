@@ -18,7 +18,7 @@ AnswerRegex: /(der\s*)?Hund/i
 Questions: What is the German word for dog? | Translate “dog” into German. | How do you say “dog” in German?
 ```
 
-The Front shows one randomly selected question and a single text input. There is no submit button: the entered text is saved as it is typed. Use Anki's normal Show Answer action to move to Back. Back displays the compact Term (the correct answer) and a green “Верно” or red “Неверно” status based on the saved input. The same question prompt is repeated on Back.
+The Front shows one randomly selected question and a single text input. There is no submit button: the entered text is saved as it is typed. Use Anki's normal Show Answer action to move to Back. Back displays the compact Term (the correct answer) and a small color-only callout: green for a matching answer and orange for a non-matching or empty answer. No status text is shown. A malformed regex uses a muted gray indicator instead. The same question prompt is repeated on Back.
 
 If browser storage is unavailable, the selected question falls back to the first prompt and no answer feedback can be preserved between Front and Back. Question items are plain text; HTML is not interpreted.
 
