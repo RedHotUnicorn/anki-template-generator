@@ -100,6 +100,16 @@
     return items.filter(function (item) { return item.length > 0; });
   }
 
+  function shuffleItems(items) {
+    for (var index = items.length - 1; index > 0; index -= 1) {
+      var target = Math.floor(Math.random() * (index + 1));
+      var current = items[index];
+      items[index] = items[target];
+      items[target] = current;
+    }
+    return items;
+  }
+
   function warn(message) {
     if (window.console && typeof window.console.warn === "function") {
       window.console.warn(message);
@@ -125,6 +135,13 @@
           itemMode === "html" &&
             container.getAttribute("data-preserve-html-wrappers") === "true"
         );
+        var order = container.getAttribute("data-order");
+        if (order === "random") {
+          shuffleItems(items);
+        } else if (order !== null && order !== "original") {
+          warn("Unknown data-order; keeping original list order.");
+        }
+
         var displayMode = container.getAttribute("data-display-mode");
         var legacyOverflow = container.getAttribute("data-overflow") || "all";
         var usesNewDisplayApi = displayMode !== null;

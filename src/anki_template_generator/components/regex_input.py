@@ -21,16 +21,24 @@ def render_regex_input_component(component):
             '<span class="anki-regex-input__questions-label">Вопросы</span>'
             '<div class="anki-field-list anki-regex-input__questions-list" '
             'data-anki-list data-anki-random-question data-separator="' + separator + '" '
-            'data-display-mode="all" data-item-mode="text" '
+            'data-order="original" data-display-mode="all" data-item-mode="text" '
             'data-item-style="question" data-item-label="Question">'
             "{{text:" + questions_field + "}}"
             "</div></section>"
             "{{/" + questions_field + "}}"
         )
 
+    question_state_attribute = ""
+    if questions_field and component.get("id"):
+        question_state_attribute = (
+            ' data-anki-question-storage-key="atg:qa:{}:question-index"'.format(
+                html.escape(component["id"], quote=True)
+            )
+        )
+
     markup = (
         '<section class="anki-component anki-component--regex-input" '
-        'data-anki-regex-input>'
+        'data-anki-regex-input' + question_state_attribute + '>'
         + questions_markup
         + '<form class="anki-regex-input__form" data-anki-regex-form>'
         '<label class="anki-regex-input__label">'

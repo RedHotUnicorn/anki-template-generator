@@ -126,6 +126,7 @@ def validate_component_config(config):
 
     field_names = []
     normalized_sides = {}
+    regex_input_ids = {}
     for side in ("front", "back"):
         components = config.get(side)
         if not isinstance(components, list):
@@ -181,6 +182,21 @@ def validate_component_config(config):
                     raise ValueError("'{}.placeholder' must not be empty".format(label))
                 normalized_component["placeholder"] = placeholder
 
+                component_id = component.get("id")
+                if component_id is not None:
+                    if (
+                        not isinstance(component_id, str)
+                        or not re.fullmatch(r"[a-z][a-z0-9_-]*", component_id)
+                    ):
+                        raise ValueError(
+                            "'{}.id' must use lowercase letters, digits, '_' or '-' and start with a letter".format(label)
+                        )
+                    if component_id in regex_input_ids:
+                        raise ValueError(
+                            "Duplicate Regex Input id {!r}; ids must be unique".format(component_id)
+                        )
+                    regex_input_ids[component_id] = (side, normalized_component)
+
                 questions_field = component.get("questions_field")
                 if questions_field is not None:
                     must_string(questions_field, label + ".questions_field")
@@ -213,6 +229,16 @@ def validate_component_config(config):
                             )
                         )
                     normalized_component["questions_field_content"] = questions_content
+            elif component_type == "answer_reveal":
+                if side != "back":
+                    raise ValueError("'answer_reveal' is only valid on the Back side")
+                target_id = component.get("for")
+                must_string(target_id, label + ".for")
+                if not re.fullmatch(r"[a-z][a-z0-9_-]*", target_id):
+                    raise ValueError(
+                        "'{}.for' must reference a Regex Input id".format(label)
+                    )
+                normalized_component["for"] = target_id
             if component_definition.repeatable:
                 content_config = normalized_field_content.get(field_name)
                 if content_config is None:
@@ -232,6 +258,11 @@ def validate_component_config(config):
                     )
                 normalized_component["field_content"] = content_config
                 default_item_style = component_definition.default_item_style
+                order = component.get("order", "random")
+                if order not in ("random", "original"):
+                    raise ValueError(
+                        "'{}.order' must be 'random' or 'original'".format(label)
+                    )
                 item_style = component.get("item_style", default_item_style)
                 if not isinstance(item_style, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", item_style):
                     raise ValueError("'{}.item_style' must contain only letters, digits, '_' or '-'".format(label))
@@ -375,6 +406,7 @@ def validate_component_config(config):
                         "legacy_overflow": legacy_overflow,
                         "item_style": item_style,
                         "action_scope": action_scope,
+                        "order": order,
                     }
                 )
 
@@ -396,6 +428,11 @@ def validate_component_config(config):
                         "and item_mode 'text' for {}".format(field_name, component_type)
                     )
                 normalized_component["field_content"] = content_config
+                order = component.get("order", "random")
+                if order not in ("random", "original"):
+                    raise ValueError(
+                        "'{}.order' must be 'random' or 'original'".format(label)
+                    )
                 behavior = component.get("behavior", "stop")
                 if behavior not in ("stop", "cycle"):
                     raise ValueError(
@@ -406,7 +443,7 @@ def validate_component_config(config):
                 if not placeholder.strip():
                     raise ValueError("'{}.placeholder' must not be empty".format(label))
                 normalized_component.update(
-                    {"behavior": behavior, "placeholder": placeholder}
+                    {"behavior": behavior, "placeholder": placeholder, "order": order}
                 )
 
             elif field_name in normalized_field_content and component_type in ("term", "rich_content"):
@@ -438,6 +475,28 @@ def validate_component_config(config):
                 )
             normalized.append(normalized_component)
         normalized_sides[side] = normalized
+
+    for index, answer_reveal in enumerate(normalized_sides["back"]):
+        if answer_reveal["type"] != "answer_reveal":
+            continue
+        label = "back[{}]".format(index)
+        target = regex_input_ids.get(answer_reveal["for"])
+        if target is None or target[0] != "front":
+            raise ValueError(
+                "'{}.for' must reference a Regex Input with the same id on Front".format(label)
+            )
+        regex_input = target[1]
+        questions_field = regex_input.get("questions_field")
+        if not questions_field:
+            raise ValueError(
+                "'{}.for' must reference a Regex Input with 'questions_field'".format(label)
+            )
+        if answer_reveal["field"] in (regex_input["field"], questions_field):
+            raise ValueError(
+                "'{}.field' must be different from the linked Regex Input fields".format(label)
+            )
+        answer_reveal["questions_field"] = questions_field
+        answer_reveal["questions_field_content"] = regex_input["questions_field_content"]
 
     header_field_names = set()
     header_config = config.get("header")

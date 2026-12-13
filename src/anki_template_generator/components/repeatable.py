@@ -30,6 +30,7 @@ def _repeatable_component_markup(component, style):
         'data-overflow="{}"'.format(component["legacy_overflow"]),
         'data-item-style="{}"'.format(item_style),
         'data-item-mode="{}"'.format(field_content["item_mode"]),
+        'data-order="{}"'.format(component["order"]),
         'data-item-label="{}"'.format(item_labels[style]),
         'data-anki-action-scope="{}"'.format(
             html.escape(component["action_scope"], quote=True)

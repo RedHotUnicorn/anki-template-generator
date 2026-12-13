@@ -16,6 +16,7 @@
     },
     {
       "type": "regex_input",
+      "id": "main_qa",
       "field": "AnswerRegex",
       "questions_field": "Questions",
       "placeholder": "Введите ответ"
@@ -24,10 +25,12 @@
   "back": [
     {
       "type": "term",
-      "field": "Term"
+      "field": "Term",
+      "appearance": "compact"
     },
     {
-      "type": "rich_content",
+      "type": "answer_reveal",
+      "for": "main_qa",
       "field": "Answer"
     }
   ]

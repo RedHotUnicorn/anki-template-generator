@@ -13,7 +13,7 @@ Create these Anki fields:
 What is the German word for dog? | Translate “dog” into German. | How do you say “dog” in German?
 ```
 
-Exactly one question is selected at random and displayed above the answer input each time the card is shown. If `Questions` contains only one item, that item is always shown. With several items, the selected wording can vary between reviews. Every variant is checked against the same `AnswerRegex` field and the same answer input. Question items are plain text; HTML is not interpreted.
+Exactly one question is selected at random on Front and displayed above the answer input. If `Questions` contains only one item, it is always shown. All variants share the same `AnswerRegex` field and input. The selected question index is saved in guarded `localStorage` so `answer_reveal` can repeat the same wording on Back. If storage is unavailable, the Front uses the first question as a safe fallback. Question items are plain text; HTML is not interpreted.
 
 `AnswerRegex` contains a JavaScript regular expression. Both raw patterns and slash-delimited patterns with flags are accepted:
 
@@ -32,4 +32,4 @@ Generate the templates:
 python generator.py generate examples/regex_input/template.json --output generated
 ```
 
-Install Front, Back and Styling in a Basic note type. The answer input is local to the current card and does not save the typed value. JavaScript is embedded automatically; do not install `javascript.js` separately.
+Install Front, Back and Styling in a Basic note type. Back shows the exact question selected on Front and the correct `Answer`; the Term is shown in compact form. The typed answer is local to the current card and is not saved. JavaScript is embedded automatically; do not install `javascript.js` separately. The example uses `id: "main_qa"` on Regex Input and `for: "main_qa"` on Answer Reveal to link the two sides.

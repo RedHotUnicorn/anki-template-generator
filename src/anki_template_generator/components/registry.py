@@ -9,6 +9,7 @@ from anki_template_generator.components.repeatable import (
     render_mnemonic_component,
 )
 from anki_template_generator.components.rich_content import render_rich_content_component
+from anki_template_generator.components.answer_reveal import render_answer_reveal_component
 from anki_template_generator.components.cloze import render_cloze_component
 from anki_template_generator.components.regex_input import render_regex_input_component
 from anki_template_generator.components.hint import render_hint_component
@@ -26,7 +27,7 @@ class ComponentDefinition:
 
 
 _REPEATABLE_OPTIONS = frozenset(
-    {"id", "limit", "overflow", "display", "item_style", "label"}
+    {"id", "limit", "overflow", "display", "item_style", "label", "order"}
 )
 
 
@@ -48,7 +49,7 @@ COMPONENT_REGISTRY = {
     "hint": ComponentDefinition(
         identifier="hint",
         repeatable=False,
-        allowed_options=frozenset({"placeholder", "behavior"}),
+        allowed_options=frozenset({"placeholder", "behavior", "order"}),
         default_item_style=None,
         renderer=render_hint_component,
         requires_list_content=True,
@@ -63,9 +64,16 @@ COMPONENT_REGISTRY = {
     "regex_input": ComponentDefinition(
         identifier="regex_input",
         repeatable=False,
-        allowed_options=frozenset({"placeholder", "questions_field"}),
+        allowed_options=frozenset({"placeholder", "questions_field", "id"}),
         default_item_style=None,
         renderer=render_regex_input_component,
+    ),
+    "answer_reveal": ComponentDefinition(
+        identifier="answer_reveal",
+        repeatable=False,
+        allowed_options=frozenset({"for"}),
+        default_item_style=None,
+        renderer=render_answer_reveal_component,
     ),
     "definition_list": ComponentDefinition(
         identifier="definition_list",

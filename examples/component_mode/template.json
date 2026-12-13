@@ -58,7 +58,8 @@
       "type": "hint",
       "field": "Hints",
       "placeholder": "?",
-      "behavior": "cycle"
+      "behavior": "cycle",
+      "order": "original"
     }
   ],
   "back": [
