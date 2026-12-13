@@ -2259,6 +2259,42 @@ input.value = "Hund";
 handlers.input();
 assert.equal(api.checkStoredAnswer("/(/", key), "error");
 assert.equal(api.safeStorageGet(key), null);
+
+function makeReveal(patternText, answer, id) {
+  const result = {
+    textContent: "",
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; }
+  };
+  if (answer !== null) values.set("atg:qa:" + id + ":answer", answer);
+  const container = {
+    getAttribute(name) {
+      return name === "data-anki-answer-storage-key"
+        ? "atg:qa:" + id + ":answer"
+        : null;
+    },
+    querySelector(selector) {
+      if (selector === "[data-anki-answer-pattern]") return {textContent: patternText};
+      if (selector === "[data-anki-answer-result]") return result;
+      return null;
+    },
+    setAttribute() {}
+  };
+  return {container, result};
+}
+const correct = makeReveal("^Hund$", "Hund", "correct");
+const incorrect = makeReveal("^Hund$", "Katze", "incorrect");
+const empty = makeReveal("^Hund$", null, "empty");
+const error = makeReveal("(", "Hund", "error");
+api.renderAnswerReveals({
+  querySelectorAll: () => [correct, incorrect, empty, error].map((item) => item.container)
+});
+assert.equal(correct.result.textContent, "Верно");
+assert.equal(correct.result.attributes["data-state"], "correct");
+assert.equal(incorrect.result.textContent, "Неверно");
+assert.equal(incorrect.result.attributes["data-state"], "incorrect");
+assert.equal(empty.result.textContent, "");
+assert.equal(error.result.textContent, "Ошибка проверки");
 """
         result = subprocess.run(
             [shutil.which("node"), "-e", script, str(runtime)],
@@ -2266,6 +2302,27 @@ assert.equal(api.safeStorageGet(key), null);
             text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+        css = (
+            ROOT / "src/anki_template_generator/assets/themes/editorial/regex-input.css"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            ".anki-field-list__item--question {\\n"
+            "  padding: 0;\\n"
+            "  border: 0;\\n"
+            "  border-radius: 0;\\n"
+            "  background: transparent;",
+            css,
+        )
+        self.assertIn(
+            '.anki-answer-reveal__result[data-state="incorrect"],\\n'
+            '.anki-answer-reveal__result[data-state="error"] { color: #c62828; }',
+            css,
+        )
+        self.assertIn(
+            '.anki-answer-reveal__result[data-state="correct"] { color: #2e7d32; }',
+            css,
+        )
 
 
 if __name__ == "__main__":
