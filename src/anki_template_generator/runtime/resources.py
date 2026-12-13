@@ -9,6 +9,7 @@ JAVASCRIPT_ASSETS = (
     ("ANKI_TEMPLATE_JS_BOOTSTRAP", ("assets", "runtime", "bootstrap.js")),
     ("INTERACTION_RUNTIME_JS", ("assets", "runtime", "interactions.js")),
     ("FIELD_LIST_RENDERER_JS", ("assets", "runtime", "repeatable.js")),
+    ("HINT_COMPONENT_RUNTIME_JS", ("assets", "runtime", "hint.js")),
 )
 
 EDITORIAL_CSS_ASSETS = (
