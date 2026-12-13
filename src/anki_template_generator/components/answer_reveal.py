@@ -1,4 +1,4 @@
-"""Renderer for the Back side of a Regex Input question/answer pair."""
+"""Renderer for Back-side answer feedback and the selected question."""
 
 import html
 
@@ -6,19 +6,15 @@ from anki_template_generator.rendering.html import _component_field_guard
 
 
 def render_answer_reveal_component(component):
-    """Show the exact question selected on Front and its shared correct answer."""
-    answer_field = component["field"]
+    """Check the Front answer and show a minimal result beside the answer on Back."""
+    regex_field = component["regex_field"]
     questions_field = component["questions_field"]
     content = component["questions_field_content"]
     separator = html.escape(content["separator"], quote=True)
-    storage_key = html.escape(
-        "atg:qa:{}:question-index".format(component["for"]),
-        quote=True,
-    )
+    component_id = html.escape(component["for"], quote=True)
     question_markup = (
         "{{#" + questions_field + "}}"
         '<section class="anki-answer-reveal__question">'
-        '<p class="anki-component__eyebrow">QUESTION</p>'
         '<div class="anki-field-list anki-answer-reveal__question-list" '
         'data-anki-list data-anki-answer-question-list '
         'data-order="original" data-display-mode="all" '
@@ -31,12 +27,14 @@ def render_answer_reveal_component(component):
     markup = (
         '<section class="anki-component anki-component--answer-reveal" '
         'data-anki-answer-reveal '
-        'data-anki-question-storage-key="' + storage_key + '">'
+        'data-anki-question-storage-key="atg:qa:' + component_id + ':question-index" '
+        'data-anki-answer-storage-key="atg:qa:' + component_id + ':answer">'
         + question_markup
-        + '<section class="anki-answer-reveal__answer">'
-        '<p class="anki-component__eyebrow">ANSWER</p>'
-        '<div class="anki-answer-reveal__answer-content">{{'
-        + answer_field
-        + "}}</div></section></section>"
+        + '<span class="anki-answer-reveal__pattern" data-anki-answer-pattern hidden>{{text:'
+        + regex_field
+        + '}}</span>'
+        '<output class="anki-answer-reveal__result" data-anki-answer-result '
+        'role="status" aria-live="polite"></output>'
+        "</section>"
     )
-    return _component_field_guard(answer_field, markup)
+    return _component_field_guard(regex_field, markup)

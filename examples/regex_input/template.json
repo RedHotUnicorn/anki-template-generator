@@ -30,8 +30,7 @@
     },
     {
       "type": "answer_reveal",
-      "for": "main_qa",
-      "field": "Answer"
+      "for": "main_qa"
     }
   ]
 }
