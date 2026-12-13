@@ -645,6 +645,12 @@ def validate_component_config(config):
         has_step_lists = any(
             "next" in actions for actions in available_scoped_actions.values()
         )
+        has_hints = any(
+            component["type"] == "hint"
+            for side_components in normalized_sides.values()
+            for component in side_components
+        )
+        has_active_step_components = has_step_lists or has_hints
 
         def validate_interaction_action(action, label):
             must_string(action, label)
@@ -656,7 +662,7 @@ def validate_component_config(config):
                 "card.section_previous",
             ):
                 return
-            if action in ("list.active.next", "list.active.previous") and has_step_lists:
+            if action in ("list.active.next", "list.active.previous") and has_active_step_components:
                 return
             if action.startswith("custom.") and re.fullmatch(
                 r"custom\.[A-Za-z_$][A-Za-z0-9_$]*", action
