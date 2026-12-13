@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "name": "Regex Input Example",
+  "front": [
+    {
+      "type": "term",
+      "field": "Term"
+    },
+    {
+      "type": "regex_input",
+      "field": "AnswerRegex",
+      "placeholder": "Введите ответ"
+    }
+  ],
+  "back": [
+    {
+      "type": "term",
+      "field": "Term"
+    },
+    {
+      "type": "rich_content",
+      "field": "Answer"
+    }
+  ]
+}

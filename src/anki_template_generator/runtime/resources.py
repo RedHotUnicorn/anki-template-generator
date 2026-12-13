@@ -10,6 +10,7 @@ JAVASCRIPT_ASSETS = (
     ("INTERACTION_RUNTIME_JS", ("assets", "runtime", "interactions.js")),
     ("FIELD_LIST_RENDERER_JS", ("assets", "runtime", "repeatable.js")),
     ("HINT_COMPONENT_RUNTIME_JS", ("assets", "runtime", "hint.js")),
+    ("REGEX_INPUT_RUNTIME_JS", ("assets", "runtime", "regex_input.js")),
 )
 
 EDITORIAL_CSS_ASSETS = (
@@ -39,6 +40,13 @@ def load_javascript_assets():
 def load_hint_css():
     """Return styles used only by templates containing a Hint component."""
     return _read_asset(("assets", "themes", "editorial", "hint.css"))
+
+
+
+
+def load_regex_input_css():
+    """Return styles used only by templates containing Regex Input."""
+    return _read_asset(("assets", "themes", "editorial", "regex-input.css"))
 
 
 def load_editorial_css():
