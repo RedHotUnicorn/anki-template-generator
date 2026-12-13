@@ -13,6 +13,7 @@ The product saves users from hand-authoring template HTML and CSS. It does not a
 3. **Author HTML directly.** A user supplies their own Front, Back, CSS, and optional JavaScript. The generator checks template references and packages those resources.
 4. **Display several values in one field.** A user stores a delimiter-separated independent list in one Anki field and chooses whether to show all values, cap the list, expand it, or step through it.
 5. **Add simple interactions.** In Component Mode a user maps keyboard keys or AnkiMobile User Actions to registered component actions, built-in actions, or functions in their own JavaScript.
+6. **Reveal progressive hints.** A Hint component reveals delimited text levels from a field, starting with a placeholder and showing a level counter.
 
 ## Product boundaries
 
@@ -20,10 +21,11 @@ Included:
 
 - Component Mode and Custom HTML Mode.
 - The `rich_content` Component Mode renderer, which displays a whole user-authored Anki field without parsing or transforming its contents.
+- The `hint` Component Mode renderer, which progressively reveals plain-text field values with `stop` or `cycle` behavior.
 - Generation of HTML, CSS, optional/bundled JavaScript, and install instructions.
 - Validation of template configuration and referenced Anki fields.
 - Runtime rendering of independent repeatable lists in the card WebView.
-- Component Mode schema version 1, with independent ordered Front and Back compositions; a component appears on a side only when configured in that side's array.
+- Component Mode schema version 2, with independent ordered Front and Back compositions; a component appears on a side only when configured in that side's array.
 
 Excluded from the active product:
 
