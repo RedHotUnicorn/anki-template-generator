@@ -17,3 +17,39 @@
 - Добавить диагностику, которая объясняет, какие runtime-блоки включены и какие поля используются шаблоном.
 - Улучшить пошаговые подсказки по созданию полей Anki и установке сгенерированных файлов.
 - Оценить доступность сгенерированной разметки: порядок заголовков, видимый фокус, контраст и доступные подписи контролов.
+
+
+# Deferred Tasks
+
+## Reliability
+- [ ] Rename duplicate Rich Content test so both tests execute.
+- [ ] Remove stale javascript.js when regenerating into an existing output directory without JavaScript.
+- [ ] Synchronize documentation with Component Mode schema v2.
+- [ ] Unify CLI error handling for installed and local execution.
+
+## Cleanup
+- [ ] Verify and remove accidental root files: index.html, PLACEHOLDER.
+- [ ] Refactor large config validator and test module only when necessary.
+
+## Verification
+- [ ] Complete manual Anki Desktop QA.
+- [ ] Check mobile rendering, Night Mode and interactive behavior.
+
+## Future Features
+- [ ] Add Component Mode support for Cloze.
+- [ ] Add regex-based answer input component.
+
+## Future Features
+
+- [ ] **Cloze component**
+  - Add a native Component Mode component for Anki Cloze fields.
+  - Generate the appropriate `{{cloze:Field}}` filter.
+  - Document the requirement to use Anki Cloze note type.
+
+- [ ] **Regex answer input component**
+  - Add an interactive answer input field.
+  - Read the expected answer pattern from a separate Anki field.
+  - Validate user input using JavaScript RegExp.
+  - Display whether the answer matches.
+  - Handle invalid regular expressions safely.
+  - Initially support one input and one regex per component.

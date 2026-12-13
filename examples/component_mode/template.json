@@ -20,6 +20,12 @@
     "shape": "list",
     "separator": "|",
     "item_mode": "text"
+  },
+  "Hints": {
+    "format": "delimited",
+    "shape": "list",
+    "separator": "|",
+    "item_mode": "text"
   }
 },
   "header": {
@@ -47,7 +53,13 @@
     }
   },
   "front": [
-    {"type": "term", "field": "Term"}
+    {"type": "term", "field": "Term"},
+    {
+      "type": "hint",
+      "field": "Hints",
+      "placeholder": "?",
+      "behavior": "cycle"
+    }
   ],
   "back": [
     {

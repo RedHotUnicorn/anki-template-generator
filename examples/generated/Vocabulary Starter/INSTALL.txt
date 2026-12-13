@@ -3,6 +3,7 @@ Anki Template: Vocabulary Starter
 Create these Anki fields in this order (inferred from components):
 
 - Term
+- Hints
 - Definitions
 - Examples
 - Mnemonics
