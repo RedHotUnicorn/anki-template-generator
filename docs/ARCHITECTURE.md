@@ -99,10 +99,10 @@ Both modes write the bundle into `<output>/<template name>/`: `front.html`, `bac
 The Interaction Layer keeps the explicit repeatable-list actions `<scope>.next`, `<scope>.previous`, and `<scope>.expand`. It also provides global actions:
 
 - `card.section_next` / `card.section_previous` scroll to the adjacent `.anki-component`, centered in the viewport. They stop at the first and last component.
-- `list.active.next` / `list.active.previous` step the repeatable list in `display.mode: "step"` whose component is closest to the viewport's vertical center. The active list is recalculated on every call, so ordinary scrolling changes the target automatically. The action does not wrap at either end.
+- `list.active.next` / `list.active.previous` step the navigable control whose component is closest to the viewport's vertical center: a repeatable list in `display.mode: "step"`, or a progressive Hint component on Front. For Hint, next reveals the next level and previous returns to the preceding level, including the initial placeholder state. The active target is recalculated on every call, so ordinary scrolling changes it automatically. Navigation does not wrap at the boundaries.
 - `card.scroll_up` / `card.scroll_down` remain available for free scrolling by a viewport-relative amount.
 
-The global actions operate on the active card root. When FrontSide content and Back components coexist in the WebView, the Back root takes priority. Configuration validation rejects `list.active.*` when no step-mode repeatable component is configured.
+The global actions operate on the active card root. When FrontSide content and Back components coexist in the WebView, the Back root takes priority. Configuration validation rejects `list.active.*` when neither a step-mode repeatable component nor a Hint component is configured.
 
 ## Client boundary
 
