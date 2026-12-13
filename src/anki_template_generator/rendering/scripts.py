@@ -14,7 +14,7 @@ def _inline_javascript(
     include_hint_runtime=False,
 ):
     user_javascript = javascript if javascript and javascript.strip() else ""
-    if not include_field_list_renderer and not include_interaction_runtime and not user_javascript and interaction_config is None:
+    if not include_field_list_renderer and not include_interaction_runtime and not include_hint_runtime and not user_javascript and interaction_config is None:
         return template
 
     script_source = _component_javascript_source(
