@@ -18,7 +18,9 @@ AnswerRegex: /(der\s*)?Hund/i
 Questions: What is the German word for dog? | Translate “dog” into German. | How do you say “dog” in German?
 ```
 
-The Front shows one randomly selected question and a single text input. There is no submit button: the entered text is saved as it is typed. Use Anki's normal Show Answer action to move to Back. Back displays the compact Term (the correct answer) and a small color-only callout: green for a matching answer and orange for a non-matching or empty answer. No status text is shown. A malformed regex uses a muted gray indicator instead. The same question prompt is repeated on Back.
+The Front shows one randomly selected question and a single text input; it deliberately does not show Term, because Term is the correct answer. There is no submit button: the entered text is saved as it is typed. Use Anki's normal Show Answer action to move to Back. Back displays the compact Term and marks it with a colored underline: green for a matching answer, orange for a non-matching or empty answer, and muted gray if the regular expression is invalid. No status text is shown. The same question prompt is repeated on Back.
+
+The current implementation supports one connected Regex Input / Answer Reveal pair per template. When using Answer Reveal, place exactly one Regex Input on Front and exactly one Term component on Back.
 
 If browser storage is unavailable, the selected question falls back to the first prompt and no answer feedback can be preserved between Front and Back. Question items are plain text; HTML is not interpreted.
 

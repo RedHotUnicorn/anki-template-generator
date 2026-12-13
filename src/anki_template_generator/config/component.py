@@ -480,6 +480,11 @@ def validate_component_config(config):
             normalized.append(normalized_component)
         normalized_sides[side] = normalized
 
+    answer_reveals = [
+        component
+        for component in normalized_sides["back"]
+        if component["type"] == "answer_reveal"
+    ]
     for index, answer_reveal in enumerate(normalized_sides["back"]):
         if answer_reveal["type"] != "answer_reveal":
             continue
@@ -498,6 +503,30 @@ def validate_component_config(config):
         answer_reveal["questions_field"] = questions_field
         answer_reveal["questions_field_content"] = regex_input["questions_field_content"]
         answer_reveal["regex_field"] = regex_input["field"]
+
+    if answer_reveals:
+        front_regex_inputs = [
+            component
+            for component in normalized_sides["front"]
+            if component["type"] == "regex_input"
+        ]
+        back_terms = [
+            component
+            for component in normalized_sides["back"]
+            if component["type"] == "term"
+        ]
+        if len(answer_reveals) != 1:
+            raise ValueError(
+                "Answer Reveal currently supports exactly one component per template"
+            )
+        if len(front_regex_inputs) != 1:
+            raise ValueError(
+                "Answer Reveal requires exactly one Regex Input component on Front"
+            )
+        if len(back_terms) != 1:
+            raise ValueError(
+                "Answer Reveal requires exactly one Term component on Back"
+            )
 
     header_field_names = set()
     header_config = config.get("header")

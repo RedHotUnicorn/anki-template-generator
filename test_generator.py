@@ -908,6 +908,7 @@ class GeneratorTests(unittest.TestCase):
                         "questions_field": "Questions",
                     }]
                     config["back"][0]["for"] = "registry_qa"
+                    config["back"].insert(0, {"type": "term", "field": "Term"})
                 _, _, back, _, _ = generator.validate_component_config(config)
                 self.assertEqual(
                     definition.repeatable,
@@ -2148,6 +2149,82 @@ Math.random = originalRandom;
         config["back"][0]["field"] = "Term"
         with self.assertRaisesRegex(ValueError, r"field.*not used by answer_reveal"):
             generator.validate_component_config(config)
+
+    def test_answer_reveal_requires_one_unambiguous_pair_and_back_term(self):
+        base = {
+            "schema_version": 2,
+            "name": "Single QA Pair",
+            "field_content": {
+                "Questions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [{
+                "type": "regex_input",
+                "id": "main_qa",
+                "field": "AnswerRegex",
+                "questions_field": "Questions",
+            }],
+            "back": [
+                {"type": "term", "field": "Term"},
+                {"type": "answer_reveal", "for": "main_qa"},
+            ],
+        }
+        generator.validate_component_config(base)
+
+        duplicate_reveal = json.loads(json.dumps(base))
+        duplicate_reveal["back"].append(
+            {"type": "answer_reveal", "for": "main_qa"}
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one component"):
+            generator.validate_component_config(duplicate_reveal)
+
+        multiple_inputs = json.loads(json.dumps(base))
+        multiple_inputs["front"].append(
+            {"type": "regex_input", "field": "OtherPattern"}
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one Regex Input"):
+            generator.validate_component_config(multiple_inputs)
+
+        missing_term = json.loads(json.dumps(base))
+        missing_term["back"] = [
+            {"type": "answer_reveal", "for": "main_qa"}
+        ]
+        with self.assertRaisesRegex(ValueError, "exactly one Term"):
+            generator.validate_component_config(missing_term)
+
+        multiple_terms = json.loads(json.dumps(base))
+        multiple_terms["back"].append(
+            {"type": "term", "field": "OtherTerm"}
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one Term"):
+            generator.validate_component_config(multiple_terms)
+
+    def test_component_examples_use_current_schema_and_hide_regex_answer_on_front(self):
+        rich_config = json.loads(
+            (ROOT / "examples" / "rich_content" / "template.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(rich_config["schema_version"], 2)
+        with tempfile.TemporaryDirectory() as directory:
+            self._generate(rich_config, directory)
+
+        regex_config = json.loads(
+            (ROOT / "examples" / "regex_input" / "template.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(regex_config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertNotIn("{{Term}}", front)
+            self.assertIn("{{Term}}", back)
+
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
     def test_regex_input_storage_restores_selected_question_and_falls_back_safely(self):
