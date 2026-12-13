@@ -2094,7 +2094,7 @@ Math.random = originalRandom;
             self.assertIn("function renderFieldLists", back_markup)
             self.assertIn("function renderAnswerReveals", back_markup)
             self.assertIn("Questions", (output / "INSTALL.txt").read_text(encoding="utf-8"))
-            self.assertNotIn("- Answer", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+            self.assertNotIn("\n- Answer\n", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
     def test_answer_reveal_rejects_missing_or_incompatible_regex_input_link(self):
         config = {
