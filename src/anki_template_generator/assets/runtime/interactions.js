@@ -69,9 +69,108 @@
     return true;
   }
 
+  function elementRect(element) {
+    if (!element || element.hidden ||
+        typeof element.getBoundingClientRect !== "function") return null;
+    var rect = element.getBoundingClientRect();
+    if (!rect || typeof rect.top !== "number") return null;
+    var bottom = typeof rect.bottom === "number"
+      ? rect.bottom
+      : rect.top + (typeof rect.height === "number" ? rect.height : 0);
+    if (bottom <= rect.top) return null;
+    return {
+      top: rect.top,
+      bottom: bottom,
+      center: (rect.top + bottom) / 2
+    };
+  }
+
+  function nearestElementIndex(elements) {
+    var viewportCenter = (window.innerHeight || 600) / 2;
+    var bestIndex = -1;
+    var bestDistance = Infinity;
+    for (var index = 0; index < elements.length; index += 1) {
+      var rect = elementRect(elements[index]);
+      if (!rect) continue;
+      var distance = Math.abs(rect.center - viewportCenter);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = index;
+      }
+    }
+    return bestIndex;
+  }
+
+  function scrollToAdjacentSection(direction) {
+    var root = currentCardRoot();
+    if (!root || typeof root.querySelectorAll !== "function") return false;
+    var sections = Array.prototype.filter.call(
+      root.querySelectorAll(".anki-component"),
+      function (element) { return Boolean(elementRect(element)); }
+    );
+    var currentIndex = nearestElementIndex(sections);
+    var targetIndex = currentIndex < 0
+      ? (direction > 0 ? 0 : -1)
+      : currentIndex + direction;
+    if (targetIndex < 0 || targetIndex >= sections.length) return false;
+
+    var target = sections[targetIndex];
+    if (typeof target.scrollIntoView !== "function") return false;
+    try {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (error) {
+      target.scrollIntoView(true);
+    }
+    return true;
+  }
+
+  function componentForList(list) {
+    if (typeof list.closest === "function") {
+      var component = list.closest(".anki-component");
+      if (component) return component;
+    }
+    for (var parent = list.parentNode; parent; parent = parent.parentNode) {
+      var className = typeof parent.className === "string" ? parent.className : "";
+      if ((" " + className + " ").indexOf(" anki-component ") !== -1) return parent;
+    }
+    return list;
+  }
+
+  function dispatchActiveListAction(actionName) {
+    var root = currentCardRoot();
+    if (!root || typeof root.querySelectorAll !== "function") return false;
+    var candidates = [];
+    var components = [];
+    root.querySelectorAll("[data-anki-list]").forEach(function (list) {
+      if (list.getAttribute("data-display-mode") !== "step") return;
+      var scope = list.getAttribute("data-anki-action-scope");
+      if (!scope) return;
+      var handlers = handlersByElement.get(list);
+      var handler = handlers && handlers[scope + "." + actionName];
+      if (typeof handler !== "function") return;
+
+      var component = componentForList(list);
+      if (!elementRect(component)) return;
+      candidates.push(handler);
+      components.push(component);
+    });
+
+    var activeIndex = nearestElementIndex(components);
+    if (activeIndex < 0) return false;
+    return candidates[activeIndex]() !== false;
+  }
+
   globalActions["audio.replay"] = replayAudio;
   globalActions["card.scroll_up"] = function () { return scrollCard(-1); };
   globalActions["card.scroll_down"] = function () { return scrollCard(1); };
+  globalActions["card.section_next"] = function () { return scrollToAdjacentSection(1); };
+  globalActions["card.section_previous"] = function () { return scrollToAdjacentSection(-1); };
+  globalActions["list.active.next"] = function () {
+    return dispatchActiveListAction("next");
+  };
+  globalActions["list.active.previous"] = function () {
+    return dispatchActiveListAction("previous");
+  };
 
   function actionTargets(scope) {
     return Array.prototype.filter.call(
