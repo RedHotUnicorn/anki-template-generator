@@ -23,9 +23,9 @@ def render_hint_component(component):
         '<span class="anki-hint__level" data-anki-hint-level '
         'role="status" aria-live="polite">0 / 0</span>'
         '</button>'
-        '<span class="anki-hint__source" data-anki-hint-source hidden>{{'
+        '<span class="anki-hint__source" data-anki-hint-source hidden>{{{{'
         + field_name
-        + '}}</span></section>'
+        + '}}}}</span></section>'
     ).format(
         html.escape(field_content["separator"], quote=True),
         html.escape(behavior, quote=True),
