@@ -6,7 +6,7 @@ from anki_template_generator.rendering.html import _component_field_guard
 
 
 def render_answer_reveal_component(component):
-    """Check the Front answer and show a minimal result beside the answer on Back."""
+    """Check the Front answer and mark the Term on Back."""
     regex_field = component["regex_field"]
     questions_field = component["questions_field"]
     content = component["questions_field_content"]

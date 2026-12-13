@@ -2266,8 +2266,14 @@ function makeReveal(patternText, answer, id) {
     attributes: {},
     setAttribute(name, value) { this.attributes[name] = value; }
   };
+  const term = {
+    attributes: {},
+    classList: { contains(name) { return name === "anki-component--term"; } },
+    setAttribute(name, value) { this.attributes[name] = value; }
+  };
   if (answer !== null) values.set("atg:qa:" + id + ":answer", answer);
   const container = {
+    previousElementSibling: term,
     getAttribute(name) {
       return name === "data-anki-answer-storage-key"
         ? "atg:qa:" + id + ":answer"
@@ -2280,7 +2286,7 @@ function makeReveal(patternText, answer, id) {
     },
     setAttribute() {}
   };
-  return {container, result};
+  return {container, result, term};
 }
 const correct = makeReveal("^Hund$", "Hund", "correct");
 const incorrect = makeReveal("^Hund$", "Katze", "incorrect");
@@ -2300,6 +2306,10 @@ assert.equal(empty.result.attributes["data-state"], "incorrect");
 assert.equal(error.result.textContent, "");
 assert.equal(error.result.attributes["data-state"], "error");
 assert.equal(error.result.attributes["aria-label"], "Regular expression could not be evaluated");
+assert.equal(correct.term.attributes["data-answer-state"], "correct");
+assert.equal(incorrect.term.attributes["data-answer-state"], "incorrect");
+assert.equal(empty.term.attributes["data-answer-state"], "incorrect");
+assert.equal(error.term.attributes["data-answer-state"], "error");
 """
         result = subprocess.run(
             [shutil.which("node"), "-e", script, str(runtime)],
@@ -2320,34 +2330,32 @@ assert.equal(error.result.attributes["aria-label"], "Regular expression could no
             css,
         )
         self.assertIn(
-            '.anki-answer-reveal__result[data-state="correct"] {',
+            '.anki-component--term[data-answer-state] h1 {',
+            css,
+        )
+        self.assertIn('text-decoration-thickness: 0.16em;', css)
+        self.assertIn('text-underline-offset: 0.18em;', css)
+        self.assertIn('text-decoration-skip-ink: none;', css)
+        self.assertIn(
+            '.anki-component--term[data-answer-state="correct"] h1 {',
             css,
         )
         self.assertIn(
-            'background: #edf5ee;\n  color: #2e7d32;',
+            '.anki-component--term[data-answer-state="incorrect"] h1 {',
             css,
         )
         self.assertIn(
-            '.anki-answer-reveal__result[data-state="incorrect"] {',
+            '.anki-component--term[data-answer-state="error"] h1 {',
             css,
         )
-        self.assertIn(
-            'background: #fff4e5;\n  color: #bf7200;',
-            css,
-        )
-        self.assertIn(
-            '.anki-answer-reveal__result[data-state="error"] {',
-            css,
-        )
-        self.assertIn(
-            'background: #f0f3f5;\n  color: #718096;',
-            css,
-        )
-        self.assertIn(
-            '.anki-answer-reveal__result::before {',
-            css,
-        )
-        self.assertIn('content: "";', css)
+        self.assertIn('text-decoration-color: #2e7d32;', css)
+        self.assertIn('text-decoration-color: #bf7200;', css)
+        self.assertIn('text-decoration-color: #718096;', css)
+        self.assertIn('text-decoration-color: #8ed1a9;', css)
+        self.assertIn('text-decoration-color: #ffb74d;', css)
+        self.assertIn('text-decoration-color: #aab4ba;', css)
+        self.assertNotIn('.anki-answer-reveal__result::before', css)
+        self.assertNotIn('border-left-width: 3px;', css)
 
 
 if __name__ == "__main__":
