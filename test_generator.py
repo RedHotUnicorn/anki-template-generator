@@ -863,7 +863,8 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_registry_drives_validation_and_renderers(self):
         expected_types = {
-            "term", "hint", "definition_list", "example_list", "mnemonic", "rich_content"
+            "term", "hint", "cloze", "regex_input", "definition_list",
+            "example_list", "mnemonic", "rich_content"
         }
         expected_repeatable_types = {"definition_list", "example_list", "mnemonic"}
         expected_list_content_types = expected_repeatable_types | {"hint"}
@@ -1714,7 +1715,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             "front": [{"type": "regex_input", "field": "AnswerRegex", "placeholder": " "}],
             "back": [{"type": "regex_input", "field": "AnswerRegex"}],
         }
-        with self.assertRaisesRegex(ValueError, "placeholder.*must not be empty"):
+        with self.assertRaisesRegex(ValueError, "placeholder.*non-empty string"):
             generator.validate_component_config(config)
 
     def test_cloze_rejects_unknown_options(self):
