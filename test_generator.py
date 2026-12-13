@@ -1983,6 +1983,7 @@ const originalList = new Element({
   "data-order": "original"
 }, "one|two|three");
 global.window = globalThis;
+global.AnkiTemplate = global.AnkiTemplate || {};
 global.document = {
   querySelectorAll(selector) {
     return selector === "[data-anki-list]" ? [randomList, originalList] : [];
