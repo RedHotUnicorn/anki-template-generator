@@ -43,58 +43,27 @@
   background: transparent;
   color: #e1ece7;
 }
-.anki-answer-reveal__result {
-  display: inline-flex;
-  box-sizing: border-box;
-  min-width: 1.8rem;
-  min-height: 1.4rem;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0.4rem;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid #dfe6e2;
-  border-left-width: 3px;
-  border-radius: 0.4rem;
-  background: #f3f6f4;
+.anki-component--term[data-answer-state] h1 {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.16em;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: none;
 }
-.anki-answer-reveal__result::before {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: currentColor;
-  content: "";
+.anki-component--term[data-answer-state="correct"] h1 {
+  text-decoration-color: #2e7d32;
 }
-.anki-answer-reveal__result[data-state="correct"] {
-  border-color: #cfe1d1;
-  background: #edf5ee;
-  color: #2e7d32;
+.anki-component--term[data-answer-state="incorrect"] h1 {
+  text-decoration-color: #bf7200;
 }
-.anki-answer-reveal__result[data-state="incorrect"] {
-  border-color: #f0d7b4;
-  background: #fff4e5;
-  color: #bf7200;
+.anki-component--term[data-answer-state="error"] h1 {
+  text-decoration-color: #718096;
 }
-.anki-answer-reveal__result[data-state="error"] {
-  border-color: #d7dfe3;
-  background: #f0f3f5;
-  color: #718096;
+.nightMode .anki-component--term[data-answer-state="correct"] h1 {
+  text-decoration-color: #8ed1a9;
 }
-.nightMode .anki-answer-reveal__result {
-  border-color: #354a45;
-  background: #202d2b;
+.nightMode .anki-component--term[data-answer-state="incorrect"] h1 {
+  text-decoration-color: #ffb74d;
 }
-.nightMode .anki-answer-reveal__result[data-state="correct"] {
-  border-color: #42644b;
-  background: #23372b;
-  color: #8ed1a9;
-}
-.nightMode .anki-answer-reveal__result[data-state="incorrect"] {
-  border-color: #72522b;
-  background: #3a3023;
-  color: #ffb74d;
-}
-.nightMode .anki-answer-reveal__result[data-state="error"] {
-  border-color: #48545b;
-  background: #263237;
-  color: #aab4ba;
+.nightMode .anki-component--term[data-answer-state="error"] h1 {
+  text-decoration-color: #aab4ba;
 }
