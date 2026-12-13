@@ -16,7 +16,7 @@ python3 generator.py generate examples/component_mode/template.json --output /tm
 
 Подробное описание режимов, конфигураций, клиентских ограничений и ручной Anki QA находится в документации ниже.
 
-Конфигурации Component Mode используют обязательное поле `"schema_version": 1`; массивы `front` и `back` задают независимые композиции.
+Конфигурации Component Mode используют обязательное поле `"schema_version": 2`; массивы `front` и `back` задают независимые композиции.
 
 ## Документация
 
