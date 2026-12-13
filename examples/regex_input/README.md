@@ -20,7 +20,20 @@ Questions: What is the German word for dog? | Translate “dog” into German. |
 
 The Front shows one randomly selected question and a single text input. There is no submit button: the entered text is saved as it is typed. Use Anki's normal Show Answer action to move to Back. Back displays the compact Term (the correct answer) and a small color-only callout: green for a matching answer and orange for a non-matching or empty answer. No status text is shown. A malformed regex uses a muted gray indicator instead. The same question prompt is repeated on Back.
 
-If browser storage is unavailable, the selected question falls back to the first prompt and no answer feedback can be preserved between Front and Back. Question items are plain text; HTML is not interpreted.
+If browser storage is unavailable, the selected question falls back to the first prompt and no answer feedback can be preserved between Front and Back. By default, question items are rendered as plain text. To preserve Anki HTML formatting and media, set `field_content.Questions.item_mode` to `html`:
+
+```json
+"field_content": {
+  "Questions": {
+    "format": "delimited",
+    "shape": "list",
+    "separator": "|",
+    "item_mode": "html"
+  }
+}
+```
+
+The same mode is used on Back, so the selected question is displayed consistently on both sides. HTML mode treats the field as trusted Anki content; add images through Anki's editor so their media references are managed by Anki.
 
 `AnswerRegex` accepts raw patterns and slash-delimited patterns with flags:
 
