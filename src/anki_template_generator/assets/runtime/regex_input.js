@@ -183,6 +183,10 @@
         };
         result.textContent = "";
         result.setAttribute("data-state", state);
+        var term = container.previousElementSibling;
+        if (term && term.classList && term.classList.contains("anki-component--term")) {
+          term.setAttribute("data-answer-state", state);
+        }
         result.setAttribute("aria-label", labels[state] || labels.error);
       }
       container.setAttribute("data-anki-answer-reveal-processed", "true");
