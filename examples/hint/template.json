@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "name": "Hint Example",
+  "field_content": {
+    "Hints": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": "|",
+      "item_mode": "text"
+    }
+  },
+  "front": [
+    {
+      "type": "term",
+      "field": "Term"
+    },
+    {
+      "type": "hint",
+      "field": "Hints",
+      "placeholder": "?",
+      "behavior": "stop"
+    }
+  ],
+  "back": [
+    {
+      "type": "term",
+      "field": "Term"
+    }
+  ]
+}
