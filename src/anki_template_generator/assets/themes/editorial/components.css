@@ -32,3 +32,44 @@
   background: #fff;
   box-shadow: none;
 }
+.anki-component--hint {
+  margin: 0.9rem 0;
+}
+.anki-hint__button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #dce4df;
+  border-radius: 0.65rem;
+  background: #eef3ef;
+  color: #304941;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.anki-hint__button:hover:not(:disabled) {
+  border-color: #9fb6aa;
+  background: #e6eee8;
+}
+.anki-hint__button:focus-visible {
+  outline: 2px solid #587b70;
+  outline-offset: 3px;
+}
+.anki-hint__button:disabled {
+  cursor: default;
+}
+.anki-hint__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.anki-hint__level {
+  flex: 0 0 auto;
+  color: #728087;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
