@@ -1708,6 +1708,87 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             self.assertIn(".anki-component--regex-input", stylesheet)
             self.assertIn("- AnswerRegex", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
+    def test_regex_input_supports_multiple_questions_for_one_answer(self):
+        config = {
+            "schema_version": 2,
+            "name": "Regex Input Questions",
+            "field_content": {
+                "Questions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [
+                {"type": "term", "field": "Term"},
+                {
+                    "type": "regex_input",
+                    "field": "AnswerRegex",
+                    "questions_field": "Questions",
+                },
+            ],
+            "back": [
+                {"type": "term", "field": "Term"},
+                {"type": "rich_content", "field": "Answer"},
+            ],
+        }
+        field_names, front_components, _, _, _ = generator.validate_component_config(config)
+        self.assertIn("Questions", field_names)
+        self.assertEqual(
+            front_components[1]["questions_field_content"]["separator"], "|"
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            javascript = (output / "javascript.js").read_text(encoding="utf-8")
+            stylesheet = (output / "styling.css").read_text(encoding="utf-8")
+
+            self.assertIn("{{#Questions}}", front)
+            self.assertIn("{{text:Questions}}", front)
+            self.assertIn('data-separator="|"', front)
+            self.assertIn('data-display-mode="all"', front)
+            self.assertIn('data-item-style="question"', front)
+            self.assertIn("function renderFieldLists", front)
+            self.assertNotIn("data-anki-list", back)
+            self.assertNotIn("function renderFieldLists", back)
+            self.assertIn("function renderFieldLists", javascript)
+            self.assertIn(".anki-field-list__item--question", stylesheet)
+            self.assertIn("- Questions", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+
+    def test_regex_input_questions_field_requires_delimited_text_content(self):
+        config = {
+            "schema_version": 2,
+            "name": "Regex Input Questions",
+            "front": [
+                {
+                    "type": "regex_input",
+                    "field": "AnswerRegex",
+                    "questions_field": "Questions",
+                }
+            ],
+            "back": [{"type": "term", "field": "Term"}],
+        }
+        with self.assertRaisesRegex(ValueError, "questions_field.*field_content"):
+            generator.validate_component_config(config)
+
+        config["field_content"] = {
+            "Questions": {
+                "format": "delimited",
+                "shape": "list",
+                "separator": "|",
+                "item_mode": "html",
+            }
+        }
+        with self.assertRaisesRegex(ValueError, "item_mode 'text'"):
+            generator.validate_component_config(config)
+
+        config["front"][0]["questions_field"] = "AnswerRegex"
+        with self.assertRaisesRegex(ValueError, "must be different"):
+            generator.validate_component_config(config)
+
     def test_regex_input_validates_placeholder(self):
         config = {
             "schema_version": 2,

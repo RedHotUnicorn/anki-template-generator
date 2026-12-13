@@ -63,7 +63,7 @@ COMPONENT_REGISTRY = {
     "regex_input": ComponentDefinition(
         identifier="regex_input",
         repeatable=False,
-        allowed_options=frozenset({"placeholder"}),
+        allowed_options=frozenset({"placeholder", "questions_field"}),
         default_item_style=None,
         renderer=render_regex_input_component,
     ),

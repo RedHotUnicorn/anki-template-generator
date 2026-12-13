@@ -61,3 +61,27 @@
 .nightMode .anki-regex-input__result[data-state="correct"] { color: #8ed1a9; }
 .nightMode .anki-regex-input__result[data-state="incorrect"],
 .nightMode .anki-regex-input__result[data-state="error"] { color: #f0a09a; }
+
+.anki-regex-input__questions {
+  margin-bottom: 0.9rem;
+}
+.anki-regex-input__questions-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: #728087;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.anki-field-list__item--question {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #dce7e0;
+  border-radius: 0.55rem;
+  background: #f3f7f4;
+  color: #344a43;
+}
+.nightMode .anki-regex-input__questions-label { color: #a9b8b7; }
+.nightMode .anki-field-list__item--question {
+  border-color: #354a45;
+  background: #202d2b;
+  color: #e1ece7;
+}

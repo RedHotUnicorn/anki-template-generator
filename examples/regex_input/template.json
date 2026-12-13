@@ -1,6 +1,14 @@
 {
   "schema_version": 2,
   "name": "Regex Input Example",
+  "field_content": {
+    "Questions": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": "|",
+      "item_mode": "text"
+    }
+  },
   "front": [
     {
       "type": "term",
@@ -9,6 +17,7 @@
     {
       "type": "regex_input",
       "field": "AnswerRegex",
+      "questions_field": "Questions",
       "placeholder": "Введите ответ"
     }
   ],
