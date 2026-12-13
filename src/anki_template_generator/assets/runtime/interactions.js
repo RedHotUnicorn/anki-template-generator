@@ -234,10 +234,6 @@
       var handlers = handlersByElement.get(element);
       if (handlers) available = available.concat(Object.keys(handlers));
     });
-    document.querySelectorAll("[data-anki-hint]").forEach(function (element) {
-      var handlers = handlersByElement.get(element);
-      if (handlers) available = available.concat(Object.keys(handlers));
-    });
     return Array.from(new Set(available)).sort();
   };
 
