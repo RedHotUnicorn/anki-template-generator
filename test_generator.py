@@ -283,6 +283,52 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("Error:", result.stderr)
             self.assertIn("Expecting property name", result.stderr)
 
+    def test_installed_cli_reports_errors_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory, "invalid.json")
+            config_path.write_text("{invalid", encoding="utf-8")
+            code = (
+                "import sys; "
+                "sys.path.insert(0, {!r}); "
+                "from anki_template_generator.cli import main; "
+                "main()"
+            ).format(str(ROOT / "src"))
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    code,
+                    "generate",
+                    str(config_path),
+                ],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Error:", result.stderr)
+            self.assertIn("Expecting property name", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
+    def test_regeneration_removes_stale_javascript_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, javascript="window.firstGeneration = true;"
+            )
+            output_root = Path(directory, "generated")
+            first_output = generator.generate_custom_html(
+                config, config_path, output_root
+            )
+            javascript_path = first_output / "javascript.js"
+            self.assertTrue(javascript_path.is_file())
+
+            config.pop("javascript")
+            second_output = generator.generate_custom_html(
+                config, config_path, output_root
+            )
+            self.assertEqual(first_output, second_output)
+            self.assertFalse(javascript_path.exists())
+
     def test_output_baseline_matches_sha256_manifest_and_repeats(self):
         manifest = json.loads(
             (BASELINE_DIR / "sha256.json").read_text(encoding="utf-8")
@@ -876,7 +922,885 @@ class GeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"back\[0\].*unknown"):
             generator.validate_component_config(invalid)
 
-    def test_rich_content_rejects_repeatable_options_with_parameter_path(self):
+    import hashlib
+import io
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import generator
+
+ROOT = Path(__file__).parent
+BASELINE_DIR = ROOT / "tests" / "fixtures" / "baseline"
+
+
+class GeneratorTests(unittest.TestCase):
+
+    def _custom_html_files(self, directory, javascript=None, front=None, back=None):
+        root = Path(directory)
+        config = {
+            "schema_version": 1,
+            "mode": "custom_html",
+            "name": "Vocabulary",
+            "fields": [
+                {"name": "Lemma", "content_hint": "text"},
+                {"name": "MeaningEN", "content_hint": "text"},
+                {"name": "ExampleDE", "content_hint": "html"},
+            ],
+            "front_template": "front.html",
+            "back_template": "back.html",
+            "styling": "styling.css",
+        }
+        (root / "front.html").write_text(
+            front if front is not None else "<main>{{Lemma}}</main>\n",
+            encoding="utf-8",
+        )
+        (root / "back.html").write_text(
+            back if back is not None else "<main>{{MeaningEN}}</main>\n",
+            encoding="utf-8",
+        )
+        (root / "styling.css").write_text(".card { color: black; }\n", encoding="utf-8")
+        if javascript is not None:
+            config["javascript"] = "javascript.js"
+            (root / "javascript.js").write_text(javascript, encoding="utf-8")
+        config_path = root / "template.json"
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+        return config_path, config
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    def test_custom_html_cli_generates_required_template_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, _ = self._custom_html_files(directory)
+            output_root = Path(directory, "generated")
+            with patch(
+                "sys.argv",
+                ["generator.py", "generate", str(config_path), "--output", str(output_root)],
+            ):
+                generator.main()
+
+            output = output_root / "Vocabulary"
+            self.assertEqual(
+                {path.name for path in output.iterdir()},
+                {"front.html", "back.html", "styling.css", "INSTALL.txt"},
+            )
+            self.assertEqual(
+                (output / "front.html").read_text(encoding="utf-8"),
+                "<main>{{Lemma}}</main>\n",
+            )
+            self.assertEqual(
+                (output / "back.html").read_text(encoding="utf-8"),
+                "<main>{{MeaningEN}}</main>\n",
+            )
+
+    def test_custom_html_preserves_template_html_without_javascript(self):
+        front = "<article>\r\n  {{Lemma}}\r\n</article>\r\n"
+        back = "<section>{{MeaningEN}}</section>\n"
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front=front, back=back
+            )
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            self.assertEqual((output / "front.html").read_bytes(), front.encode("utf-8"))
+            self.assertEqual((output / "back.html").read_bytes(), back.encode("utf-8"))
+            self.assertFalse((output / "javascript.js").exists())
+            self.assertNotIn(
+                "<script", (output / "front.html").read_text(encoding="utf-8")
+            )
+
+    def test_custom_html_embeds_and_preserves_javascript_source(self):
+        javascript = 'const marker = "</script>";\nwindow.testMarker = marker;'
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, javascript=javascript
+            )
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            for name in ("front.html", "back.html"):
+                result = (output / name).read_text(encoding="utf-8")
+                self.assertIn("data-atg-initialized", result)
+                self.assertIn("window.AnkiTemplate.bindOnce", result)
+                self.assertIn('const marker = "<\\/script>";', result)
+                self.assertEqual(result.count("<script>"), 1)
+                self.assertEqual(result.count("</script>"), 1)
+            self.assertEqual(
+                (output / "javascript.js").read_text(encoding="utf-8"),
+                javascript,
+            )
+
+    def test_custom_html_accepts_nested_conditions_filters_and_special_fields(self):
+        front = (
+            "{{#Lemma}}<h1>{{text:Lemma}}</h1>"
+            "{{^ExampleDE}}<p>Empty</p>{{/ExampleDE}}{{/Lemma}}"
+        )
+        back = "{{FrontSide}}{{#Tags}}{{Tags}}{{/Tags}}{{type:MeaningEN}}"
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front=front, back=back
+            )
+            _, resources = generator.validate_custom_html_config(config, config_path)
+            self.assertEqual(
+                generator.validate_custom_html(
+                    config, "front.html", resources["front_template"], [
+                        field["name"] for field in config["fields"]
+                    ]
+                ),
+                [],
+            )
+            self.assertEqual(
+                generator.validate_custom_html(
+                    config, "back.html", resources["back_template"], [
+                        field["name"] for field in config["fields"]
+                    ]
+                ),
+                [],
+            )
+            self.assertEqual(
+                generator.validate_custom_html(
+                    config,
+                    "front.html",
+                    "{{text:cloze:Lemma}}",
+                    [field["name"] for field in config["fields"]],
+                ),
+                [],
+            )
+
+    def test_custom_html_rejects_unknown_fields_and_field_case_mismatches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front="<main>{{Missing}}</main>"
+            )
+            names, resources = generator.validate_custom_html_config(config, config_path)
+            with self.assertRaisesRegex(ValueError, "unknown field 'Missing'"):
+                generator.validate_custom_html(
+                    config, "front.html", resources["front_template"], names
+                )
+
+            with self.assertRaisesRegex(ValueError, "incorrect case.*'Lemma'"):
+                generator.validate_custom_html(
+                    config, "front.html", "<main>{{lemma}}</main>", names
+                )
+
+    def test_custom_html_rejects_mismatched_and_unclosed_conditions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(directory)
+            names, _ = generator.validate_custom_html_config(config, config_path)
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                generator.validate_custom_html(
+                    config,
+                    "front.html",
+                    "{{#Lemma}}{{/MeaningEN}}",
+                    names,
+                )
+            with self.assertRaisesRegex(ValueError, "unclosed conditional"):
+                generator.validate_custom_html(
+                    config, "front.html", "{{^Lemma}}missing close", names
+                )
+
+    def test_custom_html_rejects_frontside_on_front(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front="<main>{{FrontSide}}</main>"
+            )
+            names, resources = generator.validate_custom_html_config(config, config_path)
+            with self.assertRaisesRegex(ValueError, "FrontSide is only allowed"):
+                generator.validate_custom_html(
+                    config, "front.html", resources["front_template"], names
+                )
+
+    def test_custom_html_warns_for_unrecognized_template_syntax(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory, front="{{custom:Lemma}}"
+            )
+            names, _ = generator.validate_custom_html_config(config, config_path)
+            warnings = generator.validate_custom_html(
+                config, "front.html", "{{custom:Lemma}}", names
+            )
+            self.assertEqual(len(warnings), 1)
+            self.assertIn("unrecognized Anki template syntax", warnings[0])
+            with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                generator.generate_custom_html(
+                    config, config_path, Path(directory, "generated")
+                )
+            self.assertIn("Warning:", stderr.getvalue())
+
+    def test_custom_html_skips_empty_javascript_tags(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(directory, javascript=" \n ")
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            self.assertTrue((output / "javascript.js").is_file())
+            for name in ("front.html", "back.html"):
+                result = (output / name).read_text(encoding="utf-8")
+                self.assertNotIn("<script", result)
+                self.assertNotIn("</script>", result)
+
+    def test_custom_html_rejects_duplicate_fields_and_missing_resources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(directory)
+            config["fields"].append({"name": "Lemma", "content_hint": "text"})
+            with self.assertRaisesRegex(ValueError, "Duplicate field name"):
+                generator.validate_custom_html_config(config, config_path)
+
+            config["fields"].pop()
+            config["javascript"] = "missing.js"
+            with self.assertRaisesRegex(ValueError, "Template resource not found"):
+                generator.validate_custom_html_config(config, config_path)
+
+    def test_custom_html_rejects_invalid_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory, "template.json")
+            config_path.write_text("{invalid", encoding="utf-8")
+            with patch(
+                "sys.argv", ["generator.py", "generate", str(config_path)]
+            ), self.assertRaises(json.JSONDecodeError):
+                generator.main()
+
+    def test_cli_errors_return_nonzero_and_report_the_problem(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory, "invalid.json")
+            config_path.write_text("{invalid", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "generator.py"), "generate", str(config_path)],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Error:", result.stderr)
+            self.assertIn("Expecting property name", result.stderr)
+
+    def test_output_baseline_matches_sha256_manifest_and_repeats(self):
+        manifest = json.loads(
+            (BASELINE_DIR / "sha256.json").read_text(encoding="utf-8")
+        )
+        custom_dir = BASELINE_DIR / "custom_html"
+        configs = {
+            "component_example": ROOT / "examples/component_mode/template.json",
+            "component_term_only": BASELINE_DIR / "component_term_only.json",
+            "custom_html_repeatable": custom_dir / "template.json",
+            "custom_html_repeatable_no_source_js": custom_dir / "template_plain.json",
+        }
+        self.assertEqual(set(configs), set(manifest))
+
+        with tempfile.TemporaryDirectory() as directory:
+            for scenario, config_path in configs.items():
+                expected_hashes = manifest[scenario]
+                expected_files = set(expected_hashes)
+                previous_hashes = None
+                for run in (1, 2):
+                    with self.subTest(scenario=scenario, run=run):
+                        output_root = Path(directory, scenario + "-" + str(run))
+                        result = subprocess.run(
+                            [
+                                sys.executable,
+                                str(ROOT / "generator.py"),
+                                "generate",
+                                str(config_path),
+                                "--output",
+                                str(output_root),
+                            ],
+                            cwd=directory,
+                            capture_output=True,
+                            text=True,
+                        )
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        output_name = json.loads(
+                            config_path.read_text(encoding="utf-8")
+                        )["name"]
+                        output_dir = output_root / output_name
+                        actual_files = {
+                            path.name for path in output_dir.iterdir() if path.is_file()
+                        }
+                        self.assertEqual(actual_files, expected_files)
+                        actual_hashes = {
+                            name: hashlib.sha256((output_dir / name).read_bytes()).hexdigest()
+                            for name in sorted(actual_files)
+                        }
+                        for name, expected_digest in expected_hashes.items():
+                            self.assertEqual(
+                                actual_hashes[name],
+                                expected_digest,
+                                "baseline mismatch: {}/{}".format(scenario, name),
+                            )
+                        if previous_hashes is not None:
+                            self.assertEqual(actual_hashes, previous_hashes)
+                        previous_hashes = actual_hashes
+
+    def test_runtime_order_and_standalone_javascript_match_inline_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            component_output = generator.generate_component_template(
+                json.loads(
+                    (ROOT / "examples/component_mode/template.json").read_text(
+                        encoding="utf-8"
+                    )
+                ),
+                Path(directory, "component"),
+                ROOT / "examples/component_mode/template.json",
+            )
+            component_js = (component_output / "javascript.js").read_text(
+                encoding="utf-8"
+            )
+            component_order = [
+                "window.AnkiTemplate.bindOnce = function",
+                "var handlersByElement = api._interactionHandlersByElement",
+                "function splitFieldValue",
+                "window.customActions.replayWord = function",
+                "window.AnkiTemplate.configureInteractions(",
+            ]
+            positions = [component_js.index(marker) for marker in component_order]
+            self.assertEqual(positions, sorted(positions))
+            for side in ("front.html", "back.html"):
+                markup = (component_output / side).read_text(encoding="utf-8")
+                scripts = re.findall(r"<script>(.*?)</script>", markup, re.DOTALL)
+                self.assertEqual(len(scripts), 1)
+                if side == "back.html":
+                    self.assertEqual(scripts[0].count(component_js), 1)
+                else:
+                    self.assertNotIn("function splitFieldValue", scripts[0])
+
+            custom_source = "window.baselineCustom = true;"
+            config_path, config = self._custom_html_files(
+                directory,
+                javascript=custom_source,
+                back=(
+                    '<main><div data-anki-list data-separator="|" '
+                    'data-item-mode="html">{{MeaningEN}}</div></main>'
+                ),
+            )
+            custom_output = generator.generate_custom_html(
+                config, config_path, Path(directory, "custom")
+            )
+            custom_js = (custom_output / "javascript.js").read_text(
+                encoding="utf-8"
+            )
+            self.assertEqual(custom_js, custom_source)
+            for side in ("front.html", "back.html"):
+                markup = (custom_output / side).read_text(encoding="utf-8")
+                scripts = re.findall(r"<script>(.*?)</script>", markup, re.DOTALL)
+                self.assertEqual(len(scripts), 1)
+                self.assertIn("window.AnkiTemplate.bindOnce = function", scripts[0])
+                self.assertIn(custom_js, scripts[0])
+                if side == "back.html":
+                    self.assertIn("function splitFieldValue", scripts[0])
+                    self.assertLess(
+                        scripts[0].index("window.AnkiTemplate.bindOnce = function"),
+                        scripts[0].index("function splitFieldValue"),
+                    )
+                    self.assertLess(
+                        scripts[0].index("function splitFieldValue"),
+                        scripts[0].index(custom_js),
+                    )
+                else:
+                    self.assertNotIn("function splitFieldValue", scripts[0])
+                    self.assertLess(
+                        scripts[0].index("window.AnkiTemplate.bindOnce = function"),
+                        scripts[0].index(custom_js),
+                    )
+
+    def test_repeatable_renderer_custom_html_bundle_smoke(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory,
+                back=(
+                    '<main><div class="anki-field-list" data-anki-list '
+                    'data-display-mode="step" data-separator="|">'
+                    '{{MeaningEN}}</div></main>'
+                ),
+            )
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn("data-display-mode=\"step\"", back)
+            self.assertIn("splitFieldValue", back)
+            self.assertNotIn(
+                'data-preserve-html-wrappers="true"', back.split("<script>", 1)[0]
+            )
+            self.assertEqual(back.count("<script>"), 1)
+            self.assertIn("MeaningEN", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+
+
+    def test_component_mode_cli_generates_complete_bundle_from_references(self):
+        example_dir = ROOT / "examples" / "component_mode"
+        config_path = example_dir / "template.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        self.assertNotIn("fields", config)
+        with tempfile.TemporaryDirectory() as output_directory:
+            command = [
+                sys.executable,
+                str(ROOT / "generator.py"),
+                "generate",
+                str(config_path),
+                "--output",
+                output_directory,
+            ]
+            result = subprocess.run(
+                command, cwd=ROOT, capture_output=True, text=True, check=True
+            )
+            output = Path(output_directory, "Vocabulary Starter")
+            self.assertIn("Generated component template in", result.stdout)
+            self.assertEqual(
+                {path.name for path in output.iterdir()},
+                {
+                    "front.html",
+                    "back.html",
+                    "styling.css",
+                    "javascript.js",
+                    "INSTALL.txt",
+                },
+            )
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            css = (output / "styling.css").read_text(encoding="utf-8")
+            javascript = (output / "javascript.js").read_text(encoding="utf-8")
+            self.assertIn("{{#Term}}", front)
+            self.assertNotIn("{{FrontSide}}", back)
+            self.assertEqual(front.count("anki-component-header\""), 1)
+            self.assertEqual(back.count("anki-component-header\""), 1)
+            self.assertIn('aria-label="Card metadata"', front)
+            self.assertIn('{{#POS}}<span class="anki-component-header__item', front)
+            self.assertIn('{{#CEFR}}<span class="anki-component-header__item', back)
+            self.assertIn(
+                '{{#Term}}<header class="anki-component anki-component--term '
+                'anki-component--term-compact">',
+                back,
+            )
+            self.assertEqual(back.count("{{Term}}"), 1)
+            self.assertLess(back.index("{{#Term}}"), back.index("{{#Definitions}}"))
+            self.assertIn('data-display-mode="expand" data-overflow="expand"', back)
+            self.assertIn('data-initial-visible="1"', back)
+            self.assertIn('data-display-mode="step"', back)
+            self.assertIn(
+                'data-item-style="callout" data-item-mode="html"', back
+            )
+            self.assertIn('data-preserve-html-wrappers="true"', back)
+            self.assertIn(
+                'class="anki-component__heading"><p class="anki-component__eyebrow">EXAMPLE</p>'
+                '<h2 class="anki-component__title">Examples</h2></div>',
+                back,
+            )
+            self.assertIn(
+                '<p class="anki-component__eyebrow">HINT</p>'
+                '<h2 class="anki-component__title">Mnemonics</h2>',
+                back,
+            )
+            self.assertNotIn("<hr id=answer>", back)
+            self.assertIn('data-anki-action-scope="examples"', back)
+            for field_name in ("Definitions", "Examples", "Mnemonics"):
+                self.assertIn("{{" + field_name + "}}", back)
+            self.assertIn('data-display-mode="expand"', back)
+            self.assertIn('data-initial-visible="1"', back)
+            self.assertIn('data-item-mode="html"', back)
+            self.assertIn("anki-component--term", css)
+            self.assertIn("anki-component-header", css)
+            self.assertIn(".anki-component--term-compact h1", css)
+            self.assertIn(".nightMode .anki-component-header", css)
+            self.assertIn("@media (max-width: 480px)", css)
+            self.assertNotIn("min-height: 68vh", css)
+            self.assertNotIn("min-height: 72vh", css)
+            self.assertIn("anki-field-list__item--definition", css)
+            self.assertIn("anki-field-list__item--example", css)
+            self.assertIn("anki-field-list__item--mnemonic", css)
+            self.assertIn(
+                ".anki-field-list__item--mnemonic,\n.anki-field-list__item--callout",
+                css,
+            )
+            self.assertIn("min-height: 28px", css)
+            self.assertIn("min-height: 44px", css)
+            heading_css = css.split(".anki-component__heading {", 1)[1].split("}", 1)[0]
+            self.assertNotIn("min-height", heading_css)
+            self.assertIn("position: absolute", css.split(
+                ".anki-field-list__step-navigation {", 1
+            )[1].split("}", 1)[0])
+            self.assertIn("titleRow.appendChild(navigation)", javascript)
+            self.assertIn(".anki-component__heading", javascript)
+            self.assertIn(
+                "grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)", css
+            )
+            self.assertIn(".anki-component--definition-list,\n.anki-component--example-list", css)
+            back_surface = (
+                ".anki-component-card--back .anki-component--definition-list,\n"
+                ".anki-component-card--back .anki-component--example-list,\n"
+                ".anki-component-card--back .anki-component--mnemonic {\n"
+                "  padding: clamp(0.75rem, 2.5vw, 1.1rem);\n"
+                "  border: 1px solid #e1e5e2;\n"
+                "  border-radius: 0.75rem;\n"
+                "  background: #fff;"
+            )
+            self.assertIn(back_surface, css)
+            night_surface = (
+                ".nightMode .anki-component-card--back .anki-component--definition-list,\n"
+                ".nightMode .anki-component-card--back .anki-component--example-list,\n"
+                ".nightMode .anki-component-card--back .anki-component--mnemonic {\n"
+                "  border-color: #354146;\n"
+                "  background: #263237;"
+            )
+            self.assertIn(night_surface, css)
+            self.assertNotIn(
+                ".anki-component-card--front .anki-component--definition-list", css
+            )
+            for class_name, close_tag in (
+                ("anki-component--definition-list", "</section>"),
+                ("anki-component--example-list", "</section>"),
+                ("anki-component--mnemonic", "</aside>"),
+            ):
+                component_markup = back.split(
+                    'class="anki-component ' + class_name + '"', 1
+                )[1].split(close_tag, 1)[0]
+                self.assertIn('class="anki-component__heading"', component_markup)
+                self.assertIn(
+                    'class="anki-field-list anki-component__list"', component_markup
+                )
+            self.assertIn("window.AnkiTemplate.bindOnce", javascript)
+            self.assertIn("configureInteractions", javascript)
+            self.assertIn("customActions.replayWord", javascript)
+            self.assertIn('"1":"audio.replay"', back)
+            self.assertIn("ArrowRight", back)
+            self.assertIn("Term", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+            self.assertIn("Definitions", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+            self.assertIn("POS", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+            self.assertIn("CEFR", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+
+    def test_component_schema_version_is_required_and_only_v2_is_supported(self):
+        valid = {
+            "schema_version": 2,
+            "name": "Schema One",
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [],
+        }
+        self.assertEqual(generator.validate_component_config(valid)[0], ["Term"])
+
+        for invalid_version in (None, 0, 1, True, "2"):
+            with self.subTest(schema_version=invalid_version):
+                invalid = dict(valid)
+                if invalid_version is None:
+                    invalid.pop("schema_version")
+                else:
+                    invalid["schema_version"] = invalid_version
+                with self.assertRaisesRegex(ValueError, "schema_version"):
+                    generator.validate_component_config(invalid)
+
+        with self.assertRaisesRegex(ValueError, "Unsupported component config key.*back_context"):
+            generator.validate_component_config(
+                dict(valid, back_context={"mode": "none"})
+            )
+
+    def test_component_front_and_back_are_independent_and_header_visibility_is_explicit(self):
+        config = {
+            "schema_version": 2,
+            "name": "Independent Sides",
+            "field_content": {
+                "BackFirst": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "header": {
+                "enabled": True,
+                "show_on": ["front", "back"],
+                "items": [{"type": "text", "text": "MARK", "position": "left"}],
+            },
+            "front": [
+                {"type": "term", "field": "Term"},
+                {"type": "rich_content", "field": "FrontOnly"},
+            ],
+            "back": [
+                {"type": "definition_list", "field": "BackFirst"},
+                {"type": "rich_content", "field": "BackSecond"},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn("{{#Term}}", front)
+            self.assertIn("{{#FrontOnly}}", front)
+            self.assertNotIn("BackFirst", front)
+            self.assertNotIn("BackSecond", front)
+            self.assertNotIn("{{FrontSide}}", back)
+            self.assertNotIn("{{Term}}", back)
+            self.assertNotIn("FrontOnly", back)
+            self.assertLess(back.index("{{#BackFirst}}"), back.index("{{#BackSecond}}"))
+            self.assertEqual(front.count("MARK"), 1)
+            self.assertEqual(back.count("MARK"), 1)
+
+            back_only_header = dict(
+                config,
+                name="Back Header Only",
+                header=dict(config["header"], show_on=["back"]),
+            )
+            back_only_output = generator.generate_component_template(
+                back_only_header, Path(directory, "back-header")
+            )
+            front_only = (back_only_output / "front.html").read_text(encoding="utf-8")
+            back_only = (back_only_output / "back.html").read_text(encoding="utf-8")
+            self.assertNotIn("MARK", front_only)
+            self.assertIn("MARK", back_only)
+
+    def test_term_appearance_is_instance_scoped_and_validated(self):
+        renderer = generator.COMPONENT_REGISTRY["term"].renderer
+        default_markup = renderer({"field": "Term"})
+        explicit_default_markup = renderer({"field": "Term", "appearance": "default"})
+        compact_markup = renderer({"field": "Term", "appearance": "compact"})
+        self.assertEqual(default_markup, explicit_default_markup)
+        self.assertIn("anki-component--term-compact", compact_markup)
+        self.assertNotIn("anki-component--term-compact", default_markup)
+
+        config = {
+            "schema_version": 2,
+            "name": "Term Appearances",
+            "front": [
+                {"type": "term", "field": "Term"},
+                {"type": "term", "field": "DefaultTerm", "appearance": "default"},
+            ],
+            "back": [
+                {"type": "term", "field": "Term", "appearance": "compact"},
+                {"type": "term", "field": "DefaultTerm"},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertNotIn("anki-component--term-compact", front)
+            self.assertEqual(back.count("anki-component--term-compact"), 1)
+            self.assertIn(".anki-component--term-compact h1", (output / "styling.css").read_text(encoding="utf-8"))
+
+        invalid = dict(config)
+        invalid["back"] = [{"type": "term", "field": "Term", "appearance": "large"}]
+        with self.assertRaisesRegex(ValueError, r"back\[0\]\.appearance.*default.*compact"):
+            generator.validate_component_config(invalid)
+
+    def test_component_display_modes_and_initial_visible_normalization(self):
+        base = {
+            "schema_version": 2,
+            "name": "Display Modes",
+            "field_content": {
+                "Definitions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{"type": "definition_list", "field": "Definitions"}],
+        }
+        cases = [
+            ({}, "expand", 1, None),
+            ({"display": {"mode": "all"}}, "all", None, None),
+            ({"display": {"mode": "limit", "limit": 2}}, "limit", None, 2),
+            (
+                {"display": {"mode": "expand", "initial_visible": 2, "limit": 4}},
+                "expand", 2, 4,
+            ),
+            ({"display": {"mode": "step"}}, "step", None, None),
+            ({"display": {"mode": "expand", "count": 2}}, "expand", 2, None),
+            ({"limit": 2, "overflow": "hide"}, "limit", None, 2),
+            ({"limit": 2, "overflow": "expand"}, "expand", 2, None),
+            ({"limit": "all"}, "all", None, None),
+        ]
+        for component_options, mode, initial_visible, maximum in cases:
+            with self.subTest(component_options=component_options):
+                config = dict(base)
+                config["back"] = [dict(base["back"][0], **component_options)]
+                _, _, back_components, _, _ = generator.validate_component_config(config)
+                component = back_components[0]
+                self.assertEqual(component["display_mode"], mode)
+                self.assertEqual(component["initial_visible"], initial_visible)
+                self.assertEqual(component["display_limit"], maximum)
+
+    def test_repeatable_component_heading_uses_type_and_field_label(self):
+        inferred = generator._repeatable_component_heading(
+            {"field": "Memory_Hint"}, "HINT"
+        )
+        explicit = generator._repeatable_component_heading(
+            {"field": "ExampleText", "label": "Study <trick>"}, "EXAMPLE"
+        )
+        self.assertIn('<p class="anki-component__eyebrow">HINT</p>', inferred)
+        self.assertIn('<h2 class="anki-component__title">Memory Hint</h2>', inferred)
+        self.assertIn('<p class="anki-component__eyebrow">EXAMPLE</p>', explicit)
+        self.assertIn(
+            '<h2 class="anki-component__title">Study &lt;trick&gt;</h2>', explicit
+        )
+
+    def test_repeatable_component_front_keeps_legacy_heading(self):
+        config = {
+            "schema_version": 2,
+            "name": "Front Repeatable",
+            "field_content": {
+                "Examples": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                },
+                "Meaning": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                },
+            },
+            "front": [{"type": "example_list", "field": "Examples"}],
+            "back": [{"type": "definition_list", "field": "Meaning"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, Path(directory))
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn(
+                '<p class="anki-component__eyebrow">IN CONTEXT</p>'
+                '<div class="anki-component__title-row">',
+                front,
+            )
+            self.assertNotIn('class="anki-component__heading"', front)
+            self.assertIn(
+                '<p class="anki-component__eyebrow">DEFINITION</p>', back
+            )
+
+    def test_component_mode_term_only_does_not_emit_javascript(self):
+        config = {
+            "schema_version": 2,
+            "name": "Term Only",
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{"type": "term", "field": "Term"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, Path(directory))
+            self.assertFalse((output / "javascript.js").exists())
+            self.assertNotIn(
+                "<script",
+                (output / "front.html").read_text(encoding="utf-8"),
+            )
+
+    def test_component_mode_rejects_fields_list_and_unknown_components(self):
+        config = {
+            "schema_version": 2,
+            "name": "Invalid",
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [],
+        }
+        with self.assertRaisesRegex(ValueError, "inferred from component"):
+            generator.validate_component_config(dict(config, fields=[]))
+        invalid_component = dict(
+            config,
+            back=[{"type": "audio", "field": "Audio"}],
+        )
+        with self.assertRaisesRegex(ValueError, "type.*term"):
+            generator.validate_component_config(invalid_component)
+
+    def test_component_registry_drives_validation_and_renderers(self):
+        expected_types = {
+            "term", "hint", "definition_list", "example_list", "mnemonic", "rich_content"
+        }
+        expected_repeatable_types = {"definition_list", "example_list", "mnemonic"}
+        expected_list_content_types = expected_repeatable_types | {"hint"}
+        self.assertEqual(set(generator.COMPONENT_REGISTRY), expected_types)
+        self.assertEqual(set(generator.COMPONENT_RENDERERS), expected_types)
+        self.assertNotIn("rich_content", generator.COMPONENT_LIST_TYPES)
+        for component_type, definition in generator.COMPONENT_REGISTRY.items():
+            with self.subTest(component_type=component_type):
+                self.assertEqual(definition.identifier, component_type)
+                self.assertIs(
+                    generator.COMPONENT_RENDERERS[component_type],
+                    definition.renderer,
+                )
+                config = {
+                    "schema_version": 2,
+                    "name": "Registry Check",
+                    "field_content": {
+                        "Value": {
+                            "format": "delimited",
+                            "shape": "list",
+                            "separator": "|",
+                            "item_mode": "text",
+                        }
+                    } if component_type in expected_list_content_types else {},
+                    "front": [{"type": "term", "field": "Term"}],
+                    "back": [{"type": component_type, "field": "Value"}],
+                }
+                _, _, back, _, _ = generator.validate_component_config(config)
+                self.assertEqual(
+                    definition.repeatable,
+                    component_type in expected_repeatable_types,
+                )
+                self.assertEqual(
+                    definition.requires_list_content,
+                    component_type == "hint",
+                )
+                if definition.repeatable:
+                    self.assertEqual(
+                        back[0]["item_style"], definition.default_item_style
+                    )
+                    self.assertTrue(
+                        {"item_style", "display"}.issubset(
+                            definition.allowed_options
+                        )
+                    )
+                    self.assertNotIn("item_mode", definition.allowed_options)
+                    self.assertNotIn("separator", definition.allowed_options)
+                else:
+                    self.assertIsNone(definition.default_item_style)
+
+        invalid = {
+            "schema_version": 2,
+            "name": "Registry Error Path",
+            "field_content": {
+                    "Examples": {
+                        "format": "delimited",
+                        "shape": "list",
+                        "separator": "|",
+                        "item_mode": "text",
+                    }
+                },
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{"type": "example_list", "field": "Examples", "unknown": True}],
+        }
+        with self.assertRaisesRegex(ValueError, r"back\[0\].*unknown"):
+            generator.validate_component_config(invalid)
+
+    
         definition = generator.COMPONENT_REGISTRY["rich_content"]
         self.assertEqual(definition.identifier, "rich_content")
         self.assertFalse(definition.repeatable)
