@@ -2307,15 +2307,15 @@ assert.equal(error.result.textContent, "Ошибка проверки");
             ROOT / "src/anki_template_generator/assets/themes/editorial/regex-input.css"
         ).read_text(encoding="utf-8")
         self.assertIn(
-            ".anki-field-list__item--question {\\n"
-            "  padding: 0;\\n"
-            "  border: 0;\\n"
-            "  border-radius: 0;\\n"
+            ".anki-field-list__item--question {\n"
+            "  padding: 0;\n"
+            "  border: 0;\n"
+            "  border-radius: 0;\n"
             "  background: transparent;",
             css,
         )
         self.assertIn(
-            '.anki-answer-reveal__result[data-state="incorrect"],\\n'
+            '.anki-answer-reveal__result[data-state="incorrect"],\n'
             '.anki-answer-reveal__result[data-state="error"] { color: #c62828; }',
             css,
         )
