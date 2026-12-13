@@ -183,10 +183,14 @@
         };
         result.textContent = "";
         result.setAttribute("data-state", state);
-        var term = container.previousElementSibling;
-        if (term && term.classList && term.classList.contains("anki-component--term")) {
-          term.setAttribute("data-answer-state", state);
+        var card = container.parentNode;
+        while (card && !(card.classList && card.classList.contains("anki-component-card"))) {
+          card = card.parentNode;
         }
+        var term = card && card.querySelector
+          ? card.querySelector(".anki-component--term")
+          : null;
+        if (term) term.setAttribute("data-answer-state", state);
         result.setAttribute("aria-label", labels[state] || labels.error);
       }
       container.setAttribute("data-anki-answer-reveal-processed", "true");
