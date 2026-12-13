@@ -2414,6 +2414,23 @@ Math.random = originalRandom;
         with self.assertRaisesRegex(ValueError, "unavailable action.*list.active.next"):
             generator.validate_component_config(no_step_list)
 
+        hint_only = dict(
+            config,
+            field_content={
+                "Hints": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                }
+            },
+            front=[{"type": "hint", "field": "Hints"}],
+            back=[],
+        )
+        hint_normalized = generator.validate_component_config(hint_only)
+        self.assertEqual(
+            hint_normalized[4]["user_actions"]["6"], "list.active.next"
+        )
+
     def test_component_navigation_and_active_list_actions(self):
         if not shutil.which("node"):
             self.skipTest("node is not installed")
@@ -2421,6 +2438,7 @@ Math.random = originalRandom;
             generator.ANKI_TEMPLATE_JS_BOOTSTRAP
             + generator.INTERACTION_RUNTIME_JS
             + generator.FIELD_LIST_RENDERER_JS
+            + generator.HINT_COMPONENT_RUNTIME_JS
         )
         node_program = r"""
 const assert = require("node:assert/strict");
@@ -2503,6 +2521,26 @@ function makeSection(top, bottom, scope, value) {
   if (list) section.appendChild(list);
   return { section, list };
 }
+function makeHint(top, bottom, value) {
+  const section = new FakeElement("section", {
+    class: "anki-component anki-component--hint",
+    "data-anki-hint": "",
+    "data-separator": "|",
+    "data-behavior": "stop",
+    "data-order": "original",
+    "data-placeholder": "?"
+  });
+  section.rect = { top, bottom, height: bottom - top, width: 320 };
+  const source = new FakeElement("span", { "data-anki-hint-source": "" }, value);
+  const button = new FakeElement("button", { "data-anki-hint-next": "" });
+  const hintValue = new FakeElement("span", { "data-anki-hint-value": "" });
+  const level = new FakeElement("span", { "data-anki-hint-level": "" });
+  section.appendChild(source);
+  section.appendChild(button);
+  section.appendChild(hintValue);
+  section.appendChild(level);
+  return { section, button, hintValue, level };
+}
 function makeCard(side, sections) {
   const root = new FakeElement("main", { class: "anki-component-card--" + side });
   sections.forEach((section) => root.appendChild(section.section || section));
@@ -2567,6 +2605,27 @@ definitions.section.rect = { top: -500, bottom: -400, height: 100, width: 320 };
 examples.section.rect = { top: -300, bottom: -200, height: 100, width: 320 };
 mnemonics.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
 assert.equal(api.dispatchAction("card.section_next"), false);
+
+// On Front, the same active navigation actions reveal and rewind Hint levels.
+const frontTerm = new FakeElement("section", { class: "anki-component" });
+frontTerm.rect = { top: -100, bottom: 0, height: 100, width: 320 };
+const frontHint = makeHint(200, 300, "hint one|hint two|hint three");
+document.replaceChildren(makeCard("front", [frontTerm, frontHint.section]));
+api.renderHints(document);
+assert.equal(frontHint.level.textContent, "0 / 3");
+assert.ok(api.getAvailableActions().includes("hint.next"));
+assert.ok(api.getAvailableActions().includes("hint.previous"));
+assert.equal(window.userJs6(), true);
+assert.equal(frontHint.hintValue.textContent, "hint one");
+assert.equal(frontHint.level.textContent, "1 / 3");
+assert.equal(window.userJs6(), true);
+assert.equal(frontHint.hintValue.textContent, "hint two");
+assert.equal(window.userJs7(), true);
+assert.equal(frontHint.hintValue.textContent, "hint one");
+assert.equal(window.userJs7(), true);
+assert.equal(frontHint.hintValue.textContent, "?");
+assert.equal(frontHint.level.textContent, "0 / 3");
+assert.equal(window.userJs7(), false, "Hint navigation does not wrap before the placeholder");
 """;
         node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
         result = subprocess.run(
