@@ -2389,10 +2389,10 @@ Math.random = originalRandom;
                     {"key": "PageUp", "action": "card.section_previous"},
                 ],
                 "user_actions": {
-                    "4": "card.section_next",
-                    "5": "card.section_previous",
-                    "6": "list.active.next",
-                    "7": "list.active.previous",
+                    "2": "card.section_next",
+                    "3": "card.section_previous",
+                    "4": "list.active.next",
+                    "5": "list.active.previous",
                 },
             },
         }
@@ -2400,10 +2400,10 @@ Math.random = originalRandom;
         self.assertEqual(
             normalized[4]["user_actions"],
             {
-                "4": "card.section_next",
-                "5": "card.section_previous",
-                "6": "list.active.next",
-                "7": "list.active.previous",
+                "2": "card.section_next",
+                "3": "card.section_previous",
+                "4": "list.active.next",
+                "5": "list.active.previous",
             },
         )
 
@@ -2565,10 +2565,10 @@ const api = window.AnkiTemplate;
 api.renderFieldLists(document);
 api.configureInteractions({
   user_actions: {
-    "4": "card.section_next",
-    "5": "card.section_previous",
-    "6": "list.active.next",
-    "7": "list.active.previous"
+    "2": "card.section_next",
+    "3": "card.section_previous",
+    "4": "list.active.next",
+    "5": "list.active.previous"
   }
 });
 
@@ -2581,23 +2581,23 @@ assert.equal(frontPosition.textContent, "1 / 2");
 assert.ok(api.getAvailableActions().includes("card.section_next"));
 assert.ok(api.getAvailableActions().includes("list.active.previous"));
 
-assert.equal(window.userJs4(), true);
+assert.equal(window.userJs2(), true);
 assert.equal(mnemonics.section.scrollOptions.behavior, "smooth");
 assert.equal(mnemonics.section.scrollOptions.block, "center");
-assert.equal(window.userJs5(), true);
+assert.equal(window.userJs3(), true);
 assert.equal(definitions.section.scrollOptions.block, "center");
 
-assert.equal(window.userJs6(), true);
+assert.equal(window.userJs4(), true);
 assert.equal(examplesPosition.textContent, "2 / 3");
 assert.equal(frontPosition.textContent, "1 / 2");
 definitions.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
 examples.section.rect = { top: 350, bottom: 450, height: 100, width: 320 };
-assert.equal(window.userJs6(), true);
+assert.equal(window.userJs4(), true);
 assert.equal(definitionsPosition.textContent, "2 / 2");
 assert.equal(examplesPosition.textContent, "2 / 3");
-assert.equal(window.userJs7(), true);
+assert.equal(window.userJs5(), true);
 assert.equal(definitionsPosition.textContent, "1 / 2");
-assert.equal(window.userJs7(), true);
+assert.equal(window.userJs5(), true);
 assert.equal(definitionsPosition.textContent, "1 / 2", "stepping does not wrap");
 
 term.section.rect = { top: -700, bottom: -600, height: 100, width: 320 };
@@ -2613,17 +2613,17 @@ const frontHint = makeHint(200, 300, "hint one|hint two|hint three");
 document.replaceChildren(makeCard("front", [frontTerm, frontHint.section]));
 api.renderHints(document);
 assert.equal(frontHint.level.textContent, "0 / 3");
-assert.equal(window.userJs6(), true);
+assert.equal(window.userJs4(), true);
 assert.equal(frontHint.hintValue.textContent, "hint one");
 assert.equal(frontHint.level.textContent, "1 / 3");
-assert.equal(window.userJs6(), true);
+assert.equal(window.userJs4(), true);
 assert.equal(frontHint.hintValue.textContent, "hint two");
-assert.equal(window.userJs7(), true);
+assert.equal(window.userJs5(), true);
 assert.equal(frontHint.hintValue.textContent, "hint one");
-assert.equal(window.userJs7(), true);
+assert.equal(window.userJs5(), true);
 assert.equal(frontHint.hintValue.textContent, "?");
 assert.equal(frontHint.level.textContent, "0 / 3");
-assert.equal(window.userJs7(), false, "Hint navigation does not wrap before the placeholder");
+assert.equal(window.userJs5(), false, "Hint navigation does not wrap before the placeholder");
 """;
         node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
         result = subprocess.run(
