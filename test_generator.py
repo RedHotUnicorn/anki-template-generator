@@ -2297,10 +2297,13 @@ Math.random = originalRandom;
                 "field": "AnswerRegex",
                 "questions_field": "Questions",
             }],
-            "back": [{
-                "type": "answer_reveal",
-                "for": "qa",
-            }],
+            "back": [
+                {"type": "term", "field": "Term"},
+                {
+                    "type": "answer_reveal",
+                    "for": "qa",
+                },
+            ],
         }
         with tempfile.TemporaryDirectory() as directory:
             output = self._generate(config, directory)
