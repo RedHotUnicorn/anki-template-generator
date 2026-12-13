@@ -2089,6 +2089,17 @@ Math.random = originalRandom;
             self.assertIn("data-anki-answer-result", back_markup)
             self.assertNotIn("{{Answer}}", back_markup)
             self.assertIn("anki-component--term-compact", back_markup)
+            self.assertIn(
+                ".anki-component-card--back > .anki-component--term + "
+                ".anki-component--answer-reveal,",
+                (output / "styling.css").read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                ".anki-component-card--back > .anki-component--answer-reveal + "
+                ".anki-component--term {",
+                (output / "styling.css").read_text(encoding="utf-8"),
+            )
+            self.assertIn("margin-top: 1.5rem;", (output / "styling.css").read_text(encoding="utf-8"))
             self.assertIn("function safeStorageSet", front)
             self.assertIn("function restoreQuestionSelection", back_markup)
             self.assertIn("function renderFieldLists", back_markup)
@@ -2268,12 +2279,19 @@ function makeReveal(patternText, answer, id) {
   };
   const term = {
     attributes: {},
-    classList: { contains(name) { return name === "anki-component--term"; } },
     setAttribute(name, value) { this.attributes[name] = value; }
   };
+  const card = {
+    classList: { contains(name) { return name === "anki-component-card"; } },
+    querySelector(selector) {
+      return selector === ".anki-component--term" ? term : null;
+    }
+  };
+  const interveningComponent = {parentNode: card};
   if (answer !== null) values.set("atg:qa:" + id + ":answer", answer);
   const container = {
-    previousElementSibling: term,
+    parentNode: interveningComponent,
+    previousElementSibling: {classList: {contains() { return false; }}},
     getAttribute(name) {
       return name === "data-anki-answer-storage-key"
         ? "atg:qa:" + id + ":answer"
