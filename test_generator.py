@@ -1859,7 +1859,8 @@ Math.random = originalRandom;
                 self.assertIn('data-item-mode="html"', markup)
                 self.assertIn('data-preserve-html-wrappers="true"', markup)
 
-            self.assertIn(".anki-field-list__item img", stylesheet)
+            self.assertIn(".anki-regex-input__questions-list img", stylesheet)
+            self.assertIn(".anki-answer-reveal__question-list img", stylesheet)
             self.assertIn("max-width: 100%;", stylesheet)
             self.assertIn("height: auto;", stylesheet)
 
