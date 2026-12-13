@@ -2,16 +2,20 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from anki_template_generator.component_mode.generator import generate_component_template
 from anki_template_generator.custom_html.generator import generate_custom_html
 
 
-def generate_config(config_path, output_root):
+def load_config(config_path):
     config_path = Path(config_path).resolve()
     with config_path.open("r", encoding="utf-8") as handle:
-        config = json.load(handle)
+        return json.load(handle)
+
+
+def generate_loaded_config(config, config_path, output_root):
     if isinstance(config, dict) and config.get("mode") == "custom_html":
         return generate_custom_html(config, config_path, output_root), "templates"
     if isinstance(config, dict) and (
@@ -22,28 +26,87 @@ def generate_config(config_path, output_root):
     raise ValueError("Config must use Component Mode or mode: 'custom_html'")
 
 
+def generate_config(config_path, output_root):
+    config_path = Path(config_path).resolve()
+    config = load_config(config_path)
+    return generate_loaded_config(config, config_path, output_root)
+
+
+def _safe_template_name(name):
+    return (
+        isinstance(name, str)
+        and bool(name.strip())
+        and name not in (".", "..")
+        and not any(separator in name for separator in ("/", "\\"))
+        and not any(ord(character) < 32 for character in name)
+    )
+
+
 def generate_all_configs(source_root, output_root):
     source_root = Path(source_root).resolve()
     output_root = Path(output_root).resolve()
     if not source_root.is_dir():
         raise ValueError("Input directory does not exist: {}".format(source_root))
+    if output_root == source_root:
+        raise ValueError("Output directory must be different from the input directory")
+
+    output_is_inside_source = source_root in output_root.parents
     configs = sorted(
         path for path in source_root.rglob("*.json")
-        if path.is_file() and output_root not in path.resolve().parents
+        if path.is_file()
+        and not (
+            output_is_inside_source
+            and output_root in path.resolve().parents
+        )
     )
     if not configs:
         raise ValueError("No JSON files found under {}".format(source_root))
+
+    prepared = {}
+    errors = {}
+    output_targets = {}
+    for config_path in configs:
+        try:
+            config = load_config(config_path)
+        except (OSError, ValueError) as error:
+            errors[config_path] = error
+            continue
+
+        destination = output_root / config_path.parent.relative_to(source_root)
+        name = config.get("name") if isinstance(config, dict) else None
+        target_key = None
+        if _safe_template_name(name):
+            target_dir = (destination / name).resolve()
+            target_key = str(target_dir).casefold()
+            output_targets.setdefault(target_key, []).append(config_path)
+        prepared[config_path] = (config, destination, target_key)
+
+    for target_key, target_configs in output_targets.items():
+        if len(target_configs) < 2:
+            continue
+        target_dir = prepared[target_configs[0]][1] / prepared[target_configs[0]][0]["name"]
+        message = "Output collision: multiple config files would write to {}".format(target_dir)
+        for config_path in target_configs:
+            errors[config_path] = ValueError(message)
+
     succeeded = []
     failed = []
     for config_path in configs:
-        destination = output_root / config_path.parent.relative_to(source_root)
+        if config_path in errors:
+            error = errors[config_path]
+            failed.append((config_path, error))
+            print("Error {}: {}".format(config_path, error), file=sys.stderr)
+            continue
+
+        config, destination, _ = prepared[config_path]
         try:
-            output_dir, _ = generate_config(config_path, destination)
+            output_dir, _ = generate_loaded_config(config, config_path, destination)
             succeeded.append((config_path, output_dir))
             print("Generated {} -> {}".format(config_path, output_dir))
-        except (OSError, ValueError, json.JSONDecodeError) as error:
+        except (OSError, ValueError) as error:
             failed.append((config_path, error))
-            print("Error {}: {}".format(config_path, error))
+            print("Error {}: {}".format(config_path, error), file=sys.stderr)
+
     print("Batch generation: {} succeeded, {} failed.".format(len(succeeded), len(failed)))
     return succeeded, failed
 
@@ -64,12 +127,12 @@ def main():
         try:
             _, failed = generate_all_configs(args.source, args.output)
         except (OSError, ValueError) as error:
-            parser.exit(1, "Error: {}\\n".format(error))
+            parser.exit(1, "Error: {}\n".format(error))
         if failed:
-            parser.exit(1, "Batch generation completed with errors.\\n")
+            parser.exit(1, "Batch generation completed with errors.\n")
         return
     try:
         output_dir, output_label = generate_config(args.config, args.output)
         print("Generated {} in".format(output_label), output_dir)
-    except (OSError, ValueError, json.JSONDecodeError) as error:
-        parser.exit(1, "Error: {}\\n".format(error))
+    except (OSError, ValueError) as error:
+        parser.exit(1, "Error: {}\n".format(error))

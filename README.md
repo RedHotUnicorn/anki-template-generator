@@ -15,6 +15,8 @@ anki-template-generator generate-all templates --output .generated
 python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-output
 ```
 
+Команда `generate-all` обходит JSON-файлы рекурсивно, сохраняет структуру исходных подпапок и прекращает неоднозначные конфликты выходных имён до записи файлов. Если хотя бы одна конфигурация ошибочна, команда обрабатывает остальные и возвращает ненулевой код.
+
 Подробное описание режимов, конфигураций, клиентских ограничений и ручной Anki QA находится в документации ниже.
 
 Конфигурации Component Mode используют обязательное поле `"schema_version": 2`; массивы `front` и `back` задают независимые композиции.

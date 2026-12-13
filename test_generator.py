@@ -104,7 +104,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertTrue((output / "words" / "Words" / "front.html").is_file())
             self.assertTrue((output / "ideas" / "philosophy" / "Ideas" / "front.html").is_file())
 
-    def test_generate_all_cli_returns_nonzero_when_any_config_fails(self):
+    def test_generate_all_cli_returns_nonzero_and_reports_errors_on_stderr(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "templates"
@@ -113,10 +113,62 @@ class GeneratorTests(unittest.TestCase):
             with patch("sys.argv", [
                 "generator.py", "generate-all", str(source),
                 "--output", str(root / ".generated")
-            ]):
+            ]), patch("sys.stdout", new_callable=io.StringIO) as stdout, patch(
+                "sys.stderr", new_callable=io.StringIO
+            ) as stderr:
                 with self.assertRaises(SystemExit) as error:
                     generator.main()
             self.assertEqual(error.exception.code, 1)
+            self.assertIn("Error", stderr.getvalue())
+            self.assertIn("Batch generation completed with errors.\n", stderr.getvalue())
+            self.assertNotIn("Error", stdout.getvalue())
+            self.assertNotIn(r"\\n", stderr.getvalue())
+
+    def test_generate_all_rejects_output_name_collisions_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "templates"
+            group = source / "words"
+            group.mkdir(parents=True)
+            template = {
+                "schema_version": 2,
+                "name": "Shared Name",
+                "front": [{"type": "term", "field": "Term"}],
+                "back": [{"type": "term", "field": "Term"}],
+            }
+            (group / "first.json").write_text(json.dumps(template), encoding="utf-8")
+            (group / "second.json").write_text(json.dumps(template), encoding="utf-8")
+            output = root / ".generated"
+
+            with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                from anki_template_generator.cli import generate_all_configs
+                succeeded, failed = generate_all_configs(source, output)
+
+            self.assertEqual(succeeded, [])
+            self.assertEqual(len(failed), 2)
+            self.assertIn("Output collision", stderr.getvalue())
+            self.assertFalse((output / "words" / "Shared Name").exists())
+
+    def test_generate_all_allows_output_directory_above_source_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "templates"
+            nested = source / "words"
+            nested.mkdir(parents=True)
+            config = {
+                "schema_version": 2,
+                "name": "Words",
+                "front": [{"type": "term", "field": "Term"}],
+                "back": [{"type": "term", "field": "Term"}],
+            }
+            (nested / "template.json").write_text(json.dumps(config), encoding="utf-8")
+
+            from anki_template_generator.cli import generate_all_configs
+            succeeded, failed = generate_all_configs(source, root)
+
+            self.assertEqual(len(succeeded), 1)
+            self.assertEqual(failed, [])
+            self.assertTrue((root / "words" / "Words" / "front.html").is_file())
 
     def test_custom_html_cli_generates_required_template_files(self):
         with tempfile.TemporaryDirectory() as directory:
