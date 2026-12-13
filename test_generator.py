@@ -96,7 +96,9 @@ class GeneratorTests(unittest.TestCase):
                 }), encoding="utf-8")
             (source / "broken.json").write_text("{invalid", encoding="utf-8")
             output = root / ".generated"
-            succeeded, failed = generator.generate_all_configs(source, output)
+            from anki_template_generator.cli import generate_all_configs
+
+            succeeded, failed = generate_all_configs(source, output)
             self.assertEqual(len(succeeded), 2)
             self.assertEqual(len(failed), 1)
             self.assertTrue((output / "words" / "Words" / "front.html").is_file())
