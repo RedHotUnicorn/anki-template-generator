@@ -1449,7 +1449,7 @@ assert.equal(document.listeners.keydown.length, 1);
             self.assertIn('data-anki-hint', front_html)
             self.assertIn('data-behavior="cycle"', front_html)
             self.assertIn('data-placeholder="?"', front_html)
-            self.assertIn('{{Hints}}', front_html)
+            self.assertIn('{{text:Hints}}', front_html)
             self.assertIn("function renderHints", javascript)
             self.assertIn("function renderHints", front_html)
             self.assertNotIn("data-anki-hint", back_html)
