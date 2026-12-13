@@ -45,6 +45,17 @@
     return Boolean(match && match.index === 0 && match[0].length === String(answer).length);
   }
 
+  function selectOneQuestion(container) {
+    if (!container || typeof container.querySelectorAll !== "function") return -1;
+    var questions = container.querySelectorAll(".anki-field-list__item--question");
+    if (!questions || !questions.length) return -1;
+    var selectedIndex = Math.floor(Math.random() * questions.length);
+    questions.forEach(function (question, index) {
+      question.hidden = index !== selectedIndex;
+    });
+    return selectedIndex;
+  }
+
   function renderRegexInputs(root) {
     if (!root || typeof root.querySelectorAll !== "function") return;
     root.querySelectorAll("[data-anki-regex-input]").forEach(function (container) {
@@ -54,6 +65,9 @@
       var input = container.querySelector("[data-anki-regex-answer]");
       var result = container.querySelector("[data-anki-regex-result]");
       if (!source || !form || !input || !result) return;
+
+      var questions = container.querySelector("[data-anki-random-question]");
+      if (questions) selectOneQuestion(questions);
 
       form.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -76,6 +90,7 @@
 
   api.parseRegexPattern = parsePattern;
   api.matchesEntireInput = matchesEntireInput;
+  api.selectOneQuestion = selectOneQuestion;
   api.renderRegexInputs = renderRegexInputs;
   renderRegexInputs(document);
 })();

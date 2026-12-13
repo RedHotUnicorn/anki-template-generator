@@ -60,10 +60,18 @@ def generate_component_template(config, output_root, config_path=None):
     )
     front_has_lists = any(
         COMPONENT_REGISTRY[component["type"]].repeatable
+        or (
+            component["type"] == "regex_input"
+            and component.get("questions_field") is not None
+        )
         for component in front_components
     )
     back_has_lists = any(
         COMPONENT_REGISTRY[component["type"]].repeatable
+        or (
+            component["type"] == "regex_input"
+            and component.get("questions_field") is not None
+        )
         for component in back_components
     )
     front_has_hints = any(

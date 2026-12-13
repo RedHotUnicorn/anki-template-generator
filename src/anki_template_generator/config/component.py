@@ -180,6 +180,39 @@ def validate_component_config(config):
                 if not placeholder.strip():
                     raise ValueError("'{}.placeholder' must not be empty".format(label))
                 normalized_component["placeholder"] = placeholder
+
+                questions_field = component.get("questions_field")
+                if questions_field is not None:
+                    must_string(questions_field, label + ".questions_field")
+                    if any(char in questions_field for char in "{}<>") or any(
+                        ord(char) < 32 for char in questions_field
+                    ):
+                        raise ValueError(
+                            "'{}.questions_field' contains unsupported characters".format(label)
+                        )
+                    if questions_field == field_name:
+                        raise ValueError(
+                            "'{}.questions_field' must be different from 'field'".format(label)
+                        )
+                    if questions_field not in field_names:
+                        field_names.append(questions_field)
+                    questions_content = normalized_field_content.get(questions_field)
+                    if questions_content is None:
+                        raise ValueError(
+                            "'{}.questions_field' must be declared in field_content".format(label)
+                        )
+                    if (
+                        questions_content["format"] != "delimited"
+                        or questions_content["shape"] != "list"
+                        or questions_content["item_mode"] != "text"
+                    ):
+                        raise ValueError(
+                            "'field_content.{}' must use format 'delimited', shape 'list', "
+                            "and item_mode 'text' for regex_input questions".format(
+                                questions_field
+                            )
+                        )
+                    normalized_component["questions_field_content"] = questions_content
             if component_definition.repeatable:
                 content_config = normalized_field_content.get(field_name)
                 if content_config is None:
