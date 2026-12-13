@@ -2268,12 +2268,19 @@ function makeReveal(patternText, answer, id) {
   };
   const term = {
     attributes: {},
-    classList: { contains(name) { return name === "anki-component--term"; } },
     setAttribute(name, value) { this.attributes[name] = value; }
   };
+  const card = {
+    classList: { contains(name) { return name === "anki-component-card"; } },
+    querySelector(selector) {
+      return selector === ".anki-component--term" ? term : null;
+    }
+  };
+  const interveningComponent = {parentNode: card};
   if (answer !== null) values.set("atg:qa:" + id + ":answer", answer);
   const container = {
-    previousElementSibling: term,
+    parentNode: interveningComponent,
+    previousElementSibling: {classList: {contains() { return false; }}},
     getAttribute(name) {
       return name === "data-anki-answer-storage-key"
         ? "atg:qa:" + id + ":answer"
