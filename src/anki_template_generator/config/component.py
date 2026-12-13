@@ -339,6 +339,37 @@ def validate_component_config(config):
                     }
                 )
 
+            elif component_definition.requires_list_content:
+                content_config = normalized_field_content.get(field_name)
+                if content_config is None:
+                    raise ValueError(
+                        "'{}.field' must be declared in field_content for {}".format(
+                            label, component_type
+                        )
+                    )
+                if (
+                    content_config["format"] != "delimited"
+                    or content_config["shape"] != "list"
+                    or content_config["item_mode"] != "text"
+                ):
+                    raise ValueError(
+                        "'field_content.{}' must use format 'delimited', shape 'list', "
+                        "and item_mode 'text' for {}".format(field_name, component_type)
+                    )
+                normalized_component["field_content"] = content_config
+                behavior = component.get("behavior", "stop")
+                if behavior not in ("stop", "cycle"):
+                    raise ValueError(
+                        "'{}.behavior' must be 'stop' or 'cycle'".format(label)
+                    )
+                placeholder = component.get("placeholder", "?")
+                must_string(placeholder, label + ".placeholder")
+                if not placeholder.strip():
+                    raise ValueError("'{}.placeholder' must not be empty".format(label))
+                normalized_component.update(
+                    {"behavior": behavior, "placeholder": placeholder}
+                )
+
             elif field_name in normalized_field_content:
                 content_config = normalized_field_content[field_name]
                 expected_shape = "single" if component_type == "term" else "document"

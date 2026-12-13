@@ -12,7 +12,7 @@ from anki_template_generator.custom_html.resources import _read_custom_template_
 from anki_template_generator.packaging import write_template_files
 from anki_template_generator.rendering.scripts import _inline_javascript
 from anki_template_generator.runtime.bundle import _component_javascript_source
-from anki_template_generator.runtime.resources import load_editorial_css
+from anki_template_generator.runtime.resources import load_editorial_css, load_hint_css
 
 
 def generate_component_template(config, output_root, config_path=None):
@@ -62,6 +62,12 @@ def generate_component_template(config, output_root, config_path=None):
         COMPONENT_REGISTRY[component["type"]].repeatable
         for component in back_components
     )
+    front_has_hints = any(
+        component["type"] == "hint" for component in front_components
+    )
+    back_has_hints = any(
+        component["type"] == "hint" for component in back_components
+    )
     include_interaction_runtime = bool(
         front_has_lists or back_has_lists or interaction is not None or user_javascript
     )
@@ -71,6 +77,7 @@ def generate_component_template(config, output_root, config_path=None):
         include_field_list_renderer=front_has_lists,
         include_interaction_runtime=include_interaction_runtime,
         interaction_config=interaction,
+        include_hint_runtime=front_has_hints,
     )
     back_output = _inline_javascript(
         back_template,
@@ -78,16 +85,22 @@ def generate_component_template(config, output_root, config_path=None):
         include_field_list_renderer=back_has_lists,
         include_interaction_runtime=include_interaction_runtime,
         interaction_config=interaction,
+        include_hint_runtime=back_has_hints,
     )
 
     javascript = None
-    if include_interaction_runtime or user_javascript:
+    if include_interaction_runtime or user_javascript or front_has_hints or back_has_hints:
         javascript = _component_javascript_source(
             user_javascript,
             front_has_lists or back_has_lists,
             include_interaction_runtime,
             interaction,
+            front_has_hints or back_has_hints,
         )
+
+    stylesheet = load_editorial_css()
+    if front_has_hints or back_has_hints:
+        stylesheet += load_hint_css()
 
     lines = [
         "Anki Template: {}".format(config["name"]),
@@ -109,7 +122,7 @@ def generate_component_template(config, output_root, config_path=None):
         config["name"],
         front_output,
         back_output,
-        load_editorial_css(),
+        stylesheet,
         javascript,
         "\n".join(lines) + "\n",
     )

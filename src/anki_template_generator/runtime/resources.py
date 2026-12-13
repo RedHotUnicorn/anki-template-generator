@@ -9,6 +9,7 @@ JAVASCRIPT_ASSETS = (
     ("ANKI_TEMPLATE_JS_BOOTSTRAP", ("assets", "runtime", "bootstrap.js")),
     ("INTERACTION_RUNTIME_JS", ("assets", "runtime", "interactions.js")),
     ("FIELD_LIST_RENDERER_JS", ("assets", "runtime", "repeatable.js")),
+    ("HINT_COMPONENT_RUNTIME_JS", ("assets", "runtime", "hint.js")),
 )
 
 EDITORIAL_CSS_ASSETS = (
@@ -34,6 +35,10 @@ def load_javascript_assets():
         name: _read_asset(parts)
         for name, parts in JAVASCRIPT_ASSETS
     }
+
+def load_hint_css():
+    """Return styles used only by templates containing a Hint component."""
+    return _read_asset(("assets", "themes", "editorial", "hint.css"))
 
 
 def load_editorial_css():

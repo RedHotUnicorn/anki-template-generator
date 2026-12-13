@@ -53,6 +53,7 @@ from anki_template_generator.runtime.bundle import (
     ANKI_TEMPLATE_JS_BOOTSTRAP,
     FIELD_LIST_RENDERER_JS,
     INTERACTION_RUNTIME_JS,
+    HINT_COMPONENT_RUNTIME_JS,
     _component_javascript_source,
 )
 from anki_template_generator.runtime.resources import load_editorial_css

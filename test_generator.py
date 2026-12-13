@@ -808,9 +808,10 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_registry_drives_validation_and_renderers(self):
         expected_types = {
-            "term", "definition_list", "example_list", "mnemonic", "rich_content"
+            "term", "hint", "definition_list", "example_list", "mnemonic", "rich_content"
         }
         expected_repeatable_types = {"definition_list", "example_list", "mnemonic"}
+        expected_list_content_types = expected_repeatable_types | {"hint"}
         self.assertEqual(set(generator.COMPONENT_REGISTRY), expected_types)
         self.assertEqual(set(generator.COMPONENT_RENDERERS), expected_types)
         self.assertNotIn("rich_content", generator.COMPONENT_LIST_TYPES)
@@ -831,7 +832,7 @@ class GeneratorTests(unittest.TestCase):
                             "separator": "|",
                             "item_mode": "text",
                         }
-                    } if component_type in expected_repeatable_types else {},
+                    } if component_type in expected_list_content_types else {},
                     "front": [{"type": "term", "field": "Term"}],
                     "back": [{"type": component_type, "field": "Value"}],
                 }
@@ -839,6 +840,10 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(
                     definition.repeatable,
                     component_type in expected_repeatable_types,
+                )
+                self.assertEqual(
+                    definition.requires_list_content,
+                    component_type == "hint",
                 )
                 if definition.repeatable:
                     self.assertEqual(
@@ -1394,6 +1399,200 @@ assert.equal(backPosition.textContent, "2 / 3");
 assert.equal(document.listeners.keydown.length, 1);
 """;
         node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
+        result = subprocess.run(
+            ["node", "-e", node_program],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_hint_component_validates_and_generates_front_markup(self):
+        config = {
+            "schema_version": 2,
+            "name": "Hint Example",
+            "field_content": {
+                "Hints": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [
+                {"type": "term", "field": "Term"},
+                {
+                    "type": "hint",
+                    "field": "Hints",
+                    "placeholder": "?",
+                    "behavior": "cycle",
+                },
+            ],
+            "back": [{"type": "term", "field": "Term"}],
+        }
+
+        field_names, front, _, _, _ = generator.validate_component_config(config)
+        self.assertEqual(field_names, ["Term", "Hints"])
+        hint = front[1]
+        self.assertEqual(hint["behavior"], "cycle")
+        self.assertEqual(hint["placeholder"], "?")
+        self.assertEqual(hint["field_content"]["separator"], "|")
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, directory)
+            front_html = (output / "front.html").read_text(encoding="utf-8")
+            back_html = (output / "back.html").read_text(encoding="utf-8")
+            javascript = (output / "javascript.js").read_text(encoding="utf-8")
+            stylesheet = (output / "styling.css").read_text(encoding="utf-8")
+            self.assertIn("{{#Hints}}", front_html)
+            self.assertIn('data-anki-hint', front_html)
+            self.assertIn('data-behavior="cycle"', front_html)
+            self.assertIn('data-placeholder="?"', front_html)
+            self.assertIn('{{text:Hints}}', front_html)
+            self.assertIn("function renderHints", javascript)
+            self.assertIn("function renderHints", front_html)
+            self.assertNotIn("data-anki-hint", back_html)
+            self.assertIn(".anki-hint__button", stylesheet)
+            self.assertIn(".nightMode .anki-hint__button", stylesheet)
+            self.assertIn("Hints", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+
+        invalid_behavior = dict(config)
+        invalid_behavior["front"] = [
+            config["front"][0],
+            dict(config["front"][1], behavior="loop"),
+        ]
+        with self.assertRaisesRegex(ValueError, r"front\[1\]\.behavior"):
+            generator.validate_component_config(invalid_behavior)
+
+        invalid_placeholder = dict(config)
+        invalid_placeholder["front"] = [
+            config["front"][0],
+            dict(config["front"][1], placeholder="  "),
+        ]
+        with self.assertRaisesRegex(ValueError, r"front\[1\]\.placeholder"):
+            generator.validate_component_config(invalid_placeholder)
+
+        missing_descriptor = dict(config)
+        missing_descriptor.pop("field_content")
+        with self.assertRaisesRegex(ValueError, r"field_content"):
+            generator.validate_component_config(missing_descriptor)
+
+        rich_hints = dict(config)
+        rich_hints["field_content"] = {
+            "Hints": {
+                "format": "delimited",
+                "shape": "list",
+                "separator": "|",
+                "item_mode": "html",
+            }
+        }
+        with self.assertRaisesRegex(ValueError, r"item_mode 'text'"):
+            generator.validate_component_config(rich_hints)
+
+    def test_hint_runtime_handles_empty_single_stop_and_cycle_modes(self):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        node_program = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+class Element {
+  constructor(attributes, text) {
+    this.attributes = Object.assign({}, attributes || {});
+    this.textContent = text || "";
+    this.listeners = {};
+    this.disabled = false;
+    this.removed = false;
+  }
+  getAttribute(name) {
+    return Object.prototype.hasOwnProperty.call(this.attributes, name)
+      ? this.attributes[name] : null;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  querySelector(selector) { return this.parts[selector] || null; }
+  addEventListener(name, handler) {
+    (this.listeners[name] || (this.listeners[name] = [])).push(handler);
+  }
+  click() {
+    if (!this.disabled) (this.listeners.click || []).forEach((handler) => handler());
+  }
+  remove() { this.removed = true; }
+}
+function makeHint(behavior, sourceText, placeholder) {
+  const container = new Element({
+    "data-separator": "|",
+    "data-behavior": behavior,
+    "data-placeholder": placeholder || "?"
+  });
+  const button = new Element();
+  const value = new Element();
+  const level = new Element();
+  const source = new Element({}, sourceText);
+  container.parts = {
+    "[data-anki-hint-source]": source,
+    "[data-anki-hint-next]": button,
+    "[data-anki-hint-value]": value,
+    "[data-anki-hint-level]": level
+  };
+  return { container, button, value, level };
+}
+const stop = makeHint("stop", "d__ H___|d__ Hund");
+const cycle = makeHint("cycle", "eins|zwei");
+const single = makeHint("stop", "only one");
+const empty = makeHint("cycle", " |  | ");
+const containers = [stop.container, cycle.container, single.container, empty.container];
+global.window = globalThis;
+global.document = {
+  querySelectorAll(selector) {
+    return selector === "[data-anki-hint]" ? containers : [];
+  }
+};
+vm.runInThisContext(__BOOTSTRAP__);
+vm.runInThisContext(__RUNTIME__);
+
+assert.equal(stop.value.textContent, "?");
+assert.equal(stop.level.textContent, "0 / 2");
+stop.button.click();
+assert.equal(stop.value.textContent, "d__ H___");
+assert.equal(stop.level.textContent, "1 / 2");
+stop.button.click();
+assert.equal(stop.value.textContent, "d__ Hund");
+assert.equal(stop.level.textContent, "2 / 2");
+assert.equal(stop.button.disabled, true);
+stop.button.click();
+assert.equal(stop.value.textContent, "d__ Hund");
+
+assert.equal(cycle.value.textContent, "?");
+assert.equal(cycle.level.textContent, "0 / 2");
+cycle.button.click();
+assert.equal(cycle.value.textContent, "eins");
+cycle.button.click();
+assert.equal(cycle.value.textContent, "zwei");
+assert.equal(cycle.level.textContent, "2 / 2");
+cycle.button.click();
+assert.equal(cycle.value.textContent, "eins");
+assert.equal(cycle.level.textContent, "1 / 2");
+assert.equal(cycle.button.disabled, false);
+
+assert.equal(single.value.textContent, "?");
+assert.equal(single.level.textContent, "0 / 1");
+single.button.click();
+assert.equal(single.value.textContent, "only one");
+assert.equal(single.level.textContent, "1 / 1");
+assert.equal(single.button.disabled, true);
+assert.equal(empty.container.removed, true);
+assert.deepEqual(window.AnkiTemplate.splitHints("a\\|b|c", "|"), ["a|b", "c"]);
+
+// Re-running the runtime must not attach a second click handler.
+vm.runInThisContext(__RUNTIME__);
+assert.equal(stop.button.listeners.click.length, 1);
+assert.equal(cycle.button.listeners.click.length, 1);
+"""
+        node_program = node_program.replace(
+            "__BOOTSTRAP__", json.dumps(generator.ANKI_TEMPLATE_JS_BOOTSTRAP)
+        ).replace(
+            "__RUNTIME__", json.dumps(generator.HINT_COMPONENT_RUNTIME_JS)
+        )
         result = subprocess.run(
             ["node", "-e", node_program],
             cwd=ROOT,
