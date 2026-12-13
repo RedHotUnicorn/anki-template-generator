@@ -45,14 +45,61 @@
     return Boolean(match && match.index === 0 && match[0].length === String(answer).length);
   }
 
-  function selectOneQuestion(container) {
+  function safeStorageSet(key, value) {
+    if (!key) return false;
+    try {
+      var storage = window.localStorage;
+      if (!storage || typeof storage.setItem !== "function") return false;
+      storage.setItem(key, String(value));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function safeStorageGet(key) {
+    if (!key) return null;
+    try {
+      var storage = window.localStorage;
+      if (!storage || typeof storage.getItem !== "function") return null;
+      var value = storage.getItem(key);
+      return value === undefined ? null : value;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function setQuestionVisibility(questions, selectedIndex) {
+    questions.forEach(function (question, index) {
+      question.hidden = index !== selectedIndex;
+    });
+  }
+
+  function selectOneQuestion(container, storageKey) {
     if (!container || typeof container.querySelectorAll !== "function") return -1;
     var questions = container.querySelectorAll(".anki-field-list__item--question");
     if (!questions || !questions.length) return -1;
     var selectedIndex = Math.floor(Math.random() * questions.length);
-    questions.forEach(function (question, index) {
-      question.hidden = index !== selectedIndex;
-    });
+    if (storageKey && !safeStorageSet(storageKey, selectedIndex)) {
+      selectedIndex = 0;
+    }
+    setQuestionVisibility(questions, selectedIndex);
+    return selectedIndex;
+  }
+
+  function restoreQuestionSelection(container, storageKey) {
+    if (!container || typeof container.querySelectorAll !== "function") return -1;
+    var questions = container.querySelectorAll(".anki-field-list__item--question");
+    if (!questions || !questions.length) return -1;
+    var storedIndex = safeStorageGet(storageKey);
+    var parsedIndex = storedIndex === null ? NaN : Number(storedIndex);
+    var selectedIndex = storedIndex !== null && String(storedIndex).trim() !== "" &&
+      isFinite(parsedIndex) ? parsedIndex : 0;
+    if (!isFinite(selectedIndex) || selectedIndex < 0 ||
+        Math.floor(selectedIndex) !== selectedIndex || selectedIndex >= questions.length) {
+      selectedIndex = 0;
+    }
+    setQuestionVisibility(questions, selectedIndex);
     return selectedIndex;
   }
 
@@ -67,7 +114,12 @@
       if (!source || !form || !input || !result) return;
 
       var questions = container.querySelector("[data-anki-random-question]");
-      if (questions) selectOneQuestion(questions);
+      if (questions) {
+        selectOneQuestion(
+          questions,
+          container.getAttribute("data-anki-question-storage-key")
+        );
+      }
 
       form.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -88,9 +140,29 @@
     });
   }
 
+  function renderAnswerReveals(root) {
+    if (!root || typeof root.querySelectorAll !== "function") return;
+    root.querySelectorAll("[data-anki-answer-reveal]").forEach(function (container) {
+      if (container.getAttribute("data-anki-answer-reveal-processed") === "true") return;
+      var questions = container.querySelector("[data-anki-answer-question-list]");
+      if (questions) {
+        restoreQuestionSelection(
+          questions,
+          container.getAttribute("data-anki-question-storage-key")
+        );
+      }
+      container.setAttribute("data-anki-answer-reveal-processed", "true");
+    });
+  }
+
   api.parseRegexPattern = parsePattern;
   api.matchesEntireInput = matchesEntireInput;
+  api.safeStorageSet = safeStorageSet;
+  api.safeStorageGet = safeStorageGet;
   api.selectOneQuestion = selectOneQuestion;
+  api.restoreQuestionSelection = restoreQuestionSelection;
   api.renderRegexInputs = renderRegexInputs;
+  api.renderAnswerReveals = renderAnswerReveals;
   renderRegexInputs(document);
+  renderAnswerReveals(document);
 })();

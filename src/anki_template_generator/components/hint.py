@@ -16,6 +16,7 @@ def render_hint_component(component):
         'data-anki-hint '
         'data-separator="{}" '
         'data-behavior="{}" '
+        'data-order="{}" '
         'data-placeholder="{}">'
         '<button type="button" class="anki-hint__button" '
         'data-anki-hint-next aria-label="Reveal next hint">'
@@ -29,6 +30,7 @@ def render_hint_component(component):
     ).format(
         html.escape(field_content["separator"], quote=True),
         html.escape(behavior, quote=True),
+        html.escape(component["order"], quote=True),
         html.escape(placeholder, quote=True),
         html.escape(placeholder),
     )

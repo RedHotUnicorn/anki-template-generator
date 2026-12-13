@@ -69,7 +69,7 @@ def generate_component_template(config, output_root, config_path=None):
     back_has_lists = any(
         COMPONENT_REGISTRY[component["type"]].repeatable
         or (
-            component["type"] == "regex_input"
+            component["type"] in ("regex_input", "answer_reveal")
             and component.get("questions_field") is not None
         )
         for component in back_components
@@ -84,7 +84,8 @@ def generate_component_template(config, output_root, config_path=None):
         component["type"] == "regex_input" for component in front_components
     )
     back_has_regex_inputs = any(
-        component["type"] == "regex_input" for component in back_components
+        component["type"] in ("regex_input", "answer_reveal")
+        for component in back_components
     )
     include_interaction_runtime = bool(
         front_has_lists or back_has_lists or interaction is not None or user_javascript

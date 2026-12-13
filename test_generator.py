@@ -863,7 +863,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_registry_drives_validation_and_renderers(self):
         expected_types = {
-            "term", "hint", "cloze", "regex_input", "definition_list",
+            "term", "hint", "cloze", "regex_input", "answer_reveal", "definition_list",
             "example_list", "mnemonic", "rich_content"
         }
         expected_repeatable_types = {"definition_list", "example_list", "mnemonic"}
@@ -892,6 +892,22 @@ class GeneratorTests(unittest.TestCase):
                     "front": [{"type": "term", "field": "Term"}],
                     "back": [{"type": component_type, "field": "Value"}],
                 }
+                if component_type == "answer_reveal":
+                    config["field_content"] = {
+                        "Questions": {
+                            "format": "delimited",
+                            "shape": "list",
+                            "separator": "|",
+                            "item_mode": "text",
+                        }
+                    }
+                    config["front"] = [{
+                        "type": "regex_input",
+                        "id": "registry_qa",
+                        "field": "Pattern",
+                        "questions_field": "Questions",
+                    }]
+                    config["back"][0]["for"] = "registry_qa"
                 _, _, back, _, _ = generator.validate_component_config(config)
                 self.assertEqual(
                     definition.repeatable,
@@ -1574,12 +1590,14 @@ class Element {
   }
   remove() { this.removed = true; }
 }
-function makeHint(behavior, sourceText, placeholder) {
-  const container = new Element({
+function makeHint(behavior, sourceText, placeholder, order) {
+  const attributes = {
     "data-separator": "|",
     "data-behavior": behavior,
     "data-placeholder": placeholder || "?"
-  });
+  };
+  if (order) attributes["data-order"] = order;
+  const container = new Element(attributes);
   const button = new Element();
   const value = new Element();
   const level = new Element();
@@ -1596,13 +1614,16 @@ const stop = makeHint("stop", "d__ H___|d__ Hund");
 const cycle = makeHint("cycle", "eins|zwei");
 const single = makeHint("stop", "only one");
 const empty = makeHint("cycle", " |  | ");
-const containers = [stop.container, cycle.container, single.container, empty.container];
+const random = makeHint("stop", "first|second|third", "", "random");
+const containers = [stop.container, cycle.container, single.container, empty.container, random.container];
 global.window = globalThis;
 global.document = {
   querySelectorAll(selector) {
     return selector === "[data-anki-hint]" ? containers : [];
   }
 };
+const originalRandom = Math.random;
+Math.random = () => 0;
 vm.runInThisContext(__BOOTSTRAP__);
 vm.runInThisContext(__RUNTIME__);
 
@@ -1637,6 +1658,11 @@ assert.equal(single.value.textContent, "only one");
 assert.equal(single.level.textContent, "1 / 1");
 assert.equal(single.button.disabled, true);
 assert.equal(empty.container.removed, true);
+assert.equal(random.value.textContent, "?");
+random.button.click();
+assert.equal(random.value.textContent, "second");
+assert.equal(random.level.textContent, "1 / 3");
+Math.random = originalRandom;
 assert.deepEqual(window.AnkiTemplate.splitHints("a\\|b|c", "|"), ["a|b", "c"]);
 
 // Re-running the runtime must not attach a second click handler.
@@ -1877,6 +1903,273 @@ global.document = { querySelectorAll: () => [] };
 require(process.argv[1]);
 assert.throws(() => window.AnkiTemplate.matchesEntireInput("/(/", "x"), SyntaxError);
 assert.throws(() => window.AnkiTemplate.matchesEntireInput("", "x"), /пустое/);
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(runtime)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_repeatable_order_defaults_to_random_and_original_can_be_selected(self):
+        config = {
+            "schema_version": 2,
+            "name": "List Order",
+            "field_content": {
+                "Definitions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{"type": "definition_list", "field": "Definitions"}],
+        }
+        _, _, back, _, _ = generator.validate_component_config(config)
+        self.assertEqual(back[0]["order"], "random")
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            markup = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn('data-order="random"', markup)
+
+        config["back"][0]["order"] = "original"
+        _, _, back, _, _ = generator.validate_component_config(config)
+        self.assertEqual(back[0]["order"], "original")
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            markup = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn('data-order="original"', markup)
+
+        config["back"][0]["order"] = "reverse"
+        with self.assertRaisesRegex(ValueError, r"order"):
+            generator.validate_component_config(config)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_repeatable_runtime_shuffles_random_lists_and_keeps_original_lists(self):
+        runtime = ROOT / "src/anki_template_generator/assets/runtime/repeatable.js"
+        script = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+class Element {
+  constructor(attributes, text) {
+    this.attributes = Object.assign({}, attributes || {});
+    this.children = [];
+    this.parentNode = null;
+    this.className = "";
+    this.hidden = false;
+    this.disabled = false;
+    this._text = text || "";
+  }
+  getAttribute(name) { return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  get firstChild() { return this.children[0] || null; }
+  get textContent() { return this.children.length ? this.children.map((child) => child.textContent).join("") : this._text; }
+  set textContent(value) { this.children = []; this._text = String(value); }
+  appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  removeChild(child) { this.children.splice(this.children.indexOf(child), 1); child.parentNode = null; }
+  querySelector() { return null; }
+}
+const randomList = new Element({
+  "data-anki-list": "",
+  "data-separator": "|",
+  "data-display-mode": "all",
+  "data-order": "random"
+}, "one|two|three");
+const originalList = new Element({
+  "data-anki-list": "",
+  "data-separator": "|",
+  "data-display-mode": "all",
+  "data-order": "original"
+}, "one|two|three");
+global.window = globalThis;
+global.AnkiTemplate = global.AnkiTemplate || {};
+global.document = {
+  querySelectorAll(selector) {
+    return selector === "[data-anki-list]" ? [randomList, originalList] : [];
+  },
+  createElement() { return new Element(); }
+};
+const originalRandom = Math.random;
+Math.random = () => 0;
+vm.runInThisContext(require("node:fs").readFileSync(process.argv[1], "utf8"));
+const values = (list) => list.children[0].children.map((item) => item.textContent);
+assert.deepEqual(values(randomList), ["two", "three", "one"]);
+assert.deepEqual(values(originalList), ["one", "two", "three"]);
+Math.random = originalRandom;
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(runtime)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_hint_order_defaults_to_random_and_original_can_be_selected(self):
+        config = {
+            "schema_version": 2,
+            "name": "Hint Order",
+            "field_content": {
+                "Hints": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [{"type": "hint", "field": "Hints"}],
+            "back": [{"type": "term", "field": "Term"}],
+        }
+        _, front, _, _, _ = generator.validate_component_config(config)
+        self.assertEqual(front[0]["order"], "random")
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            markup = (output / "front.html").read_text(encoding="utf-8")
+            self.assertIn('data-order="random"', markup)
+
+        config["front"][0]["order"] = "original"
+        _, front, _, _, _ = generator.validate_component_config(config)
+        self.assertEqual(front[0]["order"], "original")
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            markup = (output / "front.html").read_text(encoding="utf-8")
+            self.assertIn('data-order="original"', markup)
+
+        config["front"][0]["order"] = "reverse"
+        with self.assertRaisesRegex(ValueError, r"order"):
+            generator.validate_component_config(config)
+
+    def test_answer_reveal_links_front_question_and_preserves_compact_term(self):
+        config = {
+            "schema_version": 2,
+            "name": "Question Answer Pair",
+            "field_content": {
+                "Questions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [
+                {"type": "term", "field": "Term"},
+                {
+                    "type": "regex_input",
+                    "id": "main_qa",
+                    "field": "AnswerRegex",
+                    "questions_field": "Questions",
+                },
+            ],
+            "back": [
+                {"type": "term", "field": "Term", "appearance": "compact"},
+                {"type": "answer_reveal", "for": "main_qa", "field": "Answer"},
+            ],
+        }
+        field_names, _, back, _, _ = generator.validate_component_config(config)
+        self.assertEqual(field_names, ["Term", "AnswerRegex", "Questions", "Answer"])
+        self.assertEqual(back[1]["questions_field"], "Questions")
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back_markup = (output / "back.html").read_text(encoding="utf-8")
+            javascript = (output / "javascript.js").read_text(encoding="utf-8")
+            self.assertIn('data-anki-question-storage-key="atg:qa:main_qa:question-index"', front)
+            self.assertIn('data-order="original"', front)
+            self.assertIn('data-anki-answer-reveal', back_markup)
+            self.assertIn('data-anki-question-storage-key="atg:qa:main_qa:question-index"', back_markup)
+            self.assertIn("{{text:Questions}}", back_markup)
+            self.assertIn("{{Answer}}", back_markup)
+            self.assertIn("anki-component--term-compact", back_markup)
+            self.assertIn("function safeStorageSet", front)
+            self.assertIn("function restoreQuestionSelection", back_markup)
+            self.assertIn("function renderFieldLists", back_markup)
+            self.assertIn("function renderAnswerReveals", back_markup)
+            self.assertIn("Questions", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+            self.assertIn("Answer", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+
+    def test_answer_reveal_rejects_missing_or_incompatible_regex_input_link(self):
+        config = {
+            "schema_version": 2,
+            "name": "Invalid QA Link",
+            "field_content": {
+                "Questions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [{
+                "type": "regex_input",
+                "id": "main_qa",
+                "field": "AnswerRegex",
+                "questions_field": "Questions",
+            }],
+            "back": [{"type": "answer_reveal", "for": "missing", "field": "Answer"}],
+        }
+        with self.assertRaisesRegex(ValueError, r"must reference a Regex Input"):
+            generator.validate_component_config(config)
+
+        config["back"][0]["for"] = "main_qa"
+        config["front"][0].pop("questions_field")
+        config["field_content"] = {}
+        with self.assertRaisesRegex(ValueError, r"questions_field"):
+            generator.validate_component_config(config)
+
+        config["front"][0]["questions_field"] = "Questions"
+        config["field_content"] = {
+            "Questions": {
+                "format": "delimited",
+                "shape": "list",
+                "separator": "|",
+                "item_mode": "text",
+            }
+        }
+        config["back"][0]["field"] = "AnswerRegex"
+        with self.assertRaisesRegex(ValueError, r"different from the linked Regex Input fields"):
+            generator.validate_component_config(config)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_regex_input_storage_restores_selected_question_and_falls_back_safely(self):
+        runtime = ROOT / "src/anki_template_generator/assets/runtime/regex_input.js"
+        script = r"""
+const assert = require("node:assert/strict");
+global.window = globalThis;
+const values = new Map();
+Object.defineProperty(globalThis, "localStorage", {
+  configurable: true,
+  value: {
+    setItem(key, value) { values.set(String(key), String(value)); },
+    getItem(key) { return values.has(String(key)) ? values.get(String(key)) : null; }
+  }
+});
+global.document = { querySelectorAll: () => [] };
+require(process.argv[1]);
+const api = window.AnkiTemplate;
+const key = "atg:qa:main_qa:question-index";
+const front = [{hidden: false}, {hidden: false}, {hidden: false}];
+const back = [{hidden: false}, {hidden: false}, {hidden: false}];
+const frontContainer = { querySelectorAll: () => front };
+const backContainer = { querySelectorAll: () => back };
+const originalRandom = Math.random;
+Math.random = () => 0.6;
+assert.equal(api.selectOneQuestion(frontContainer, key), 1);
+assert.equal(api.safeStorageGet(key), "1");
+assert.equal(api.restoreQuestionSelection(backContainer, key), 1);
+assert.deepEqual(back.map((item) => item.hidden), [true, false, true]);
+
+Object.defineProperty(globalThis, "localStorage", {
+  configurable: true,
+  get() { throw new Error("storage disabled"); }
+});
+Math.random = () => 0.9;
+assert.equal(api.safeStorageSet(key, "2"), false);
+assert.equal(api.safeStorageGet(key), null);
+assert.equal(api.selectOneQuestion(frontContainer, key), 0);
+assert.deepEqual(front.map((item) => item.hidden), [false, true, true]);
+assert.equal(api.restoreQuestionSelection(backContainer, key), 0);
+assert.deepEqual(back.map((item) => item.hidden), [false, true, true]);
+Math.random = originalRandom;
 """
         result = subprocess.run(
             [shutil.which("node"), "-e", script, str(runtime)],

@@ -85,3 +85,26 @@
   background: #202d2b;
   color: #e1ece7;
 }
+
+.anki-answer-reveal__question {
+  margin-bottom: 1.1rem;
+}
+.anki-answer-reveal__answer {
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid #587b70;
+  border-radius: 0.35rem;
+  background: #f3f7f4;
+}
+.anki-answer-reveal__answer-content {
+  color: #263a34;
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+.nightMode .anki-answer-reveal__answer {
+  border-left-color: #82a99c;
+  background: #202d2b;
+}
+.nightMode .anki-answer-reveal__answer-content {
+  color: #e1ece7;
+}

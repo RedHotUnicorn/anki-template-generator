@@ -32,6 +32,16 @@
     return result;
   }
 
+  function shuffleHints(items) {
+    for (var index = items.length - 1; index > 0; index -= 1) {
+      var target = Math.floor(Math.random() * (index + 1));
+      var current = items[index];
+      items[index] = items[target];
+      items[target] = current;
+    }
+    return items;
+  }
+
   function renderHints(root) {
     if (!root || typeof root.querySelectorAll !== "function") return;
     root.querySelectorAll("[data-anki-hint]").forEach(function (container) {
@@ -46,6 +56,10 @@
         source.textContent,
         container.getAttribute("data-separator") || "|"
       );
+      if (container.getAttribute("data-order") === "random") {
+        shuffleHints(hints);
+      }
+
       if (!hints.length) {
         if (typeof container.remove === "function") container.remove();
         else if (container.parentNode) container.parentNode.removeChild(container);
