@@ -2089,6 +2089,16 @@ Math.random = originalRandom;
             self.assertIn("data-anki-answer-result", back_markup)
             self.assertNotIn("{{Answer}}", back_markup)
             self.assertIn("anki-component--term-compact", back_markup)
+            self.assertIn(
+                ".anki-component-card--back > .anki-component--term + "
+                ".anki-component--answer-reveal,",
+                (output / "styling.css").read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                ".anki-component-card--back > .anki-component--answer-reveal + "
+                ".anki-component--term {\\n  margin-top: 1.5rem;",
+                (output / "styling.css").read_text(encoding="utf-8"),
+            )
             self.assertIn("function safeStorageSet", front)
             self.assertIn("function restoreQuestionSelection", back_markup)
             self.assertIn("function renderFieldLists", back_markup)
