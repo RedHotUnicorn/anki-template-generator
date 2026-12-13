@@ -174,6 +174,12 @@ def validate_component_config(config):
                     raise ValueError(
                         "'{}.appearance' must be 'default' or 'compact'".format(label)
                     )
+            elif component_type == "regex_input":
+                placeholder = component.get("placeholder", "Введите ответ")
+                must_string(placeholder, label + ".placeholder")
+                if not placeholder.strip():
+                    raise ValueError("'{}.placeholder' must not be empty".format(label))
+                normalized_component["placeholder"] = placeholder
             if component_definition.repeatable:
                 content_config = normalized_field_content.get(field_name)
                 if content_config is None:
@@ -370,7 +376,7 @@ def validate_component_config(config):
                     {"behavior": behavior, "placeholder": placeholder}
                 )
 
-            elif field_name in normalized_field_content:
+            elif field_name in normalized_field_content and component_type in ("term", "rich_content"):
                 content_config = normalized_field_content[field_name]
                 expected_shape = "single" if component_type == "term" else "document"
                 if (

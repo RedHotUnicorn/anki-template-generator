@@ -1656,5 +1656,121 @@ assert.equal(cycle.button.listeners.click.length, 1);
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
+
+
+
+
+class ClozeAndRegexInputTests(unittest.TestCase):
+    def _generate(self, config, directory):
+        return generator.generate_component_template(
+            config, Path(directory, "generated")
+        )
+
+    def test_cloze_component_uses_native_anki_filter_without_javascript(self):
+        config = {
+            "schema_version": 2,
+            "name": "Cloze",
+            "front": [{"type": "cloze", "field": "Text"}],
+            "back": [{"type": "cloze", "field": "Text"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn("{{cloze:Text}}", front)
+            self.assertIn("{{cloze:Text}}", back)
+            self.assertFalse((output / "javascript.js").exists())
+            self.assertNotIn("<script", front)
+            self.assertNotIn("<script", back)
+
+    def test_regex_input_renders_pattern_field_and_loads_runtime_only_on_used_side(self):
+        config = {
+            "schema_version": 2,
+            "name": "Regex Input",
+            "front": [
+                {"type": "term", "field": "Term"},
+                {"type": "regex_input", "field": "AnswerRegex"},
+            ],
+            "back": [{"type": "term", "field": "Term"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            javascript = (output / "javascript.js").read_text(encoding="utf-8")
+            stylesheet = (output / "styling.css").read_text(encoding="utf-8")
+            self.assertIn("{{text:AnswerRegex}}", front)
+            self.assertIn("data-anki-regex-answer", front)
+            self.assertIn("function matchesEntireInput", front)
+            self.assertNotIn("function matchesEntireInput", back)
+            self.assertIn("function matchesEntireInput", javascript)
+            self.assertIn(".anki-component--regex-input", stylesheet)
+            self.assertIn("- AnswerRegex", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+
+    def test_regex_input_validates_placeholder(self):
+        config = {
+            "schema_version": 2,
+            "name": "Regex Input",
+            "front": [{"type": "regex_input", "field": "AnswerRegex", "placeholder": " "}],
+            "back": [{"type": "regex_input", "field": "AnswerRegex"}],
+        }
+        with self.assertRaisesRegex(ValueError, "placeholder.*must not be empty"):
+            generator.validate_component_config(config)
+
+    def test_cloze_rejects_unknown_options(self):
+        config = {
+            "schema_version": 2,
+            "name": "Cloze",
+            "front": [{"type": "cloze", "field": "Text", "placeholder": "x"}],
+            "back": [{"type": "cloze", "field": "Text"}],
+        }
+        with self.assertRaisesRegex(ValueError, "Unsupported option"):
+            generator.validate_component_config(config)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_regex_runtime_uses_full_match_and_supports_inline_flags(self):
+        runtime = ROOT / "src/anki_template_generator/assets/runtime/regex_input.js"
+        script = """
+const assert = require("assert");
+global.window = global;
+global.document = { querySelectorAll: () => [] };
+require(process.argv[1]);
+const api = window.AnkiTemplate;
+assert.strictEqual(api.matchesEntireInput("(der\\\\s*)?Hund", "der Hund"), true);
+assert.strictEqual(api.matchesEntireInput("(der\\\\s*)?Hund", "Hund"), true);
+assert.strictEqual(api.matchesEntireInput("/(der\\\\s*)?Hund/i", "DER HUND"), true);
+assert.strictEqual(api.matchesEntireInput("/Hund/i", "Hund!"), false);
+assert.strictEqual(api.matchesEntireInput("Hund", "my Hund"), false);
+assert.strictEqual(api.matchesEntireInput("a/b", "a/b"), true);
+assert.throws(() => api.matchesEntireInput("/Hund/ii", "Hund"), /повторно/);
+assert.throws(() => api.matchesEntireInput("/(/", "x"), SyntaxError);
+assert.throws(() => api.matchesEntireInput("/Hund/g", "Hund"), /флаги/);
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(runtime)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_regex_runtime_reports_malformed_pattern_without_throwing_out_of_ui(self):
+        runtime = ROOT / "src/anki_template_generator/assets/runtime/regex_input.js"
+        script = """
+const assert = require("assert");
+global.window = global;
+global.document = { querySelectorAll: () => [] };
+require(process.argv[1]);
+assert.throws(() => window.AnkiTemplate.matchesEntireInput("/(/", "x"), SyntaxError);
+assert.throws(() => window.AnkiTemplate.matchesEntireInput("", "x"), /пустое/);
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(runtime)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

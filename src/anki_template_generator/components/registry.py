@@ -9,6 +9,8 @@ from anki_template_generator.components.repeatable import (
     render_mnemonic_component,
 )
 from anki_template_generator.components.rich_content import render_rich_content_component
+from anki_template_generator.components.cloze import render_cloze_component
+from anki_template_generator.components.regex_input import render_regex_input_component
 from anki_template_generator.components.hint import render_hint_component
 from anki_template_generator.components.term import render_term_component
 
@@ -50,6 +52,20 @@ COMPONENT_REGISTRY = {
         default_item_style=None,
         renderer=render_hint_component,
         requires_list_content=True,
+    ),
+    "cloze": ComponentDefinition(
+        identifier="cloze",
+        repeatable=False,
+        allowed_options=frozenset(),
+        default_item_style=None,
+        renderer=render_cloze_component,
+    ),
+    "regex_input": ComponentDefinition(
+        identifier="regex_input",
+        repeatable=False,
+        allowed_options=frozenset({"placeholder"}),
+        default_item_style=None,
+        renderer=render_regex_input_component,
     ),
     "definition_list": ComponentDefinition(
         identifier="definition_list",
