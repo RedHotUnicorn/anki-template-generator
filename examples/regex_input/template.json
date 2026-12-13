@@ -11,10 +11,6 @@
   },
   "front": [
     {
-      "type": "term",
-      "field": "Term"
-    },
-    {
       "type": "regex_input",
       "id": "main_qa",
       "field": "AnswerRegex",
