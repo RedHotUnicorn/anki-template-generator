@@ -40,20 +40,19 @@
   "javascript": "javascript.js",
   "interaction": {
     "keyboard": [
-      {"key": "ArrowRight", "action": "examples.next"},
-      {"key": "ArrowLeft", "action": "examples.previous"},
+      {"key": "ArrowRight", "action": "card.section_next"},
+      {"key": "ArrowLeft", "action": "card.section_previous"},
       {"key": "r", "action": "audio.replay", "prevent_default": true},
       {"key": "p", "action": "custom.replayWord"},
-      {"key": "ArrowDown", "action": "card.scroll_down", "prevent_default": true}
+      {"key": "ArrowDown", "action": "list.active.next", "prevent_default": true},
+      {"key": "ArrowUp", "action": "list.active.previous", "prevent_default": true}
     ],
     "user_actions": {
       "1": "audio.replay",
-      "2": "examples.next",
-      "3": "examples.previous",
-      "4": "card.section_next",
-      "5": "card.section_previous",
-      "6": "list.active.next",
-      "7": "list.active.previous"
+      "2": "card.section_next",
+      "3": "card.section_previous",
+      "4": "list.active.next",
+      "5": "list.active.previous"
     }
   },
   "front": [
