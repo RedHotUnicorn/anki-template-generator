@@ -1750,6 +1750,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             self.assertIn("{{text:Questions}}", front)
             self.assertIn('data-separator="|"', front)
             self.assertIn('data-display-mode="all"', front)
+            self.assertIn("data-anki-random-question", front)
             self.assertIn('data-item-style="question"', front)
             self.assertIn("function renderFieldLists", front)
             self.assertNotIn("data-anki-list", back)
@@ -1757,6 +1758,37 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             self.assertIn("function renderFieldLists", javascript)
             self.assertIn(".anki-field-list__item--question", stylesheet)
             self.assertIn("- Questions", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_regex_input_selects_exactly_one_random_question(self):
+        runtime = ROOT / "src/anki_template_generator/assets/runtime/regex_input.js"
+        script = """
+const assert = require("node:assert/strict");
+global.window = global;
+global.document = { querySelectorAll: () => [] };
+require(process.argv[1]);
+
+const items = [{hidden: false}, {hidden: false}, {hidden: false}];
+const container = {querySelectorAll: () => items};
+const originalRandom = Math.random;
+
+Math.random = () => 0.6;
+assert.equal(window.AnkiTemplate.selectOneQuestion(container), 1);
+assert.deepEqual(items.map((item) => item.hidden), [true, false, true]);
+
+Math.random = () => 0;
+assert.equal(window.AnkiTemplate.selectOneQuestion(container), 0);
+assert.deepEqual(items.map((item) => item.hidden), [false, true, true]);
+
+assert.equal(window.AnkiTemplate.selectOneQuestion({querySelectorAll: () => []}), -1);
+Math.random = originalRandom;
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(runtime)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_regex_input_questions_field_requires_delimited_text_content(self):
         config = {

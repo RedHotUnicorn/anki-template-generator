@@ -13,7 +13,7 @@ Create these Anki fields:
 What is the German word for dog? | Translate “dog” into German. | How do you say “dog” in German?
 ```
 
-All questions are displayed above one answer input. The answer is checked against the single `AnswerRegex` field, regardless of which question the learner reads. Question items are plain text; HTML is not interpreted.
+Exactly one question is selected at random and displayed above the answer input each time the card is shown. If `Questions` contains only one item, that item is always shown. With several items, the selected wording can vary between reviews. Every variant is checked against the same `AnswerRegex` field and the same answer input. Question items are plain text; HTML is not interpreted.
 
 `AnswerRegex` contains a JavaScript regular expression. Both raw patterns and slash-delimited patterns with flags are accepted:
 

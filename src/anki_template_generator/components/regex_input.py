@@ -20,7 +20,7 @@ def render_regex_input_component(component):
             '<section class="anki-regex-input__questions">'
             '<span class="anki-regex-input__questions-label">Вопросы</span>'
             '<div class="anki-field-list anki-regex-input__questions-list" '
-            'data-anki-list data-separator="' + separator + '" '
+            'data-anki-list data-anki-random-question data-separator="' + separator + '" '
             'data-display-mode="all" data-item-mode="text" '
             'data-item-style="question" data-item-label="Question">'
             "{{text:" + questions_field + "}}"
