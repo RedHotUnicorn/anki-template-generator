@@ -266,8 +266,12 @@ class GeneratorTests(unittest.TestCase):
             config_path.write_text("{invalid", encoding="utf-8")
             with patch(
                 "sys.argv", ["generator.py", "generate", str(config_path)]
-            ), self.assertRaises(json.JSONDecodeError):
-                generator.main()
+            ), patch("sys.stderr", new=io.StringIO()) as stderr:
+                with self.assertRaises(SystemExit) as raised:
+                    generator.main()
+            self.assertEqual(raised.exception.code, 1)
+            self.assertIn("Error:", stderr.getvalue())
+            self.assertIn("Expecting property name", stderr.getvalue())
 
     def test_cli_errors_return_nonzero_and_report_the_problem(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -414,9 +418,14 @@ class GeneratorTests(unittest.TestCase):
                 scripts = re.findall(r"<script>(.*?)</script>", markup, re.DOTALL)
                 self.assertEqual(len(scripts), 1)
                 if side == "back.html":
-                    self.assertEqual(scripts[0].count(component_js), 1)
+                    self.assertIn("function splitFieldValue", scripts[0])
+                    self.assertNotIn("function renderHints", scripts[0])
                 else:
+                    self.assertIn("function renderHints", scripts[0])
                     self.assertNotIn("function splitFieldValue", scripts[0])
+                self.assertIn(
+                    "window.AnkiTemplate.configureInteractions(", scripts[0]
+                )
 
             custom_source = "window.baselineCustom = true;"
             config_path, config = self._custom_html_files(
