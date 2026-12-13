@@ -72,3 +72,10 @@
 .anki-component-card--back > .anki-component--answer-reveal + .anki-component--term {
   margin-top: 1.5rem;
 }
+
+.anki-regex-input__questions-list img,
+.anki-answer-reveal__question-list img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}

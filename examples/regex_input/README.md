@@ -6,21 +6,36 @@ This Component Mode example demonstrates a minimal answer flow with several equi
 
 Create these fields:
 
-- `Term`: the correct answer (for example, `Hund`).
 - `AnswerRegex`: a JavaScript regular expression that accepts the answer.
 - `Questions`: optional question prompts separated by `|`.
+- `Term`: the correct answer (for example, `Hund`).
 
 Example values:
 
 ```text
-Term: Hund
 AnswerRegex: /(der\s*)?Hund/i
 Questions: What is the German word for dog? | Translate “dog” into German. | How do you say “dog” in German?
+Term: Hund
 ```
 
-The Front shows one randomly selected question and a single text input. There is no submit button: the entered text is saved as it is typed. Use Anki's normal Show Answer action to move to Back. Back displays the compact Term (the correct answer) and a small color-only callout: green for a matching answer and orange for a non-matching or empty answer. No status text is shown. A malformed regex uses a muted gray indicator instead. The same question prompt is repeated on Back.
+The Front shows one randomly selected question and a single text input; it deliberately does not show Term, because Term is the correct answer. There is no submit button: the entered text is saved as it is typed. Use Anki's normal Show Answer action to move to Back. Back displays the compact Term and marks it with a colored underline: green for a matching answer, orange for a non-matching or empty answer, and muted gray if the regular expression is invalid. No status text is shown. The same question prompt is repeated on Back.
 
-If browser storage is unavailable, the selected question falls back to the first prompt and no answer feedback can be preserved between Front and Back. Question items are plain text; HTML is not interpreted.
+The current implementation supports one connected Regex Input / Answer Reveal pair per template. When using Answer Reveal, place exactly one Regex Input on Front and exactly one Term component on Back.
+
+If browser storage is unavailable, the selected question falls back to the first prompt and no answer feedback can be preserved between Front and Back. By default, question items are rendered as plain text. To preserve Anki HTML formatting and media, set `field_content.Questions.item_mode` to `html`:
+
+```json
+"field_content": {
+  "Questions": {
+    "format": "delimited",
+    "shape": "list",
+    "separator": "|",
+    "item_mode": "html"
+  }
+}
+```
+
+The same mode is used on Back, so the selected question is displayed consistently on both sides. HTML mode treats the field as trusted Anki content; add images through Anki's editor so their media references are managed by Anki.
 
 `AnswerRegex` accepts raw patterns and slash-delimited patterns with flags:
 

@@ -1001,6 +1001,7 @@ class GeneratorTests(unittest.TestCase):
                         "questions_field": "Questions",
                     }]
                     config["back"][0]["for"] = "registry_qa"
+                    config["back"].insert(0, {"type": "term", "field": "Term"})
                 _, _, back, _, _ = generator.validate_component_config(config)
                 self.assertEqual(
                     definition.repeatable,
@@ -1916,7 +1917,48 @@ Math.random = originalRandom;
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_regex_input_questions_field_requires_delimited_text_content(self):
+    def test_regex_input_renders_html_questions_on_front_and_back(self):
+        config = {
+            "schema_version": 2,
+            "name": "Regex Input HTML Questions",
+            "field_content": {
+                "Questions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "html",
+                }
+            },
+            "front": [
+                {
+                    "type": "regex_input",
+                    "id": "main_qa",
+                    "field": "AnswerRegex",
+                    "questions_field": "Questions",
+                }
+            ],
+            "back": [
+                {"type": "answer_reveal", "for": "main_qa"},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            stylesheet = (output / "styling.css").read_text(encoding="utf-8")
+
+            for markup in (front, back):
+                self.assertIn("{{Questions}}", markup)
+                self.assertNotIn("{{text:Questions}}", markup)
+                self.assertIn('data-item-mode="html"', markup)
+                self.assertIn('data-preserve-html-wrappers="true"', markup)
+
+            self.assertIn(".anki-regex-input__questions-list img", stylesheet)
+            self.assertIn(".anki-answer-reveal__question-list img", stylesheet)
+            self.assertIn("max-width: 100%;", stylesheet)
+            self.assertIn("height: auto;", stylesheet)
+
+    def test_regex_input_questions_field_requires_delimited_list_content(self):
         config = {
             "schema_version": 2,
             "name": "Regex Input Questions",
@@ -1940,9 +1982,16 @@ Math.random = originalRandom;
                 "item_mode": "html",
             }
         }
-        with self.assertRaisesRegex(ValueError, "item_mode 'text'"):
+        _, front_components, _, _, _ = generator.validate_component_config(config)
+        self.assertEqual(
+            front_components[0]["questions_field_content"]["item_mode"], "html"
+        )
+
+        config["field_content"]["Questions"]["item_mode"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "item_mode.*text.*html"):
             generator.validate_component_config(config)
 
+        config["field_content"]["Questions"]["item_mode"] = "html"
         config["front"][0]["questions_field"] = "AnswerRegex"
         with self.assertRaisesRegex(ValueError, "must be different"):
             generator.validate_component_config(config)
@@ -2242,6 +2291,85 @@ Math.random = originalRandom;
         with self.assertRaisesRegex(ValueError, r"field.*not used by answer_reveal"):
             generator.validate_component_config(config)
 
+    def test_answer_reveal_requires_one_unambiguous_pair_and_back_term(self):
+        base = {
+            "schema_version": 2,
+            "name": "Single QA Pair",
+            "field_content": {
+                "Questions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [{
+                "type": "regex_input",
+                "id": "main_qa",
+                "field": "AnswerRegex",
+                "questions_field": "Questions",
+            }],
+            "back": [
+                {"type": "term", "field": "Term"},
+                {"type": "answer_reveal", "for": "main_qa"},
+            ],
+        }
+        generator.validate_component_config(base)
+
+        duplicate_reveal = json.loads(json.dumps(base))
+        duplicate_reveal["back"].append(
+            {"type": "answer_reveal", "for": "main_qa"}
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one component"):
+            generator.validate_component_config(duplicate_reveal)
+
+        multiple_inputs = json.loads(json.dumps(base))
+        multiple_inputs["front"].append(
+            {"type": "regex_input", "field": "OtherPattern"}
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one Regex Input"):
+            generator.validate_component_config(multiple_inputs)
+
+        missing_term = json.loads(json.dumps(base))
+        missing_term["back"] = [
+            {"type": "answer_reveal", "for": "main_qa"}
+        ]
+        with self.assertRaisesRegex(ValueError, "exactly one Term"):
+            generator.validate_component_config(missing_term)
+
+        multiple_terms = json.loads(json.dumps(base))
+        multiple_terms["back"].append(
+            {"type": "term", "field": "OtherTerm"}
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one Term"):
+            generator.validate_component_config(multiple_terms)
+
+    def test_component_examples_use_current_schema_and_hide_regex_answer_on_front(self):
+        rich_config = json.loads(
+            (ROOT / "examples" / "rich_content" / "template.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(rich_config["schema_version"], 2)
+        with tempfile.TemporaryDirectory() as directory:
+            self._generate(rich_config, directory)
+
+        regex_config = json.loads(
+            (ROOT / "examples" / "regex_input" / "template.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(regex_config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertNotIn("{{Term}}", front)
+            self.assertIn("{{Term}}", back)
+            install = (output / "INSTALL.txt").read_text(encoding="utf-8")
+            self.assertLess(install.index("- AnswerRegex"), install.index("- Questions"))
+            self.assertLess(install.index("- Questions"), install.index("- Term"))
+
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
     def test_regex_input_storage_restores_selected_question_and_falls_back_safely(self):
         runtime = ROOT / "src/anki_template_generator/assets/runtime/regex_input.js"
@@ -2310,10 +2438,13 @@ Math.random = originalRandom;
                 "field": "AnswerRegex",
                 "questions_field": "Questions",
             }],
-            "back": [{
-                "type": "answer_reveal",
-                "for": "qa",
-            }],
+            "back": [
+                {"type": "term", "field": "Term"},
+                {
+                    "type": "answer_reveal",
+                    "for": "qa",
+                },
+            ],
         }
         with tempfile.TemporaryDirectory() as directory:
             output = self._generate(config, directory)
