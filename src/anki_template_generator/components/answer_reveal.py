@@ -11,6 +11,15 @@ def render_answer_reveal_component(component):
     questions_field = component["questions_field"]
     content = component["questions_field_content"]
     separator = html.escape(content["separator"], quote=True)
+    item_mode = content["item_mode"]
+    field_substitution = (
+        "{{text:" + questions_field + "}}"
+        if item_mode == "text"
+        else "{{" + questions_field + "}}"
+    )
+    preserve_html = (
+        ' data-preserve-html-wrappers="true"' if item_mode == "html" else ""
+    )
     component_id = html.escape(component["for"], quote=True)
     question_markup = (
         "{{#" + questions_field + "}}"
@@ -18,10 +27,11 @@ def render_answer_reveal_component(component):
         '<div class="anki-field-list anki-answer-reveal__question-list" '
         'data-anki-list data-anki-answer-question-list '
         'data-order="original" data-display-mode="all" '
-        'data-item-mode="text" data-item-style="question" '
-        'data-separator="' + separator + '">'
-        "{{text:" + questions_field + "}}"
-        "</div></section>"
+        'data-item-mode="' + item_mode + '" data-item-style="question" '
+        'data-separator="' + separator + '"'
+        + preserve_html + ">"
+        + field_substitution
+        + "</div></section>"
         "{{/" + questions_field + "}}"
     )
     markup = (

@@ -1823,7 +1823,48 @@ Math.random = originalRandom;
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_regex_input_questions_field_requires_delimited_text_content(self):
+    def test_regex_input_renders_html_questions_on_front_and_back(self):
+        config = {
+            "schema_version": 2,
+            "name": "Regex Input HTML Questions",
+            "field_content": {
+                "Questions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "html",
+                }
+            },
+            "front": [
+                {
+                    "type": "regex_input",
+                    "id": "main_qa",
+                    "field": "AnswerRegex",
+                    "questions_field": "Questions",
+                }
+            ],
+            "back": [
+                {"type": "answer_reveal", "for": "main_qa"},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            stylesheet = (output / "styling.css").read_text(encoding="utf-8")
+
+            for markup in (front, back):
+                self.assertIn("{{Questions}}", markup)
+                self.assertNotIn("{{text:Questions}}", markup)
+                self.assertIn('data-item-mode="html"', markup)
+                self.assertIn('data-preserve-html-wrappers="true"', markup)
+
+            self.assertIn(".anki-regex-input__questions-list img", stylesheet)
+            self.assertIn(".anki-answer-reveal__question-list img", stylesheet)
+            self.assertIn("max-width: 100%;", stylesheet)
+            self.assertIn("height: auto;", stylesheet)
+
+    def test_regex_input_questions_field_requires_delimited_list_content(self):
         config = {
             "schema_version": 2,
             "name": "Regex Input Questions",
@@ -1847,9 +1888,16 @@ Math.random = originalRandom;
                 "item_mode": "html",
             }
         }
-        with self.assertRaisesRegex(ValueError, "item_mode 'text'"):
+        _, front_components, _, _, _ = generator.validate_component_config(config)
+        self.assertEqual(
+            front_components[0]["questions_field_content"]["item_mode"], "html"
+        )
+
+        config["field_content"]["Questions"]["item_mode"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "item_mode.*text.*html"):
             generator.validate_component_config(config)
 
+        config["field_content"]["Questions"]["item_mode"] = "html"
         config["front"][0]["questions_field"] = "AnswerRegex"
         with self.assertRaisesRegex(ValueError, "must be different"):
             generator.validate_component_config(config)
