@@ -13,12 +13,12 @@ def generate_config(config_path, output_root):
     with config_path.open("r", encoding="utf-8") as handle:
         config = json.load(handle)
     if isinstance(config, dict) and config.get("mode") == "custom_html":
-        return generate_custom_html(config, config_path, output_root)
+        return generate_custom_html(config, config_path, output_root), "templates"
     if isinstance(config, dict) and (
         config.get("mode") == "component"
         or ("front" in config and "back" in config and "fields" not in config)
     ):
-        return generate_component_template(config, output_root, config_path)
+        return generate_component_template(config, output_root, config_path), "component template"
     raise ValueError("Config must use Component Mode or mode: 'custom_html'")
 
 
@@ -38,7 +38,7 @@ def generate_all_configs(source_root, output_root):
     for config_path in configs:
         destination = output_root / config_path.parent.relative_to(source_root)
         try:
-            output_dir = generate_config(config_path, destination)
+            output_dir, _ = generate_config(config_path, destination)
             succeeded.append((config_path, output_dir))
             print("Generated {} -> {}".format(config_path, output_dir))
         except (OSError, ValueError, json.JSONDecodeError) as error:
@@ -69,7 +69,7 @@ def main():
             parser.exit(1, "Batch generation completed with errors.\\n")
         return
     try:
-        output_dir = generate_config(args.config, args.output)
-        print("Generated templates in", output_dir)
+        output_dir, output_label = generate_config(args.config, args.output)
+        print("Generated {} in".format(output_label), output_dir)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         parser.exit(1, "Error: {}\\n".format(error))
