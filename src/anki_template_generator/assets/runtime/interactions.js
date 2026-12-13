@@ -141,15 +141,27 @@
     if (!root || typeof root.querySelectorAll !== "function") return false;
     var candidates = [];
     var components = [];
-    root.querySelectorAll("[data-anki-list]").forEach(function (list) {
-      if (list.getAttribute("data-display-mode") !== "step") return;
-      var scope = list.getAttribute("data-anki-action-scope");
-      if (!scope) return;
-      var handlers = handlersByElement.get(list);
-      var handler = handlers && handlers[scope + "." + actionName];
+    var controls = Array.prototype.slice.call(
+      root.querySelectorAll("[data-anki-list]")
+    );
+    Array.prototype.push.apply(
+      controls,
+      root.querySelectorAll("[data-anki-hint]")
+    );
+    controls.forEach(function (control) {
+      var handlers = handlersByElement.get(control);
+      var handler = null;
+      if (control.getAttribute("data-anki-list") !== null) {
+        if (control.getAttribute("data-display-mode") !== "step") return;
+        var scope = control.getAttribute("data-anki-action-scope");
+        if (!scope) return;
+        handler = handlers && handlers[scope + "." + actionName];
+      } else {
+        handler = handlers && handlers["hint." + actionName];
+      }
       if (typeof handler !== "function") return;
 
-      var component = componentForList(list);
+      var component = componentForList(control);
       if (!elementRect(component)) return;
       candidates.push(handler);
       components.push(component);
@@ -219,6 +231,10 @@
   api.getAvailableActions = function () {
     var available = Object.keys(globalActions);
     document.querySelectorAll("[data-anki-action-scope]").forEach(function (element) {
+      var handlers = handlersByElement.get(element);
+      if (handlers) available = available.concat(Object.keys(handlers));
+    });
+    document.querySelectorAll("[data-anki-hint]").forEach(function (element) {
       var handlers = handlersByElement.get(element);
       if (handlers) available = available.concat(Object.keys(handlers));
     });
