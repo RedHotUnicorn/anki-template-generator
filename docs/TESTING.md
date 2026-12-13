@@ -9,14 +9,15 @@ python3 -m unittest -v
 python3 generator.py --help
 python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-check
 python3 generator.py generate examples/rich_content/template.json --output /tmp/anki-template-generator-rich-content
+python3 generator.py generate examples/hint/template.json --output /tmp/anki-template-generator-hint
 git diff --check
 ```
 
-The unit suite currently has 30 tests and covers both generation modes, the shared renderer, schema version 1, independent Front/Back composition, Header visibility, instance-scoped Term appearance, and Rich Content. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list only `generate` as a CLI command. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
+The unit suite currently has 34 tests and covers both generation modes, schema version 2, independent Front/Back composition, Header visibility, instance-scoped Term appearance, Hint behavior, Rich Content, stale-JavaScript cleanup, and CLI errors. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list only `generate` as a CLI command. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
 
 `python3 -m unittest -v` also runs a byte-level output baseline check. The compact input fixtures are under `tests/fixtures/baseline/`; `sha256.json` records a digest for each output file in four scenarios rather than storing copies of generated HTML/CSS/JavaScript. The test generates each scenario twice into temporary directories and reports mismatches by scenario and filename. The manifest includes Component Mode with and without JavaScript, and Custom HTML with the repeatable renderer both with and without a separate user JavaScript source. A missing `javascript.js` is part of each scenario's expected file set. Update this baseline only as a deliberate, reviewed behavior change after inspecting the per-file diff.
 
-The Component Mode CSS hashes also include scoped Rich Content and compact Term rules. Back HTML hashes reflect the schema 1 change from automatic `FrontSide`/Back Context behavior to independent configured arrays. The Component example's INSTALL hash reflects its explicitly configured DecisionMedia field. Custom HTML baseline hashes remain unchanged. Inspect per-file differences before changing the manifest.
+The Component Mode CSS hashes also include scoped Rich Content and compact Term rules. Back HTML hashes reflect independent configured Front and Back arrays. The Component example's INSTALL hash reflects its explicitly configured DecisionMedia field. Custom HTML baseline hashes remain unchanged. Inspect per-file differences before changing the manifest.
 
 The baseline test invokes `generator.py` with config and output paths outside its working directory; this also checks that Custom HTML resource paths remain relative to their config file. Separate tests check JS assembly order and its relationship to the inline script. Filesystem directory iteration order is not a portable contract; the generated file names, exact contents, and declared JavaScript assembly order are the baseline.
 
@@ -122,6 +123,10 @@ Use a separate Anki profile. Record the Anki Desktop version and OS.
 9. If validating interactions on a client with a keyboard, check key bindings and host shortcut conflicts. In AnkiMobile, configure User Actions in the app and check the configured slots. These client checks are not covered by the unit suite.
 
 Record the client version, OS, steps completed, and any rendering/interaction differences. Until this procedure is performed, visual and client-specific status remains unverified.
+
+## Manual Hint check
+
+Generate `examples/hint/template.json`. Create a Basic note type with `Term` and `Hints` fields, then install the generated Front, Back, and Styling. Test `Hints` values `d__ H___|d__ Hund`, a single hint, and an empty value. Confirm the placeholder appears first, the counter starts at `0 / N`, `stop` disables at the last hint, `cycle` wraps to the first actual hint without showing the placeholder again, and empty fields hide the component. Check Night Mode and a narrow window. These checks are not replaced by the Node tests.
 
 ## Manual Rich Content check
 
