@@ -96,7 +96,9 @@ Both modes write the bundle into `<output>/<template name>/`: `front.html`, `bac
 
 ## Interaction action resolution
 
-The Interaction Layer keeps the explicit repeatable-list actions `<scope>.next`, `<scope>.previous`, and `<scope>.expand`. It also provides global actions:
+Repeatable components register scoped handlers (`<scope>.next`, `<scope>.previous`, and `<scope>.expand`). Their own on-card controls use these handlers, and the universal active-list actions dispatch to the appropriate handler. The example does not require separate keyboard or User Action bindings for individual lists.
+
+The Interaction Layer provides four universal navigation actions:
 
 - `card.section_next` / `card.section_previous` scroll to the adjacent `.anki-component`, centered in the viewport. They stop at the first and last component.
 - `list.active.next` / `list.active.previous` step the navigable control whose component is closest to the viewport's vertical center: a repeatable list in `display.mode: "step"`, or a progressive Hint component on Front. For Hint, next reveals the next level and previous returns to the preceding level, including the initial placeholder state. The active target is recalculated on every call, so ordinary scrolling changes it automatically. Navigation does not wrap at the boundaries.
