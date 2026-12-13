@@ -94,6 +94,16 @@ Component Mode's stylesheet is assembled from the Editorial CSS assets in this o
 
 Both modes write the bundle into `<output>/<template name>/`: `front.html`, `back.html`, `styling.css`, optional `javascript.js`, and `INSTALL.txt`. `packaging.py` preserves this write sequence and UTF-8 output. The separate JavaScript file is for inspection or editing according to the mode's installation instructions; it is not installed as another Anki template.
 
+## Interaction action resolution
+
+The Interaction Layer keeps the explicit repeatable-list actions `<scope>.next`, `<scope>.previous`, and `<scope>.expand`. It also provides global actions:
+
+- `card.section_next` / `card.section_previous` scroll to the adjacent `.anki-component`, centered in the viewport. They stop at the first and last component.
+- `list.active.next` / `list.active.previous` step the repeatable list in `display.mode: "step"` whose component is closest to the viewport's vertical center. The active list is recalculated on every call, so ordinary scrolling changes the target automatically. The action does not wrap at either end.
+- `card.scroll_up` / `card.scroll_down` remain available for free scrolling by a viewport-relative amount.
+
+The global actions operate on the active card root. When FrontSide content and Back components coexist in the WebView, the Back root takes priority. Configuration validation rejects `list.active.*` when no step-mode repeatable component is configured.
+
 ## Client boundary
 
 Python validation and Node tests do not run Anki's template engine or confirm rendering in Anki's WebView. Front/Back composition, `FrontSide`, Night Mode, narrow layouts, JavaScript behavior, and client-specific interactions still require the manual Anki procedure in [Testing](TESTING.md). No visual Anki-client QA is recorded as complete.
