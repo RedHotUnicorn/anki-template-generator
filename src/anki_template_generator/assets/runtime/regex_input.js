@@ -69,6 +69,38 @@
     }
   }
 
+  function safeStorageRemove(key) {
+    if (!key) return false;
+    try {
+      var storage = window.localStorage;
+      if (!storage || typeof storage.removeItem !== "function") return false;
+      storage.removeItem(key);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function bindAnswerInput(input, storageKey) {
+    if (!input || !storageKey || typeof input.addEventListener !== "function") return false;
+    safeStorageRemove(storageKey);
+    input.addEventListener("input", function () {
+      safeStorageSet(storageKey, input.value);
+    });
+    return true;
+  }
+
+  function checkStoredAnswer(pattern, storageKey) {
+    var answer = safeStorageGet(storageKey);
+    safeStorageRemove(storageKey);
+    if (answer === null || String(answer).trim() === "") return "empty";
+    try {
+      return matchesEntireInput(pattern, answer) ? "correct" : "incorrect";
+    } catch (error) {
+      return "error";
+    }
+  }
+
   function setQuestionVisibility(questions, selectedIndex) {
     questions.forEach(function (question, index) {
       question.hidden = index !== selectedIndex;
@@ -107,11 +139,8 @@
     if (!root || typeof root.querySelectorAll !== "function") return;
     root.querySelectorAll("[data-anki-regex-input]").forEach(function (container) {
       if (container.getAttribute("data-anki-regex-processed") === "true") return;
-      var source = container.querySelector("[data-anki-regex-source]");
-      var form = container.querySelector("[data-anki-regex-form]");
       var input = container.querySelector("[data-anki-regex-answer]");
-      var result = container.querySelector("[data-anki-regex-result]");
-      if (!source || !form || !input || !result) return;
+      if (!input) return;
 
       var questions = container.querySelector("[data-anki-random-question]");
       if (questions) {
@@ -121,21 +150,10 @@
         );
       }
 
-      form.addEventListener("submit", function (event) {
-        event.preventDefault();
-        try {
-          if (matchesEntireInput(source.textContent, input.value)) {
-            result.textContent = "Правильно!";
-            result.setAttribute("data-state", "correct");
-          } else {
-            result.textContent = "Неверно. Попробуйте ещё раз.";
-            result.setAttribute("data-state", "incorrect");
-          }
-        } catch (error) {
-          result.textContent = "Ошибка регулярного выражения: " + error.message;
-          result.setAttribute("data-state", "error");
-        }
-      });
+      bindAnswerInput(
+        input,
+        container.getAttribute("data-anki-answer-storage-key")
+      );
       container.setAttribute("data-anki-regex-processed", "true");
     });
   }
@@ -151,6 +169,24 @@
           container.getAttribute("data-anki-question-storage-key")
         );
       }
+      var pattern = container.querySelector("[data-anki-answer-pattern]");
+      var result = container.querySelector("[data-anki-answer-result]");
+      if (pattern && result) {
+        var state = checkStoredAnswer(
+          pattern.textContent,
+          container.getAttribute("data-anki-answer-storage-key")
+        );
+        var labels = {
+          correct: ["✓", "Correct"],
+          incorrect: ["✗", "Incorrect"],
+          empty: ["", "No answer entered"],
+          error: ["!", "Invalid regular expression"]
+        };
+        var label = labels[state] || labels.error;
+        result.textContent = label[0];
+        result.setAttribute("data-state", state);
+        result.setAttribute("aria-label", label[1]);
+      }
       container.setAttribute("data-anki-answer-reveal-processed", "true");
     });
   }
@@ -159,6 +195,9 @@
   api.matchesEntireInput = matchesEntireInput;
   api.safeStorageSet = safeStorageSet;
   api.safeStorageGet = safeStorageGet;
+  api.safeStorageRemove = safeStorageRemove;
+  api.bindAnswerInput = bindAnswerInput;
+  api.checkStoredAnswer = checkStoredAnswer;
   api.selectOneQuestion = selectOneQuestion;
   api.restoreQuestionSelection = restoreQuestionSelection;
   api.renderRegexInputs = renderRegexInputs;

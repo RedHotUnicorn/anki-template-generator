@@ -149,13 +149,17 @@ def validate_component_config(config):
                     )
                 )
             field_name = component.get("field")
-            must_string(field_name, label + ".field")
-            if any(char in field_name for char in "{}<>") or any(
-                ord(char) < 32 for char in field_name
-            ):
-                raise ValueError("'{}.field' contains unsupported characters".format(label))
-            if field_name not in field_names:
-                field_names.append(field_name)
+            if component_type == "answer_reveal":
+                if field_name is not None:
+                    raise ValueError("'{}.field' is not used by answer_reveal".format(label))
+            else:
+                must_string(field_name, label + ".field")
+                if any(char in field_name for char in "{}<>") or any(
+                    ord(char) < 32 for char in field_name
+                ):
+                    raise ValueError("'{}.field' contains unsupported characters".format(label))
+                if field_name not in field_names:
+                    field_names.append(field_name)
 
             allowed_component_keys = {"type", "field"} | set(
                 component_definition.allowed_options
@@ -491,12 +495,9 @@ def validate_component_config(config):
             raise ValueError(
                 "'{}.for' must reference a Regex Input with 'questions_field'".format(label)
             )
-        if answer_reveal["field"] in (regex_input["field"], questions_field):
-            raise ValueError(
-                "'{}.field' must be different from the linked Regex Input fields".format(label)
-            )
         answer_reveal["questions_field"] = questions_field
         answer_reveal["questions_field_content"] = regex_input["questions_field_content"]
+        answer_reveal["regex_field"] = regex_input["field"]
 
     header_field_names = set()
     header_config = config.get("header")

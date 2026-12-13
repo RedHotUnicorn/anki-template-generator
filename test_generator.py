@@ -890,7 +890,7 @@ class GeneratorTests(unittest.TestCase):
                         }
                     } if component_type in expected_list_content_types else {},
                     "front": [{"type": "term", "field": "Term"}],
-                    "back": [{"type": component_type, "field": "Value"}],
+                    "back": [{"type": component_type, **({"field": "Value"} if component_type != "answer_reveal" else {})}],
                 }
                 if component_type == "answer_reveal":
                     config["field_content"] = {
@@ -1716,7 +1716,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             "name": "Regex Input",
             "front": [
                 {"type": "term", "field": "Term"},
-                {"type": "regex_input", "field": "AnswerRegex"},
+                {"type": "regex_input", "id": "main_qa", "field": "AnswerRegex"},
             ],
             "back": [{"type": "term", "field": "Term"}],
         }
@@ -1726,8 +1726,11 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             javascript = (output / "javascript.js").read_text(encoding="utf-8")
             stylesheet = (output / "styling.css").read_text(encoding="utf-8")
-            self.assertIn("{{text:AnswerRegex}}", front)
+            self.assertNotIn("{{text:AnswerRegex}}", front)
             self.assertIn("data-anki-regex-answer", front)
+            self.assertIn('data-anki-answer-storage-key="atg:qa:main_qa:answer"', front)
+            self.assertNotIn("<button", front)
+            self.assertNotIn("Проверить", front)
             self.assertIn("function matchesEntireInput", front)
             self.assertNotIn("function matchesEntireInput", back)
             self.assertIn("function matchesEntireInput", javascript)
@@ -1750,13 +1753,14 @@ class ClozeAndRegexInputTests(unittest.TestCase):
                 {"type": "term", "field": "Term"},
                 {
                     "type": "regex_input",
+                    "id": "main_qa",
                     "field": "AnswerRegex",
                     "questions_field": "Questions",
                 },
             ],
             "back": [
                 {"type": "term", "field": "Term"},
-                {"type": "rich_content", "field": "Answer"},
+                {"type": "answer_reveal", "for": "main_qa"},
             ],
         }
         field_names, front_components, _, _, _ = generator.validate_component_config(config)
@@ -1779,8 +1783,11 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             self.assertIn("data-anki-random-question", front)
             self.assertIn('data-item-style="question"', front)
             self.assertIn("function renderFieldLists", front)
-            self.assertNotIn("data-anki-list", back)
-            self.assertNotIn("function renderFieldLists", back)
+            self.assertIn("data-anki-answer-question-list", back)
+            self.assertIn("data-anki-answer-result", back)
+            self.assertIn("{{text:AnswerRegex}}", back)
+            self.assertNotIn("{{Answer}}", back)
+            self.assertIn("function renderFieldLists", back)
             self.assertIn("function renderFieldLists", javascript)
             self.assertIn(".anki-field-list__item--question", stylesheet)
             self.assertIn("- Questions", (output / "INSTALL.txt").read_text(encoding="utf-8"))
@@ -2062,11 +2069,11 @@ Math.random = originalRandom;
             ],
             "back": [
                 {"type": "term", "field": "Term", "appearance": "compact"},
-                {"type": "answer_reveal", "for": "main_qa", "field": "Answer"},
+                {"type": "answer_reveal", "for": "main_qa"},
             ],
         }
         field_names, _, back, _, _ = generator.validate_component_config(config)
-        self.assertEqual(field_names, ["Term", "AnswerRegex", "Questions", "Answer"])
+        self.assertEqual(field_names, ["Term", "AnswerRegex", "Questions"])
         self.assertEqual(back[1]["questions_field"], "Questions")
         with tempfile.TemporaryDirectory() as directory:
             output = self._generate(config, directory)
@@ -2078,14 +2085,16 @@ Math.random = originalRandom;
             self.assertIn('data-anki-answer-reveal', back_markup)
             self.assertIn('data-anki-question-storage-key="atg:qa:main_qa:question-index"', back_markup)
             self.assertIn("{{text:Questions}}", back_markup)
-            self.assertIn("{{Answer}}", back_markup)
+            self.assertIn("{{text:AnswerRegex}}", back_markup)
+            self.assertIn("data-anki-answer-result", back_markup)
+            self.assertNotIn("{{Answer}}", back_markup)
             self.assertIn("anki-component--term-compact", back_markup)
             self.assertIn("function safeStorageSet", front)
             self.assertIn("function restoreQuestionSelection", back_markup)
             self.assertIn("function renderFieldLists", back_markup)
             self.assertIn("function renderAnswerReveals", back_markup)
             self.assertIn("Questions", (output / "INSTALL.txt").read_text(encoding="utf-8"))
-            self.assertIn("Answer", (output / "INSTALL.txt").read_text(encoding="utf-8"))
+            self.assertNotIn("\n- Answer\n", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
     def test_answer_reveal_rejects_missing_or_incompatible_regex_input_link(self):
         config = {
@@ -2105,7 +2114,7 @@ Math.random = originalRandom;
                 "field": "AnswerRegex",
                 "questions_field": "Questions",
             }],
-            "back": [{"type": "answer_reveal", "for": "missing", "field": "Answer"}],
+            "back": [{"type": "answer_reveal", "for": "missing"}],
         }
         with self.assertRaisesRegex(ValueError, r"must reference a Regex Input"):
             generator.validate_component_config(config)
@@ -2125,8 +2134,8 @@ Math.random = originalRandom;
                 "item_mode": "text",
             }
         }
-        config["back"][0]["field"] = "AnswerRegex"
-        with self.assertRaisesRegex(ValueError, r"different from the linked Regex Input fields"):
+        config["back"][0]["field"] = "Term"
+        with self.assertRaisesRegex(ValueError, r"field.*not used by answer_reveal"):
             generator.validate_component_config(config)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
@@ -2170,6 +2179,86 @@ assert.deepEqual(front.map((item) => item.hidden), [false, true, true]);
 assert.equal(api.restoreQuestionSelection(backContainer, key), 0);
 assert.deepEqual(back.map((item) => item.hidden), [false, true, true]);
 Math.random = originalRandom;
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(runtime)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_regex_input_is_minimal_and_has_no_submit_control(self):
+        config = {
+            "schema_version": 2,
+            "name": "Minimal Regex Input",
+            "field_content": {
+                "Questions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "text",
+                }
+            },
+            "front": [{
+                "type": "regex_input",
+                "id": "qa",
+                "field": "AnswerRegex",
+                "questions_field": "Questions",
+            }],
+            "back": [{
+                "type": "answer_reveal",
+                "for": "qa",
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            self.assertIn('type="text"', front)
+            self.assertIn('data-anki-answer-storage-key="atg:qa:qa:answer"', front)
+            self.assertNotIn("<button", front)
+            self.assertNotIn("<form", front)
+            self.assertNotIn("Проверить", front)
+            self.assertNotIn("data-anki-regex-result", front)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_answer_reveal_checks_saved_input_without_submit_action(self):
+        runtime = ROOT / "src/anki_template_generator/assets/runtime/regex_input.js"
+        script = r"""
+const assert = require("node:assert/strict");
+global.window = globalThis;
+const values = new Map();
+global.localStorage = {
+  setItem(key, value) { values.set(String(key), String(value)); },
+  getItem(key) { return values.has(String(key)) ? values.get(String(key)) : null; },
+  removeItem(key) { values.delete(String(key)); }
+};
+global.document = { querySelectorAll: () => [] };
+require(process.argv[1]);
+const api = window.AnkiTemplate;
+const key = "atg:qa:main_qa:answer";
+const handlers = {};
+const input = {
+  value: "",
+  addEventListener(name, handler) { handlers[name] = handler; }
+};
+assert.equal(api.bindAnswerInput(input, key), true);
+input.value = "Hund";
+handlers.input();
+assert.equal(api.safeStorageGet(key), "Hund");
+assert.equal(api.checkStoredAnswer("/Hund/i", key), "correct");
+assert.equal(api.safeStorageGet(key), null);
+
+input.value = "Katze";
+handlers.input();
+assert.equal(api.checkStoredAnswer("/Hund/i", key), "incorrect");
+input.value = "";
+handlers.input();
+assert.equal(api.checkStoredAnswer("/Hund/i", key), "empty");
+input.value = "Hund";
+handlers.input();
+assert.equal(api.checkStoredAnswer("/(/", key), "error");
+assert.equal(api.safeStorageGet(key), null);
 """
         result = subprocess.run(
             [shutil.which("node"), "-e", script, str(runtime)],
