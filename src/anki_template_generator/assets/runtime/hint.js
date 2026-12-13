@@ -70,29 +70,49 @@
         ? "cycle" : "stop";
       var placeholder = container.getAttribute("data-placeholder") || "?";
       var current = -1;
-      value.textContent = placeholder;
-      level.textContent = "0 / " + hints.length;
-      button.disabled = false;
-      button.setAttribute("aria-label", "Reveal hint (0 of " + hints.length + ")");
       container.setAttribute("data-anki-hint-processed", "true");
+
+      function updateHintDisplay() {
+        if (current < 0) {
+          value.textContent = placeholder;
+          level.textContent = "0 / " + hints.length;
+          button.disabled = false;
+          button.setAttribute("aria-label", "Reveal hint (0 of " + hints.length + ")");
+          return;
+        }
+        value.textContent = hints[current];
+        level.textContent = (current + 1) + " / " + hints.length;
+        button.disabled = behavior === "stop" && current === hints.length - 1;
+        button.setAttribute(
+          "aria-label",
+          button.disabled
+            ? "Last hint (" + hints.length + " of " + hints.length + ")"
+            : "Hint " + (current + 1) + " of " + hints.length + ". Reveal next hint"
+        );
+      }
 
       function revealNext() {
         if (current >= hints.length - 1) {
           if (behavior === "cycle") current = 0;
-          else return;
+          else return false;
         } else {
           current += 1;
         }
-        value.textContent = hints[current];
-        level.textContent = (current + 1) + " / " + hints.length;
-        button.setAttribute(
-          "aria-label",
-          "Hint " + (current + 1) + " of " + hints.length + ". Reveal next hint"
-        );
-        if (behavior === "stop" && current === hints.length - 1) {
-          button.disabled = true;
-          button.setAttribute("aria-label", "Last hint (" + hints.length + " of " + hints.length + ")");
-        }
+        updateHintDisplay();
+        return true;
+      }
+
+      function revealPrevious() {
+        if (current < 0) return false;
+        current -= 1;
+        updateHintDisplay();
+        return true;
+      }
+
+      updateHintDisplay();
+      if (typeof api.registerAction === "function") {
+        api.registerAction(container, "hint.next", revealNext);
+        api.registerAction(container, "hint.previous", revealPrevious);
       }
 
       if (typeof api.bindOnce === "function") {
