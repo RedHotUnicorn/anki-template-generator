@@ -4,7 +4,7 @@ Status reflects the current package source, automated test suite, baseline, and 
 
 ## Implemented
 
-- The modular Python Core migration (Stages A–D) is complete. The implementation uses the `src/anki_template_generator/` package; the root `generator.py` remains a compatibility wrapper.
+- The modular Python Core migration (Stages A–D) is complete. The implementation uses the `src/anki_template_generator/` package; the root `generator.py` remains a compatibility wrapper. The CLI also supports recursive `generate-all`, preserving source subdirectories under the output root and continuing after per-file errors.
 - Setuptools discovers the package from `src/`, includes CSS/JS package data, and exposes the `anki-template-generator` console command. The project requires Python 3.11 or newer and has no runtime dependencies.
 - A wheel was previously built and inspected before the Hint component was added. A fresh wheel check is still needed after the addition of the Hint Python module and conditional CSS/JavaScript assets.
 - Package CSS and JavaScript are loaded through `importlib.resources`, independent of the current working directory. Custom HTML resources remain relative to their configuration file.
