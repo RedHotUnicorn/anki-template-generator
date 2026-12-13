@@ -2224,6 +2224,9 @@ Math.random = originalRandom;
             back = (output / "back.html").read_text(encoding="utf-8")
             self.assertNotIn("{{Term}}", front)
             self.assertIn("{{Term}}", back)
+            install = (output / "INSTALL.txt").read_text(encoding="utf-8")
+            self.assertLess(install.index("- AnswerRegex"), install.index("- Questions"))
+            self.assertLess(install.index("- Questions"), install.index("- Term"))
 
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
