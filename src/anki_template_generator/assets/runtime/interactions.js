@@ -264,17 +264,17 @@
     if (!component) return "none";
     var title = typeof component.querySelector === "function"
       ? component.querySelector(".anki-component__title") : null;
-    if (title && title.textContent) return title.textContent.replace(/^\\s+|\\s+$/g, "");
+    if (title && title.textContent) return title.textContent.replace(/^\s+|\s+$/g, "");
     var control = typeof component.querySelector === "function"
       ? component.querySelector("[data-anki-action-scope]") : null;
     var scope = control && control.getAttribute("data-anki-action-scope");
     if (scope) {
-      return scope.replace(/[_-]+/g, " ").replace(/\\b[a-z]/g, function (letter) {
+      return scope.replace(/[_-]+/g, " ").replace(/\b[a-z]/g, function (letter) {
         return letter.toUpperCase();
       });
     }
     var className = typeof component.className === "string" ? component.className : "";
-    var classes = className.split(/\\s+/);
+    var classes = className.split(/\s+/);
     var labels = {
       "anki-component--term": "Term",
       "anki-component--hint": "Hint",
@@ -405,7 +405,7 @@
           (activeList.scope ? " (scope: " + activeList.scope + ")" : " (Hint)")
         : "none")
     );
-    interactionDebugPanel.textContent = lines.join("\\n");
+    interactionDebugPanel.textContent = lines.join("\n");
   }
 
   function scheduleInteractionDebugRefresh() {
