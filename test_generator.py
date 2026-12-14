@@ -3453,6 +3453,41 @@ const escaped = makeCollection(
 document.replaceChildren(escaped.root);
 window.AnkiTemplate.renderFieldLists(escaped.root);
 assert.deepEqual(renderedRows(escaped.container), [["+", "A ~ B"]]);
+
+const originalReportDiagnostic = window.AnkiTemplate.reportDiagnostic;
+const originalConsoleWarn = console.warn;
+const fallbackMessages = [];
+delete window.AnkiTemplate.reportDiagnostic;
+console.warn = (...args) => fallbackMessages.push(args.join(" "));
+const quietCollection = makeCollection(
+  "front",
+  "| true ~ quiet",
+  "quiet",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+document.replaceChildren(quietCollection.root);
+window.AnkiTemplate.renderFieldLists(quietCollection.root);
+assert.equal(fallbackMessages.length, 0,
+  "normal INFO events must not produce console warnings when diagnostics are unavailable");
+
+const warningCollection = makeCollection(
+  "front",
+  "| maybe ~ malformed",
+  "warning",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+document.replaceChildren(warningCollection.root);
+window.AnkiTemplate.renderFieldLists(warningCollection.root);
+assert.ok(fallbackMessages.some((message) => message.includes("COLLECTION_ROW_VALUE_INVALID")),
+  "warnings still fall back to console.warn without the diagnostics collector");
+window.AnkiTemplate.reportDiagnostic = originalReportDiagnostic;
+console.warn = originalConsoleWarn;
 Math.random = originalRandom;
 """
         result = subprocess.run(
