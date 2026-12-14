@@ -120,7 +120,7 @@ def _source_config_block(config, config_path):
                 SOURCE_CONFIG_ELEMENT_ID
             ),
             "HTML character references protect Anki template delimiters.",
-            "Read the element's content.textContent to recover the source verbatim.",
+            "Read element.content.textContent to recover the source verbatim.",
             "SHA-256: {}".format(source_sha256),
         ],
     )
