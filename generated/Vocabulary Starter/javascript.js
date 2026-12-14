@@ -53,28 +53,146 @@
       document.querySelector(".anki-component-card--front") || document;
   }
 
+  var AUDIO_TARGET_SELECTORS = [
+    ".gw-word-audio",
+    "[data-anki-audio]",
+    ".replay-button",
+    "audio"
+  ];
+
+  function isAudioCandidate(element) {
+    if (!element || typeof element.matches !== "function") return false;
+    return AUDIO_TARGET_SELECTORS.some(function (selector) {
+      return element.matches(selector);
+    });
+  }
+
+  function collectAudioCandidates(scope) {
+    var candidates = [];
+    function visit(parent) {
+      var children = parent && parent.children;
+      if (!children) return;
+      for (var index = 0; index < children.length; index += 1) {
+        var child = children[index];
+        if (isAudioCandidate(child)) candidates.push(child);
+        visit(child);
+      }
+    }
+    if (isAudioCandidate(scope)) candidates.push(scope);
+    visit(scope);
+    return candidates;
+  }
+
+  function isVisibleInCard(element, root) {
+    var foundRoot = false;
+    for (var node = element; node; node = node.parentNode) {
+      if (node.hidden ||
+          (typeof node.getAttribute === "function" &&
+            (node.getAttribute("hidden") !== null ||
+             node.getAttribute("aria-hidden") === "true"))) {
+        return false;
+      }
+      if (typeof window.getComputedStyle === "function") {
+        try {
+          var style = window.getComputedStyle(node);
+          if (style && (
+              style.display === "none" ||
+              style.visibility === "hidden" ||
+              style.visibility === "collapse"
+          )) return false;
+        } catch (error) {
+          // A detached or client-specific node may not have computed style.
+        }
+      }
+      if (node === root) {
+        foundRoot = true;
+        break;
+      }
+    }
+    if (!foundRoot) return false;
+
+    if (typeof element.getBoundingClientRect !== "function") return true;
+    var rect = element.getBoundingClientRect();
+    if (!rect || typeof rect.top !== "number") return false;
+    var bottom = typeof rect.bottom === "number"
+      ? rect.bottom
+      : rect.top + (typeof rect.height === "number" ? rect.height : 0);
+    if (bottom <= rect.top) return false;
+    var viewportHeight = window.innerHeight || 600;
+    if (bottom <= 0 || rect.top >= viewportHeight) return false;
+
+    var left = typeof rect.left === "number" ? rect.left : 0;
+    var right = typeof rect.right === "number"
+      ? rect.right
+      : left + (typeof rect.width === "number" ? rect.width : 0);
+    var viewportWidth = window.innerWidth || 0;
+    if (viewportWidth && (right <= 0 || left >= viewportWidth)) return false;
+    return true;
+  }
+
+  function resolveAudioPlaybackTarget(candidate) {
+    if (typeof candidate.play === "function") return candidate;
+    if (typeof candidate.querySelectorAll === "function") {
+      var descendants = candidate.querySelectorAll("audio, .replay-button");
+      for (var index = 0; index < descendants.length; index += 1) {
+        var descendant = descendants[index];
+        if (typeof descendant.play === "function" ||
+            typeof descendant.click === "function") return descendant;
+      }
+    }
+    return typeof candidate.click === "function" ? candidate : null;
+  }
+
+  function findFirstVisibleAudio(scope, root) {
+    var candidates = collectAudioCandidates(scope);
+    for (var index = 0; index < candidates.length; index += 1) {
+      var candidate = candidates[index];
+      if (!isVisibleInCard(candidate, root)) continue;
+      var target = resolveAudioPlaybackTarget(candidate);
+      if (target && isVisibleInCard(target, root)) return target;
+    }
+    return null;
+  }
+
+  function playAudioTarget(target) {
+    try {
+      if (typeof target.play === "function") {
+        var playback = target.play();
+        if (playback && typeof playback.catch === "function") {
+          playback.catch(function () {});
+        }
+        return true;
+      }
+      if (typeof target.click === "function") {
+        target.click();
+        return true;
+      }
+    } catch (error) {
+      return false;
+    }
+    return false;
+  }
+
   function replayAudio() {
     var root = currentCardRoot();
-    var target = root.querySelector(".gw-word-audio") ||
-      root.querySelector("[data-anki-audio]") ||
-      root.querySelector(".replay-button") ||
-      document.querySelector(".gw-word-audio") ||
-      document.querySelector("[data-anki-audio]") ||
-      document.querySelector(".replay-button");
-    if (!target) return false;
-    if (typeof target.play === "function") {
-      target.play();
-      return true;
+    if (!root || typeof root.querySelectorAll !== "function") return false;
+
+    var sections = Array.prototype.slice.call(root.querySelectorAll(".anki-component"));
+    var activeSection = activeSectionElement();
+    var activeIndex = sections.indexOf(activeSection);
+    if (activeIndex < 0) {
+      var firstAudio = findFirstVisibleAudio(root, root);
+      return firstAudio ? playAudioTarget(firstAudio) : false;
     }
-    var replayButton = typeof target.querySelector === "function"
-      ? target.querySelector(".replay-button") : null;
-    if (replayButton && typeof replayButton.click === "function") {
-      replayButton.click();
-      return true;
-    }
-    if (typeof target.click === "function") {
-      target.click();
-      return true;
+
+    var activeAudio = findFirstVisibleAudio(activeSection, root);
+    if (activeAudio) return playAudioTarget(activeAudio);
+
+    for (var index = activeIndex + 1; index < sections.length; index += 1) {
+      var section = sections[index];
+      if (!isVisibleInCard(section, root)) continue;
+      var nextAudio = findFirstVisibleAudio(section, root);
+      if (nextAudio) return playAudioTarget(nextAudio);
     }
     return false;
   }
@@ -1185,16 +1303,10 @@
 (function () {
 window.customActions = window.customActions || {};
 window.customActions.replayWord = function () {
-  var audio = document.querySelector(".gw-word-audio");
-  if (audio && typeof audio.play === "function") {
-    audio.play();
-    return;
-  }
-
-  var replayButton = document.querySelector(".replay-button");
-  if (replayButton && typeof replayButton.click === "function") {
-    replayButton.click();
-  }
+  var api = window.AnkiTemplate;
+  return api && typeof api.dispatchAction === "function"
+    ? api.dispatchAction("audio.replay")
+    : false;
 };
 
 }).call(window);
