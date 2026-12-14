@@ -981,7 +981,7 @@ class GeneratorTests(unittest.TestCase):
                         {
                             "format": "delimited",
                             "shape": "table",
-                            "row_separator": "\\n|",
+                            "row_separator": "\n|",
                             "column_separator": "~",
                             "columns": [
                                 {"name": "correct", "type": "boolean"},
