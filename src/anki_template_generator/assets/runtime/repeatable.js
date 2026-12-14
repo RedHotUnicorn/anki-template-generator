@@ -110,6 +110,397 @@
     return items;
   }
 
+  function reportCollectionDiagnostic(level, code, message, context) {
+    var api = window.AnkiTemplate;
+    if (api && typeof api.reportDiagnostic === "function") {
+      api.reportDiagnostic(level, code, message, context);
+    } else {
+      warn("Collection " + level + " [" + code + "]: " + message);
+    }
+  }
+
+  function splitStructuredTable(input, rowSeparator, columnSeparator) {
+    var source = String(input).replace(/\r\n?/g, "\n").replace(/\n{2,}/g, "\n").trim();
+    var firstRowMarker = rowSeparator.slice(rowSeparator.lastIndexOf("\n") + 1);
+    if (firstRowMarker && source.indexOf(firstRowMarker) === 0) {
+      source = source.slice(firstRowMarker.length);
+    }
+    var rows = [];
+    var currentRow = [];
+    var currentCell = "";
+    var index = 0;
+    while (index < source.length) {
+      if (source.charAt(index) === "\\") {
+        if (source.charAt(index + 1) === "\\") {
+          currentCell += "\\";
+          index += 2;
+        } else if (source.slice(index + 1, index + 1 + rowSeparator.length) === rowSeparator) {
+          currentCell += rowSeparator;
+          index += rowSeparator.length + 1;
+        } else if (source.slice(index + 1, index + 1 + columnSeparator.length) === columnSeparator) {
+          currentCell += columnSeparator;
+          index += columnSeparator.length + 1;
+        } else {
+          currentCell += "\\";
+          index += 1;
+        }
+      } else if (source.slice(index, index + rowSeparator.length) === rowSeparator) {
+        currentRow.push(currentCell.trim());
+        if (currentRow.some(function (cell) { return cell !== ""; })) rows.push(currentRow);
+        currentRow = [];
+        currentCell = "";
+        index += rowSeparator.length;
+      } else if (source.slice(index, index + columnSeparator.length) === columnSeparator) {
+        currentRow.push(currentCell.trim());
+        currentCell = "";
+        index += columnSeparator.length;
+      } else {
+        currentCell += source.charAt(index);
+        index += 1;
+      }
+    }
+    currentRow.push(currentCell.trim());
+    if (currentRow.some(function (cell) { return cell !== ""; })) rows.push(currentRow);
+    return rows;
+  }
+
+  function safeCollectionStorageRead(key) {
+    try {
+      var storage = window.localStorage;
+      if (!storage || typeof storage.getItem !== "function") return { available: false, value: null };
+      return { available: true, value: storage.getItem(key) };
+    } catch (error) {
+      return { available: false, value: null };
+    }
+  }
+
+  function safeCollectionStorageWrite(key, value) {
+    try {
+      var storage = window.localStorage;
+      if (!storage || typeof storage.setItem !== "function") return false;
+      storage.setItem(key, value);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function pickCollectionRows(rows, count, randomize) {
+    var candidates = rows.slice();
+    if (randomize) shuffleItems(candidates);
+    return candidates.slice(0, Math.min(count, candidates.length));
+  }
+
+  function selectCollectionRows(rows, mode, count, randomize, booleanColumn) {
+    if (mode === "all" || count === null) return rows.slice();
+    var targetCount = Math.min(count, rows.length);
+    if (mode === "random") {
+      return pickCollectionRows(rows, targetCount, randomize);
+    }
+    var correctRows = rows.filter(function (row) { return row.values[booleanColumn] === true; });
+    var incorrectRows = rows.filter(function (row) { return row.values[booleanColumn] === false; });
+    if (mode === "all_correct") {
+      if (correctRows.length > targetCount) {
+        reportCollectionDiagnostic(
+          "WARNING",
+          "COLLECTION_CORRECT_COUNT_EXCEEDS_LIMIT",
+          "The number of correct rows exceeds the requested selection count; all correct rows are shown.",
+          { correct: correctRows.length, requested: targetCount }
+        );
+        return correctRows.slice();
+      }
+      return correctRows.concat(
+        pickCollectionRows(incorrectRows, targetCount - correctRows.length, randomize)
+      );
+    }
+    if (mode === "balanced") {
+      var correctTarget = Math.ceil(targetCount / 2);
+      var incorrectTarget = targetCount - correctTarget;
+      var selected = pickCollectionRows(correctRows, correctTarget, randomize)
+        .concat(pickCollectionRows(incorrectRows, incorrectTarget, randomize));
+      if (selected.length < targetCount) {
+        var selectedIndexes = Object.create(null);
+        selected.forEach(function (row) { selectedIndexes[row.originalIndex] = true; });
+        var remaining = rows.filter(function (row) {
+          return !selectedIndexes[row.originalIndex];
+        });
+        selected = selected.concat(
+          pickCollectionRows(remaining, targetCount - selected.length, randomize)
+        );
+      }
+      return selected;
+    }
+    reportCollectionDiagnostic(
+      "WARNING",
+      "COLLECTION_UNKNOWN_SELECTION_MODE",
+      "Unknown selection mode; showing all valid rows.",
+      { mode: mode }
+    );
+    return rows.slice();
+  }
+
+  function orderCollectionRows(rows, container, schema) {
+    var mode = container.getAttribute("data-order-mode") || "random";
+    if (mode === "random") return shuffleItems(rows.slice());
+    if (mode === "original") {
+      return rows.slice().sort(function (left, right) {
+        return left.originalIndex - right.originalIndex;
+      });
+    }
+    if (mode === "column") {
+      var columnName = container.getAttribute("data-order-by");
+      var direction = container.getAttribute("data-order-direction") || "asc";
+      var column = schema.filter(function (item) { return item.name === columnName; })[0];
+      if (!column) {
+        reportCollectionDiagnostic(
+          "ERROR",
+          "COLLECTION_UNKNOWN_SORT_COLUMN",
+          "The configured sort column does not exist; original order is used.",
+          { column: columnName }
+        );
+        return rows.slice().sort(function (left, right) {
+          return left.originalIndex - right.originalIndex;
+        });
+      }
+      var sign = direction === "desc" ? -1 : 1;
+      return rows.slice().sort(function (left, right) {
+        var a = left.values[columnName];
+        var b = right.values[columnName];
+        var comparison = 0;
+        if (column.type === "number") comparison = a - b;
+        else if (column.type === "boolean") comparison = Number(a) - Number(b);
+        else comparison = String(a).localeCompare(String(b));
+        return comparison === 0
+          ? left.originalIndex - right.originalIndex
+          : comparison * sign;
+      });
+    }
+    reportCollectionDiagnostic(
+      "WARNING",
+      "COLLECTION_UNKNOWN_ORDER_MODE",
+      "Unknown order mode; original order is used.",
+      { mode: mode }
+    );
+    return rows.slice().sort(function (left, right) {
+      return left.originalIndex - right.originalIndex;
+    });
+  }
+
+  function prepareStructuredCollection(container) {
+    var fieldName = container.getAttribute("data-anki-field") || "";
+    var schema;
+    var visibleColumns;
+    try {
+      schema = JSON.parse(container.getAttribute("data-column-schema") || "[]");
+      if (!Array.isArray(schema) || !schema.length) throw new Error("Column schema is empty.");
+    } catch (error) {
+      reportCollectionDiagnostic(
+        "ERROR",
+        "COLLECTION_SCHEMA_INVALID",
+        error && error.message ? error.message : "The column schema could not be read.",
+        { field: fieldName }
+      );
+      return { rows: [], schema: [], visibleColumns: [] };
+    }
+    try {
+      visibleColumns = JSON.parse(
+        container.getAttribute("data-show-columns") || "null"
+      );
+      if (!Array.isArray(visibleColumns) || !visibleColumns.length) {
+        visibleColumns = schema.map(function (column) { return column.name; });
+      }
+    } catch (error) {
+      visibleColumns = schema.map(function (column) { return column.name; });
+      reportCollectionDiagnostic(
+        "WARNING",
+        "COLLECTION_VISIBLE_COLUMNS_INVALID",
+        "The visible column list could not be read; all columns are shown.",
+        { field: fieldName }
+      );
+    }
+
+    var source = typeof container.innerText === "string" && container.innerText !== ""
+      ? container.innerText
+      : container.textContent || "";
+    var rowSeparator = container.getAttribute("data-row-separator") || "\n|";
+    var columnSeparator = container.getAttribute("data-column-separator") || "~";
+    var rawRows = splitStructuredTable(source, rowSeparator, columnSeparator);
+    var rows = [];
+    var schemaByName = Object.create(null);
+    schema.forEach(function (column) { schemaByName[column.name] = column; });
+
+    rawRows.forEach(function (cells, rowIndex) {
+      if (cells.length !== schema.length) {
+        reportCollectionDiagnostic(
+          "WARNING",
+          "COLLECTION_ROW_COLUMN_COUNT",
+          "A row was skipped because its column count does not match the schema.",
+          { field: fieldName, row: rowIndex + 1, expected: schema.length, actual: cells.length }
+        );
+        return;
+      }
+      var values = Object.create(null);
+      var rawValues = Object.create(null);
+      var valid = true;
+      schema.forEach(function (column, columnIndex) {
+        var rawValue = cells[columnIndex];
+        rawValues[column.name] = rawValue;
+        if (column.type === "boolean") {
+          var normalizedBoolean = rawValue.toLowerCase();
+          if (normalizedBoolean !== "true" && normalizedBoolean !== "false") {
+            valid = false;
+          } else {
+            values[column.name] = normalizedBoolean === "true";
+          }
+        } else if (column.type === "number") {
+          var numberValue = Number(rawValue);
+          if (rawValue === "" || !isFinite(numberValue)) valid = false;
+          else values[column.name] = numberValue;
+        } else {
+          values[column.name] = rawValue;
+        }
+      });
+      if (!valid) {
+        reportCollectionDiagnostic(
+          "WARNING",
+          "COLLECTION_ROW_VALUE_INVALID",
+          "A row was skipped because one or more values do not match their column types.",
+          { field: fieldName, row: rowIndex + 1 }
+        );
+        return;
+      }
+      rows.push({
+        originalIndex: rowIndex + 1,
+        values: values,
+        rawValues: rawValues
+      });
+    });
+
+    if (source.trim() && !rows.length) {
+      reportCollectionDiagnostic(
+        "ERROR",
+        "COLLECTION_NO_VALID_ROWS",
+        "The field contains data, but no rows match the configured table schema.",
+        { field: fieldName }
+      );
+      return { rows: [], schema: schema, visibleColumns: visibleColumns };
+    }
+
+    var selectionMode = container.getAttribute("data-selection-mode") || "all";
+    var selectionCountText = container.getAttribute("data-selection-count");
+    var selectionCount = selectionCountText === null ? null : Number(selectionCountText);
+    var selectionId = container.getAttribute("data-collection-id") || fieldName;
+    var storageKey = "atg:collection:" + selectionId + ":selection";
+    var root = typeof container.closest === "function"
+      ? container.closest(".anki-component-card--back") ||
+        container.closest(".anki-component-card--front")
+      : null;
+    var isBack = Boolean(root && String(root.className || "").indexOf("anki-component-card--back") !== -1);
+    var booleanColumns = schema.filter(function (column) { return column.type === "boolean"; });
+    var booleanColumn = booleanColumns.length === 1 ? booleanColumns[0].name : null;
+    var selectedRows = null;
+
+    if (isBack) {
+      var savedState = safeCollectionStorageRead(storageKey);
+      if (savedState.available && savedState.value !== null) {
+        try {
+          var savedIndexes = JSON.parse(savedState.value);
+          if (!Array.isArray(savedIndexes)) throw new Error("Saved selection is not an array.");
+          var rowsByIndex = Object.create(null);
+          rows.forEach(function (row) { rowsByIndex[row.originalIndex] = row; });
+          var restored = savedIndexes.map(function (index) {
+            return rowsByIndex[index];
+          });
+          if (restored.some(function (row) { return !row; })) {
+            throw new Error("Saved selection no longer matches the current field rows.");
+          }
+          selectedRows = restored;
+          reportCollectionDiagnostic(
+            "INFO",
+            "COLLECTION_SELECTION_RESTORED",
+            "The same row selection used on Front was restored on Back.",
+            { field: fieldName, selected: selectedRows.length }
+          );
+        } catch (error) {
+          reportCollectionDiagnostic(
+            "WARNING",
+            "COLLECTION_SELECTION_RESTORE_FAILED",
+            "The saved selection could not be restored; a deterministic fallback is used.",
+            { field: fieldName, reason: error && error.message ? error.message : "invalid state" }
+          );
+        }
+      } else {
+        reportCollectionDiagnostic(
+          "WARNING",
+          "COLLECTION_SELECTION_STATE_MISSING",
+          "No Front-side selection state was available; a deterministic fallback is used.",
+          { field: fieldName }
+        );
+      }
+      if (!selectedRows) {
+        selectedRows = selectCollectionRows(
+          rows, selectionMode, selectionCount, false, booleanColumn
+        );
+      }
+    } else {
+      selectedRows = selectCollectionRows(
+        rows, selectionMode, selectionCount, true, booleanColumn
+      );
+      var serialized = JSON.stringify(selectedRows.map(function (row) {
+        return row.originalIndex;
+      }));
+      if (!safeCollectionStorageWrite(storageKey, serialized)) {
+        selectedRows = selectCollectionRows(
+          rows, selectionMode, selectionCount, false, booleanColumn
+        );
+        reportCollectionDiagnostic(
+          "WARNING",
+          "COLLECTION_SELECTION_STORAGE_UNAVAILABLE",
+          "Random selection is unavailable because the Front/Back state could not be saved; a deterministic selection is used.",
+          { field: fieldName }
+        );
+      } else {
+        reportCollectionDiagnostic(
+          "INFO",
+          "COLLECTION_SELECTION_SAVED",
+          "The selected row indexes were saved for Back.",
+          { field: fieldName, selected: selectedRows.length, total: rows.length }
+        );
+      }
+    }
+
+    selectedRows = orderCollectionRows(selectedRows, container, schema);
+    reportCollectionDiagnostic(
+      "INFO",
+      "COLLECTION_PARSED",
+      "The structured field was parsed.",
+      { field: fieldName, total: rows.length, selected: selectedRows.length }
+    );
+    return { rows: selectedRows, schema: schema, visibleColumns: visibleColumns };
+  }
+
+  function appendCollectionCells(item, row, schema, visibleColumns) {
+    visibleColumns.forEach(function (columnName) {
+      var column = schema.filter(function (candidate) {
+        return candidate.name === columnName;
+      })[0];
+      if (!column) return;
+      var cell = document.createElement("span");
+      var className = "anki-collection__cell anki-collection__cell--" + column.type;
+      var value = row.values[columnName];
+      if (column.type === "boolean") {
+        className += value ? " anki-collection__cell--true" : " anki-collection__cell--false";
+        cell.textContent = value ? "+" : "−";
+        cell.setAttribute("aria-label", value ? "Correct" : "Incorrect");
+      } else {
+        cell.textContent = row.rawValues[columnName];
+      }
+      cell.className = className;
+      cell.setAttribute("data-column", columnName);
+      item.appendChild(cell);
+    });
+  }
+
   function warn(message) {
     if (window.console && typeof window.console.warn === "function") {
       window.console.warn(message);
@@ -125,20 +516,24 @@
           itemMode = "text";
         }
 
+        var isCollection = container.getAttribute("data-anki-collection") !== null;
+        var collectionData = isCollection ? prepareStructuredCollection(container) : null;
         var separator = container.getAttribute("data-separator");
         if (separator === null) separator = "|";
         if (separator === "") warn("Empty data-separator treats the field as one item.");
         var source = itemMode === "html" ? container.innerHTML : container.textContent;
-        var items = splitFieldValue(
-          source,
-          separator,
-          itemMode === "html" &&
-            container.getAttribute("data-preserve-html-wrappers") === "true"
-        );
+        var items = isCollection
+          ? collectionData.rows
+          : splitFieldValue(
+            source,
+            separator,
+            itemMode === "html" &&
+              container.getAttribute("data-preserve-html-wrappers") === "true"
+          );
         var order = container.getAttribute("data-order");
-        if (order === "random") {
+        if (!isCollection && order === "random") {
           shuffleItems(items);
-        } else if (order !== null && order !== "original") {
+        } else if (!isCollection && order !== null && order !== "original") {
           warn("Unknown data-order; keeping original list order.");
         }
 
@@ -203,7 +598,14 @@
         for (var index = 0; index < itemCount; index += 1) {
           var item = document.createElement("li");
           item.className = "anki-field-list__item anki-field-list__item--" + itemStyle;
-          if (itemMode === "html") {
+          if (isCollection) {
+            appendCollectionCells(
+              item,
+              items[index],
+              collectionData.schema,
+              collectionData.visibleColumns
+            );
+          } else if (itemMode === "html") {
             item.innerHTML = items[index];
           } else {
             item.textContent = items[index];
