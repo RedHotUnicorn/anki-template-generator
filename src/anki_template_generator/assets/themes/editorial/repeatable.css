@@ -30,6 +30,36 @@
   background: #fbf8ef;
   color: #574d35;
 }
+.anki-collection .anki-field-list__items {
+  gap: 0.45rem;
+}
+.anki-collection .anki-field-list__item--collection {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.7rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #e1e8e4;
+  border-radius: 0.55rem;
+  background: #f7faf8;
+}
+.anki-collection__cell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.anki-collection__cell--boolean {
+  max-width: 1.4rem;
+  font-weight: 750;
+  text-align: center;
+}
+.anki-collection__cell--true {
+  color: #26734d;
+}
+.anki-collection__cell--false {
+  color: #a64b45;
+}
+
 .anki-field-list__toggle {
   min-height: 40px;
   margin-top: 0.5rem;
