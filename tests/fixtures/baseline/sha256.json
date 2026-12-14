@@ -2,27 +2,27 @@
   "component_example": {
     "INSTALL.txt": "9c33c0df8ff1b9509d44056dd68ff4df0c148fec3d2d980f369b60a690906e27",
     "back.html": "f5008b66b475f13a4233140ff295a9195bb8b80bd7d0620089169fc187545199",
-    "front.html": "6c3a406e31ecbba9358643a4129a19e430e707ffb95e3c17358b14ac1317bf8c",
+    "front.html": "a3dffb8641148756cb6175dfb156c355776f85ea83c9d206e47c48b8d872b85b",
     "javascript.js": "e813573a5dd037d4b379fb8a165a7872342f6a317b571478c46944ee145d2051",
     "styling.css": "a671bf78a2b19fd434ec306b7cae421c1b9d91a7663e461eb62f9fbbfaee166b"
   },
   "component_term_only": {
     "INSTALL.txt": "7fed9d299435394948617831e47d8aa5c2d7542aebdc7e466bd68db4137ea405",
     "back.html": "e1f5a995dedeb8e3773975ea5205063b0529531ddb343ccb246eb441a05126d6",
-    "front.html": "09f94f2cc901a03d2ef2e2715be1567e04fb8749c79389e747b99959cf08e812",
+    "front.html": "cae6b28b713a06ece4f99ad9447bc1e09d278d38148c64d30ee4c3ae8d16d97d",
     "styling.css": "5a100231a1ab89a99eab7c8852fbc6b741ce189226ea3c52f7868f9e918519c6"
   },
   "custom_html_repeatable": {
     "INSTALL.txt": "517fdff14ede8441b834ed6b6b682fa6235f8b213b18e0b20c1c9460a722401d",
     "back.html": "49c2b33b2416396db3cdea470d0810be09dd929048dd9e2dc5f9e5b4d537e8cc",
-    "front.html": "5ba1e27e50404aff3d1d50be972f6ba912df7a3a2248290bcde4ab9ba09919b8",
+    "front.html": "1e89870043d91b6a8a7865609faf53c6c4eebc8554ee9ede9ac07bac1b8c083e",
     "javascript.js": "2162c645cfe3abf45d5cd60ebf7477154a8b4a806ed60f8ee91f9ce114b2d866",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   },
   "custom_html_repeatable_no_source_js": {
     "INSTALL.txt": "1ebe95e96438ede1730912fa8b306196c6abfbfabe98479a9c59573263bb4e83",
     "back.html": "106742229f88009c27648a7df49dff462afb4ea3f0179d1c1904831b8cc80c26",
-    "front.html": "54bf88d1f7e68e7dff526979a5e5a1085bc16e51e4c67f6b88624e3ffe19c05a",
+    "front.html": "68188f8f81cc3678b38ffcddb80e447725e7643f464b809608854e7407a13f17",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   }
 }
