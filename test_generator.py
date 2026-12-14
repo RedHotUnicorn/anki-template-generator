@@ -228,7 +228,7 @@ class GeneratorTests(unittest.TestCase):
             "text": marker,
             "position": "left",
         })
-        source_text = json.dumps(config, ensure_ascii=False, indent=2) + "\\n"
+        source_text = json.dumps(config, ensure_ascii=False, indent=2) + "\n"
 
         class SourceParser(HTMLParser):
             def __init__(self):
@@ -252,7 +252,7 @@ class GeneratorTests(unittest.TestCase):
             config_path = Path(directory, "template.json")
             config_path.write_text(source_text, encoding="utf-8")
             Path(directory, config["javascript"]).write_text(
-                "// embedded source filename contains Anki delimiters\\n",
+                "// embedded source filename contains Anki delimiters\n",
                 encoding="utf-8",
             )
             output = generator.generate_component_template(
@@ -284,8 +284,8 @@ class GeneratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             config_path, config = self._custom_html_files(
                 directory,
-                front="<article>\\n  {{Lemma}}\\n</article>\\n",
-                back="<section>{{MeaningEN}}</section>\\n",
+                front="<article>\n  {{Lemma}}\n</article>\n",
+                back="<section>{{MeaningEN}}</section>\n",
             )
             original_source = config_path.read_text(encoding="utf-8")
             output = generator.generate_custom_html(
