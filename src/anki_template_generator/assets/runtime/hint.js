@@ -103,7 +103,7 @@
       }
 
       function revealPrevious() {
-        if (current < 0) return false;
+        if (current <= 0) return false;
         current -= 1;
         updateHintDisplay();
         return true;
