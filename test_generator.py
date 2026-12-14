@@ -1,5 +1,6 @@
 import hashlib
 import io
+from html.parser import HTMLParser
 import json
 import re
 import shutil
@@ -185,14 +186,14 @@ class GeneratorTests(unittest.TestCase):
                 {path.name for path in output.iterdir()},
                 {"front.html", "back.html", "styling.css", "INSTALL.txt"},
             )
-            self.assertEqual(
-                (output / "front.html").read_text(encoding="utf-8"),
-                "<main>{{Lemma}}</main>\n",
-            )
-            self.assertEqual(
-                (output / "back.html").read_text(encoding="utf-8"),
-                "<main>{{MeaningEN}}</main>\n",
-            )
+            front_output = (output / "front.html").read_text(encoding="utf-8")
+            back_output = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn("<main>{{Lemma}}</main>\n", front_output)
+            self.assertIn("<main>{{MeaningEN}}</main>\n", back_output)
+            self.assertIn('id="atg-source-config"', front_output)
+            self.assertNotIn('id="atg-source-config"', back_output)
+            self.assertIn("ATG GENERATED FRONT TEMPLATE", front_output)
+            self.assertIn("ATG CARD CONTENT", front_output)
 
     def test_custom_html_preserves_template_html_without_javascript(self):
         front = "<article>\r\n  {{Lemma}}\r\n</article>\r\n"
@@ -204,12 +205,110 @@ class GeneratorTests(unittest.TestCase):
             output = generator.generate_custom_html(
                 config, config_path, Path(directory, "generated")
             )
-            self.assertEqual((output / "front.html").read_bytes(), front.encode("utf-8"))
-            self.assertEqual((output / "back.html").read_bytes(), back.encode("utf-8"))
+            front_output = (output / "front.html").read_text(encoding="utf-8")
+            back_output = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn(front, front_output)
+            self.assertIn(back, back_output)
+            self.assertIn('id="atg-source-config"', front_output)
+            self.assertNotIn('id="atg-source-config"', back_output)
             self.assertFalse((output / "javascript.js").exists())
             self.assertNotIn(
                 "<script", (output / "front.html").read_text(encoding="utf-8")
             )
+
+
+    def test_component_front_embeds_verbatim_source_json_and_html_comments(self):
+        config = json.loads(
+            (ROOT / "examples/component_mode/template.json").read_text(encoding="utf-8")
+        )
+        marker = 'Preserve {{Term}} and </template> & <markup> exactly'
+        config["header"]["items"].append({
+            "type": "text",
+            "text": marker,
+            "position": "left",
+        })
+        source_text = json.dumps(config, ensure_ascii=False, indent=2) + "\\n"
+
+        class SourceParser(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.in_source = False
+                self.source_parts = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "template" and dict(attrs).get("id") == "atg-source-config":
+                    self.in_source = True
+
+            def handle_endtag(self, tag):
+                if tag == "template" and self.in_source:
+                    self.in_source = False
+
+            def handle_data(self, data):
+                if self.in_source:
+                    self.source_parts.append(data)
+
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory, "template.json")
+            config_path.write_text(source_text, encoding="utf-8")
+            output = generator.generate_component_template(
+                config, Path(directory, "generated"), config_path
+            )
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+
+        parser = SourceParser()
+        parser.feed(front)
+        self.assertEqual("".join(parser.source_parts), source_text)
+        self.assertIn("ATG GENERATED FRONT TEMPLATE", front)
+        self.assertIn("ATG SOURCE CONFIGURATION", front)
+        self.assertIn("ATG COMPONENT: TERM", front)
+        self.assertIn("ATG JAVASCRIPT RUNTIME", front)
+        self.assertIn("data-generator-version=", front)
+        self.assertIn("data-schema-version=", front)
+        self.assertIn("data-source-sha256=", front)
+        self.assertNotIn(marker, front, "Anki source markers must be escaped inside embedded JSON")
+        self.assertNotIn('id="atg-source-config"', back)
+        self.assertIn("ATG GENERATED BACK TEMPLATE", back)
+        self.assertIn("ATG COMPONENT: EXAMPLE_LIST", back)
+
+    def test_custom_html_source_block_is_recoverable_without_mutating_authored_markup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory,
+                front="<article>\\n  {{Lemma}}\\n</article>\\n",
+                back="<section>{{MeaningEN}}</section>\\n",
+            )
+            original_source = config_path.read_text(encoding="utf-8")
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+
+        class SourceParser(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.in_source = False
+                self.source_parts = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "template" and dict(attrs).get("id") == "atg-source-config":
+                    self.in_source = True
+
+            def handle_endtag(self, tag):
+                if tag == "template" and self.in_source:
+                    self.in_source = False
+
+            def handle_data(self, data):
+                if self.in_source:
+                    self.source_parts.append(data)
+
+        parser = SourceParser()
+        parser.feed(front)
+        self.assertEqual("".join(parser.source_parts), original_source)
+        self.assertIn("<article>\\n  {{Lemma}}\\n</article>\\n", front)
+        self.assertIn("<section>{{MeaningEN}}</section>\\n", back)
+        self.assertNotIn('id="atg-source-config"', back)
 
     def test_custom_html_embeds_and_preserves_javascript_source(self):
         javascript = 'const marker = "</script>";\nwindow.testMarker = marker;'
