@@ -27,3 +27,9 @@
   color: #526a60;
   letter-spacing: 0.04em;
 }
+
+/* Subtle active-section marker for normal review mode. */
+.anki-component[data-atg-active-section="true"] {
+  box-shadow: inset 2px 0 0 rgba(88, 123, 112, 0.62);
+  transition: box-shadow 140ms ease;
+}
