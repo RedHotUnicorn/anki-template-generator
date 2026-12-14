@@ -3154,7 +3154,7 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
                 )
                 self.assertIn("collection", {item["type"] for item in front_components})
                 self.assertIn("collection", {item["type"] for item in back_components})
-                self.assertEqual(field_names, ["Choices"] if "choices" in relative_path else ["Clauses"])
+                self.assertEqual(field_names, ["Question", "Choices"] if "choices" in relative_path else ["Question", "Clauses"])
                 with tempfile.TemporaryDirectory() as directory:
                     output = generator.generate_component_template(
                         config, directory, config_path
