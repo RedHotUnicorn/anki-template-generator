@@ -2759,10 +2759,9 @@ assert.equal(window.userJs5(), true);
 assert.equal(frontHint.hintValue.textContent, "hint two");
 assert.equal(window.userJs4(), true);
 assert.equal(frontHint.hintValue.textContent, "hint one");
-assert.equal(window.userJs4(), true);
-assert.equal(frontHint.hintValue.textContent, "?");
-assert.equal(frontHint.level.textContent, "0 / 3");
-assert.equal(window.userJs4(), false, "Hint navigation does not move before the placeholder");
+assert.equal(window.userJs4(), false, "Hint navigation stops at the first revealed hint");
+assert.equal(frontHint.hintValue.textContent, "hint one");
+assert.equal(frontHint.level.textContent, "1 / 3");
 
 api.configureInteractions({
   debug: false,
