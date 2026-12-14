@@ -74,6 +74,15 @@ def _read_source_text(config, config_path):
     return source_text, source_name, hashlib.sha256(source_bytes).hexdigest()
 
 
+def _safe_attribute_text(value):
+    """Escape an HTML attribute and neutralize Anki template delimiters."""
+    return (
+        html.escape(str(value), quote=True)
+        .replace("{{", "&#123;&#123;")
+        .replace("}}", "&#125;&#125;")
+    )
+
+
 def _source_config_block(config, config_path):
     source_text, source_name, source_sha256 = _read_source_text(
         config, config_path
@@ -88,7 +97,7 @@ def _source_config_block(config, config_path):
 
     # Escape HTML so source strings cannot terminate this element or create
     # markup. Also encode Anki's opening "{{" token before its template parser
-    # sees the generated Front HTML. HTMLTemplateElement.textContent decodes
+    # sees the generated Front HTML. HTMLTemplateElement.content.textContent decodes
     # these references back to the exact original UTF-8 JSON text.
     escaped_source = html.escape(source_text, quote=False)
     escaped_source = escaped_source.replace("{{", "&#123;&#123;")
@@ -97,12 +106,12 @@ def _source_config_block(config, config_path):
         'id="{}"'.format(SOURCE_CONFIG_ELEMENT_ID),
         'data-format="application/json"',
         'data-encoding="html-entities"',
-        'data-source-file="{}"'.format(html.escape(source_name, quote=True)),
+        'data-source-file="{}"'.format(_safe_attribute_text(source_name)),
         'data-generator-version="{}"'.format(
-            html.escape(generator_version, quote=True)
+            _safe_attribute_text(generator_version)
         ),
         'data-schema-version="{}"'.format(
-            html.escape(schema_version, quote=True)
+            _safe_attribute_text(schema_version)
         ),
         'data-source-sha256="{}"'.format(source_sha256),
     ]
