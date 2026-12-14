@@ -361,13 +361,13 @@
       var actionScope = container.getAttribute("data-anki-action-scope");
       if (actionScope && typeof window.AnkiTemplate.registerAction === "function") {
         if (navigation) {
-          function stepBy(direction) {
+          var stepBy = function (direction) {
             var current = Number(container.getAttribute("data-step-index"));
             var target = Math.max(0, Math.min(stepItems.length - 1, current + direction));
             if (!stepItems.length || target === current) return false;
             updateStep(target);
             return true;
-          }
+          };
           window.AnkiTemplate.registerAction(
             container,
             actionScope + ".next",
