@@ -2592,6 +2592,7 @@ window.innerHeight = 500;
 
 const front = makeSection(200, 300, "examples", "front one|front two");
 const term = makeSection(-250, -150, null, null);
+term.section.className = "anki-component anki-component--term";
 const definitions = makeSection(-100, 0, "definitions", "first|second");
 const examples = makeSection(180, 280, "examples", "one|two|three");
 const mnemonics = makeSection(400, 500, "mnemonics", "memory one|memory two");
