@@ -114,7 +114,7 @@ def render_mnemonic_component(component, *, legacy_heading=False):
     return _component_field_guard(component["field"], content)
 
 
-def render_collection_component(component):
+def render_collection_component(component, *, legacy_heading=False):
     """Render a structured delimited table through the shared repeatable runtime."""
     field_name = component["field"]
     field_content = component["field_content"]
