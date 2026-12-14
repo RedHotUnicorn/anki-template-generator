@@ -104,6 +104,8 @@ The Interaction Layer provides four universal navigation actions:
 - `list.active.next` / `list.active.previous` step the navigable control whose component is closest to the viewport's vertical center: a repeatable list in `display.mode: "step"`, or a progressive Hint component on Front. For Hint, next reveals the next level and previous returns to the preceding level, including the initial placeholder state. The active target is recalculated on every call, so ordinary scrolling changes it automatically. Navigation does not wrap at the boundaries.
 - `card.scroll_up` / `card.scroll_down` remain available for free scrolling by a viewport-relative amount.
 
+Set `interaction.debug: true` to show a temporary in-card diagnostic panel. The panel reports configured User Action slots and whether their `window.userJsN` bridge is installed, records the last callback received and its dispatch result, and identifies the active section and active list target. The active section is outlined in red. Debug mode is off by default; omit the option or set it to `false` for normal cards. All diagnostic labels and messages are in English.
+
 The global actions operate on the active card root. When FrontSide content and Back components coexist in the WebView, the Back root takes priority. Configuration validation rejects `list.active.*` when neither a step-mode repeatable component nor a Hint component is configured.
 
 ## Client boundary
