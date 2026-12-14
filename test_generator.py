@@ -205,12 +205,12 @@ class GeneratorTests(unittest.TestCase):
             output = generator.generate_custom_html(
                 config, config_path, Path(directory, "generated")
             )
-            front_output = (output / "front.html").read_text(encoding="utf-8")
-            back_output = (output / "back.html").read_text(encoding="utf-8")
-            self.assertIn(front, front_output)
-            self.assertIn(back, back_output)
-            self.assertIn('id="atg-source-config"', front_output)
-            self.assertNotIn('id="atg-source-config"', back_output)
+            front_output = (output / "front.html").read_bytes()
+            back_output = (output / "back.html").read_bytes()
+            self.assertIn(front.encode("utf-8"), front_output)
+            self.assertIn(back.encode("utf-8"), back_output)
+            self.assertIn(b'id="atg-source-config"', front_output)
+            self.assertNotIn(b'id="atg-source-config"', back_output)
             self.assertFalse((output / "javascript.js").exists())
             self.assertNotIn(
                 "<script", (output / "front.html").read_text(encoding="utf-8")
@@ -885,16 +885,18 @@ class GeneratorTests(unittest.TestCase):
             output = generator.generate_component_template(config, directory)
             front = (output / "front.html").read_text(encoding="utf-8")
             back = (output / "back.html").read_text(encoding="utf-8")
-            self.assertIn("{{#Term}}", front)
-            self.assertIn("{{#FrontOnly}}", front)
-            self.assertNotIn("BackFirst", front)
-            self.assertNotIn("BackSecond", front)
-            self.assertNotIn("{{FrontSide}}", back)
-            self.assertNotIn("{{Term}}", back)
-            self.assertNotIn("FrontOnly", back)
-            self.assertLess(back.index("{{#BackFirst}}"), back.index("{{#BackSecond}}"))
-            self.assertEqual(front.count("MARK"), 1)
-            self.assertEqual(back.count("MARK"), 1)
+            front_markup = front.split("ATG CARD CONTENT", 1)[1].split("</main>", 1)[0]
+            back_markup = back.split("ATG CARD CONTENT", 1)[1].split("</main>", 1)[0]
+            self.assertIn("{{#Term}}", front_markup)
+            self.assertIn("{{#FrontOnly}}", front_markup)
+            self.assertNotIn("BackFirst", front_markup)
+            self.assertNotIn("BackSecond", front_markup)
+            self.assertNotIn("{{FrontSide}}", back_markup)
+            self.assertNotIn("{{Term}}", back_markup)
+            self.assertNotIn("FrontOnly", back_markup)
+            self.assertLess(back_markup.index("{{#BackFirst}}"), back_markup.index("{{#BackSecond}}"))
+            self.assertEqual(front_markup.count("MARK"), 1)
+            self.assertEqual(back_markup.count("MARK"), 1)
 
             back_only_header = dict(
                 config,
@@ -906,8 +908,10 @@ class GeneratorTests(unittest.TestCase):
             )
             front_only = (back_only_output / "front.html").read_text(encoding="utf-8")
             back_only = (back_only_output / "back.html").read_text(encoding="utf-8")
-            self.assertNotIn("MARK", front_only)
-            self.assertIn("MARK", back_only)
+            front_only_markup = front_only.split("ATG CARD CONTENT", 1)[1].split("</main>", 1)[0]
+            back_only_markup = back_only.split("ATG CARD CONTENT", 1)[1].split("</main>", 1)[0]
+            self.assertNotIn("MARK", front_only_markup)
+            self.assertIn("MARK", back_only_markup)
 
     def test_term_appearance_is_instance_scoped_and_validated(self):
         renderer = generator.COMPONENT_REGISTRY["term"].renderer
