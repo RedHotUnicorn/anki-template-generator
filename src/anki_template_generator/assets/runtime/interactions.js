@@ -275,8 +275,9 @@
   var interactionDebugActiveSection = null;
   var activeSectionIndicator = null;
   var interactionDebugLastUserAction = null;
-  var diagnosticEvents = [];
+  var diagnosticEvents = api._diagnosticEvents || [];
   var diagnosticEventLimit = 50;
+  api._diagnosticEvents = diagnosticEvents;
   var interactionEventsBound = false;
   var interactionRefreshPending = false;
   var interactionRefreshRecalculate = false;
@@ -716,4 +717,6 @@
       });
     }
   };
+
+  api.configureInteractions({ keyboard: [], user_actions: {} });
 })();
