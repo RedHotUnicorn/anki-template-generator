@@ -71,7 +71,7 @@ def generate_component_template(config, output_root, config_path=None):
                 "CARD METADATA HEADER",
                 ["Optional metadata fields and fixed labels for the {} side.".format(side)],
             )
-            + "\\n"
+            + "\n"
             + markup
         )
 
