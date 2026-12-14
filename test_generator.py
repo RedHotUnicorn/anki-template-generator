@@ -2434,6 +2434,7 @@ Math.random = originalRandom;
         no_step_list = dict(
             config,
             back=[{"type": "definition_list", "field": "Definitions"}],
+            interaction=dict(config["interaction"], keyboard=[]),
         )
         with self.assertRaisesRegex(ValueError, "unavailable action.*list.active.next"):
             generator.validate_component_config(no_step_list)
@@ -2604,10 +2605,10 @@ api.renderFieldLists(document);
 api.configureInteractions({
   debug: true,
   keyboard: [
-    { key: "ArrowLeft", action: "list.active.previous", prevent_default: true },
-    { key: "ArrowRight", action: "list.active.next", prevent_default: true },
-    { key: "ArrowUp", shift: true, action: "card.section_previous", prevent_default: true },
-    { key: "ArrowDown", shift: true, action: "card.section_next", prevent_default: true }
+    { key: "ArrowLeft", action: "list.active.previous", ctrl: false, alt: false, shift: false, prevent_default: true },
+    { key: "ArrowRight", action: "list.active.next", ctrl: false, alt: false, shift: false, prevent_default: true },
+    { key: "ArrowUp", action: "card.section_previous", ctrl: false, alt: false, shift: true, prevent_default: true },
+    { key: "ArrowDown", action: "card.section_next", ctrl: false, alt: false, shift: true, prevent_default: true }
   ],
   user_actions: {
     "2": "card.section_next",
