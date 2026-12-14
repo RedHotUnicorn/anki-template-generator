@@ -2385,8 +2385,10 @@ Math.random = originalRandom;
             ],
             "interaction": {
                 "keyboard": [
-                    {"key": "PageDown", "action": "card.section_next"},
-                    {"key": "PageUp", "action": "card.section_previous"},
+                    {"key": "ArrowLeft", "action": "list.active.previous", "prevent_default": True},
+                    {"key": "ArrowRight", "action": "list.active.next", "prevent_default": True},
+                    {"key": "ArrowUp", "shift": True, "action": "card.section_previous", "prevent_default": True},
+                    {"key": "ArrowDown", "shift": True, "action": "card.section_next", "prevent_default": True},
                 ],
                 "user_actions": {
                     "2": "card.section_next",
@@ -2408,6 +2410,19 @@ Math.random = originalRandom;
             },
         )
         self.assertTrue(normalized[4]["debug"])
+        self.assertEqual(
+            [binding["action"] for binding in normalized[4]["keyboard"]],
+            [
+                "list.active.previous",
+                "list.active.next",
+                "card.section_previous",
+                "card.section_next",
+            ],
+        )
+        self.assertEqual(
+            [binding["shift"] for binding in normalized[4]["keyboard"]],
+            [False, False, True, True],
+        )
 
         invalid_debug = dict(
             config,
@@ -2469,13 +2484,27 @@ class FakeElement {
   }
   getAttribute(name) { return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
+  removeAttribute(name) { delete this.attributes[name]; }
   hasAttribute(name) { return Object.hasOwn(this.attributes, name); }
   get firstChild() { return this.children[0] || null; }
   get textContent() { return this.children.length ? this.children.map((child) => child.textContent).join("") : this._text; }
   set textContent(value) { this.children = []; this._text = String(value); this._html = this._text; }
   get innerHTML() { return this._html; }
   set innerHTML(value) { this.children = []; this._html = String(value); this._text = this._html; }
-  appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  appendChild(child) {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+  insertBefore(child, reference) {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    const index = reference ? this.children.indexOf(reference) : -1;
+    child.parentNode = this;
+    if (index < 0) this.children.push(child);
+    else this.children.splice(index, 0, child);
+    return child;
+  }
   removeChild(child) { this.children.splice(this.children.indexOf(child), 1); child.parentNode = null; return child; }
   addEventListener(name, handler) { (this.listeners[name] || (this.listeners[name] = [])).push(handler); }
   click() { if (!this.disabled) (this.listeners.click || []).forEach((handler) => handler({ target: this })); }
@@ -2574,6 +2603,12 @@ const api = window.AnkiTemplate;
 api.renderFieldLists(document);
 api.configureInteractions({
   debug: true,
+  keyboard: [
+    { key: "ArrowLeft", action: "list.active.previous", prevent_default: true },
+    { key: "ArrowRight", action: "list.active.next", prevent_default: true },
+    { key: "ArrowUp", shift: true, action: "card.section_previous", prevent_default: true },
+    { key: "ArrowDown", shift: true, action: "card.section_next", prevent_default: true }
+  ],
   user_actions: {
     "2": "card.section_next",
     "3": "card.section_previous",
@@ -2584,6 +2619,24 @@ api.configureInteractions({
 
 const debugPanel = backCard.querySelector("[data-atg-debug-panel]");
 assert.ok(debugPanel, "debug mode should render an in-card diagnostic panel");
+assert.equal(backCard.children[0], debugPanel, "debug panel should stay in document flow before card content");
+assert.equal(debugPanel.open, false, "debug details should be collapsed by default");
+const normalDown = {
+  key: "ArrowDown", shiftKey: false, ctrlKey: false, altKey: false,
+  target: document, cancelable: true, defaultPrevented: false,
+  preventDefault() { this.defaultPrevented = true; }
+};
+(document.listeners.keydown || []).forEach((handler) => handler(normalDown));
+assert.equal(normalDown.defaultPrevented, false, "plain Down remains available for scrolling");
+function pressKey(key, shiftKey) {
+  const event = {
+    key, shiftKey: Boolean(shiftKey), ctrlKey: false, altKey: false,
+    target: document, cancelable: true, defaultPrevented: false,
+    preventDefault() { this.defaultPrevented = true; }
+  };
+  (document.listeners.keydown || []).forEach((handler) => handler(event));
+  return event;
+}
 assert.match(debugPanel.textContent, /no callback received yet/);
 assert.match(debugPanel.textContent, /Active section: Examples/);
 assert.match(debugPanel.textContent, /Active list target: Examples/);
@@ -2608,6 +2661,14 @@ assert.equal(definitions.section.scrollOptions.block, "center");
 assert.equal(window.userJs4(), true);
 assert.equal(examplesPosition.textContent, "2 / 3");
 assert.equal(frontPosition.textContent, "1 / 2");
+assert.equal(pressKey("ArrowLeft", false).defaultPrevented, true);
+assert.equal(examplesPosition.textContent, "1 / 3");
+assert.equal(pressKey("ArrowRight", false).defaultPrevented, true);
+assert.equal(examplesPosition.textContent, "2 / 3");
+assert.equal(pressKey("ArrowDown", true).defaultPrevented, true);
+assert.equal(mnemonics.section.scrollOptions.block, "center");
+assert.equal(pressKey("ArrowUp", true).defaultPrevented, true);
+assert.equal(definitions.section.scrollOptions.block, "center");
 definitions.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
 examples.section.rect = { top: 350, bottom: 450, height: 100, width: 320 };
 assert.equal(window.userJs4(), true);
@@ -2659,6 +2720,15 @@ assert.equal(window.userJs5(), false, "Hint navigation does not wrap before the 
             text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+        marker_css = (
+            ROOT / "src/anki_template_generator/assets/themes/editorial/components-metadata.css"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            '.anki-component[data-atg-active-section="true"] {',
+            marker_css,
+        )
+        self.assertIn("box-shadow: inset 2px 0 0", marker_css)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
 
