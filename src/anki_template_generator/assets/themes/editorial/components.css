@@ -7,6 +7,14 @@
   background: transparent;
   box-shadow: none;
 }
+.anki-component--collection {
+  margin: 0 0 0.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .anki-component--mnemonic {
   margin: 0 0 0.9rem;
   padding: clamp(0.75rem, 2.5vw, 1.1rem);
