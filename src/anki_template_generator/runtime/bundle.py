@@ -31,31 +31,31 @@ def _component_javascript_source(
     )
     if include_interaction_runtime:
         script_source += (
-            "\\n// ATG RUNTIME: active section navigation and diagnostics.\\n"
+            "\n// ATG RUNTIME: active section navigation and diagnostics.\n"
             + INTERACTION_RUNTIME_JS
         )
     if include_field_list_renderer:
         script_source += (
-            "\\n// ATG RUNTIME: repeatable and collection field rendering.\\n"
+            "\n// ATG RUNTIME: repeatable and collection field rendering.\n"
             + FIELD_LIST_RENDERER_JS
         )
     if include_hint_runtime:
         script_source += (
-            "\\n// ATG COMPONENT: progressive Hint behavior.\\n"
+            "\n// ATG COMPONENT: progressive Hint behavior.\n"
             + HINT_COMPONENT_RUNTIME_JS
         )
     if include_regex_input_runtime:
         script_source += (
-            "\\n// ATG COMPONENT: Regex Input and Answer Reveal behavior.\\n"
+            "\n// ATG COMPONENT: Regex Input and Answer Reveal behavior.\n"
             + REGEX_INPUT_RUNTIME_JS
         )
     if safe_javascript:
         script_source += (
-            "\\n// ATG USER JAVASCRIPT: custom behavior configured by the template author.\\n"
-            + "(function () {\\n" + safe_javascript + "\\n}).call(window);\\n"
+            "\n// ATG USER JAVASCRIPT: custom behavior configured by the template author.\n"
+            + "(function () {\n" + safe_javascript + "\n}).call(window);\n"
         )
     if interaction_config is not None:
-        script_source += "\\n// ATG CONFIGURATION: bind configured keyboard and User Actions.\\n"
+        script_source += "\n// ATG CONFIGURATION: bind configured keyboard and User Actions.\n"
         serialized = json.dumps(interaction_config, ensure_ascii=True, separators=(",", ":"))
         serialized = serialized.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
         script_source += "window.AnkiTemplate.configureInteractions(" + serialized + ");\n"
