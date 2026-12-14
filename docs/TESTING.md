@@ -140,7 +140,7 @@ Record the client version, OS, steps completed, and any rendering/interaction di
 
 ## Manual Hint check
 
-Generate `examples/hint/template.json`. Create a Basic note type with `Term` and `Hints` fields, then install the generated Front, Back, and Styling. Test `Hints` values `d__ H___|d__ Hund`, a single hint, and an empty value. Confirm the placeholder appears first, the counter starts at `0 / N`, `stop` disables at the last hint, `cycle` wraps to the first actual hint without showing the placeholder again, and empty fields hide the component. Check Night Mode and a narrow window. These checks are not replaced by the Node tests.
+Generate `examples/hint/template.json`. Create a Basic note type with `Term` and `Hints` fields, then install the generated Front, Back, and Styling. Test `Hints` values `d__ H___|d__ Hund`, a single hint, and an empty value. Confirm the placeholder appears first, the counter starts at `0 / N`, `stop` disables at the last hint, `cycle` wraps to the first actual hint without showing the placeholder again, and empty fields hide the component. When testing active navigation, slot 4 moves backward only between revealed hints; it must not restore the initial `?` placeholder. Check Night Mode and a narrow window. These checks are not replaced by the Node tests.
 
 ## Manual Rich Content check
 
