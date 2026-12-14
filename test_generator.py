@@ -2688,7 +2688,17 @@ term.section.rect = { top: -700, bottom: -600, height: 100, width: 320 };
 definitions.section.rect = { top: -500, bottom: -400, height: 100, width: 320 };
 examples.section.rect = { top: -300, bottom: -200, height: 100, width: 320 };
 mnemonics.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
-assert.equal(api.dispatchAction("card.section_next"), false);
+api.refreshInteractionDebug();
+assert.match(debugPanel.textContent, /Active section: Mnemonics/);
+assert.equal(mnemonics.section.getAttribute("data-atg-active-section"), "true");
+assert.equal(api.dispatchAction("card.section_next"), false, "last visible component is selected and has no next section");
+
+// A visible component near the top edge remains selectable when no component crosses the center line.
+term.section.rect = { top: 12, bottom: 84, height: 72, width: 320 };
+mnemonics.section.rect = { top: 560, bottom: 640, height: 80, width: 320 };
+api.refreshInteractionDebug();
+assert.match(debugPanel.textContent, /Active section: Term/);
+assert.equal(term.section.getAttribute("data-atg-active-section"), "true");
 
 // On Front, the same active navigation actions reveal and rewind Hint levels.
 const frontTerm = new FakeElement("section", { class: "anki-component" });
@@ -2712,6 +2722,20 @@ assert.equal(window.userJs5(), true);
 assert.equal(frontHint.hintValue.textContent, "?");
 assert.equal(frontHint.level.textContent, "0 / 3");
 assert.equal(window.userJs5(), false, "Hint navigation does not wrap before the placeholder");
+
+api.configureInteractions({
+  debug: false,
+  keyboard: [],
+  user_actions: {
+    "2": "card.section_next",
+    "3": "card.section_previous",
+    "4": "list.active.next",
+    "5": "list.active.previous"
+  }
+});
+assert.equal(document.querySelector("[data-atg-debug-panel]"), null, "normal mode removes the debug panel");
+assert.equal(frontHint.section.getAttribute("data-atg-active-section"), "true");
+assert.equal(frontHint.section.getAttribute("data-atg-debug-active"), null, "normal mode removes the red debug outline");
 """;
         node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
         result = subprocess.run(
