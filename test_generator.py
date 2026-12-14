@@ -957,10 +957,12 @@ class GeneratorTests(unittest.TestCase):
     def test_component_registry_drives_validation_and_renderers(self):
         expected_types = {
             "term", "hint", "cloze", "regex_input", "answer_reveal", "definition_list",
-            "example_list", "mnemonic", "rich_content"
+            "example_list", "mnemonic", "collection", "rich_content"
         }
-        expected_repeatable_types = {"definition_list", "example_list", "mnemonic"}
-        expected_list_content_types = expected_repeatable_types | {"hint"}
+        expected_repeatable_types = {
+            "definition_list", "example_list", "mnemonic", "collection"
+        }
+        expected_list_content_types = {"definition_list", "example_list", "mnemonic", "hint"}
         self.assertEqual(set(generator.COMPONENT_REGISTRY), expected_types)
         self.assertEqual(set(generator.COMPONENT_RENDERERS), expected_types)
         self.assertNotIn("rich_content", generator.COMPONENT_LIST_TYPES)
@@ -975,15 +977,32 @@ class GeneratorTests(unittest.TestCase):
                     "schema_version": 2,
                     "name": "Registry Check",
                     "field_content": {
-                        "Value": {
+                        "Value": (
+                        {
+                            "format": "delimited",
+                            "shape": "table",
+                            "row_separator": "\\n|",
+                            "column_separator": "~",
+                            "columns": [
+                                {"name": "correct", "type": "boolean"},
+                                {"name": "value", "type": "text"},
+                            ],
+                        }
+                        if component_type == "collection"
+                        else {
                             "format": "delimited",
                             "shape": "list",
                             "separator": "|",
                             "item_mode": "text",
                         }
-                    } if component_type in expected_list_content_types else {},
+                    )
+                    } if component_type in expected_list_content_types | {"collection"} else {},
                     "front": [{"type": "term", "field": "Term"}],
-                    "back": [{"type": component_type, **({"field": "Value"} if component_type != "answer_reveal" else {})}],
+                    "back": [{
+                        "type": component_type,
+                        **({"field": "Value"} if component_type != "answer_reveal" else {}),
+                        **({"id": "registry_collection"} if component_type == "collection" else {}),
+                    }],
                 }
                 if component_type == "answer_reveal":
                     config["field_content"] = {
@@ -1015,10 +1034,13 @@ class GeneratorTests(unittest.TestCase):
                     self.assertEqual(
                         back[0]["item_style"], definition.default_item_style
                     )
+                    required_options = (
+                        {"selection", "order", "display", "show_columns"}
+                        if component_type == "collection"
+                        else {"item_style", "display"}
+                    )
                     self.assertTrue(
-                        {"item_style", "display"}.issubset(
-                            definition.allowed_options
-                        )
+                        required_options.issubset(definition.allowed_options)
                     )
                     self.assertNotIn("item_mode", definition.allowed_options)
                     self.assertNotIn("separator", definition.allowed_options)
