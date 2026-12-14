@@ -3037,5 +3037,324 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
         self.assertNotIn('border-left-width: 3px;', css)
 
 
+
+    def test_collection_validates_table_schema_selection_and_order(self):
+        config = {
+            "schema_version": 2,
+            "name": "Structured Collection",
+            "field_content": {
+                "Choices": {
+                    "format": "delimited",
+                    "shape": "table",
+                    "row_separator": "\n|",
+                    "column_separator": "~",
+                    "columns": [
+                        {"name": "correct", "type": "boolean"},
+                        {"name": "value", "type": "text"},
+                    ],
+                }
+            },
+            "front": [{
+                "type": "collection",
+                "id": "choices",
+                "field": "Choices",
+                "selection": {"mode": "balanced", "count": 5},
+                "show_columns": ["value"],
+                "order": "random",
+                "display": {"mode": "all"},
+            }],
+            "back": [{
+                "type": "collection",
+                "id": "choices",
+                "field": "Choices",
+                "selection": {"mode": "balanced", "count": 5},
+                "show_columns": ["correct", "value"],
+                "order": {"by": "value", "direction": "asc"},
+                "display": {"mode": "all"},
+            }],
+        }
+        field_names, front, back, _, _ = generator.validate_component_config(config)
+        self.assertEqual(field_names, ["Choices"])
+        self.assertEqual(front[0]["field_content"]["shape"], "table")
+        self.assertEqual(front[0]["selection"], {"mode": "balanced", "count": 5})
+        self.assertEqual(front[0]["show_columns"], ["value"])
+        self.assertEqual(back[0]["order"], {"by": "value", "direction": "asc"})
+        self.assertEqual(back[0]["action_scope"], "choices")
+
+        invalid = json.loads(json.dumps(config))
+        invalid["field_content"]["Choices"]["columns"][1]["type"] = "object"
+        with self.assertRaisesRegex(ValueError, "must be 'text', 'boolean', or 'number'"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["front"][0]["show_columns"] = ["missing"]
+        with self.assertRaisesRegex(ValueError, "references unknown column"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["front"][0]["selection"] = {"mode": "balanced", "count": 5}
+        invalid["field_content"]["Choices"]["columns"] = [
+            {"name": "position", "type": "number"},
+            {"name": "value", "type": "text"},
+        ]
+        invalid["back"][0]["selection"] = {"mode": "balanced", "count": 5}
+        with self.assertRaisesRegex(ValueError, "requires exactly one boolean column"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["back"][0]["selection"] = {"mode": "random", "count": 5}
+        with self.assertRaisesRegex(ValueError, "same field and selection"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["front"][0].pop("id")
+        with self.assertRaisesRegex(ValueError, "id.*required"):
+            generator.validate_component_config(invalid)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_collection_runtime_parses_rows_selects_balanced_and_restores_front_selection(self):
+        runtime = ROOT / "src/anki_template_generator/assets/runtime/repeatable.js"
+        script = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+class Element {
+  constructor(tagName, attributes, text) {
+    this.tagName = String(tagName || "div").toLowerCase();
+    this.attributes = Object.assign({}, attributes || {});
+    this.children = [];
+    this.parentNode = null;
+    this.className = this.attributes.class || "";
+    this.hidden = false;
+    this.disabled = false;
+    this._text = text || "";
+    this.innerText = this._text;
+  }
+  getAttribute(name) {
+    return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  removeAttribute(name) { delete this.attributes[name]; }
+  get firstChild() { return this.children[0] || null; }
+  get textContent() {
+    return this.children.length
+      ? this.children.map((child) => child.textContent).join("")
+      : this._text;
+  }
+  set textContent(value) {
+    this.children = [];
+    this._text = String(value);
+    this.innerText = this._text;
+  }
+  appendChild(child) {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+  removeChild(child) {
+    const index = this.children.indexOf(child);
+    if (index >= 0) this.children.splice(index, 1);
+    child.parentNode = null;
+    return child;
+  }
+  matches(selector) {
+    if (selector[0] === ".") {
+      return this.className.split(/\s+/).includes(selector.slice(1));
+    }
+    if (selector[0] === "[") {
+      const attr = selector.slice(1, selector.indexOf("]")).split("=")[0].replace(/['"\s]/g, "");
+      return Object.hasOwn(this.attributes, attr);
+    }
+    return this.tagName === selector.toLowerCase();
+  }
+  querySelectorAll(selector) {
+    const result = [];
+    const pending = this.children.slice();
+    while (pending.length) {
+      const node = pending.shift();
+      if (node.matches(selector)) result.push(node);
+      pending.push(...node.children);
+    }
+    return result;
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  closest(selector) {
+    for (let node = this; node; node = node.parentNode) {
+      if (node.matches(selector)) return node;
+    }
+    return null;
+  }
+}
+class FakeDocument extends Element {
+  constructor() { super("document"); }
+  createElement(tagName) { return new Element(tagName); }
+  replaceChildren(...children) {
+    this.children.slice().forEach((child) => this.removeChild(child));
+    children.forEach((child) => this.appendChild(child));
+  }
+}
+const values = new Map();
+global.localStorage = {
+  setItem(key, value) { values.set(String(key), String(value)); },
+  getItem(key) { return values.has(String(key)) ? values.get(String(key)) : null; },
+  removeItem(key) { values.delete(String(key)); }
+};
+const diagnostics = [];
+global.window = globalThis;
+window.AnkiTemplate = {
+  reportDiagnostic(level, code, message, context) {
+    diagnostics.push({level, code, message, context});
+  }
+};
+const document = new FakeDocument();
+global.document = document;
+
+const columns = [
+  {name: "correct", type: "boolean"},
+  {name: "value", type: "text"}
+];
+function makeCollection(side, text, id, order, selectionMode, count, visibleColumns) {
+  const root = new Element("main", {
+    class: "anki-component-card--" + side
+  });
+  const component = new Element("section", {class: "anki-component anki-component--collection"});
+  const container = new Element("div", {
+    "data-anki-list": "",
+    "data-anki-collection": "",
+    "data-anki-field": "Choices",
+    "data-collection-id": id,
+    "data-row-separator": "\n|",
+    "data-column-separator": "~",
+    "data-column-schema": JSON.stringify(columns),
+    "data-show-columns": JSON.stringify(visibleColumns),
+    "data-selection-mode": selectionMode,
+    "data-selection-count": String(count),
+    "data-order-mode": order,
+    "data-item-style": "collection",
+    "data-item-mode": "text",
+    "data-display-mode": "all",
+    "data-anki-action-scope": id
+  });
+  container.innerText = text;
+  container._text = text;
+  component.appendChild(container);
+  root.appendChild(component);
+  return {root, container};
+}
+function renderedRows(container) {
+  const list = container.querySelector(".anki-field-list__items");
+  return list.children.map((item) => item.children.map((cell) => cell.textContent));
+}
+
+const source = [
+  "| true ~ alpha",
+  "| false ~ beta",
+  "| true ~ gamma",
+  "| false ~ delta",
+  "| true ~ epsilon",
+  "| false ~ zeta"
+].join("\n");
+const originalRandom = Math.random;
+Math.random = () => 0.99;
+const front = makeCollection("front", source, "choices", "random", "balanced", 5, ["value"]);
+document.replaceChildren(front.root);
+vm.runInThisContext(require("node:fs").readFileSync(process.argv[1], "utf8"));
+let frontRows = renderedRows(front.container);
+assert.equal(frontRows.length, 5);
+assert.ok(frontRows.every((row) => row.length === 1), "Front hides the correctness column");
+assert.deepEqual(frontRows.map((row) => row[0]), [
+  "alpha", "gamma", "beta", "delta", "zeta"
+], "balanced selection should contain two true and three false rows for this deterministic random value");
+const saved = JSON.parse(values.get("atg:collection:choices:selection"));
+assert.equal(saved.indexes.length, 5);
+assert.ok(saved.signature, "selection stores a source signature");
+
+const back = makeCollection("back", source, "choices", "original", "balanced", 5, ["correct", "value"]);
+document.replaceChildren(back.root);
+window.AnkiTemplate.renderFieldLists(back.root);
+const backRows = renderedRows(back.container);
+assert.deepEqual(backRows.map((row) => row[1]), [
+  "alpha", "beta", "gamma", "delta", "zeta"
+], "Back restores the same selected rows and returns them to original order");
+assert.deepEqual(backRows.map((row) => row[0]), ["+", "−", "+", "−", "−"]);
+
+const changedBack = makeCollection(
+  "back",
+  source.replace("epsilon", "changed"),
+  "choices",
+  "original",
+  "balanced",
+  5,
+  ["correct", "value"]
+);
+document.replaceChildren(changedBack.root);
+window.AnkiTemplate.renderFieldLists(changedBack.root);
+assert.ok(diagnostics.some((event) =>
+  event.code === "COLLECTION_SELECTION_RESTORE_FAILED"
+), "a stored selection must not be reused for changed field data");
+
+const malformed = makeCollection(
+  "front",
+  "| true ~ valid\n| maybe ~ invalid boolean\n| false ~ too ~ many columns\n| false ~ also valid",
+  "malformed",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+document.replaceChildren(malformed.root);
+window.AnkiTemplate.renderFieldLists(malformed.root);
+assert.deepEqual(renderedRows(malformed.container), [
+  ["+", "valid"],
+  ["−", "also valid"]
+], "malformed rows are skipped without losing valid rows");
+assert.ok(diagnostics.some((event) => event.code === "COLLECTION_ROW_VALUE_INVALID"));
+assert.ok(diagnostics.some((event) => event.code === "COLLECTION_ROW_COLUMN_COUNT"));
+
+const sqlColumns = [
+  {name: "position", type: "number"},
+  {name: "clause", type: "text"}
+];
+const sql = makeCollection(
+  "back",
+  "| 10 ~ ORDER BY\n| 2 ~ WHERE\n| 1 ~ FROM",
+  "sql",
+  "column",
+  "all",
+  0,
+  ["position", "clause"]
+);
+sql.container.setAttribute("data-anki-column-schema", JSON.stringify(sqlColumns));
+sql.container.setAttribute("data-order-by", "position");
+sql.container.setAttribute("data-order-direction", "asc");
+document.replaceChildren(sql.root);
+window.AnkiTemplate.renderFieldLists(sql.root);
+assert.deepEqual(renderedRows(sql.container), [
+  ["1", "FROM"],
+  ["2", "WHERE"],
+  ["10", "ORDER BY"]
+], "numeric columns sort numerically rather than lexicographically");
+
+const escaped = makeCollection(
+  "front",
+  "| true ~ A \\~ B",
+  "escaped",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+document.replaceChildren(escaped.root);
+window.AnkiTemplate.renderFieldLists(escaped.root);
+assert.deepEqual(renderedRows(escaped.container), [["+", "A ~ B"]]);
+Math.random = originalRandom;
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(runtime)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
