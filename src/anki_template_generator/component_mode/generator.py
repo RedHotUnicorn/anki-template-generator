@@ -17,6 +17,10 @@ from anki_template_generator.runtime.resources import (
     load_hint_css,
     load_regex_input_css,
 )
+from anki_template_generator.rendering.source_config import (
+    annotate_generated_template,
+    render_html_comment,
+)
 
 
 def generate_component_template(config, output_root, config_path=None):
@@ -34,14 +38,27 @@ def generate_component_template(config, output_root, config_path=None):
         user_javascript = _read_custom_template_resource(
             Path(config_path), Path(config["javascript"])
         )
-    front_markup = "\n".join(
-        render_component_for_side(component, "front")
-        for component in front_components
-    )
-    back_markup = "\n".join(
-        render_component_for_side(component, "back")
-        for component in back_components
-    )
+    def render_components(components, side):
+        rendered = []
+        for index, component in enumerate(components, start=1):
+            component_type = component["type"]
+            field_name = component.get("field")
+            details = ["Side: {}".format(side), "Position: {}".format(index)]
+            if field_name:
+                details.append("Field: {}".format(field_name))
+            if component.get("id"):
+                details.append("ID: {}".format(component["id"]))
+            rendered.append(
+                render_html_comment(
+                    "COMPONENT: {}".format(component_type.upper()),
+                    details,
+                )
+            )
+            rendered.append(render_component_for_side(component, side))
+        return "\\n".join(rendered)
+
+    front_markup = render_components(front_components, "front")
+    back_markup = render_components(back_components, "back")
     front_header = (
         render_component_header(header) if "front" in header["show_on"] else ""
     )
@@ -107,6 +124,21 @@ def generate_component_template(config, output_root, config_path=None):
         interaction_config=interaction,
         include_hint_runtime=back_has_hints,
         include_regex_input_runtime=back_has_regex_inputs,
+    )
+    front_output = annotate_generated_template(
+        front_output,
+        config["name"],
+        "front",
+        config,
+        config_path=config_path,
+        include_source=True,
+    )
+    back_output = annotate_generated_template(
+        back_output,
+        config["name"],
+        "back",
+        config,
+        config_path=config_path,
     )
 
     javascript = None
