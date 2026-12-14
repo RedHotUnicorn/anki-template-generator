@@ -1393,6 +1393,194 @@ assert.equal(navA.listeners.keydown.length, 1);
             )
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_audio_replay_uses_one_visible_audio_in_active_or_next_section(self):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        runtime = generator.ANKI_TEMPLATE_JS_BOOTSTRAP + generator.INTERACTION_RUNTIME_JS
+        custom_javascript = (
+            ROOT / "examples/component_mode/javascript.js"
+        ).read_text(encoding="utf-8")
+        node_program = r"""
+const assert = require("node:assert/strict");
+const vm = require("vm");
+
+class FakeElement {
+  constructor(tagName, attributes, rect) {
+    this.tagName = tagName.toLowerCase();
+    this.attributes = Object.assign({}, attributes || {});
+    this.children = [];
+    this.parentNode = null;
+    this.hidden = false;
+    this.rect = rect || { top: 10, bottom: 30, left: 0, right: 320, width: 320, height: 20 };
+    this.cssDisplay = "";
+    this.cssVisibility = "";
+    this.listeners = {};
+  }
+  getAttribute(name) {
+    return Object.prototype.hasOwnProperty.call(this.attributes, name)
+      ? this.attributes[name] : null;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  addEventListener(name, handler) {
+    (this.listeners[name] || (this.listeners[name] = [])).push(handler);
+  }
+  click() { (this.listeners.click || []).forEach((handler) => handler({ target: this })); }
+  getBoundingClientRect() { return this.rect; }
+  matches(selector) {
+    return selector.split(",").some((part) => {
+      const current = part.trim();
+      if (current[0] === ".") {
+        return (this.attributes.class || "").split(/\s+/).includes(current.slice(1));
+      }
+      if (current[0] === "[") {
+        const name = current.slice(1, current.indexOf("]")).split("=")[0].trim();
+        return Object.prototype.hasOwnProperty.call(this.attributes, name);
+      }
+      return this.tagName === current.toLowerCase();
+    });
+  }
+  querySelectorAll(selector) {
+    const found = [];
+    const pending = this.children.slice();
+    while (pending.length) {
+      const node = pending.shift();
+      if (node.matches(selector)) found.push(node);
+      pending.unshift(...node.children);
+    }
+    return found;
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+}
+class FakeDocument extends FakeElement {
+  constructor() { super("document"); }
+  replaceChildren(...children) {
+    this.children.forEach((child) => { child.parentNode = null; });
+    this.children = [];
+    children.forEach((child) => this.appendChild(child));
+  }
+}
+function section(top, bottom) {
+  return new FakeElement("section", { class: "anki-component" }, {
+    top, bottom, height: bottom - top, left: 0, right: 320, width: 320
+  });
+}
+function card(...sections) {
+  const root = new FakeElement("main", { class: "anki-component-card--back" });
+  sections.forEach((item) => root.appendChild(item));
+  return root;
+}
+function audio(tagName, attributes, onPlay) {
+  const element = new FakeElement(tagName, attributes, {
+    top: 210, bottom: 235, height: 25, left: 8, right: 200, width: 192
+  });
+  if (tagName === "audio") element.play = onPlay;
+  else element.addEventListener("click", onPlay);
+  return element;
+}
+
+const document = new FakeDocument();
+global.document = document;
+global.window = globalThis;
+window.innerHeight = 500;
+window.innerWidth = 320;
+window.getComputedStyle = (element) => ({
+  display: element.cssDisplay || (element.hidden ? "none" : "block"),
+  visibility: element.cssVisibility || "visible"
+});
+vm.runInThisContext(__RUNTIME__);
+vm.runInThisContext(__CUSTOM_JS__);
+const api = window.AnkiTemplate;
+api.configureInteractions({ keyboard: [], user_actions: { "1": "audio.replay" } });
+
+let previousPlays = 0;
+let hiddenPlays = 0;
+let currentPlays = 0;
+let secondCurrentPlays = 0;
+let hiddenFollowingPlays = 0;
+let followingPlays = 0;
+
+const previous = section(30, 110);
+previous.appendChild(audio("audio", { class: "gw-word-audio" }, () => { previousPlays += 1; }));
+
+const active = section(190, 310);
+const stepList = new FakeElement("div", {
+  "data-anki-list": "",
+  "data-display-mode": "step"
+});
+const hiddenStep = new FakeElement("li");
+hiddenStep.hidden = true;
+hiddenStep.appendChild(audio("audio", {}, () => { hiddenPlays += 1; }));
+const currentStep = new FakeElement("li");
+currentStep.appendChild(audio("audio", {}, () => { currentPlays += 1; }));
+currentStep.appendChild(audio("a", { class: "replay-button" }, () => { secondCurrentPlays += 1; }));
+stepList.appendChild(hiddenStep);
+stepList.appendChild(currentStep);
+active.appendChild(stepList);
+
+const hiddenFollowing = section(320, 390);
+hiddenFollowing.cssDisplay = "none";
+hiddenFollowing.appendChild(audio("audio", {}, () => { hiddenFollowingPlays += 1; }));
+
+const following = section(330, 430);
+following.appendChild(audio("a", { "data-anki-audio": "" }, () => { followingPlays += 1; }));
+document.replaceChildren(card(previous, active, hiddenFollowing, following));
+
+assert.equal(api.dispatchAction("audio.replay"), true);
+assert.equal(currentPlays, 1, "the current visible step item should play");
+assert.equal(secondCurrentPlays, 0, "one action must play only one audio item");
+assert.equal(hiddenPlays, 0, "hidden step items must be skipped");
+assert.equal(hiddenFollowingPlays, 0, "audio inside display:none sections must be skipped");
+assert.equal(followingPlays, 0, "the active section takes priority over later sections");
+assert.equal(previousPlays, 0, "audio before the active section must not be selected");
+
+assert.equal(window.customActions.replayWord(), true);
+assert.equal(currentPlays, 2, "the custom replay alias must use the same active-audio selection");
+assert.equal(secondCurrentPlays, 0);
+
+currentStep.hidden = true;
+assert.equal(api.dispatchAction("audio.replay"), true, "missing active audio should fall forward");
+assert.equal(followingPlays, 1, "the next visible section should supply the fallback audio");
+assert.equal(previousPlays, 0, "fallback must not wrap backward");
+
+following.hidden = true;
+assert.equal(api.dispatchAction("audio.replay"), false, "no visible audio after the active section returns false");
+assert.equal(previousPlays, 0, "an earlier audio item must not be replayed as a fallback");
+
+let expandCurrentPlays = 0;
+let expandHiddenPlays = 0;
+const expandSection = section(190, 310);
+const expandList = new FakeElement("div", {
+  "data-anki-list": "",
+  "data-display-mode": "expand"
+});
+const visibleExpandedItem = new FakeElement("li");
+visibleExpandedItem.appendChild(audio("a", { class: "replay-button" }, () => { expandCurrentPlays += 1; }));
+const collapsedItem = new FakeElement("li");
+collapsedItem.hidden = true;
+collapsedItem.appendChild(audio("audio", {}, () => { expandHiddenPlays += 1; }));
+expandList.appendChild(visibleExpandedItem);
+expandList.appendChild(collapsedItem);
+expandSection.appendChild(expandList);
+document.replaceChildren(card(expandSection));
+
+assert.equal(api.dispatchAction("audio.replay"), true);
+assert.equal(expandCurrentPlays, 1, "the visible expand item should play");
+assert.equal(expandHiddenPlays, 0, "collapsed expand items must be skipped");
+""";
+        node_program = node_program.replace(
+            "__RUNTIME__", json.dumps(runtime)
+        ).replace(
+            "__CUSTOM_JS__", json.dumps(custom_javascript)
+        )
+        result = subprocess.run(
+            ["node", "-e", node_program],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_interaction_layer_dispatches_actions_and_reinitializes_safely(self):
         if not shutil.which("node"):
             self.skipTest("node is not installed")
