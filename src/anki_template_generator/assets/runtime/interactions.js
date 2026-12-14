@@ -128,6 +128,11 @@
 
     var target = sections[targetIndex];
     if (typeof target.scrollIntoView !== "function") return false;
+    selectedActiveRoot = root;
+    selectedActiveSection = target;
+    activeSectionSelectionInitialized = true;
+    refreshActiveSectionIndicator(false);
+    if (interactionDebugEnabled) refreshInteractionDebug(false);
     try {
       target.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (error) {
@@ -172,7 +177,6 @@
       var scope = null;
       var kind = "hint";
       if (control.getAttribute("data-anki-list") !== null) {
-        if (control.getAttribute("data-display-mode") !== "step") continue;
         scope = control.getAttribute("data-anki-action-scope");
         if (!scope) continue;
         kind = "list";
@@ -273,6 +277,7 @@
   var interactionDebugLastUserAction = null;
   var interactionEventsBound = false;
   var interactionRefreshPending = false;
+  var interactionRefreshRecalculate = false;
 
   function debugComponentLabel(component) {
     if (!component) return "none";
@@ -470,13 +475,16 @@
     interactionDebugContent.textContent = lines.join("\n");
   }
 
-  function scheduleInteractionRefresh() {
+  function scheduleInteractionRefresh(event) {
+    if (event) interactionRefreshRecalculate = true;
     if (interactionRefreshPending) return;
     interactionRefreshPending = true;
     var callback = function () {
       interactionRefreshPending = false;
-      if (interactionDebugEnabled) refreshInteractionDebug(true);
-      else refreshActiveSectionIndicator(true);
+      var recalculate = interactionRefreshRecalculate;
+      interactionRefreshRecalculate = false;
+      if (interactionDebugEnabled) refreshInteractionDebug(recalculate);
+      else refreshActiveSectionIndicator(recalculate);
     };
     if (typeof window.requestAnimationFrame === "function") {
       window.requestAnimationFrame(callback);
