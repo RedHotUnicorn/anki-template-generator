@@ -315,8 +315,8 @@ class GeneratorTests(unittest.TestCase):
         parser = SourceParser()
         parser.feed(front)
         self.assertEqual("".join(parser.source_parts), original_source)
-        self.assertIn("<article>\\n  {{Lemma}}\\n</article>\\n", front)
-        self.assertIn("<section>{{MeaningEN}}</section>\\n", back)
+        self.assertIn("<article>\n  {{Lemma}}\n</article>\n", front)
+        self.assertIn("<section>{{MeaningEN}}</section>\n", back)
         self.assertNotIn('id="atg-source-config"', back)
 
     def test_custom_html_embeds_and_preserves_javascript_source(self):
