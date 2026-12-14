@@ -1,7 +1,7 @@
 {
   "component_example": {
     "INSTALL.txt": "9c33c0df8ff1b9509d44056dd68ff4df0c148fec3d2d980f369b60a690906e27",
-    "back.html": "083280834e9292c8cd173767daa4bb847962e77ec534fc44f19c5e8e8b87a6b3",
+    "back.html": "75c1b82e72048f28b731112095d29719688ccc3d8656ff8718908635655dcb23",
     "front.html": "6c3a406e31ecbba9358643a4129a19e430e707ffb95e3c17358b14ac1317bf8c",
     "javascript.js": "83cdecc24be6860a0ba565e6eb727d7cf1d2f890e8fec1fc52925f55a2f8d959",
     "styling.css": "a671bf78a2b19fd434ec306b7cae421c1b9d91a7663e461eb62f9fbbfaee166b"
@@ -14,14 +14,14 @@
   },
   "custom_html_repeatable": {
     "INSTALL.txt": "517fdff14ede8441b834ed6b6b682fa6235f8b213b18e0b20c1c9460a722401d",
-    "back.html": "e12ab9fc0988a059bd52d028c94187b03d1842ef41297c7faa5f5e1c7b700ad8",
+    "back.html": "5b045684799db84bde22050ae6761b885b9f54f32b3cf5c402c08b06cf71c595",
     "front.html": "5ba1e27e50404aff3d1d50be972f6ba912df7a3a2248290bcde4ab9ba09919b8",
     "javascript.js": "2162c645cfe3abf45d5cd60ebf7477154a8b4a806ed60f8ee91f9ce114b2d866",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   },
   "custom_html_repeatable_no_source_js": {
     "INSTALL.txt": "1ebe95e96438ede1730912fa8b306196c6abfbfabe98479a9c59573263bb4e83",
-    "back.html": "1da28d166f02a02b220570551a0a0edc09de61688c341a2e446484efef725c54",
+    "back.html": "54a17fa64131c286dcb1347a91a8ea65f8625696d15c8dc8c1bc2682e83bc31c",
     "front.html": "54bf88d1f7e68e7dff526979a5e5a1085bc16e51e4c67f6b88624e3ffe19c05a",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   }
