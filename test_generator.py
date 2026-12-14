@@ -1,7 +1,7 @@
 import hashlib
 import io
-from html.parser import HTMLParser
 import json
+from html.parser import HTMLParser
 import re
 import shutil
 import subprocess
@@ -271,6 +271,8 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("data-generator-version=", front)
         self.assertIn("data-schema-version=", front)
         self.assertIn("data-source-sha256=", front)
+        source_hash = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+        self.assertIn('data-source-sha256="{}"'.format(source_hash), front)
         self.assertNotIn(marker, front, "HTML-like source values must be encoded")
         self.assertIn("&#123;&#123;Anki", front)
         self.assertNotIn("{{Anki}}", front, "embedded source must not trigger Anki substitutions")
