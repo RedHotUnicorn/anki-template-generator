@@ -2725,6 +2725,11 @@ document.replaceChildren(frontCard, backCard);
 
 vm.runInThisContext(__RUNTIME__);
 const api = window.AnkiTemplate;
+const initiallyHiddenPanel = backCard.querySelector("[data-atg-debug-panel]");
+assert.ok(initiallyHiddenPanel, "diagnostics initialize without an interaction.debug setting");
+assert.equal(initiallyHiddenPanel.hidden, true, "diagnostics panel starts hidden");
+assert.equal(typeof api.reportDiagnostic, "function", "components can report diagnostics");
+assert.equal(typeof api.openDiagnostics, "function", "diagnostics can be opened programmatically");
 api.renderFieldLists(document);
 api.configureInteractions({
   debug: true,
