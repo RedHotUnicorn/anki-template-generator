@@ -40,7 +40,7 @@ For Structured Choices, enter one row per line in the `Choices` field, for examp
 | true ~ anrufen
 ```
 
-Confirm Front shows five selected values without correctness, Back shows the same five values with `+` / `−`, and a later card presentation can choose a different subset. Test fewer true rows than the requested balanced count, fewer false rows, malformed column counts, invalid boolean values, an escaped `\\~`, empty input, and Night Mode. Confirm malformed rows do not prevent valid rows from displaying and that the diagnostics overlay reports skipped rows.
+Confirm Front shows five selected values without correctness, Back shows the same five values with `+` / `−`, and a later card presentation can choose a different subset. Test fewer true rows than the requested balanced count, fewer false rows, malformed column counts, invalid boolean values, an escaped `\\~`, empty input, and Night Mode. Confirm malformed rows do not prevent valid rows from displaying. Once the hidden Diagnostics overlay from PR #19 is merged, confirm it reports skipped rows; before that, collection warnings are written to the console.
 
 For SQL Clause Order, enter the rows from `examples/collections/sql-order/README.md`. Confirm Front is shuffled and Back displays the same rows sorted numerically by `position` (so `2` appears before `10`). Test the actual Anki editor's line-break markup on Desktop and AnkiMobile; Python/Node tests cannot establish whether a client exposes the expected rendered text through the WebView's `innerText`.
 
