@@ -3380,6 +3380,39 @@ assert.deepEqual(renderedRows(sql.container), [
 assert.equal(values.has("atg:collection:sql:selection"), false,
   "selecting all rows does not require Front/Back persistence");
 
+const allCorrect = makeCollection(
+  "front",
+  source,
+  "all-correct",
+  "original",
+  "all_correct",
+  5,
+  ["correct", "value"]
+);
+document.replaceChildren(allCorrect.root);
+window.AnkiTemplate.renderFieldLists(allCorrect.root);
+const allCorrectRows = renderedRows(allCorrect.container);
+assert.equal(allCorrectRows.length, 5);
+assert.equal(allCorrectRows.filter((row) => row[0] === "+").length, 3,
+  "all_correct keeps every correct row and fills remaining slots with incorrect rows");
+
+const correctOverflow = makeCollection(
+  "front",
+  "| true ~ one\n| true ~ two\n| true ~ three\n| true ~ four\n| false ~ five",
+  "correct-overflow",
+  "original",
+  "all_correct",
+  3,
+  ["correct", "value"]
+);
+document.replaceChildren(correctOverflow.root);
+window.AnkiTemplate.renderFieldLists(correctOverflow.root);
+assert.equal(renderedRows(correctOverflow.container).length, 4,
+  "all_correct keeps every correct row even when that exceeds the requested count");
+assert.ok(diagnostics.some((event) =>
+  event.code === "COLLECTION_CORRECT_COUNT_EXCEEDS_LIMIT"
+), "correct-row overflow is reported");
+
 const escaped = makeCollection(
   "front",
   "| true ~ A \\~ B",
