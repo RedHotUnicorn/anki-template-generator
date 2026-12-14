@@ -16,7 +16,7 @@ The root `generator.py` is a source-checkout and legacy-import compatibility wra
 - `components/term.py`, `components/repeatable.py`, `components/rich_content.py`, `components/hint.py`, `components/cloze.py`, and `components/regex_input.py` render component markup. `components/rendering.py` selects a registered renderer and builds Header markup. Renderers do not import the CLI or validators.
 - `component_mode/generator.py` orchestrates Component Mode: it validates configuration, renders Front and Back, selects runtime code, loads Editorial CSS, and hands the result to the file writer.
 - `custom_html/validation.py` checks user-authored Anki template syntax. `custom_html/resources.py` reads resources declared by the user, and `custom_html/generator.py` validates, embeds applicable scripts, and packages Custom HTML output.
-- `rendering/html.py` and `rendering/scripts.py` provide shared HTML helpers and inline JavaScript insertion.
+- `rendering/html.py`, `rendering/scripts.py`, and `rendering/source_config.py` provide shared HTML helpers, inline JavaScript insertion, embedded source preservation, and generated-code annotations.
 - `runtime/resources.py` loads the package's CSS/JS assets; `runtime/bundle.py` assembles JavaScript sources in their declared order.
 - `packaging.py` writes the final files without owning template semantics.
 
@@ -64,6 +64,24 @@ The non-repeatable `answer_reveal` component is Back-only. Its `for` option refe
 The renderer wraps the direct Anki substitution `{{Explanation}}` in a field guard, so Anki hides the component for an empty field. The inserted field value is not parsed or escaped by Python. Anki handles its own field and media processing; the generator does not recognize image, audio, or other content formats and does not manage media files. The component adds no JavaScript and is not repeatable.
 
 Custom HTML Mode accepts user-authored Front, Back, CSS, and optional JavaScript. It checks declared fields, known Anki template constructs, conditional blocks, and `FrontSide`; unfamiliar syntax can be reported as a warning because this validator is not Anki's template engine. Custom HTML can opt into the shared repeatable renderer with `data-anki-list`.
+
+
+## Generated HTML source and annotations
+
+Every generated `front.html` contains the exact UTF-8 source text of the `template.json` used for generation. The source is stored in one inert HTML `<template id="atg-source-config">` element at the top of Front HTML; it is not duplicated into Back HTML and is not visible as card content.
+
+The element carries `data-format`, `data-source-file`, `data-generator-version`, `data-schema-version`, and `data-source-sha256` attributes. The SHA-256 digest is calculated from the original source-file bytes. HTML character references protect source values such as `{{Anki}}`, `</template>`, and markup-like strings from Anki's template parser and the HTML parser while retaining the original text.
+
+To recover the original JSON from a rendered DOM, read:
+
+```javascript
+const sourceElement = document.getElementById("atg-source-config");
+const originalTemplateJson = sourceElement.content.textContent;
+```
+
+The embedded text can be written back to `template.json` without reformatting or reserializing it. The generator also places readable `ATG` comments around the generated Front/Back sections, each Component Mode component, metadata headers, and embedded JavaScript runtime sections. Custom HTML markup is preserved as authored; the generator adds metadata and explanatory comments around it rather than reformatting user-owned HTML.
+
+The embedded JSON preserves the configuration file itself, not files referenced by it. Custom HTML templates, stylesheets, and user JavaScript remain external resources referenced by relative paths in the source configuration.
 
 ## Package assets and user resources
 
