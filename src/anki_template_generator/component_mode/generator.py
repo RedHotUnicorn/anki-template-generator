@@ -55,7 +55,7 @@ def generate_component_template(config, output_root, config_path=None):
                 )
             )
             rendered.append(render_component_for_side(component, side))
-        return "\\n".join(rendered)
+        return "\n".join(rendered)
 
     front_markup = render_components(front_components, "front")
     back_markup = render_components(back_components, "back")
