@@ -2659,6 +2659,12 @@ assert.ok(api.getAvailableActions().includes("card.section_next"));
 assert.ok(api.getAvailableActions().includes("list.active.previous"));
 
 assert.equal(window.userJs2(), true);
+console.log("AFTER_UA2", debugPanel.textContent, {
+  term: term.section.scrollOptions,
+  definitions: definitions.section.scrollOptions,
+  examples: examples.section.scrollOptions,
+  mnemonics: mnemonics.section.scrollOptions
+});
 assert.match(debugPanel.textContent, /Last User Action: slot 2 \(userJs2\) -> card.section_previous : SUCCESS/);
 assert.equal(definitions.section.scrollOptions.behavior, "smooth");
 assert.equal(definitions.section.scrollOptions.block, "center");
