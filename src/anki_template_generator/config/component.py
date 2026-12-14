@@ -640,9 +640,9 @@ def validate_component_config(config):
                 if component["display_mode"] == "step":
                     actions.update(("next", "previous"))
                 if component["display_mode"] == "expand":
-                    actions.add("expand")
+                    actions.update(("next", "previous", "expand"))
 
-        has_step_lists = any(
+        has_active_lists = any(
             "next" in actions for actions in available_scoped_actions.values()
         )
         has_hints = any(
@@ -650,7 +650,7 @@ def validate_component_config(config):
             for side_components in normalized_sides.values()
             for component in side_components
         )
-        has_active_step_components = has_step_lists or has_hints
+        has_active_navigation_components = has_active_lists or has_hints
 
         def validate_interaction_action(action, label):
             must_string(action, label)
@@ -662,7 +662,7 @@ def validate_component_config(config):
                 "card.section_previous",
             ):
                 return
-            if action in ("list.active.next", "list.active.previous") and has_active_step_components:
+            if action in ("list.active.next", "list.active.previous") and has_active_navigation_components:
                 return
             if action.startswith("custom.") and re.fullmatch(
                 r"custom\.[A-Za-z_$][A-Za-z0-9_$]*", action
