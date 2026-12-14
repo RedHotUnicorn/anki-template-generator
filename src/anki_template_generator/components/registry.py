@@ -7,6 +7,7 @@ from anki_template_generator.components.repeatable import (
     render_definition_list_component,
     render_example_list_component,
     render_mnemonic_component,
+    render_collection_component,
 )
 from anki_template_generator.components.rich_content import render_rich_content_component
 from anki_template_generator.components.answer_reveal import render_answer_reveal_component
@@ -28,6 +29,11 @@ class ComponentDefinition:
 
 _REPEATABLE_OPTIONS = frozenset(
     {"id", "limit", "overflow", "display", "item_style", "label", "order"}
+)
+
+
+_COLLECTION_OPTIONS = frozenset(
+    {"id", "selection", "order", "display", "label", "show_columns"}
 )
 
 
@@ -95,6 +101,13 @@ COMPONENT_REGISTRY = {
         allowed_options=_REPEATABLE_OPTIONS,
         default_item_style="mnemonic",
         renderer=render_mnemonic_component,
+    ),
+    "collection": ComponentDefinition(
+        identifier="collection",
+        repeatable=True,
+        allowed_options=_COLLECTION_OPTIONS,
+        default_item_style="collection",
+        renderer=render_collection_component,
     ),
 }
 
