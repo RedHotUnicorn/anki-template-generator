@@ -424,7 +424,9 @@
     var booleanColumn = booleanColumns.length === 1 ? booleanColumns[0].name : null;
     var selectedRows = null;
 
-    if (isBack) {
+    if (selectionMode === "all") {
+      selectedRows = rows.slice();
+    } else if (isBack) {
       var savedState = safeCollectionStorageRead(storageKey);
       if (savedState.available && savedState.value !== null) {
         try {
