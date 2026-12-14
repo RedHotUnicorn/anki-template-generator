@@ -38,6 +38,7 @@ def generate_component_template(config, output_root, config_path=None):
         user_javascript = _read_custom_template_resource(
             Path(config_path), Path(config["javascript"])
         )
+
     def render_components(components, side):
         rendered = []
         for index, component in enumerate(components, start=1):
@@ -55,14 +56,27 @@ def generate_component_template(config, output_root, config_path=None):
                 )
             )
             rendered.append(render_component_for_side(component, side))
-        return "\n".join(rendered)
+        return "\n\n".join(rendered)
 
     front_markup = render_components(front_components, "front")
     back_markup = render_components(back_components, "back")
-    front_header = (
-        render_component_header(header) if "front" in header["show_on"] else ""
-    )
-    back_header = render_component_header(header) if "back" in header["show_on"] else ""
+    def render_page_header(side):
+        if side not in header["show_on"]:
+            return ""
+        markup = render_component_header(header)
+        if not markup:
+            return ""
+        return (
+            render_html_comment(
+                "CARD METADATA HEADER",
+                ["Optional metadata fields and fixed labels for the {} side.".format(side)],
+            )
+            + "\\n"
+            + markup
+        )
+
+    front_header = render_page_header("front")
+    back_header = render_page_header("back")
     front_template = (
         '<main class="anki-component-card anki-component-card--front">\n'
         + front_header
