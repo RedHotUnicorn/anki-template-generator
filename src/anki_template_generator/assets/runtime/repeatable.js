@@ -292,7 +292,9 @@
   function collectionRowsSignature(rows, schema) {
     var source = JSON.stringify({
       columns: schema,
-      rows: rows.map(function (row) { return row.rawValues; })
+      rows: rows.map(function (row) {
+        return { index: row.originalIndex, values: row.rawValues };
+      })
     });
     var hash = 2166136261;
     for (var index = 0; index < source.length; index += 1) {
@@ -402,6 +404,14 @@
     var selectionMode = container.getAttribute("data-selection-mode") || "all";
     var selectionCountText = container.getAttribute("data-selection-count");
     var selectionCount = selectionCountText === null ? null : Number(selectionCountText);
+    if (selectionCount !== null && rows.length < selectionCount) {
+      reportCollectionDiagnostic(
+        "WARNING",
+        "COLLECTION_SELECTION_COUNT_EXCEEDS_ROWS",
+        "Fewer valid rows are available than the requested selection count.",
+        { field: fieldName, requested: selectionCount, available: rows.length }
+      );
+    }
     var selectionId = container.getAttribute("data-collection-id") || fieldName;
     var storageKey = "atg:collection:" + selectionId + ":selection";
     var sourceSignature = collectionRowsSignature(rows, schema);
