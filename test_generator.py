@@ -2677,7 +2677,7 @@ assert.equal(examplesPosition.textContent, "2 / 3");
 assert.match(debugPanel.textContent, /Active section: Definitions/);
 assert.match(debugPanel.textContent, /Active list target: Definitions/);
 assert.equal(definitions.section.getAttribute("data-atg-debug-active"), "true");
-assert.equal(examples.section.getAttribute("data-atg-debug-active"), "false");
+assert.equal(examples.section.getAttribute("data-atg-debug-active"), null);
 assert.equal(window.userJs5(), true);
 assert.equal(definitionsPosition.textContent, "1 / 2");
 assert.equal(window.userJs5(), true);
