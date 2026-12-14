@@ -212,9 +212,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn(b'id="atg-source-config"', front_output)
             self.assertNotIn(b'id="atg-source-config"', back_output)
             self.assertFalse((output / "javascript.js").exists())
-            self.assertNotIn(
-                "<script", (output / "front.html").read_text(encoding="utf-8")
-            )
+            self.assertNotIn(b"<script", front_output)
 
 
     def test_component_front_embeds_verbatim_source_json_and_html_comments(self):
