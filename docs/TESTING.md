@@ -11,6 +11,8 @@ python3 generator.py generate-all examples --output /tmp/anki-template-generator
 python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-check
 python3 generator.py generate examples/rich_content/template.json --output /tmp/anki-template-generator-rich-content
 python3 generator.py generate examples/hint/template.json --output /tmp/anki-template-generator-hint
+python3 generator.py generate examples/collections/choices/template.json --output /tmp/anki-template-generator-choices
+python3 generator.py generate examples/collections/sql-order/template.json --output /tmp/anki-template-generator-sql-order
 git diff --check
 ```
 
@@ -23,6 +25,24 @@ The Component Mode CSS hashes also include scoped Rich Content and compact Term 
 The baseline test invokes `generator.py` with config and output paths outside its working directory; this also checks that Custom HTML resource paths remain relative to their config file. Separate tests check JS assembly order and its relationship to the inline script. Filesystem directory iteration order is not a portable contract; the generated file names, exact contents, and declared JavaScript assembly order are the baseline.
 
 These checks do not run Anki's template engine and do not count as visual QA.
+
+## Structured collection checks
+
+Generate both collection examples with the commands above. Create note types with the fields listed in each example README.
+
+For Structured Choices, enter one row per line in the `Choices` field, for example:
+
+```text
+| true ~ aufstehen
+| false ~ verstehen
+| true ~ einkaufen
+| false ~ bekommen
+| true ~ anrufen
+```
+
+Confirm Front shows five selected values without correctness, Back shows the same five values with `+` / `−`, and a later card presentation can choose a different subset. Test fewer true rows than the requested balanced count, fewer false rows, malformed column counts, invalid boolean values, an escaped `\\~`, empty input, and Night Mode. Confirm malformed rows do not prevent valid rows from displaying and that the diagnostics overlay reports skipped rows.
+
+For SQL Clause Order, enter the rows from `examples/collections/sql-order/README.md`. Confirm Front is shuffled and Back displays the same rows sorted numerically by `position` (so `2` appears before `10`). Test the actual Anki editor's line-break markup on Desktop and AnkiMobile; Python/Node tests cannot establish whether a client exposes the expected rendered text through the WebView's `innerText`.
 
 ## Wheel and installed CLI checks
 
