@@ -2433,7 +2433,13 @@ Math.random = originalRandom;
 
         no_step_list = dict(
             config,
-            back=[{"type": "definition_list", "field": "Definitions"}],
+            back=[
+                {
+                    "type": "definition_list",
+                    "field": "Definitions",
+                    "display": {"mode": "all"},
+                }
+            ],
             interaction=dict(config["interaction"], keyboard=[]),
         )
         with self.assertRaisesRegex(ValueError, "unavailable action.*list.active.previous"):
