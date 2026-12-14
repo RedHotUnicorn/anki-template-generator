@@ -22,6 +22,14 @@
   border-radius: 0.75rem;
   background: #fff;
 }
+.anki-component-card--back .anki-component--collection {
+  margin-top: 0.65rem;
+  padding: clamp(0.75rem, 2.5vw, 1.1rem);
+  border: 1px solid #e1e5e2;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none;
+}
 .anki-component--term-compact h1 {
   max-width: none;
   font-size: clamp(1.65rem, 5vw, 2.6rem);
