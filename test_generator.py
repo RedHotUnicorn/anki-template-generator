@@ -2439,6 +2439,25 @@ Math.random = originalRandom;
         with self.assertRaisesRegex(ValueError, "unavailable action.*list.active.previous"):
             generator.validate_component_config(no_step_list)
 
+        expand_only = dict(
+            config,
+            back=[
+                {
+                    "type": "definition_list",
+                    "field": "Definitions",
+                    "display": {"mode": "expand", "initial_visible": 1},
+                }
+            ],
+            interaction=dict(config["interaction"], keyboard=[]),
+        )
+        expand_normalized = generator.validate_component_config(expand_only)
+        self.assertEqual(
+            expand_normalized[4]["user_actions"]["4"], "list.active.previous"
+        )
+        self.assertEqual(
+            expand_normalized[4]["user_actions"]["5"], "list.active.next"
+        )
+
         hint_only = dict(
             config,
             field_content={
