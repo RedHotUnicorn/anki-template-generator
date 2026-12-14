@@ -18,4 +18,4 @@ Put one row per line in `Clauses`. The first column is a numeric position and th
 | 6 ~ ORDER BY
 ```
 
-The Front shuffles the clauses. The Back restores the same rows and sorts them by the numeric `position` column.
+The Front shuffles the clauses. The Back restores the same rows and sorts them by the numeric `position` column. This is a simplified illustration of logical clause processing order; it intentionally omits JOIN/ON, DISTINCT, set operators, and row limits.
