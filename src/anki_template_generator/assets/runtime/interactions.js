@@ -305,18 +305,30 @@
     return "Component";
   }
 
-  function activeSectionElement() {
+  var selectedActiveSection = null;
+  var selectedActiveRoot = null;
+  var activeSectionSelectionInitialized = false;
+
+  function activeSectionElement(recalculate) {
     var root = currentCardRoot();
-    if (!root || typeof root.querySelectorAll !== "function") return null;
-    var sections = Array.prototype.slice.call(
-      root.querySelectorAll(".anki-component")
-    );
-    var activeIndex = nearestElementIndex(sections);
-    return activeIndex < 0 ? null : sections[activeIndex];
+    if (root !== selectedActiveRoot) {
+      selectedActiveRoot = root;
+      selectedActiveSection = null;
+      activeSectionSelectionInitialized = false;
+    }
+    if (!activeSectionSelectionInitialized || recalculate) {
+      var sections = root && typeof root.querySelectorAll === "function"
+        ? Array.prototype.slice.call(root.querySelectorAll(".anki-component"))
+        : [];
+      var activeIndex = nearestElementIndex(sections);
+      selectedActiveSection = activeIndex < 0 ? null : sections[activeIndex];
+      activeSectionSelectionInitialized = true;
+    }
+    return selectedActiveSection;
   }
 
-  function refreshActiveSectionIndicator() {
-    var activeSection = activeSectionElement();
+  function refreshActiveSectionIndicator(recalculate) {
+    var activeSection = activeSectionElement(Boolean(recalculate));
     if (activeSectionIndicator && activeSectionIndicator !== activeSection) {
       removeDebugAttribute(activeSectionIndicator, "data-atg-active-section");
     }
@@ -399,12 +411,12 @@
     return true;
   }
 
-  function refreshInteractionDebug() {
+  function refreshInteractionDebug(recalculateSection) {
     if (!interactionDebugEnabled || !ensureInteractionDebugUi()) return;
     var root = currentCardRoot();
     var side = root && typeof root.className === "string" &&
       root.className.indexOf("anki-component-card--back") !== -1 ? "BACK" : "FRONT";
-    var activeSection = refreshActiveSectionIndicator();
+    var activeSection = refreshActiveSectionIndicator(recalculateSection);
     if (interactionDebugActiveSection && interactionDebugActiveSection !== activeSection) {
       removeDebugAttribute(interactionDebugActiveSection, "data-atg-debug-active");
     }
@@ -463,8 +475,8 @@
     interactionRefreshPending = true;
     var callback = function () {
       interactionRefreshPending = false;
-      if (interactionDebugEnabled) refreshInteractionDebug();
-      else refreshActiveSectionIndicator();
+      if (interactionDebugEnabled) refreshInteractionDebug(true);
+      else refreshActiveSectionIndicator(true);
     };
     if (typeof window.requestAnimationFrame === "function") {
       window.requestAnimationFrame(callback);
