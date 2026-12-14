@@ -47,6 +47,7 @@
       {"key": "r", "action": "audio.replay", "prevent_default": true},
       {"key": "p", "action": "custom.replayWord"}
     ],
+    "debug": true,
     "user_actions": {
       "1": "audio.replay",
       "2": "card.section_next",
