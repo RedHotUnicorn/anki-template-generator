@@ -19,6 +19,11 @@
   background: transparent;
   box-shadow: none;
 }
+.nightMode .anki-component--collection,
+.nightMode .anki-component-card--back .anki-component--collection {
+  border-color: #354146;
+  background: #263237;
+}
 .nightMode .anki-component--mnemonic {
   border-color: #354146;
   background: #263237;
