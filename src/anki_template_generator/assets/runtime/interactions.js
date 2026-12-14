@@ -267,16 +267,21 @@
     return Array.from(new Set(available)).sort();
   };
 
-  var interactionDebugOpen = false;
-  var interactionDebugPanel = null;
-  var interactionDebugSummary = null;
-  var interactionDebugContent = null;
-  var interactionDebugStyle = null;
+  var diagnosticsUi = api._diagnosticsUi || {};
+  var interactionDebugOpen = Boolean(api._diagnosticsOpen);
+  var interactionDebugPanel = diagnosticsUi.panel || null;
+  var interactionDebugSummary = diagnosticsUi.summary || null;
+  var interactionDebugContent = diagnosticsUi.content || null;
+  var interactionDebugStyle = diagnosticsUi.style || null;
   var interactionDebugActiveSection = null;
   var activeSectionIndicator = null;
-  var interactionDebugLastUserAction = null;
+  var interactionDebugLastUserAction = api._diagnosticsLastUserAction || null;
   var diagnosticEvents = api._diagnosticEvents || [];
   var diagnosticEventLimit = 50;
+  if (currentCardRoot() && currentCardRoot().className &&
+      String(currentCardRoot().className).indexOf("anki-component-card--front") !== -1) {
+    diagnosticEvents.length = 0;
+  }
   api._diagnosticEvents = diagnosticEvents;
   var interactionEventsBound = false;
   var interactionRefreshPending = false;
@@ -465,6 +470,12 @@
       });
     }
     if (interactionDebugPanel.parentNode !== root) root.appendChild(interactionDebugPanel);
+    api._diagnosticsUi = {
+      panel: interactionDebugPanel,
+      summary: interactionDebugSummary,
+      content: interactionDebugContent,
+      style: interactionDebugStyle
+    };
     return true;
   }
 
@@ -529,6 +540,7 @@
 
   function setInteractionDebugOpen(open) {
     interactionDebugOpen = Boolean(open);
+    api._diagnosticsOpen = interactionDebugOpen;
     refreshInteractionDebug();
     if (!interactionDebugOpen && interactionDebugActiveSection) {
       removeDebugAttribute(interactionDebugActiveSection, "data-atg-debug-active");
@@ -683,6 +695,7 @@
             interactionDebugLastUserAction =
               "slot " + slot + " (" + name + ") -> " + actionName + " : THREW " +
               (error && error.message ? error.message : "unknown error");
+            api._diagnosticsLastUserAction = interactionDebugLastUserAction;
             refreshInteractionDebug();
           }
           throw error;
@@ -691,6 +704,7 @@
           interactionDebugLastUserAction =
             "slot " + slot + " (" + name + ") -> " + actionName +
             " : " + (result ? "SUCCESS" : "returned false (no target or boundary)");
+          api._diagnosticsLastUserAction = interactionDebugLastUserAction;
           refreshInteractionDebug();
         }
         return result;
