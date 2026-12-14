@@ -40,12 +40,12 @@
   "javascript": "javascript.js",
   "interaction": {
     "keyboard": [
-      {"key": "ArrowRight", "action": "card.section_next"},
-      {"key": "ArrowLeft", "action": "card.section_previous"},
+      {"key": "ArrowLeft", "action": "list.active.previous", "prevent_default": true},
+      {"key": "ArrowRight", "action": "list.active.next", "prevent_default": true},
+      {"key": "ArrowUp", "shift": true, "action": "card.section_previous", "prevent_default": true},
+      {"key": "ArrowDown", "shift": true, "action": "card.section_next", "prevent_default": true},
       {"key": "r", "action": "audio.replay", "prevent_default": true},
-      {"key": "p", "action": "custom.replayWord"},
-      {"key": "ArrowDown", "action": "list.active.next", "prevent_default": true},
-      {"key": "ArrowUp", "action": "list.active.previous", "prevent_default": true}
+      {"key": "p", "action": "custom.replayWord"}
     ],
     "user_actions": {
       "1": "audio.replay",
