@@ -3377,6 +3377,8 @@ assert.deepEqual(renderedRows(sql.container), [
   ["2", "WHERE"],
   ["10", "ORDER BY"]
 ], "numeric columns sort numerically rather than lexicographically");
+assert.equal(values.has("atg:collection:sql:selection"), false,
+  "selecting all rows does not require Front/Back persistence");
 
 const escaped = makeCollection(
   "front",
