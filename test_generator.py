@@ -1564,13 +1564,19 @@ assert.equal(frontPosition.textContent, "1 / 2");
 assert.equal(backPosition.textContent, "2 / 3");
 assert.equal(document.listeners.keydown.length, 1);
 """;
-        node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
-        result = subprocess.run(
-            ["node", "-e", node_program],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
+        node_program = node_program.replace(
+            "__RUNTIME__",
+            'require("node:fs").readFileSync(process.argv[1], "utf8")',
         )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            runtime_path = Path(temp_dir) / "interaction-runtime.js"
+            runtime_path.write_text(runtime, encoding="utf-8")
+            result = subprocess.run(
+                ["node", "-e", node_program, str(runtime_path)],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+            )
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
@@ -3324,7 +3330,7 @@ const sql = makeCollection(
   0,
   ["position", "clause"]
 );
-sql.container.setAttribute("data-anki-column-schema", JSON.stringify(sqlColumns));
+sql.container.setAttribute("data-column-schema", JSON.stringify(sqlColumns));
 sql.container.setAttribute("data-order-by", "position");
 sql.container.setAttribute("data-order-direction", "asc");
 document.replaceChildren(sql.root);
