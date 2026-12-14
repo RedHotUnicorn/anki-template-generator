@@ -119,7 +119,8 @@
       root.querySelectorAll(".anki-component"),
       function (element) { return Boolean(elementRect(element)); }
     );
-    var currentIndex = nearestElementIndex(sections);
+    var activeSection = activeSectionElement();
+    var currentIndex = sections.indexOf(activeSection);
     var targetIndex = currentIndex < 0
       ? (direction > 0 ? 0 : -1)
       : currentIndex + direction;
@@ -132,6 +133,7 @@
     } catch (error) {
       target.scrollIntoView(true);
     }
+    scheduleInteractionRefresh();
     return true;
   }
 
