@@ -122,6 +122,20 @@ Use a separate Anki profile. Record the Anki Desktop version and OS.
 8. Temporarily test `display.mode` values `all`, `limit` (with a positive `limit`), `expand`, and `step`. Check empty fields and confirm each side contains only its configured components; Custom HTML `FrontSide` behavior is covered separately by its own templates.
 9. In AnkiMobile or AnkiDroid, assign User Actions slots 2–5 from the example to taps, swipes, or gamepad controls using the client's action settings. Slots 2/3 jump to the next/previous component; slots 4/5 step the active control nearest the viewport center. On Back, verify that scrolling switches the target between Definitions and Examples. On Front, verify that the same slots 4/5 reveal the next Hint level and move back through earlier levels to the placeholder. These client checks are not covered by the Node tests.
 
+### Debugging User Actions on AnkiMobile
+
+Temporarily add `"debug": true` inside the `interaction` object in `template.json`, then regenerate and reinstall the templates. The diagnostic panel is shown on the card in English. Its red outline marks the active component.
+
+1. Confirm the configured slots show `BRIDGE READY`.
+2. Open the card's gear menu and tap the matching `User Action N` entry.
+3. Check `Last User Action`:
+   - `no callback received yet` means the card has not received a call to its bridge.
+   - `SUCCESS` means the configured action ran.
+   - `returned false` means the callback arrived, but the action found no usable target or was already at a boundary.
+   - `CONFLICT` or `NOT INSTALLED` means the JavaScript bridge was not installed as expected.
+
+If a slot says `BRIDGE READY` but remains at `no callback received yet` after tapping the corresponding User Action, verify that the same slot number is selected in AnkiMobile and that the newly generated card template was installed. AnkiMobile documents User Actions as calls to the template's `userJs1`–`userJs8` JavaScript functions. Turn debug mode off again by removing the option or setting it to `false`.
+
 Record the client version, OS, steps completed, and any rendering/interaction differences. Until this procedure is performed, visual and client-specific status remains unverified.
 
 ## Manual Hint check
