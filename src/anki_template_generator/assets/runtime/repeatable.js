@@ -271,28 +271,34 @@
       }
 
       var toggle = container.querySelector("[data-anki-list-toggle]");
+      var setExpanded = null;
       if (toggle) {
         var renderedList = container.querySelector(".anki-field-list__items");
         var hiddenAfterText = container.getAttribute("data-initial-visible");
         if (hiddenAfterText === null) hiddenAfterText = container.getAttribute("data-display-count");
         if (hiddenAfterText === null) hiddenAfterText = container.getAttribute("data-max-items");
         var hiddenAfter = Number(hiddenAfterText);
+        setExpanded = function (expanded) {
+          var wasExpanded = toggle.getAttribute("aria-expanded") === "true";
+          if (wasExpanded === Boolean(expanded)) return false;
+          Array.prototype.forEach.call(renderedList.children, function (item, index) {
+            if (index >= hiddenAfter) item.hidden = !expanded;
+          });
+          toggle.setAttribute("aria-expanded", String(Boolean(expanded)));
+          var hiddenCount = Math.max(0, renderedList.children.length - hiddenAfter);
+          toggle.textContent = expanded ? "Show less" : "Show " + hiddenCount + " more";
+          toggle.setAttribute(
+            "aria-label",
+            expanded ? "Show fewer list items" : "Show " + hiddenCount + " more items"
+          );
+          return true;
+        };
         window.AnkiTemplate.bindOnce(
           toggle,
           "click",
           "anki-field-list-toggle",
           function () {
-            var expanded = toggle.getAttribute("aria-expanded") === "true";
-            Array.prototype.forEach.call(renderedList.children, function (item, index) {
-              if (index >= hiddenAfter) item.hidden = expanded;
-            });
-            toggle.setAttribute("aria-expanded", String(!expanded));
-            var hiddenCount = Math.max(0, renderedList.children.length - hiddenAfter);
-            toggle.textContent = expanded ? "Show " + hiddenCount + " more" : "Show less";
-            toggle.setAttribute(
-              "aria-label",
-              expanded ? "Show " + hiddenCount + " more items" : "Show fewer list items"
-            );
+            setExpanded(toggle.getAttribute("aria-expanded") !== "true");
           }
         );
       }
@@ -355,34 +361,41 @@
       var actionScope = container.getAttribute("data-anki-action-scope");
       if (actionScope && typeof window.AnkiTemplate.registerAction === "function") {
         if (navigation) {
+          function stepBy(direction) {
+            var current = Number(container.getAttribute("data-step-index"));
+            var target = Math.max(0, Math.min(stepItems.length - 1, current + direction));
+            if (!stepItems.length || target === current) return false;
+            updateStep(target);
+            return true;
+          }
           window.AnkiTemplate.registerAction(
             container,
             actionScope + ".next",
-            function () {
-              var button = container.querySelector("[data-anki-list-step-next]");
-              if (!button || button.disabled) return Boolean(button);
-              button.click();
-              return true;
-            }
+            function () { return stepBy(1); }
           );
           window.AnkiTemplate.registerAction(
             container,
             actionScope + ".previous",
-            function () {
-              var button = container.querySelector("[data-anki-list-step-previous]");
-              if (!button || button.disabled) return Boolean(button);
-              button.click();
-              return true;
-            }
+            function () { return stepBy(-1); }
           );
         }
-        if (toggle) {
+        if (toggle && setExpanded) {
+          window.AnkiTemplate.registerAction(
+            container,
+            actionScope + ".next",
+            function () { return setExpanded(true); }
+          );
+          window.AnkiTemplate.registerAction(
+            container,
+            actionScope + ".previous",
+            function () { return setExpanded(false); }
+          );
           window.AnkiTemplate.registerAction(
             container,
             actionScope + ".expand",
             function () {
-              if (toggle.getAttribute("aria-expanded") !== "true") toggle.click();
-              return true;
+              if (toggle.getAttribute("aria-expanded") !== "true") return setExpanded(true);
+              return false;
             }
           );
         }
