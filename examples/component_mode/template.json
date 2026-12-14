@@ -50,10 +50,10 @@
     "debug": true,
     "user_actions": {
       "1": "audio.replay",
-      "2": "card.section_next",
-      "3": "card.section_previous",
-      "4": "list.active.next",
-      "5": "list.active.previous"
+      "2": "card.section_previous",
+      "3": "card.section_next",
+      "4": "list.active.previous",
+      "5": "list.active.next"
     }
   },
   "front": [
