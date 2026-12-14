@@ -1,27 +1,27 @@
 {
   "component_example": {
     "INSTALL.txt": "9c33c0df8ff1b9509d44056dd68ff4df0c148fec3d2d980f369b60a690906e27",
-    "back.html": "0835b0a0617c653b934ed0dbfac339ff7ca15c7d33e10165d50aa9fe724faa17",
-    "front.html": "2e0459162a3236a1455ac42ae28c133ab3ae039cadd3fb6293c4b16f8e11332c",
-    "javascript.js": "73c6cc58f3cc915b706b191f44b8b5c951e41890f78ca12a230c37925bf72340",
-    "styling.css": "b351cc63aec9616f16747658cc456d8cbac5581af4897742b50a05cd1c4752da"
+    "back.html": "82451ec402456b7fdbe128cd8967b34e16ca58684a7da73e0a692c6767b053f4",
+    "front.html": "6c3a406e31ecbba9358643a4129a19e430e707ffb95e3c17358b14ac1317bf8c",
+    "javascript.js": "e813573a5dd037d4b379fb8a165a7872342f6a317b571478c46944ee145d2051",
+    "styling.css": "a671bf78a2b19fd434ec306b7cae421c1b9d91a7663e461eb62f9fbbfaee166b"
   },
   "component_term_only": {
     "INSTALL.txt": "7fed9d299435394948617831e47d8aa5c2d7542aebdc7e466bd68db4137ea405",
     "back.html": "d42969240b3437b940c02713e0a859aa4ad83fee3446ba08356328c4abbbdaaf",
     "front.html": "09f94f2cc901a03d2ef2e2715be1567e04fb8749c79389e747b99959cf08e812",
-    "styling.css": "0e359e9d6406ed2d276db4b7c85ad5078e4edabaa1f7eca6c88c5060b1d49d47"
+    "styling.css": "5a100231a1ab89a99eab7c8852fbc6b741ce189226ea3c52f7868f9e918519c6"
   },
   "custom_html_repeatable": {
     "INSTALL.txt": "517fdff14ede8441b834ed6b6b682fa6235f8b213b18e0b20c1c9460a722401d",
-    "back.html": "6f592b20c4f78616497c34e412009a31b85af3e5ef4064df206786da9ba7f3c0",
+    "back.html": "6110ba73b357e914574a208f44adbf9df93c1edae20769e7576f31b16200d067",
     "front.html": "5ba1e27e50404aff3d1d50be972f6ba912df7a3a2248290bcde4ab9ba09919b8",
     "javascript.js": "2162c645cfe3abf45d5cd60ebf7477154a8b4a806ed60f8ee91f9ce114b2d866",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   },
   "custom_html_repeatable_no_source_js": {
     "INSTALL.txt": "1ebe95e96438ede1730912fa8b306196c6abfbfabe98479a9c59573263bb4e83",
-    "back.html": "63f8f2a2604e3d626fa13a7b5731128a3cdb5e5f3bb2fe89fd2db8b71fc07e01",
+    "back.html": "a5b7553c3af9b52e3bb04324bd7edb34c94ca1b8dc313880ff8b1d2f9825d368",
     "front.html": "54bf88d1f7e68e7dff526979a5e5a1085bc16e51e4c67f6b88624e3ffe19c05a",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   }

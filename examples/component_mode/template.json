@@ -40,16 +40,20 @@
   "javascript": "javascript.js",
   "interaction": {
     "keyboard": [
-      {"key": "ArrowRight", "action": "examples.next"},
-      {"key": "ArrowLeft", "action": "examples.previous"},
+      {"key": "ArrowLeft", "action": "list.active.previous", "prevent_default": true},
+      {"key": "ArrowRight", "action": "list.active.next", "prevent_default": true},
+      {"key": "ArrowUp", "shift": true, "action": "card.section_previous", "prevent_default": true},
+      {"key": "ArrowDown", "shift": true, "action": "card.section_next", "prevent_default": true},
       {"key": "r", "action": "audio.replay", "prevent_default": true},
-      {"key": "p", "action": "custom.replayWord"},
-      {"key": "ArrowDown", "action": "card.scroll_down", "prevent_default": true}
+      {"key": "p", "action": "custom.replayWord"}
     ],
+    "debug": true,
     "user_actions": {
       "1": "audio.replay",
-      "2": "examples.next",
-      "3": "examples.previous"
+      "2": "card.section_previous",
+      "3": "card.section_next",
+      "4": "list.active.previous",
+      "5": "list.active.next"
     }
   },
   "front": [
@@ -70,7 +74,8 @@
     },
     {
       "type": "definition_list",
-      "field": "Definitions"
+      "field": "Definitions",
+      "display": {"mode": "step"}
     },
     {
       "type": "example_list",

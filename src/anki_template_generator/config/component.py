@@ -620,7 +620,7 @@ def validate_component_config(config):
         interaction_config = config["interaction"]
         must_mapping(interaction_config, "interaction")
         unknown_interaction_keys = sorted(
-            set(interaction_config) - {"keyboard", "user_actions"}
+            set(interaction_config) - {"keyboard", "user_actions", "debug"}
         )
         if unknown_interaction_keys:
             raise ValueError(
@@ -640,11 +640,29 @@ def validate_component_config(config):
                 if component["display_mode"] == "step":
                     actions.update(("next", "previous"))
                 if component["display_mode"] == "expand":
-                    actions.add("expand")
+                    actions.update(("next", "previous", "expand"))
+
+        has_active_lists = any(
+            "next" in actions for actions in available_scoped_actions.values()
+        )
+        has_hints = any(
+            component["type"] == "hint"
+            for side_components in normalized_sides.values()
+            for component in side_components
+        )
+        has_active_navigation_components = has_active_lists or has_hints
 
         def validate_interaction_action(action, label):
             must_string(action, label)
-            if action in ("audio.replay", "card.scroll_up", "card.scroll_down"):
+            if action in (
+                "audio.replay",
+                "card.scroll_up",
+                "card.scroll_down",
+                "card.section_next",
+                "card.section_previous",
+            ):
+                return
+            if action in ("list.active.next", "list.active.previous") and has_active_navigation_components:
                 return
             if action.startswith("custom.") and re.fullmatch(
                 r"custom\.[A-Za-z_$][A-Za-z0-9_$]*", action
@@ -706,10 +724,15 @@ def validate_component_config(config):
                 raise ValueError("'interaction.user_actions' keys must be strings '1' through '8'")
             validate_interaction_action(action, "interaction.user_actions." + slot)
             normalized_user_actions[slot] = action
+        debug_enabled = interaction_config.get("debug", False)
+        if not isinstance(debug_enabled, bool):
+            raise ValueError("'interaction.debug' must be a boolean")
         interaction = {
             "keyboard": normalized_keyboard,
             "user_actions": normalized_user_actions,
         }
+        if debug_enabled:
+            interaction["debug"] = True
 
     if not field_names:
         raise ValueError("At least one component is required")

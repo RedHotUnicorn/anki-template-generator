@@ -2457,7 +2457,443 @@ Math.random = originalRandom;
             self.assertNotIn("Проверить", front)
             self.assertNotIn("data-anki-regex-result", front)
 
+    def test_component_interaction_accepts_section_and_active_list_actions(self):
+        config = {
+            "schema_version": 2,
+            "name": "Navigation",
+            "field_content": {
+                "Definitions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                }
+            },
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [
+                {
+                    "type": "definition_list",
+                    "field": "Definitions",
+                    "display": {"mode": "step"},
+                }
+            ],
+            "interaction": {
+                "keyboard": [
+                    {"key": "ArrowLeft", "action": "list.active.previous", "prevent_default": True},
+                    {"key": "ArrowRight", "action": "list.active.next", "prevent_default": True},
+                    {"key": "ArrowUp", "shift": True, "action": "card.section_previous", "prevent_default": True},
+                    {"key": "ArrowDown", "shift": True, "action": "card.section_next", "prevent_default": True},
+                ],
+                "user_actions": {
+                    "2": "card.section_previous",
+                    "3": "card.section_next",
+                    "4": "list.active.previous",
+                    "5": "list.active.next",
+                },
+                "debug": True,
+            },
+        }
+        normalized = generator.validate_component_config(config)
+        self.assertEqual(
+            normalized[4]["user_actions"],
+            {
+                "2": "card.section_previous",
+                "3": "card.section_next",
+                "4": "list.active.previous",
+                "5": "list.active.next",
+            },
+        )
+        self.assertTrue(normalized[4]["debug"])
+        self.assertEqual(
+            [binding["action"] for binding in normalized[4]["keyboard"]],
+            [
+                "list.active.previous",
+                "list.active.next",
+                "card.section_previous",
+                "card.section_next",
+            ],
+        )
+        self.assertEqual(
+            [binding["shift"] for binding in normalized[4]["keyboard"]],
+            [False, False, True, True],
+        )
+
+        invalid_debug = dict(
+            config,
+            interaction=dict(config["interaction"], debug="enabled"),
+        )
+        with self.assertRaisesRegex(ValueError, "interaction.debug.*boolean"):
+            generator.validate_component_config(invalid_debug)
+
+        no_step_list = dict(
+            config,
+            back=[
+                {
+                    "type": "definition_list",
+                    "field": "Definitions",
+                    "display": {"mode": "all"},
+                }
+            ],
+            interaction=dict(config["interaction"], keyboard=[]),
+        )
+        with self.assertRaisesRegex(ValueError, "unavailable action.*list.active.previous"):
+            generator.validate_component_config(no_step_list)
+
+        expand_only = dict(
+            config,
+            back=[
+                {
+                    "type": "definition_list",
+                    "field": "Definitions",
+                    "display": {"mode": "expand", "initial_visible": 1},
+                }
+            ],
+            interaction=dict(config["interaction"], keyboard=[]),
+        )
+        expand_normalized = generator.validate_component_config(expand_only)
+        self.assertEqual(
+            expand_normalized[4]["user_actions"]["4"], "list.active.previous"
+        )
+        self.assertEqual(
+            expand_normalized[4]["user_actions"]["5"], "list.active.next"
+        )
+
+        hint_only = dict(
+            config,
+            field_content={
+                "Hints": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                }
+            },
+            front=[{"type": "hint", "field": "Hints"}],
+            back=[],
+        )
+        hint_normalized = generator.validate_component_config(hint_only)
+        self.assertEqual(
+            hint_normalized[4]["user_actions"]["5"], "list.active.next"
+        )
+        self.assertEqual(
+            hint_normalized[4]["user_actions"]["4"], "list.active.previous"
+        )
+
+    def test_component_navigation_and_active_list_actions(self):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        runtime = (
+            generator.ANKI_TEMPLATE_JS_BOOTSTRAP
+            + generator.INTERACTION_RUNTIME_JS
+            + generator.FIELD_LIST_RENDERER_JS
+            + generator.HINT_COMPONENT_RUNTIME_JS
+        )
+        node_program = r"""
+const assert = require("node:assert/strict");
+const vm = require("vm");
+class FakeElement {
+  constructor(tagName, attributes, text) {
+    this.tagName = tagName.toLowerCase();
+    this.attributes = Object.assign({}, attributes || {});
+    this.children = [];
+    this.listeners = {};
+    this.className = this.attributes.class || "";
+    this._text = text || "";
+    this._html = this._text;
+    this.hidden = false;
+    this.disabled = false;
+    this.parentNode = null;
+    this.rect = null;
+    this.scrollOptions = null;
+  }
+  getAttribute(name) { return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  removeAttribute(name) { delete this.attributes[name]; }
+  hasAttribute(name) { return Object.hasOwn(this.attributes, name); }
+  get firstChild() { return this.children[0] || null; }
+  get textContent() { return this.children.length ? this.children.map((child) => child.textContent).join("") : this._text; }
+  set textContent(value) { this.children = []; this._text = String(value); this._html = this._text; }
+  get innerHTML() { return this._html; }
+  set innerHTML(value) { this.children = []; this._html = String(value); this._text = this._html; }
+  appendChild(child) {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+  insertBefore(child, reference) {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    const index = reference ? this.children.indexOf(reference) : -1;
+    child.parentNode = this;
+    if (index < 0) this.children.push(child);
+    else this.children.splice(index, 0, child);
+    return child;
+  }
+  removeChild(child) { this.children.splice(this.children.indexOf(child), 1); child.parentNode = null; return child; }
+  addEventListener(name, handler) { (this.listeners[name] || (this.listeners[name] = [])).push(handler); }
+  click() { if (!this.disabled) (this.listeners.click || []).forEach((handler) => handler({ target: this })); }
+  getBoundingClientRect() { return this.rect || { top: 0, bottom: 0, height: 0, width: 0 }; }
+  scrollIntoView(options) { this.scrollOptions = options; }
+  matches(selector) {
+    if (selector[0] === ".") return this.className.split(/\s+/).includes(selector.slice(1));
+    if (selector[0] === "[") {
+      const attr = selector.slice(1, selector.indexOf("]")).split("=")[0].replace(/['\"]|\s/g, "");
+      return this.hasAttribute(attr);
+    }
+    return this.tagName === selector.toLowerCase();
+  }
+  querySelectorAll(selector) {
+    const result = [];
+    const pending = this.children.slice();
+    while (pending.length) {
+      const node = pending.shift();
+      if (node.matches(selector)) result.push(node);
+      pending.push(...node.children);
+    }
+    return result;
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  closest(selector) {
+    for (let node = this; node; node = node.parentNode) {
+      if (node.matches(selector)) return node;
+    }
+    return null;
+  }
+}
+class FakeDocument extends FakeElement {
+  constructor() { super("document"); }
+  createElement(tag) { return new FakeElement(tag); }
+  replaceChildren(...children) { this.children = []; children.forEach((child) => this.appendChild(child)); }
+}
+function makeList(scope, value) {
+  return new FakeElement("div", {
+    "data-anki-list": "",
+    "data-separator": "|",
+    "data-display-mode": "step",
+    "data-item-label": scope,
+    "data-item-style": "example",
+    "data-item-mode": "text",
+    "data-anki-action-scope": scope
+  }, value);
+}
+function makeSection(top, bottom, scope, value) {
+  const section = new FakeElement("section", { class: "anki-component" });
+  section.rect = { top, bottom, height: bottom - top, width: 320 };
+  const list = scope ? makeList(scope, value) : null;
+  if (list) section.appendChild(list);
+  return { section, list };
+}
+function makeHint(top, bottom, value) {
+  const section = new FakeElement("section", {
+    class: "anki-component anki-component--hint",
+    "data-anki-hint": "",
+    "data-separator": "|",
+    "data-behavior": "stop",
+    "data-order": "original",
+    "data-placeholder": "?"
+  });
+  section.rect = { top, bottom, height: bottom - top, width: 320 };
+  const source = new FakeElement("span", { "data-anki-hint-source": "" }, value);
+  const button = new FakeElement("button", { "data-anki-hint-next": "" });
+  const hintValue = new FakeElement("span", { "data-anki-hint-value": "" });
+  const level = new FakeElement("span", { "data-anki-hint-level": "" });
+  section.appendChild(source);
+  section.appendChild(button);
+  section.appendChild(hintValue);
+  section.appendChild(level);
+  return { section, button, hintValue, level };
+}
+function makeCard(side, sections) {
+  const root = new FakeElement("main", { class: "anki-component-card--" + side });
+  sections.forEach((section) => root.appendChild(section.section || section));
+  return root;
+}
+const document = new FakeDocument();
+global.document = document;
+global.window = globalThis;
+window.innerHeight = 500;
+
+const front = makeSection(200, 300, "examples", "front one|front two");
+const term = makeSection(-250, -150, null, null);
+term.section.className = "anki-component anki-component--term";
+const definitions = makeSection(-100, 0, "definitions", "first|second");
+const examples = makeSection(180, 280, "examples", "one|two|three");
+const mnemonics = makeSection(400, 500, "mnemonics", "memory one|memory two");
+mnemonics.list.attributes["data-display-mode"] = "expand";
+mnemonics.list.attributes["data-initial-visible"] = "1";
+const frontCard = makeCard("front", [front]);
+const backCard = makeCard("back", [term, definitions, examples, mnemonics]);
+document.replaceChildren(frontCard, backCard);
+
+vm.runInThisContext(__RUNTIME__);
+const api = window.AnkiTemplate;
+api.renderFieldLists(document);
+api.configureInteractions({
+  debug: true,
+  keyboard: [
+    { key: "ArrowLeft", action: "list.active.previous", ctrl: false, alt: false, shift: false, prevent_default: true },
+    { key: "ArrowRight", action: "list.active.next", ctrl: false, alt: false, shift: false, prevent_default: true },
+    { key: "ArrowUp", action: "card.section_previous", ctrl: false, alt: false, shift: true, prevent_default: true },
+    { key: "ArrowDown", action: "card.section_next", ctrl: false, alt: false, shift: true, prevent_default: true }
+  ],
+  user_actions: {
+    "2": "card.section_previous",
+    "3": "card.section_next",
+    "4": "list.active.previous",
+    "5": "list.active.next"
+  }
+});
+
+const debugPanel = backCard.querySelector("[data-atg-debug-panel]");
+assert.ok(debugPanel, "debug mode should render an in-card diagnostic panel");
+assert.equal(backCard.children[0], debugPanel, "debug panel should stay in document flow before card content");
+assert.equal(debugPanel.open, false, "debug details should be collapsed by default");
+const normalDown = {
+  key: "ArrowDown", shiftKey: false, ctrlKey: false, altKey: false,
+  target: document, cancelable: true, defaultPrevented: false,
+  preventDefault() { this.defaultPrevented = true; }
+};
+(document.listeners.keydown || []).forEach((handler) => handler(normalDown));
+assert.equal(normalDown.defaultPrevented, false, "plain Down remains available for scrolling");
+function pressKey(key, shiftKey) {
+  const event = {
+    key, shiftKey: Boolean(shiftKey), ctrlKey: false, altKey: false,
+    target: document, cancelable: true, defaultPrevented: false,
+    preventDefault() { this.defaultPrevented = true; }
+  };
+  (document.listeners.keydown || []).forEach((handler) => handler(event));
+  return event;
+}
+assert.match(debugPanel.textContent, /no callback received yet/);
+assert.match(debugPanel.textContent, /Active section: Examples/);
+assert.match(debugPanel.textContent, /Active list target: Examples/);
+assert.equal(examples.section.getAttribute("data-atg-debug-active"), "true");
+
+const definitionsPosition = definitions.list.querySelector("[data-anki-list-step-position]");
+const examplesPosition = examples.list.querySelector("[data-anki-list-step-position]");
+const frontPosition = front.list.querySelector("[data-anki-list-step-position]");
+assert.equal(definitionsPosition.textContent, "1 / 2");
+assert.equal(examplesPosition.textContent, "1 / 3");
+assert.equal(frontPosition.textContent, "1 / 2");
+assert.ok(api.getAvailableActions().includes("card.section_next"));
+assert.ok(api.getAvailableActions().includes("list.active.previous"));
+
+assert.equal(window.userJs2(), true);
+assert.match(debugPanel.textContent, /Last User Action: slot 2 \(userJs2\) -> card.section_previous : SUCCESS/);
+assert.equal(definitions.section.scrollOptions.behavior, "smooth");
+assert.equal(definitions.section.scrollOptions.block, "center");
+assert.equal(window.userJs3(), true);
+assert.equal(examples.section.scrollOptions.block, "center");
+
+assert.equal(window.userJs5(), true);
+assert.equal(examplesPosition.textContent, "2 / 3");
+assert.equal(frontPosition.textContent, "1 / 2");
+assert.equal(pressKey("ArrowLeft", false).defaultPrevented, true);
+assert.equal(examplesPosition.textContent, "1 / 3");
+assert.equal(pressKey("ArrowRight", false).defaultPrevented, true);
+assert.equal(examplesPosition.textContent, "2 / 3");
+assert.equal(pressKey("ArrowDown", true).defaultPrevented, true);
+assert.equal(mnemonics.section.scrollOptions.block, "center");
+assert.match(debugPanel.textContent, /Active section: Mnemonics/);
+const mnemonicToggle = mnemonics.list.querySelector("[data-anki-list-toggle]");
+assert.ok(mnemonicToggle, "expand-mode list should have a Show more toggle");
+assert.equal(mnemonicToggle.getAttribute("aria-expanded"), "false");
+assert.equal(window.userJs5(), true, "right action expands an expand-mode list");
+assert.equal(mnemonicToggle.getAttribute("aria-expanded"), "true");
+assert.equal(mnemonicToggle.textContent, "Show less");
+assert.equal(window.userJs4(), true, "left action collapses an expanded list");
+assert.equal(mnemonicToggle.getAttribute("aria-expanded"), "false");
+assert.equal(mnemonicToggle.textContent, "Show 1 more");
+assert.equal(pressKey("ArrowUp", true).defaultPrevented, true);
+assert.equal(examples.section.scrollOptions.block, "center");
+definitions.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
+examples.section.rect = { top: 350, bottom: 450, height: 100, width: 320 };
+api.refreshInteractionDebug(true);
+assert.match(debugPanel.textContent, /Active section: Definitions/);
+assert.equal(window.userJs5(), true);
+assert.equal(definitionsPosition.textContent, "2 / 2");
+assert.match(debugPanel.textContent, /Active section: Definitions/, "content actions must not switch the active section");
+assert.match(debugPanel.textContent, /Active list target: Definitions/);
+assert.equal(definitions.section.getAttribute("data-atg-debug-active"), "true");
+assert.equal(examples.section.getAttribute("data-atg-debug-active"), null);
+assert.equal(window.userJs4(), true);
+assert.equal(definitionsPosition.textContent, "1 / 2");
+assert.equal(window.userJs4(), false, "left action stops at the first item");
+
+term.section.rect = { top: -700, bottom: -600, height: 100, width: 320 };
+definitions.section.rect = { top: -500, bottom: -400, height: 100, width: 320 };
+examples.section.rect = { top: -300, bottom: -200, height: 100, width: 320 };
+mnemonics.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
+api.refreshInteractionDebug(true);
+assert.match(debugPanel.textContent, /Active section: Mnemonics/);
+assert.equal(mnemonics.section.getAttribute("data-atg-active-section"), "true");
+assert.equal(api.dispatchAction("card.section_next"), false, "last visible component is selected and has no next section");
+
+// A visible component near the top edge remains selectable when no component crosses the center line.
+term.section.rect = { top: 12, bottom: 84, height: 72, width: 320 };
+mnemonics.section.rect = { top: 560, bottom: 640, height: 80, width: 320 };
+api.refreshInteractionDebug(true);
+assert.match(debugPanel.textContent, /Active section: Term/);
+assert.equal(term.section.getAttribute("data-atg-active-section"), "true");
+
+// On Front, the same active navigation actions reveal and rewind Hint levels.
+const frontTerm = new FakeElement("section", { class: "anki-component" });
+frontTerm.rect = { top: -100, bottom: 0, height: 100, width: 320 };
+const frontHint = makeHint(200, 300, "hint one|hint two|hint three");
+frontHint.section.setAttribute("data-behavior", "cycle");
+document.replaceChildren(makeCard("front", [frontTerm, frontHint.section]));
+api.renderHints(document);
+assert.equal(frontHint.level.textContent, "0 / 3");
+assert.equal(window.userJs4(), false, "Hint placeholder is not a navigable state");
+assert.equal(frontHint.hintValue.textContent, "?");
+assert.equal(frontHint.level.textContent, "0 / 3");
+assert.equal(window.userJs5(), true);
+assert.equal(frontHint.hintValue.textContent, "hint one");
+const frontDebugPanel = document.querySelector("[data-atg-debug-panel]");
+assert.ok(frontDebugPanel, "debug panel should follow the active card side");
+assert.match(frontDebugPanel.textContent, /FRONT/);
+assert.match(frontDebugPanel.textContent, /Active section: Hint/);
+assert.equal(frontHint.level.textContent, "1 / 3");
+assert.equal(window.userJs5(), true);
+assert.equal(frontHint.hintValue.textContent, "hint two");
+assert.equal(window.userJs4(), true);
+assert.equal(frontHint.hintValue.textContent, "hint one");
+assert.equal(window.userJs4(), false, "Hint navigation stops at the first revealed hint");
+assert.equal(frontHint.hintValue.textContent, "hint one");
+assert.equal(frontHint.level.textContent, "1 / 3");
+
+api.configureInteractions({
+  debug: false,
+  keyboard: [],
+  user_actions: {
+    "2": "card.section_previous",
+    "3": "card.section_next",
+    "4": "list.active.previous",
+    "5": "list.active.next"
+  }
+});
+assert.equal(document.querySelector("[data-atg-debug-panel]"), null, "normal mode removes the debug panel");
+assert.equal(frontHint.section.getAttribute("data-atg-active-section"), "true");
+assert.equal(frontHint.section.getAttribute("data-atg-debug-active"), null, "normal mode removes the red debug outline");
+""";
+        node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
+        result = subprocess.run(
+            ["node", "-e", node_program],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        marker_css = (
+            ROOT / "src/anki_template_generator/assets/themes/editorial/components-metadata.css"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            '.anki-component[data-atg-active-section="true"] {',
+            marker_css,
+        )
+        self.assertIn("box-shadow: inset 2px 0 0", marker_css)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+
     def test_answer_reveal_checks_saved_input_without_submit_action(self):
         runtime = ROOT / "src/anki_template_generator/assets/runtime/regex_input.js"
         script = r"""

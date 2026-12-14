@@ -94,6 +94,22 @@ Component Mode's stylesheet is assembled from the Editorial CSS assets in this o
 
 Both modes write the bundle into `<output>/<template name>/`: `front.html`, `back.html`, `styling.css`, optional `javascript.js`, and `INSTALL.txt`. `packaging.py` preserves this write sequence and UTF-8 output. The separate JavaScript file is for inspection or editing according to the mode's installation instructions; it is not installed as another Anki template.
 
+## Interaction action resolution
+
+Repeatable components register scoped handlers (`<scope>.next`, `<scope>.previous`, and `<scope>.expand`). Their own on-card controls use these handlers, and the universal active-list actions dispatch to the appropriate handler. The example does not require separate keyboard or User Action bindings for individual lists.
+
+The Interaction Layer provides four universal navigation actions:
+
+- `card.section_next` / `card.section_previous` scroll to the adjacent `.anki-component` in document order, centered in the viewport. They stop at the first and last component.
+- `list.active.next` / `list.active.previous` operate on the navigable control inside the active visible component: a repeatable list in `display.mode: "step"` moves to the next/previous item; a list in `display.mode: "expand"` expands/collapses (`Show more` / `Show less`); a progressive Hint on Front reveals the next level and moves backward only among revealed levels; the initial placeholder is an initial-only state and is never restored by previous navigation. The active component is selected on initial render and recalculated when the card scrolls or resizes, or when the active card side changes. Only components intersecting the viewport are considered; a component containing the viewport's vertical center line takes priority, otherwise the nearest visible component is selected. Content-only actions keep the current section selected even if showing a different item changes its height. The active component drives both the subtle normal-mode marker and the active-list target. Navigation does not wrap at the boundaries.
+- `card.scroll_up` / `card.scroll_down` remain available for free scrolling by a viewport-relative amount.
+
+Set `interaction.debug: true` to show a temporary collapsible diagnostic panel at the top of the card. The panel reports configured User Action slots and whether their `window.userJsN` bridge is installed, records the last callback received and its dispatch result, and identifies the active section and active list target. The active section is outlined in red. In normal mode, it receives only a subtle inset left marker. Debug mode is off by default; omit the option or set it to `false` for normal cards. All diagnostic labels and messages are in English.
+
+The example keyboard bindings use the same content/section split: Left/Right for content and Shift+Up/Shift+Down for sections. User Action slots 2/3 move the active section up/down; slots 4/5 move content left/right. For a `step` list they go to the previous/next item; for an `expand` list they collapse/expand; for Hint, previous moves backward among already revealed levels (stopping at the first), while next reveals another level and follows the configured `stop` or `cycle` behavior. The initial `?` placeholder is never restored by previous navigation. User Actions do not synthesize button clicks, so content navigation should not move focus or change the active section.
+
+The global actions operate on the active card root. When FrontSide content and Back components coexist in the WebView, the Back root takes priority. Configuration validation rejects `list.active.*` when neither a `step`- or `expand`-mode repeatable component nor a Hint component is configured.
+
 ## Client boundary
 
 Python validation and Node tests do not run Anki's template engine or confirm rendering in Anki's WebView. Front/Back composition, `FrontSide`, Night Mode, narrow layouts, JavaScript behavior, and client-specific interactions still require the manual Anki procedure in [Testing](TESTING.md). No visual Anki-client QA is recorded as complete.
