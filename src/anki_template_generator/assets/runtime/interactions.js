@@ -275,13 +275,17 @@
   var interactionDebugStyle = diagnosticsUi.style || null;
   var interactionDebugActiveSection = null;
   var activeSectionIndicator = null;
-  var interactionDebugLastUserAction = api._diagnosticsLastUserAction || null;
   var diagnosticEvents = api._diagnosticEvents || [];
   var diagnosticEventLimit = 50;
-  if (currentCardRoot() && currentCardRoot().className &&
-      String(currentCardRoot().className).indexOf("anki-component-card--front") !== -1) {
+  var currentRootAtInitialization = currentCardRoot();
+  if (currentRootAtInitialization && currentRootAtInitialization.className &&
+      String(currentRootAtInitialization.className).indexOf("anki-component-card--front") !== -1) {
     diagnosticEvents.length = 0;
+    api._diagnosticsLastUserAction = null;
+    api._diagnosticsOpen = false;
+    interactionDebugOpen = false;
   }
+  var interactionDebugLastUserAction = api._diagnosticsLastUserAction || null;
   api._diagnosticEvents = diagnosticEvents;
   var interactionEventsBound = false;
   var interactionRefreshPending = false;
