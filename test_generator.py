@@ -2394,6 +2394,7 @@ Math.random = originalRandom;
                     "4": "list.active.next",
                     "5": "list.active.previous",
                 },
+                "debug": True,
             },
         }
         normalized = generator.validate_component_config(config)
@@ -2406,6 +2407,14 @@ Math.random = originalRandom;
                 "5": "list.active.previous",
             },
         )
+        self.assertTrue(normalized[4]["debug"])
+
+        invalid_debug = dict(
+            config,
+            interaction=dict(config["interaction"], debug="enabled"),
+        )
+        with self.assertRaisesRegex(ValueError, "interaction.debug.*boolean"):
+            generator.validate_component_config(invalid_debug)
 
         no_step_list = dict(
             config,
@@ -2564,6 +2573,7 @@ vm.runInThisContext(__RUNTIME__);
 const api = window.AnkiTemplate;
 api.renderFieldLists(document);
 api.configureInteractions({
+  debug: true,
   user_actions: {
     "2": "card.section_next",
     "3": "card.section_previous",
@@ -2571,6 +2581,13 @@ api.configureInteractions({
     "5": "list.active.previous"
   }
 });
+
+const debugPanel = backCard.querySelector("[data-atg-debug-panel]");
+assert.ok(debugPanel, "debug mode should render an in-card diagnostic panel");
+assert.match(debugPanel.textContent, /no callback received yet/);
+assert.match(debugPanel.textContent, /Active section: Examples/);
+assert.match(debugPanel.textContent, /Active list target: Examples/);
+assert.equal(examples.section.getAttribute("data-atg-debug-active"), "true");
 
 const definitionsPosition = definitions.list.querySelector("[data-anki-list-step-position]");
 const examplesPosition = examples.list.querySelector("[data-anki-list-step-position]");
@@ -2582,6 +2599,7 @@ assert.ok(api.getAvailableActions().includes("card.section_next"));
 assert.ok(api.getAvailableActions().includes("list.active.previous"));
 
 assert.equal(window.userJs2(), true);
+assert.match(debugPanel.textContent, /Last User Action: slot 2 \(userJs2\) -> card.section_next : SUCCESS/);
 assert.equal(mnemonics.section.scrollOptions.behavior, "smooth");
 assert.equal(mnemonics.section.scrollOptions.block, "center");
 assert.equal(window.userJs3(), true);
@@ -2595,6 +2613,10 @@ examples.section.rect = { top: 350, bottom: 450, height: 100, width: 320 };
 assert.equal(window.userJs4(), true);
 assert.equal(definitionsPosition.textContent, "2 / 2");
 assert.equal(examplesPosition.textContent, "2 / 3");
+assert.match(debugPanel.textContent, /Active section: Definitions/);
+assert.match(debugPanel.textContent, /Active list target: Definitions/);
+assert.equal(definitions.section.getAttribute("data-atg-debug-active"), "true");
+assert.equal(examples.section.getAttribute("data-atg-debug-active"), "false");
 assert.equal(window.userJs5(), true);
 assert.equal(definitionsPosition.textContent, "1 / 2");
 assert.equal(window.userJs5(), true);
@@ -2615,6 +2637,10 @@ api.renderHints(document);
 assert.equal(frontHint.level.textContent, "0 / 3");
 assert.equal(window.userJs4(), true);
 assert.equal(frontHint.hintValue.textContent, "hint one");
+const frontDebugPanel = document.querySelector("[data-atg-debug-panel]");
+assert.ok(frontDebugPanel, "debug panel should follow the active card side");
+assert.match(frontDebugPanel.textContent, /FRONT/);
+assert.match(frontDebugPanel.textContent, /Active section: Hint/);
 assert.equal(frontHint.level.textContent, "1 / 3");
 assert.equal(window.userJs4(), true);
 assert.equal(frontHint.hintValue.textContent, "hint two");
