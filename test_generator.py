@@ -2391,10 +2391,10 @@ Math.random = originalRandom;
                     {"key": "ArrowDown", "shift": True, "action": "card.section_next", "prevent_default": True},
                 ],
                 "user_actions": {
-                    "2": "card.section_next",
-                    "3": "card.section_previous",
-                    "4": "list.active.next",
-                    "5": "list.active.previous",
+                    "2": "card.section_previous",
+                    "3": "card.section_next",
+                    "4": "list.active.previous",
+                    "5": "list.active.next",
                 },
                 "debug": True,
             },
@@ -2403,10 +2403,10 @@ Math.random = originalRandom;
         self.assertEqual(
             normalized[4]["user_actions"],
             {
-                "2": "card.section_next",
-                "3": "card.section_previous",
-                "4": "list.active.next",
-                "5": "list.active.previous",
+                "2": "card.section_previous",
+                "3": "card.section_next",
+                "4": "list.active.previous",
+                "5": "list.active.next",
             },
         )
         self.assertTrue(normalized[4]["debug"])
@@ -2453,7 +2453,10 @@ Math.random = originalRandom;
         )
         hint_normalized = generator.validate_component_config(hint_only)
         self.assertEqual(
-            hint_normalized[4]["user_actions"]["4"], "list.active.next"
+            hint_normalized[4]["user_actions"]["5"], "list.active.next"
+        )
+        self.assertEqual(
+            hint_normalized[4]["user_actions"]["4"], "list.active.previous"
         )
 
     def test_component_navigation_and_active_list_actions(self):
@@ -2596,6 +2599,8 @@ term.section.className = "anki-component anki-component--term";
 const definitions = makeSection(-100, 0, "definitions", "first|second");
 const examples = makeSection(180, 280, "examples", "one|two|three");
 const mnemonics = makeSection(400, 500, "mnemonics", "memory one|memory two");
+mnemonics.list.attributes["data-display-mode"] = "expand";
+mnemonics.list.attributes["data-initial-visible"] = "1";
 const frontCard = makeCard("front", [front]);
 const backCard = makeCard("back", [term, definitions, examples, mnemonics]);
 document.replaceChildren(frontCard, backCard);
@@ -2612,10 +2617,10 @@ api.configureInteractions({
     { key: "ArrowDown", action: "card.section_next", ctrl: false, alt: false, shift: true, prevent_default: true }
   ],
   user_actions: {
-    "2": "card.section_next",
-    "3": "card.section_previous",
-    "4": "list.active.next",
-    "5": "list.active.previous"
+    "2": "card.section_previous",
+    "3": "card.section_next",
+    "4": "list.active.previous",
+    "5": "list.active.next"
   }
 });
 
@@ -2654,13 +2659,13 @@ assert.ok(api.getAvailableActions().includes("card.section_next"));
 assert.ok(api.getAvailableActions().includes("list.active.previous"));
 
 assert.equal(window.userJs2(), true);
-assert.match(debugPanel.textContent, /Last User Action: slot 2 \(userJs2\) -> card.section_next : SUCCESS/);
-assert.equal(mnemonics.section.scrollOptions.behavior, "smooth");
-assert.equal(mnemonics.section.scrollOptions.block, "center");
-assert.equal(window.userJs3(), true);
+assert.match(debugPanel.textContent, /Last User Action: slot 2 \(userJs2\) -> card.section_previous : SUCCESS/);
+assert.equal(definitions.section.scrollOptions.behavior, "smooth");
 assert.equal(definitions.section.scrollOptions.block, "center");
+assert.equal(window.userJs3(), true);
+assert.equal(examples.section.scrollOptions.block, "center");
 
-assert.equal(window.userJs4(), true);
+assert.equal(window.userJs5(), true);
 assert.equal(examplesPosition.textContent, "2 / 3");
 assert.equal(frontPosition.textContent, "1 / 2");
 assert.equal(pressKey("ArrowLeft", false).defaultPrevented, true);
@@ -2669,27 +2674,37 @@ assert.equal(pressKey("ArrowRight", false).defaultPrevented, true);
 assert.equal(examplesPosition.textContent, "2 / 3");
 assert.equal(pressKey("ArrowDown", true).defaultPrevented, true);
 assert.equal(mnemonics.section.scrollOptions.block, "center");
+assert.match(debugPanel.textContent, /Active section: Mnemonics/);
+const mnemonicToggle = mnemonics.list.querySelector("[data-anki-list-toggle]");
+assert.ok(mnemonicToggle, "expand-mode list should have a Show more toggle");
+assert.equal(mnemonicToggle.getAttribute("aria-expanded"), "false");
+assert.equal(window.userJs5(), true, "right action expands an expand-mode list");
+assert.equal(mnemonicToggle.getAttribute("aria-expanded"), "true");
+assert.equal(mnemonicToggle.textContent, "Show less");
+assert.equal(window.userJs4(), true, "left action collapses an expanded list");
+assert.equal(mnemonicToggle.getAttribute("aria-expanded"), "false");
+assert.equal(mnemonicToggle.textContent, "Show 1 more");
 assert.equal(pressKey("ArrowUp", true).defaultPrevented, true);
-assert.equal(definitions.section.scrollOptions.block, "center");
+assert.equal(examples.section.scrollOptions.block, "center");
 definitions.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
 examples.section.rect = { top: 350, bottom: 450, height: 100, width: 320 };
-assert.equal(window.userJs4(), true);
-assert.equal(definitionsPosition.textContent, "2 / 2");
-assert.equal(examplesPosition.textContent, "2 / 3");
+api.refreshInteractionDebug(true);
 assert.match(debugPanel.textContent, /Active section: Definitions/);
+assert.equal(window.userJs5(), true);
+assert.equal(definitionsPosition.textContent, "2 / 2");
+assert.match(debugPanel.textContent, /Active section: Definitions/, "content actions must not switch the active section");
 assert.match(debugPanel.textContent, /Active list target: Definitions/);
 assert.equal(definitions.section.getAttribute("data-atg-debug-active"), "true");
 assert.equal(examples.section.getAttribute("data-atg-debug-active"), null);
-assert.equal(window.userJs5(), true);
+assert.equal(window.userJs4(), true);
 assert.equal(definitionsPosition.textContent, "1 / 2");
-assert.equal(window.userJs5(), true);
-assert.equal(definitionsPosition.textContent, "1 / 2", "stepping does not wrap");
+assert.equal(window.userJs4(), false, "left action stops at the first item");
 
 term.section.rect = { top: -700, bottom: -600, height: 100, width: 320 };
 definitions.section.rect = { top: -500, bottom: -400, height: 100, width: 320 };
 examples.section.rect = { top: -300, bottom: -200, height: 100, width: 320 };
 mnemonics.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
-api.refreshInteractionDebug();
+api.refreshInteractionDebug(true);
 assert.match(debugPanel.textContent, /Active section: Mnemonics/);
 assert.equal(mnemonics.section.getAttribute("data-atg-active-section"), "true");
 assert.equal(api.dispatchAction("card.section_next"), false, "last visible component is selected and has no next section");
@@ -2697,7 +2712,7 @@ assert.equal(api.dispatchAction("card.section_next"), false, "last visible compo
 // A visible component near the top edge remains selectable when no component crosses the center line.
 term.section.rect = { top: 12, bottom: 84, height: 72, width: 320 };
 mnemonics.section.rect = { top: 560, bottom: 640, height: 80, width: 320 };
-api.refreshInteractionDebug();
+api.refreshInteractionDebug(true);
 assert.match(debugPanel.textContent, /Active section: Term/);
 assert.equal(term.section.getAttribute("data-atg-active-section"), "true");
 
@@ -2708,30 +2723,30 @@ const frontHint = makeHint(200, 300, "hint one|hint two|hint three");
 document.replaceChildren(makeCard("front", [frontTerm, frontHint.section]));
 api.renderHints(document);
 assert.equal(frontHint.level.textContent, "0 / 3");
-assert.equal(window.userJs4(), true);
+assert.equal(window.userJs5(), true);
 assert.equal(frontHint.hintValue.textContent, "hint one");
 const frontDebugPanel = document.querySelector("[data-atg-debug-panel]");
 assert.ok(frontDebugPanel, "debug panel should follow the active card side");
 assert.match(frontDebugPanel.textContent, /FRONT/);
 assert.match(frontDebugPanel.textContent, /Active section: Hint/);
 assert.equal(frontHint.level.textContent, "1 / 3");
-assert.equal(window.userJs4(), true);
+assert.equal(window.userJs5(), true);
 assert.equal(frontHint.hintValue.textContent, "hint two");
-assert.equal(window.userJs5(), true);
+assert.equal(window.userJs4(), true);
 assert.equal(frontHint.hintValue.textContent, "hint one");
-assert.equal(window.userJs5(), true);
+assert.equal(window.userJs4(), true);
 assert.equal(frontHint.hintValue.textContent, "?");
 assert.equal(frontHint.level.textContent, "0 / 3");
-assert.equal(window.userJs5(), false, "Hint navigation does not wrap before the placeholder");
+assert.equal(window.userJs4(), false, "Hint navigation does not move before the placeholder");
 
 api.configureInteractions({
   debug: false,
   keyboard: [],
   user_actions: {
-    "2": "card.section_next",
-    "3": "card.section_previous",
-    "4": "list.active.next",
-    "5": "list.active.previous"
+    "2": "card.section_previous",
+    "3": "card.section_next",
+    "4": "list.active.previous",
+    "5": "list.active.next"
   }
 });
 assert.equal(document.querySelector("[data-atg-debug-panel]"), null, "normal mode removes the debug panel");
