@@ -51,7 +51,10 @@ def validate_component_config(config):
             raise ValueError("'{}' contains unsupported characters".format(field_path))
         must_mapping(descriptor, field_path)
         unknown_content_keys = sorted(
-            set(descriptor) - {"format", "shape", "separator", "item_mode"}
+            set(descriptor) - {
+                "format", "shape", "separator", "item_mode",
+                "row_separator", "column_separator", "columns",
+            }
         )
         if unknown_content_keys:
             raise ValueError(
@@ -66,9 +69,9 @@ def validate_component_config(config):
                 "'{}.format' must be 'anki_html' or 'delimited'".format(field_path)
             )
         shape = descriptor.get("shape")
-        if shape not in ("single", "list", "document"):
+        if shape not in ("single", "list", "document", "table"):
             raise ValueError(
-                "'{}.shape' must be 'single', 'list', or 'document'".format(
+                "'{}.shape' must be 'single', 'list', 'document', or 'table'".format(
                     field_path
                 )
             )
@@ -80,9 +83,11 @@ def validate_component_config(config):
                         field_path
                     )
                 )
-            if "separator" in descriptor or "item_mode" in descriptor:
+            unsupported = {"separator", "item_mode", "row_separator",
+                           "column_separator", "columns"} & set(descriptor)
+            if unsupported:
                 raise ValueError(
-                    "'{}' does not accept 'separator' or 'item_mode' for anki_html".format(
+                    "'{}' does not accept delimited options for anki_html".format(
                         field_path
                     )
                 )
@@ -90,10 +95,12 @@ def validate_component_config(config):
                 "format": content_format,
                 "shape": shape,
             }
-        else:
-            if shape != "list":
+        elif shape == "list":
+            if "row_separator" in descriptor or "column_separator" in descriptor or "columns" in descriptor:
                 raise ValueError(
-                    "'{}.shape' must be 'list' for delimited".format(field_path)
+                    "'{}' uses 'separator' and 'item_mode' for list-shaped delimited content".format(
+                        field_path
+                    )
                 )
             separator = descriptor.get("separator")
             if not isinstance(separator, str) or separator == "":
@@ -113,6 +120,80 @@ def validate_component_config(config):
                 "separator": separator,
                 "item_mode": item_mode,
             }
+        elif shape == "table":
+            if "separator" in descriptor or "item_mode" in descriptor:
+                raise ValueError(
+                    "'{}' uses 'row_separator' and 'column_separator' for table-shaped content".format(
+                        field_path
+                    )
+                )
+            row_separator = descriptor.get("row_separator", "\n|")
+            column_separator = descriptor.get("column_separator", "~")
+            if not isinstance(row_separator, str) or not row_separator:
+                raise ValueError(
+                    "'{}.row_separator' must be a non-empty string".format(field_path)
+                )
+            if not isinstance(column_separator, str) or not column_separator:
+                raise ValueError(
+                    "'{}.column_separator' must be a non-empty string".format(field_path)
+                )
+            if row_separator in column_separator or column_separator in row_separator:
+                raise ValueError(
+                    "'{}.row_separator' and 'column_separator' must not contain each other".format(
+                        field_path
+                    )
+                )
+            columns = descriptor.get("columns")
+            if not isinstance(columns, list) or len(columns) < 2:
+                raise ValueError(
+                    "'{}.columns' must contain at least two column definitions".format(
+                        field_path
+                    )
+                )
+            normalized_columns = []
+            seen_column_names = set()
+            for column_index, column in enumerate(columns):
+                column_path = "{}.columns[{}]".format(field_path, column_index)
+                must_mapping(column, column_path)
+                unknown_column_keys = sorted(set(column) - {"name", "type"})
+                if unknown_column_keys:
+                    raise ValueError(
+                        "Unsupported option(s) in {}: {}".format(
+                            column_path, ", ".join(unknown_column_keys)
+                        )
+                    )
+                column_name = column.get("name")
+                must_string(column_name, column_path + ".name")
+                if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", column_name):
+                    raise ValueError(
+                        "'{}.name' must be a simple column identifier".format(column_path)
+                    )
+                if column_name in seen_column_names:
+                    raise ValueError(
+                        "Duplicate column name {!r} in {}".format(column_name, field_path)
+                    )
+                seen_column_names.add(column_name)
+                column_type = column.get("type", "text")
+                if column_type not in ("text", "boolean", "number"):
+                    raise ValueError(
+                        "'{}.type' must be 'text', 'boolean', or 'number'".format(
+                            column_path
+                        )
+                    )
+                normalized_columns.append(
+                    {"name": column_name, "type": column_type}
+                )
+            normalized_field_content[field_name] = {
+                "format": content_format,
+                "shape": shape,
+                "row_separator": row_separator,
+                "column_separator": column_separator,
+                "columns": normalized_columns,
+            }
+        else:
+            raise ValueError(
+                "'{}.shape' must be 'list' or 'table' for delimited".format(field_path)
+            )
 
     name = config.get("name")
     must_string(name, "name")
