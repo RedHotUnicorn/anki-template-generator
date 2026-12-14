@@ -214,7 +214,10 @@
       );
     }
     if (mode === "balanced") {
-      var correctTarget = Math.ceil(targetCount / 2);
+      var correctTarget = Math.floor(targetCount / 2);
+      if (targetCount % 2 === 1 && randomize && Math.random() < 0.5) {
+        correctTarget += 1;
+      }
       var incorrectTarget = targetCount - correctTarget;
       var selected = pickCollectionRows(correctRows, correctTarget, randomize)
         .concat(pickCollectionRows(incorrectRows, incorrectTarget, randomize));
@@ -286,6 +289,19 @@
     });
   }
 
+  function collectionRowsSignature(rows, schema) {
+    var source = JSON.stringify({
+      columns: schema,
+      rows: rows.map(function (row) { return row.rawValues; })
+    });
+    var hash = 2166136261;
+    for (var index = 0; index < source.length; index += 1) {
+      hash ^= source.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16);
+  }
+
   function prepareStructuredCollection(container) {
     var fieldName = container.getAttribute("data-anki-field") || "";
     var schema;
@@ -326,9 +342,6 @@
     var columnSeparator = container.getAttribute("data-column-separator") || "~";
     var rawRows = splitStructuredTable(source, rowSeparator, columnSeparator);
     var rows = [];
-    var schemaByName = Object.create(null);
-    schema.forEach(function (column) { schemaByName[column.name] = column; });
-
     rawRows.forEach(function (cells, rowIndex) {
       if (cells.length !== schema.length) {
         reportCollectionDiagnostic(
@@ -391,6 +404,7 @@
     var selectionCount = selectionCountText === null ? null : Number(selectionCountText);
     var selectionId = container.getAttribute("data-collection-id") || fieldName;
     var storageKey = "atg:collection:" + selectionId + ":selection";
+    var sourceSignature = collectionRowsSignature(rows, schema);
     var root = typeof container.closest === "function"
       ? container.closest(".anki-component-card--back") ||
         container.closest(".anki-component-card--front")
@@ -404,8 +418,14 @@
       var savedState = safeCollectionStorageRead(storageKey);
       if (savedState.available && savedState.value !== null) {
         try {
-          var savedIndexes = JSON.parse(savedState.value);
-          if (!Array.isArray(savedIndexes)) throw new Error("Saved selection is not an array.");
+          var savedSelection = JSON.parse(savedState.value);
+          if (!savedSelection || !Array.isArray(savedSelection.indexes)) {
+            throw new Error("Saved selection is not a valid selection object.");
+          }
+          if (savedSelection.signature !== sourceSignature) {
+            throw new Error("Saved selection belongs to different collection data.");
+          }
+          var savedIndexes = savedSelection.indexes;
           var rowsByIndex = Object.create(null);
           rows.forEach(function (row) { rowsByIndex[row.originalIndex] = row; });
           var restored = savedIndexes.map(function (index) {
@@ -446,9 +466,10 @@
       selectedRows = selectCollectionRows(
         rows, selectionMode, selectionCount, true, booleanColumn
       );
-      var serialized = JSON.stringify(selectedRows.map(function (row) {
-        return row.originalIndex;
-      }));
+      var serialized = JSON.stringify({
+        signature: sourceSignature,
+        indexes: selectedRows.map(function (row) { return row.originalIndex; })
+      });
       if (!safeCollectionStorageWrite(storageKey, serialized)) {
         selectedRows = selectCollectionRows(
           rows, selectionMode, selectionCount, false, booleanColumn
