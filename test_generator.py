@@ -3321,6 +3321,21 @@ assert.ok(diagnostics.some((event) =>
   event.code === "COLLECTION_SELECTION_RESTORE_FAILED"
 ), "a stored selection must not be reused for changed field data");
 
+const shiftedBack = makeCollection(
+  "back",
+  source.replace("| false ~ beta", "| maybe ~ inserted invalid row\\n| false ~ beta"),
+  "choices",
+  "original",
+  "balanced",
+  5,
+  ["correct", "value"]
+);
+document.replaceChildren(shiftedBack.root);
+window.AnkiTemplate.renderFieldLists(shiftedBack.root);
+assert.ok(diagnostics.filter((event) =>
+  event.code === "COLLECTION_SELECTION_RESTORE_FAILED"
+).length >= 2, "inserting an invalid row must also invalidate saved original row indexes");
+
 const malformed = makeCollection(
   "front",
   "| true ~ valid\n| maybe ~ invalid boolean\n| false ~ too ~ many columns\n| false ~ also valid",
