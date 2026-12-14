@@ -85,14 +85,25 @@
     };
   }
 
+  function visibleElementRect(element) {
+    var rect = elementRect(element);
+    var viewportHeight = window.innerHeight || 600;
+    if (!rect || rect.bottom <= 0 || rect.top >= viewportHeight) return null;
+    return rect;
+  }
+
   function nearestElementIndex(elements) {
     var viewportCenter = (window.innerHeight || 600) / 2;
     var bestIndex = -1;
     var bestDistance = Infinity;
     for (var index = 0; index < elements.length; index += 1) {
-      var rect = elementRect(elements[index]);
+      var rect = visibleElementRect(elements[index]);
       if (!rect) continue;
-      var distance = Math.abs(rect.center - viewportCenter);
+      var distance = rect.top <= viewportCenter && rect.bottom >= viewportCenter
+        ? 0
+        : viewportCenter < rect.top
+          ? rect.top - viewportCenter
+          : viewportCenter - rect.bottom;
       if (distance < bestDistance) {
         bestDistance = distance;
         bestIndex = index;
@@ -137,48 +148,46 @@
   }
 
   function findActiveNavigationTarget(actionName) {
-    var root = currentCardRoot();
-    if (!root || typeof root.querySelectorAll !== "function") return null;
-    var candidates = [];
-    var controls = Array.prototype.slice.call(
-      root.querySelectorAll("[data-anki-list]")
-    );
-    Array.prototype.push.apply(
-      controls,
-      root.querySelectorAll("[data-anki-hint]")
-    );
-    controls.forEach(function (control) {
+    var section = activeSectionElement();
+    if (!section) return null;
+
+    var controls = [];
+    function addControlsFromSection(selector) {
+      if (typeof section.matches === "function" && section.matches(selector)) {
+        controls.push(section);
+      }
+      if (typeof section.querySelectorAll === "function") {
+        Array.prototype.push.apply(controls, section.querySelectorAll(selector));
+      }
+    }
+    addControlsFromSection("[data-anki-list]");
+    addControlsFromSection("[data-anki-hint]");
+
+    for (var index = 0; index < controls.length; index += 1) {
+      var control = controls[index];
       var handlers = handlersByElement.get(control);
       var handler = null;
       var scope = null;
       var kind = "hint";
       if (control.getAttribute("data-anki-list") !== null) {
-        if (control.getAttribute("data-display-mode") !== "step") return;
+        if (control.getAttribute("data-display-mode") !== "step") continue;
         scope = control.getAttribute("data-anki-action-scope");
-        if (!scope) return;
+        if (!scope) continue;
         kind = "list";
         handler = handlers && handlers[scope + "." + actionName];
       } else {
         handler = handlers && handlers["hint." + actionName];
       }
-      if (typeof handler !== "function") return;
-
-      var component = componentForList(control);
-      if (!elementRect(component)) return;
-      candidates.push({
+      if (typeof handler !== "function") continue;
+      return {
         handler: handler,
-        component: component,
+        component: section,
         control: control,
         scope: scope,
         kind: kind
-      });
-    });
-
-    var components = candidates.map(function (candidate) {
-      return candidate.component;
-    });
-    var activeIndex = nearestElementIndex(components);
-    return activeIndex < 0 ? null : candidates[activeIndex];
+      };
+    }
+    return null;
   }
 
   function dispatchActiveListAction(actionName) {
@@ -254,11 +263,14 @@
 
   var interactionDebugEnabled = false;
   var interactionDebugPanel = null;
+  var interactionDebugSummary = null;
+  var interactionDebugContent = null;
   var interactionDebugStyle = null;
   var interactionDebugActiveSection = null;
+  var activeSectionIndicator = null;
   var interactionDebugLastUserAction = null;
-  var interactionDebugEventsBound = false;
-  var interactionDebugRefreshPending = false;
+  var interactionEventsBound = false;
+  var interactionRefreshPending = false;
 
   function debugComponentLabel(component) {
     if (!component) return "none";
@@ -294,12 +306,24 @@
   function activeSectionElement() {
     var root = currentCardRoot();
     if (!root || typeof root.querySelectorAll !== "function") return null;
-    var sections = Array.prototype.filter.call(
-      root.querySelectorAll(".anki-component"),
-      function (element) { return Boolean(elementRect(element)); }
+    var sections = Array.prototype.slice.call(
+      root.querySelectorAll(".anki-component")
     );
     var activeIndex = nearestElementIndex(sections);
     return activeIndex < 0 ? null : sections[activeIndex];
+  }
+
+  function refreshActiveSectionIndicator() {
+    var activeSection = activeSectionElement();
+    if (activeSectionIndicator && activeSectionIndicator !== activeSection) {
+      removeDebugAttribute(activeSectionIndicator, "data-atg-active-section");
+    }
+    activeSectionIndicator = activeSection;
+    if (activeSectionIndicator &&
+        typeof activeSectionIndicator.setAttribute === "function") {
+      activeSectionIndicator.setAttribute("data-atg-active-section", "true");
+    }
+    return activeSection;
   }
 
   function removeDebugAttribute(element, attribute) {
@@ -322,6 +346,8 @@
         interactionDebugPanel.parentNode.removeChild(interactionDebugPanel);
       }
       interactionDebugPanel = null;
+      interactionDebugSummary = null;
+      interactionDebugContent = null;
     }
     if (interactionDebugStyle && interactionDebugStyle.parentNode !== root) {
       if (interactionDebugStyle.parentNode &&
@@ -335,20 +361,38 @@
       interactionDebugStyle.setAttribute("data-atg-debug-style", "true");
       interactionDebugStyle.textContent =
         '[data-atg-debug-active="true"]{outline:3px solid #ff5252!important;outline-offset:3px!important;}' +
-        '[data-atg-debug-panel="true"]{position:fixed!important;z-index:2147483647!important;' +
-        'left:6px!important;right:6px!important;bottom:6px!important;max-height:28vh!important;' +
-        'overflow:auto!important;box-sizing:border-box!important;padding:8px 10px!important;' +
-        'border:1px solid #ff5252!important;border-radius:8px!important;' +
-        'background:rgba(16,20,24,.94)!important;color:#fff!important;' +
-        'font:11px/1.35 ui-monospace,Menlo,monospace!important;white-space:pre-wrap!important;' +
-        'overflow-wrap:anywhere!important;pointer-events:none!important;}';
+        '[data-atg-debug-panel="true"]{display:block!important;position:static!important;' +
+        'z-index:auto!important;width:100%!important;max-height:none!important;margin:0 0 .7rem!important;' +
+        'overflow:visible!important;box-sizing:border-box!important;padding:0!important;' +
+        'border:1px solid rgba(88,123,112,.38)!important;border-radius:7px!important;' +
+        'background:rgba(16,20,24,.045)!important;color:inherit!important;' +
+        'font:10px/1.35 ui-monospace,Menlo,monospace!important;white-space:normal!important;' +
+        'overflow-wrap:anywhere!important;pointer-events:auto!important;}' +
+        '[data-atg-debug-panel="true"]>summary{cursor:pointer!important;padding:6px 8px!important;' +
+        'font:600 10px/1.35 ui-monospace,Menlo,monospace!important;}' +
+        '[data-atg-debug-content="true"]{margin:0!important;padding:6px 8px 8px!important;' +
+        'border-top:1px solid rgba(88,123,112,.22)!important;' +
+        'font:10px/1.4 ui-monospace,Menlo,monospace!important;' +
+        'white-space:pre-wrap!important;overflow-wrap:anywhere!important;}';
       root.appendChild(interactionDebugStyle);
     }
     if (!interactionDebugPanel) {
-      interactionDebugPanel = document.createElement("div");
+      interactionDebugPanel = document.createElement("details");
       interactionDebugPanel.setAttribute("data-atg-debug-panel", "true");
-      interactionDebugPanel.setAttribute("role", "status");
-      root.appendChild(interactionDebugPanel);
+      interactionDebugSummary = document.createElement("summary");
+      interactionDebugSummary.setAttribute("data-atg-debug-summary", "true");
+      interactionDebugContent = document.createElement("pre");
+      interactionDebugContent.setAttribute("data-atg-debug-content", "true");
+      interactionDebugPanel.appendChild(interactionDebugSummary);
+      interactionDebugPanel.appendChild(interactionDebugContent);
+      interactionDebugPanel.open = false;
+    }
+    if (interactionDebugPanel.parentNode !== root || root.firstChild !== interactionDebugPanel) {
+      if (typeof root.insertBefore === "function") {
+        root.insertBefore(interactionDebugPanel, root.firstChild || null);
+      } else if (interactionDebugPanel.parentNode !== root) {
+        root.appendChild(interactionDebugPanel);
+      }
     }
     return true;
   }
@@ -358,7 +402,7 @@
     var root = currentCardRoot();
     var side = root && typeof root.className === "string" &&
       root.className.indexOf("anki-component-card--back") !== -1 ? "BACK" : "FRONT";
-    var activeSection = activeSectionElement();
+    var activeSection = refreshActiveSectionIndicator();
     if (interactionDebugActiveSection && interactionDebugActiveSection !== activeSection) {
       removeDebugAttribute(interactionDebugActiveSection, "data-atg-debug-active");
     }
@@ -373,7 +417,6 @@
       return Number(left) - Number(right);
     });
     var lines = [
-      "ATG DEBUG  |  " + side,
       "User Action bridges:"
     ];
     if (!slots.length) lines.push("  (none configured)");
@@ -405,15 +448,21 @@
           (activeList.scope ? " (scope: " + activeList.scope + ")" : " (Hint)")
         : "none")
     );
-    interactionDebugPanel.textContent = lines.join("\n");
+
+    var activeLabel = activeSection ? debugComponentLabel(activeSection) : "none";
+    var targetLabel = activeList ? debugComponentLabel(activeList.component) : "none";
+    interactionDebugSummary.textContent =
+      "ATG DEBUG | " + side + " | Active: " + activeLabel + " | List: " + targetLabel;
+    interactionDebugContent.textContent = lines.join("\n");
   }
 
-  function scheduleInteractionDebugRefresh() {
-    if (!interactionDebugEnabled || interactionDebugRefreshPending) return;
-    interactionDebugRefreshPending = true;
+  function scheduleInteractionRefresh() {
+    if (interactionRefreshPending) return;
+    interactionRefreshPending = true;
     var callback = function () {
-      interactionDebugRefreshPending = false;
-      refreshInteractionDebug();
+      interactionRefreshPending = false;
+      if (interactionDebugEnabled) refreshInteractionDebug();
+      else refreshActiveSectionIndicator();
     };
     if (typeof window.requestAnimationFrame === "function") {
       window.requestAnimationFrame(callback);
@@ -424,22 +473,22 @@
     }
   }
 
-  function bindInteractionDebugEvents() {
-    if (interactionDebugEventsBound) return;
-    interactionDebugEventsBound = true;
+  function bindInteractionEvents() {
+    if (interactionEventsBound) return;
+    interactionEventsBound = true;
     if (typeof window.addEventListener === "function") {
-      window.addEventListener("scroll", scheduleInteractionDebugRefresh, { passive: true });
-      window.addEventListener("resize", scheduleInteractionDebugRefresh);
+      window.addEventListener("scroll", scheduleInteractionRefresh, { passive: true });
+      window.addEventListener("resize", scheduleInteractionRefresh);
     }
     if (typeof document.addEventListener === "function") {
-      document.addEventListener("scroll", scheduleInteractionDebugRefresh, true);
+      document.addEventListener("scroll", scheduleInteractionRefresh, true);
     }
   }
 
   function setInteractionDebugEnabled(enabled) {
     interactionDebugEnabled = Boolean(enabled);
+    bindInteractionEvents();
     if (interactionDebugEnabled) {
-      bindInteractionDebugEvents();
       refreshInteractionDebug();
       return;
     }
@@ -454,8 +503,11 @@
       }
     });
     interactionDebugPanel = null;
+    interactionDebugSummary = null;
+    interactionDebugContent = null;
     interactionDebugStyle = null;
     interactionDebugLastUserAction = null;
+    refreshActiveSectionIndicator();
   }
 
   api.refreshInteractionDebug = refreshInteractionDebug;
@@ -530,6 +582,7 @@
       window[name] = bridge;
     });
 
+    bindInteractionEvents();
     setInteractionDebugEnabled(api._interactionConfig.debug === true);
 
     var keyboard = api._interactionConfig.keyboard || [];
