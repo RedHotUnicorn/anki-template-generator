@@ -158,6 +158,11 @@
 
     var target = sections[targetIndex];
     if (typeof target.scrollIntoView !== "function") return false;
+    selectedActiveRoot = root;
+    selectedActiveSection = target;
+    activeSectionSelectionInitialized = true;
+    refreshActiveSectionIndicator(false);
+    if (interactionDebugEnabled) refreshInteractionDebug(false);
     try {
       target.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (error) {
@@ -202,7 +207,6 @@
       var scope = null;
       var kind = "hint";
       if (control.getAttribute("data-anki-list") !== null) {
-        if (control.getAttribute("data-display-mode") !== "step") continue;
         scope = control.getAttribute("data-anki-action-scope");
         if (!scope) continue;
         kind = "list";
@@ -303,6 +307,7 @@
   var interactionDebugLastUserAction = null;
   var interactionEventsBound = false;
   var interactionRefreshPending = false;
+  var interactionRefreshRecalculate = false;
 
   function debugComponentLabel(component) {
     if (!component) return "none";
@@ -335,18 +340,30 @@
     return "Component";
   }
 
-  function activeSectionElement() {
+  var selectedActiveSection = null;
+  var selectedActiveRoot = null;
+  var activeSectionSelectionInitialized = false;
+
+  function activeSectionElement(recalculate) {
     var root = currentCardRoot();
-    if (!root || typeof root.querySelectorAll !== "function") return null;
-    var sections = Array.prototype.slice.call(
-      root.querySelectorAll(".anki-component")
-    );
-    var activeIndex = nearestElementIndex(sections);
-    return activeIndex < 0 ? null : sections[activeIndex];
+    if (root !== selectedActiveRoot) {
+      selectedActiveRoot = root;
+      selectedActiveSection = null;
+      activeSectionSelectionInitialized = false;
+    }
+    if (!activeSectionSelectionInitialized || recalculate) {
+      var sections = root && typeof root.querySelectorAll === "function"
+        ? Array.prototype.slice.call(root.querySelectorAll(".anki-component"))
+        : [];
+      var activeIndex = nearestElementIndex(sections);
+      selectedActiveSection = activeIndex < 0 ? null : sections[activeIndex];
+      activeSectionSelectionInitialized = true;
+    }
+    return selectedActiveSection;
   }
 
-  function refreshActiveSectionIndicator() {
-    var activeSection = activeSectionElement();
+  function refreshActiveSectionIndicator(recalculate) {
+    var activeSection = activeSectionElement(Boolean(recalculate));
     if (activeSectionIndicator && activeSectionIndicator !== activeSection) {
       removeDebugAttribute(activeSectionIndicator, "data-atg-active-section");
     }
@@ -429,12 +446,12 @@
     return true;
   }
 
-  function refreshInteractionDebug() {
+  function refreshInteractionDebug(recalculateSection) {
     if (!interactionDebugEnabled || !ensureInteractionDebugUi()) return;
     var root = currentCardRoot();
     var side = root && typeof root.className === "string" &&
       root.className.indexOf("anki-component-card--back") !== -1 ? "BACK" : "FRONT";
-    var activeSection = refreshActiveSectionIndicator();
+    var activeSection = refreshActiveSectionIndicator(recalculateSection);
     if (interactionDebugActiveSection && interactionDebugActiveSection !== activeSection) {
       removeDebugAttribute(interactionDebugActiveSection, "data-atg-debug-active");
     }
@@ -488,13 +505,16 @@
     interactionDebugContent.textContent = lines.join("\n");
   }
 
-  function scheduleInteractionRefresh() {
+  function scheduleInteractionRefresh(event) {
+    if (event) interactionRefreshRecalculate = true;
     if (interactionRefreshPending) return;
     interactionRefreshPending = true;
     var callback = function () {
       interactionRefreshPending = false;
-      if (interactionDebugEnabled) refreshInteractionDebug();
-      else refreshActiveSectionIndicator();
+      var recalculate = interactionRefreshRecalculate;
+      interactionRefreshRecalculate = false;
+      if (interactionDebugEnabled) refreshInteractionDebug(recalculate);
+      else refreshActiveSectionIndicator(recalculate);
     };
     if (typeof window.requestAnimationFrame === "function") {
       window.requestAnimationFrame(callback);
@@ -778,7 +798,7 @@ window.customActions.replayWord = function () {
 };
 
 }).call(window);
-window.AnkiTemplate.configureInteractions({"keyboard":[{"key":"ArrowLeft","action":"list.active.previous","ctrl":false,"alt":false,"shift":false,"prevent_default":true},{"key":"ArrowRight","action":"list.active.next","ctrl":false,"alt":false,"shift":false,"prevent_default":true},{"key":"ArrowUp","action":"card.section_previous","ctrl":false,"alt":false,"shift":true,"prevent_default":true},{"key":"ArrowDown","action":"card.section_next","ctrl":false,"alt":false,"shift":true,"prevent_default":true},{"key":"r","action":"audio.replay","ctrl":false,"alt":false,"shift":false,"prevent_default":true},{"key":"p","action":"custom.replayWord","ctrl":false,"alt":false,"shift":false,"prevent_default":false}],"user_actions":{"1":"audio.replay","2":"card.section_next","3":"card.section_previous","4":"list.active.next","5":"list.active.previous"},"debug":true});
+window.AnkiTemplate.configureInteractions({"keyboard":[{"key":"ArrowLeft","action":"list.active.previous","ctrl":false,"alt":false,"shift":false,"prevent_default":true},{"key":"ArrowRight","action":"list.active.next","ctrl":false,"alt":false,"shift":false,"prevent_default":true},{"key":"ArrowUp","action":"card.section_previous","ctrl":false,"alt":false,"shift":true,"prevent_default":true},{"key":"ArrowDown","action":"card.section_next","ctrl":false,"alt":false,"shift":true,"prevent_default":true},{"key":"r","action":"audio.replay","ctrl":false,"alt":false,"shift":false,"prevent_default":true},{"key":"p","action":"custom.replayWord","ctrl":false,"alt":false,"shift":false,"prevent_default":false}],"user_actions":{"1":"audio.replay","2":"card.section_previous","3":"card.section_next","4":"list.active.previous","5":"list.active.next"},"debug":true});
 
 })(document.currentScript);
 </script>
