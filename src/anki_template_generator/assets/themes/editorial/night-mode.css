@@ -19,6 +19,10 @@
   background: transparent;
   box-shadow: none;
 }
+.nightMode .anki-collection .anki-field-list__item--collection {
+  border-color: #354146;
+  background: #2d3b3f;
+}
 .nightMode .anki-component--collection,
 .nightMode .anki-component-card--back .anki-component--collection {
   border-color: #354146;
