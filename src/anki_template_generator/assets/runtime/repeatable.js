@@ -114,7 +114,7 @@
     var api = window.AnkiTemplate;
     if (api && typeof api.reportDiagnostic === "function") {
       api.reportDiagnostic(level, code, message, context);
-    } else {
+    } else if (String(level || "").toUpperCase() !== "INFO") {
       warn("Collection " + level + " [" + code + "]: " + message);
     }
   }
