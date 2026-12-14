@@ -80,12 +80,14 @@ def generate_component_template(config, output_root, config_path=None):
     front_template = (
         '<main class="anki-component-card anki-component-card--front">\n'
         + front_header
+        + ("\n\n" if front_header and front_markup else "")
         + front_markup
         + "\n</main>"
     )
     back_template = (
         '<main class="anki-component-card anki-component-card--back">\n'
         + back_header
+        + ("\n\n" if back_header and back_markup else "")
         + back_markup
         + "\n</main>"
     )
