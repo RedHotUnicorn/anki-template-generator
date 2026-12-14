@@ -221,7 +221,8 @@ class GeneratorTests(unittest.TestCase):
         config = json.loads(
             (ROOT / "examples/component_mode/template.json").read_text(encoding="utf-8")
         )
-        marker = 'Preserve {{Term}} and </template> & <markup> exactly'
+        marker = 'Preserve </template> & <markup> exactly'
+        config["javascript"] = "custom-{{Anki}}.js"
         config["header"]["items"].append({
             "type": "text",
             "text": marker,
@@ -250,6 +251,10 @@ class GeneratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             config_path = Path(directory, "template.json")
             config_path.write_text(source_text, encoding="utf-8")
+            Path(directory, config["javascript"]).write_text(
+                "// embedded source filename contains Anki delimiters\\n",
+                encoding="utf-8",
+            )
             output = generator.generate_component_template(
                 config, Path(directory, "generated"), config_path
             )
@@ -266,7 +271,9 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("data-generator-version=", front)
         self.assertIn("data-schema-version=", front)
         self.assertIn("data-source-sha256=", front)
-        self.assertNotIn(marker, front, "Anki source markers must be escaped inside embedded JSON")
+        self.assertNotIn(marker, front, "HTML-like source values must be encoded")
+        self.assertIn("&#123;&#123;Anki", front)
+        self.assertNotIn("{{Anki}}", front, "embedded source must not trigger Anki substitutions")
         self.assertNotIn('id="atg-source-config"', back)
         self.assertIn("ATG GENERATED BACK TEMPLATE", back)
         self.assertIn("ATG COMPONENT: EXAMPLE_LIST", back)
