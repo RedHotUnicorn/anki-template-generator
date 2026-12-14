@@ -287,7 +287,7 @@
   }
   var interactionDebugLastUserAction = api._diagnosticsLastUserAction || null;
   api._diagnosticEvents = diagnosticEvents;
-  var interactionEventsBound = false;
+  var interactionEventsBound = Boolean(api._interactionEventsBound);
   var interactionRefreshPending = false;
   var interactionRefreshRecalculate = false;
   var debugTapCount = 0;
@@ -620,6 +620,7 @@
   function bindInteractionEvents() {
     if (interactionEventsBound) return;
     interactionEventsBound = true;
+    api._interactionEventsBound = true;
     if (typeof window.addEventListener === "function") {
       window.addEventListener("scroll", scheduleInteractionRefresh, { passive: true });
       window.addEventListener("resize", scheduleInteractionRefresh);
@@ -627,17 +628,6 @@
     if (typeof document.addEventListener === "function") {
       document.addEventListener("scroll", scheduleInteractionRefresh, true);
       document.addEventListener("click", handleDebugHotspotClick, true);
-      document.addEventListener("keydown", function (event) {
-        if (!event || isEditableTarget(event.target)) return;
-        if ((event.ctrlKey || event.metaKey) && event.shiftKey &&
-            String(event.key || "").toLowerCase() === "d") {
-          if (event.cancelable !== false && typeof event.preventDefault === "function") {
-            event.preventDefault();
-          }
-          setInteractionDebugOpen(!interactionDebugOpen);
-        }
-        if (event.key === "Escape" && interactionDebugOpen) setInteractionDebugOpen(false);
-      });
     }
     bindDiagnosticErrorEvents();
   }
@@ -720,10 +710,21 @@
     bindInteractionEvents();
     setInteractionDebugOpen(api._interactionConfig.debug === true);
 
-    var keyboard = api._interactionConfig.keyboard || [];
-    if (keyboard.length && typeof api.bindOnce === "function") {
+    if (typeof api.bindOnce === "function") {
       api.bindOnce(document, "keydown", "anki-interaction-keyboard", function (event) {
-        if (isEditableTarget(event.target)) return;
+        if (!event || isEditableTarget(event.target)) return;
+        if ((event.ctrlKey || event.metaKey) && event.shiftKey &&
+            String(event.key || "").toLowerCase() === "d") {
+          if (event.cancelable !== false && typeof event.preventDefault === "function") {
+            event.preventDefault();
+          }
+          setInteractionDebugOpen(!interactionDebugOpen);
+          return;
+        }
+        if (event.key === "Escape" && interactionDebugOpen) {
+          setInteractionDebugOpen(false);
+          return;
+        }
         var bindings = (api._interactionConfig && api._interactionConfig.keyboard) || [];
         bindings.forEach(function (binding) {
           if (!keysMatch(binding, event)) return;
