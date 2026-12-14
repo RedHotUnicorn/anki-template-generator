@@ -620,7 +620,7 @@ def validate_component_config(config):
         interaction_config = config["interaction"]
         must_mapping(interaction_config, "interaction")
         unknown_interaction_keys = sorted(
-            set(interaction_config) - {"keyboard", "user_actions"}
+            set(interaction_config) - {"keyboard", "user_actions", "debug"}
         )
         if unknown_interaction_keys:
             raise ValueError(
@@ -724,10 +724,15 @@ def validate_component_config(config):
                 raise ValueError("'interaction.user_actions' keys must be strings '1' through '8'")
             validate_interaction_action(action, "interaction.user_actions." + slot)
             normalized_user_actions[slot] = action
+        debug_enabled = interaction_config.get("debug", False)
+        if not isinstance(debug_enabled, bool):
+            raise ValueError("'interaction.debug' must be a boolean")
         interaction = {
             "keyboard": normalized_keyboard,
             "user_actions": normalized_user_actions,
         }
+        if debug_enabled:
+            interaction["debug"] = True
 
     if not field_names:
         raise ValueError("At least one component is required")
