@@ -106,6 +106,8 @@ The Interaction Layer provides four universal navigation actions:
 
 Set `interaction.debug: true` to show a temporary collapsible diagnostic panel at the top of the card. The panel reports configured User Action slots and whether their `window.userJsN` bridge is installed, records the last callback received and its dispatch result, and identifies the active section and active list target. The active section is outlined in red. In normal mode, it receives only a subtle inset left marker. Debug mode is off by default; omit the option or set it to `false` for normal cards. All diagnostic labels and messages are in English.
 
+The example keyboard bindings use the same content/section split: Left/Right for content and Shift+Up/Shift+Down for sections. User Action slots 2/3 move the active section up/down; slots 4/5 move content left/right. For a `step` list they go to the previous/next item; for an `expand` list they collapse/expand; for Hint they rewind/reveal. User Actions do not synthesize button clicks, so content navigation should not move focus or change the active section.
+
 The global actions operate on the active card root. When FrontSide content and Back components coexist in the WebView, the Back root takes priority. Configuration validation rejects `list.active.*` when neither a step-mode repeatable component nor a Hint component is configured.
 
 ## Client boundary
