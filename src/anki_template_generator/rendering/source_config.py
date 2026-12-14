@@ -22,6 +22,7 @@ def _safe_comment_text(value):
     """Keep dynamic values safe inside an HTML comment."""
     text = str(value).replace("\r", " ").replace("\n", " ")
     text = text.replace("--", "—")
+    text = text.replace("{{", "&#123;&#123;").replace("}}", "&#125;&#125;")
     if text.endswith("-"):
         text = text[:-1] + "—"
     return text
