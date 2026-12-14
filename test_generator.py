@@ -3140,6 +3140,34 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
             generator.validate_component_config(invalid)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+
+    def test_collection_examples_validate_and_generate_both_sides(self):
+        for relative_path in (
+            "examples/collections/choices/template.json",
+            "examples/collections/sql-order/template.json",
+        ):
+            with self.subTest(example=relative_path):
+                config_path = ROOT / relative_path
+                config = json.loads(config_path.read_text(encoding="utf-8"))
+                field_names, front_components, back_components, _, _ = (
+                    generator.validate_component_config(config)
+                )
+                self.assertIn("collection", {item["type"] for item in front_components})
+                self.assertIn("collection", {item["type"] for item in back_components})
+                self.assertEqual(field_names, ["Choices"] if "choices" in relative_path else ["Clauses"])
+                with tempfile.TemporaryDirectory() as directory:
+                    output = generator.generate_component_template(
+                        config, directory, config_path
+                    )
+                    front = (output / "front.html").read_text(encoding="utf-8")
+                    back = (output / "back.html").read_text(encoding="utf-8")
+                    self.assertIn('data-anki-collection', front)
+                    self.assertIn('data-anki-collection', back)
+                    self.assertIn('data-row-separator="&#10;|"', front)
+                    self.assertIn('data-column-separator="~"', front)
+                    self.assertIn('data-collection-id=', front)
+                    self.assertIn('data-column-schema=', back)
+
     def test_collection_runtime_parses_rows_selects_balanced_and_restores_front_selection(self):
         runtime = ROOT / "src/anki_template_generator/assets/runtime/repeatable.js"
         script = r"""
