@@ -1489,7 +1489,7 @@ window.getComputedStyle = (element) => ({
   visibility: element.cssVisibility || "visible"
 });
 vm.runInThisContext(__RUNTIME__);
-vm.runInThisContext(__CUSTOM_JS__);
+vm.runInThisContext(JSON.parse(__CUSTOM_JS__));
 const api = window.AnkiTemplate;
 api.configureInteractions({ keyboard: [], user_actions: { "1": "audio.replay" } });
 
