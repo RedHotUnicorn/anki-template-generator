@@ -9,7 +9,7 @@ One Anki field may contain several independent values that should be displayed a
 
 ## Decision
 
-Use one browser-side renderer shared by Component Mode and opted-in Custom HTML. It parses a configurable delimiter with backslash escaping, trims values, skips empty items, and supports `text` and trusted `html` item modes. Display modes are `all`, `limit`, `expand`, and `step`. Each list keeps its own state and handlers. Existing hide/overflow/count attributes remain compatibility inputs.
+Use one browser-side renderer shared by Component Mode and opted-in Custom HTML. It parses a configurable delimiter with backslash escaping, trims values, skips empty items, and treats each item as Anki HTML. Plain text remains valid without markup; markup and HTML media are supported as trusted field content. There is no `item_mode` setting or runtime attribute. Display modes are `all`, `limit`, `expand`, and `step`. Each list keeps its own state and handlers. Typed Collection cells remain text-rendered, and Hint keeps its separate plain-text renderer. Existing hide/overflow/count attributes remain compatibility inputs.
 
 No linked groups or matching list values by index are supported.
 

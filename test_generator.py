@@ -91,7 +91,7 @@ class GeneratorTests(unittest.TestCase):
                 (nested_dir / "template.json", "Ideas", "Idea"),
             ):
                 path.write_text(json.dumps({
-                    "schema_version": 2, "name": name,
+                    "schema_version": 3, "name": name,
                     "front": [{"type": "term", "field": field}],
                     "back": [{"type": "term", "field": field}],
                 }), encoding="utf-8")
@@ -132,7 +132,7 @@ class GeneratorTests(unittest.TestCase):
             group = source / "words"
             group.mkdir(parents=True)
             template = {
-                "schema_version": 2,
+                "schema_version": 3,
                 "name": "Shared Name",
                 "front": [{"type": "term", "field": "Term"}],
                 "back": [{"type": "term", "field": "Term"}],
@@ -157,7 +157,7 @@ class GeneratorTests(unittest.TestCase):
             nested = source / "words"
             nested.mkdir(parents=True)
             config = {
-                "schema_version": 2,
+                "schema_version": 3,
                 "name": "Words",
                 "front": [{"type": "term", "field": "Term"}],
                 "back": [{"type": "term", "field": "Term"}],
@@ -632,7 +632,7 @@ class GeneratorTests(unittest.TestCase):
                 javascript=custom_source,
                 back=(
                     '<main><div data-anki-list data-separator="|" '
-                    'data-item-mode="html">{{MeaningEN}}</div></main>'
+                    '>{{MeaningEN}}</div></main>'
                 ),
             )
             custom_output = generator.generate_custom_html(
@@ -739,7 +739,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn('data-initial-visible="1"', back)
             self.assertIn('data-display-mode="step"', back)
             self.assertIn(
-                'data-item-style="callout" data-item-mode="html"', back
+                'data-item-style="callout"', back
             )
             self.assertNotIn('data-preserve-html-wrappers="true"', back)
             self.assertIn(
@@ -758,7 +758,7 @@ class GeneratorTests(unittest.TestCase):
                 self.assertIn("{{" + field_name + "}}", back)
             self.assertIn('data-display-mode="expand"', back)
             self.assertIn('data-initial-visible="1"', back)
-            self.assertIn('data-item-mode="html"', back)
+            self.assertNotIn("data-item-mode", back)
             self.assertIn("anki-component--term", css)
             self.assertIn("anki-component-header", css)
             self.assertIn(".anki-component--term-compact h1", css)
@@ -829,16 +829,16 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("POS", (output / "INSTALL.txt").read_text(encoding="utf-8"))
             self.assertIn("CEFR", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
-    def test_component_schema_version_is_required_and_only_v2_is_supported(self):
+    def test_component_schema_version_is_required_and_only_v3_is_supported(self):
         valid = {
-            "schema_version": 2,
-            "name": "Schema One",
+            "schema_version": 3,
+            "name": "Schema Three",
             "front": [{"type": "term", "field": "Term"}],
             "back": [],
         }
         self.assertEqual(generator.validate_component_config(valid)[0], ["Term"])
 
-        for invalid_version in (None, 0, 1, True, "2"):
+        for invalid_version in (None, 0, 1, 2, True, "2"):
             with self.subTest(schema_version=invalid_version):
                 invalid = dict(valid)
                 if invalid_version is None:
@@ -855,14 +855,13 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_front_and_back_are_independent_and_header_visibility_is_explicit(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Independent Sides",
             "field_content": {
                 "BackFirst": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "header": {
@@ -921,7 +920,7 @@ class GeneratorTests(unittest.TestCase):
         self.assertNotIn("anki-component--term-compact", default_markup)
 
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Term Appearances",
             "front": [
                 {"type": "term", "field": "Term"},
@@ -947,14 +946,13 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_display_modes_and_initial_visible_normalization(self):
         base = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Display Modes",
             "field_content": {
                 "Definitions": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "front": [{"type": "term", "field": "Term"}],
@@ -1000,20 +998,18 @@ class GeneratorTests(unittest.TestCase):
 
     def test_repeatable_component_front_keeps_legacy_heading(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Front Repeatable",
             "field_content": {
                 "Examples": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 },
                 "Meaning": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 },
             },
             "front": [{"type": "example_list", "field": "Examples"}],
@@ -1035,7 +1031,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_mode_term_only_does_not_emit_javascript(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Term Only",
             "front": [{"type": "term", "field": "Term"}],
             "back": [{"type": "term", "field": "Term"}],
@@ -1050,7 +1046,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_mode_rejects_fields_list_and_unknown_components(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Invalid",
             "front": [{"type": "term", "field": "Term"}],
             "back": [],
@@ -1084,7 +1080,7 @@ class GeneratorTests(unittest.TestCase):
                     definition.renderer,
                 )
                 config = {
-                    "schema_version": 2,
+                    "schema_version": 3,
                     "name": "Registry Check",
                     "field_content": {
                         "Value": (
@@ -1103,7 +1099,6 @@ class GeneratorTests(unittest.TestCase):
                             "format": "delimited",
                             "shape": "list",
                             "separator": "|",
-                            "item_mode": "text",
                         }
                     )
                     } if component_type in expected_list_content_types | {"collection"} else {},
@@ -1120,7 +1115,6 @@ class GeneratorTests(unittest.TestCase):
                             "format": "delimited",
                             "shape": "list",
                             "separator": "|",
-                            "item_mode": "text",
                         }
                     }
                     config["front"] = [{
@@ -1158,14 +1152,13 @@ class GeneratorTests(unittest.TestCase):
                     self.assertIsNone(definition.default_item_style)
 
         invalid = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Registry Error Path",
             "field_content": {
                     "Examples": {
                         "format": "delimited",
                         "shape": "list",
                         "separator": "|",
-                        "item_mode": "text",
                     }
                 },
             "front": [{"type": "term", "field": "Term"}],
@@ -1183,7 +1176,7 @@ class GeneratorTests(unittest.TestCase):
         self.assertIs(generator.COMPONENT_RENDERERS["rich_content"], definition.renderer)
 
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Rich Content Check",
             "front": [
                 {"type": "term", "field": "Term"},
@@ -1239,7 +1232,7 @@ class GeneratorTests(unittest.TestCase):
                 component = {"type": "rich_content", "field": "Explanation"}
                 component[option] = {"mode": "step"} if option == "display" else 1
                 config = {
-                    "schema_version": 2,
+                    "schema_version": 3,
                     "name": "Invalid Rich Content",
                     "front": [{"type": "term", "field": "Term"}],
                     "back": [component],
@@ -1248,7 +1241,7 @@ class GeneratorTests(unittest.TestCase):
                     generator.validate_component_config(config)
 
         invalid_label = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Invalid Rich Content Label",
             "front": [{"type": "term", "field": "Term"}],
             "back": [
@@ -1383,7 +1376,7 @@ const expanded = makeList({
 }, "alpha|beta|gamma");
 const htmlItems = makeList({
   "data-separator": "||", "data-overflow": "all",
-  "data-item-mode": "html", "data-item-style": "example"
+  "data-item-style": "example"
 }, '<div class="anki-note-field"><p><strong>first</strong>||<em>second</em></p></div>', true);
 const defaultExpand = makeList({
   "data-display-mode": "expand", "data-initial-visible": "1",
@@ -1395,7 +1388,7 @@ const limited = makeList({
 }, "one|two|three");
 const stepA = makeList({
   "data-display-mode": "step", "data-item-label": "Example",
-  "data-item-style": "callout", "data-item-mode": "html"
+  "data-item-style": "callout"
 }, '<aside class="anki-component anki-component--mnemonic"><strong>first</strong>|<strong>second</strong>|<strong>third</strong>|<strong>fourth</strong></aside>', true);
 const stepB = makeList({
   "data-display-mode": "step", "data-item-label": "Example"
@@ -1795,7 +1788,7 @@ class FakeDocument extends FakeElement {
 function makeList(scope, value) {
   return new FakeElement("div", {
     "data-anki-list": "", "data-separator": "|", "data-display-mode": "step",
-    "data-item-label": scope, "data-item-style": "example", "data-item-mode": "text",
+    "data-item-label": scope, "data-item-style": "example",
     "data-anki-action-scope": scope
   }, value);
 }
@@ -1904,14 +1897,13 @@ assert.equal(document.listeners.keydown.length, 1);
 
     def test_hint_component_validates_and_generates_front_markup(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Hint Example",
             "field_content": {
                 "Hints": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "front": [
@@ -1971,18 +1963,6 @@ assert.equal(document.listeners.keydown.length, 1);
         missing_descriptor.pop("field_content")
         with self.assertRaisesRegex(ValueError, r"field_content"):
             generator.validate_component_config(missing_descriptor)
-
-        rich_hints = dict(config)
-        rich_hints["field_content"] = {
-            "Hints": {
-                "format": "delimited",
-                "shape": "list",
-                "separator": "|",
-                "item_mode": "html",
-            }
-        }
-        with self.assertRaisesRegex(ValueError, r"item_mode 'text'"):
-            generator.validate_component_config(rich_hints)
 
     def test_hint_runtime_handles_empty_single_stop_and_cycle_modes(self):
         if not shutil.which("node"):
@@ -2118,13 +2098,13 @@ class ClozeAndRegexInputTests(unittest.TestCase):
     def test_audio_list_example_generates_html_repeatable_runtime(self):
         config_path = ROOT / "examples" / "audio_list" / "template.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
-        self.assertEqual(config["field_content"]["Examples"]["item_mode"], "html")
+        self.assertNotIn("item_mode", config["field_content"]["Examples"])
         self.assertEqual(config["interaction"]["user_actions"]["1"], "audio.replay")
 
         with tempfile.TemporaryDirectory() as directory:
             output = self._generate(config, directory)
             back = (output / "back.html").read_text(encoding="utf-8")
-            self.assertIn('data-item-mode="html"', back)
+            self.assertNotIn("data-item-mode", back)
             self.assertIn("splitFieldValue", back)
             self.assertIn('data-anki-action', back)
             self.assertIn("audio.replay", back)
@@ -2132,7 +2112,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
 
     def test_cloze_component_uses_native_anki_filter_without_javascript(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Cloze",
             "front": [{"type": "cloze", "field": "Text"}],
             "back": [{"type": "cloze", "field": "Text"}],
@@ -2149,7 +2129,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
 
     def test_regex_input_renders_pattern_field_and_loads_runtime_only_on_used_side(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Regex Input",
             "front": [
                 {"type": "term", "field": "Term"},
@@ -2176,14 +2156,13 @@ class ClozeAndRegexInputTests(unittest.TestCase):
 
     def test_regex_input_supports_multiple_questions_for_one_answer(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Regex Input Questions",
             "field_content": {
                 "Questions": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "front": [
@@ -2214,7 +2193,8 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             stylesheet = (output / "styling.css").read_text(encoding="utf-8")
 
             self.assertIn("{{#Questions}}", front)
-            self.assertIn("{{text:Questions}}", front)
+            self.assertIn("{{Questions}}", front)
+            self.assertNotIn("{{text:Questions}}", front)
             self.assertIn('data-separator="|"', front)
             self.assertIn('data-display-mode="all"', front)
             self.assertIn("data-anki-random-question", front)
@@ -2262,14 +2242,13 @@ Math.random = originalRandom;
 
     def test_regex_input_renders_html_questions_on_front_and_back(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Regex Input HTML Questions",
             "field_content": {
                 "Questions": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "html",
                 }
             },
             "front": [
@@ -2294,7 +2273,7 @@ Math.random = originalRandom;
             for markup in (front, back):
                 self.assertIn("{{Questions}}", markup)
                 self.assertNotIn("{{text:Questions}}", markup)
-                self.assertIn('data-item-mode="html"', markup)
+                self.assertNotIn("data-item-mode", markup)
                 self.assertNotIn('data-preserve-html-wrappers="true"', markup)
 
             self.assertIn(".anki-regex-input__questions-list img", stylesheet)
@@ -2304,7 +2283,7 @@ Math.random = originalRandom;
 
     def test_regex_input_questions_field_requires_delimited_list_content(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Regex Input Questions",
             "front": [
                 {
@@ -2323,26 +2302,22 @@ Math.random = originalRandom;
                 "format": "delimited",
                 "shape": "list",
                 "separator": "|",
-                "item_mode": "html",
             }
         }
         _, front_components, _, _, _ = generator.validate_component_config(config)
-        self.assertEqual(
-            front_components[0]["questions_field_content"]["item_mode"], "html"
-        )
-
-        config["field_content"]["Questions"]["item_mode"] = "invalid"
-        with self.assertRaisesRegex(ValueError, "item_mode.*text.*html"):
-            generator.validate_component_config(config)
+        self.assertEqual(front_components[0]["questions_field_content"]["shape"], "list")
 
         config["field_content"]["Questions"]["item_mode"] = "html"
+        with self.assertRaisesRegex(ValueError, "Unsupported option.*item_mode"):
+            generator.validate_component_config(config)
+        config["field_content"]["Questions"].pop("item_mode")
         config["front"][0]["questions_field"] = "AnswerRegex"
         with self.assertRaisesRegex(ValueError, "must be different"):
             generator.validate_component_config(config)
 
     def test_regex_input_validates_placeholder(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Regex Input",
             "front": [{"type": "regex_input", "field": "AnswerRegex", "placeholder": " "}],
             "back": [{"type": "regex_input", "field": "AnswerRegex"}],
@@ -2352,7 +2327,7 @@ Math.random = originalRandom;
 
     def test_cloze_rejects_unknown_options(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Cloze",
             "front": [{"type": "cloze", "field": "Text", "placeholder": "x"}],
             "back": [{"type": "cloze", "field": "Text"}],
@@ -2404,16 +2379,33 @@ assert.throws(() => window.AnkiTemplate.matchesEntireInput("", "x"), /пусто
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_item_mode_is_not_a_supported_field_content_option(self):
+        config = {
+            "schema_version": 3,
+            "name": "Unsupported Item Mode",
+            "field_content": {
+                "Definitions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                    "item_mode": "html",
+                }
+            },
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{"type": "definition_list", "field": "Definitions"}],
+        }
+        with self.assertRaisesRegex(ValueError, "Unsupported option.*item_mode"):
+            generator.validate_component_config(config)
+
     def test_repeatable_order_defaults_to_random_and_original_can_be_selected(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "List Order",
             "field_content": {
                 "Definitions": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "front": [{"type": "term", "field": "Term"}],
@@ -2500,14 +2492,13 @@ Math.random = originalRandom;
 
     def test_hint_order_defaults_to_random_and_original_can_be_selected(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Hint Order",
             "field_content": {
                 "Hints": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "front": [{"type": "hint", "field": "Hints"}],
@@ -2534,14 +2525,13 @@ Math.random = originalRandom;
 
     def test_answer_reveal_links_front_question_and_preserves_compact_term(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Question Answer Pair",
             "field_content": {
                 "Questions": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "front": [
@@ -2570,7 +2560,8 @@ Math.random = originalRandom;
             self.assertIn('data-order="original"', front)
             self.assertIn('data-anki-answer-reveal', back_markup)
             self.assertIn('data-anki-question-storage-key="atg:qa:main_qa:question-index"', back_markup)
-            self.assertIn("{{text:Questions}}", back_markup)
+            self.assertIn("{{Questions}}", back_markup)
+            self.assertNotIn("{{text:Questions}}", back_markup)
             self.assertIn("{{text:AnswerRegex}}", back_markup)
             self.assertIn("data-anki-answer-result", back_markup)
             self.assertNotIn("{{Answer}}", back_markup)
@@ -2595,14 +2586,13 @@ Math.random = originalRandom;
 
     def test_answer_reveal_rejects_missing_or_incompatible_regex_input_link(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Invalid QA Link",
             "field_content": {
                 "Questions": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "front": [{
@@ -2628,7 +2618,6 @@ Math.random = originalRandom;
                 "format": "delimited",
                 "shape": "list",
                 "separator": "|",
-                "item_mode": "text",
             }
         }
         config["back"][0]["field"] = "Term"
@@ -2637,14 +2626,13 @@ Math.random = originalRandom;
 
     def test_answer_reveal_requires_one_unambiguous_pair_and_back_term(self):
         base = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Single QA Pair",
             "field_content": {
                 "Questions": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "front": [{
@@ -2694,7 +2682,7 @@ Math.random = originalRandom;
                 encoding="utf-8"
             )
         )
-        self.assertEqual(rich_config["schema_version"], 2)
+        self.assertEqual(rich_config["schema_version"], 3)
         with tempfile.TemporaryDirectory() as directory:
             self._generate(rich_config, directory)
 
@@ -2766,14 +2754,13 @@ Math.random = originalRandom;
 
     def test_regex_input_is_minimal_and_has_no_submit_control(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Minimal Regex Input",
             "field_content": {
                 "Questions": {
                     "format": "delimited",
                     "shape": "list",
                     "separator": "|",
-                    "item_mode": "text",
                 }
             },
             "front": [{
@@ -2802,7 +2789,7 @@ Math.random = originalRandom;
 
     def test_component_interaction_accepts_section_and_active_list_actions(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Navigation",
             "field_content": {
                 "Definitions": {
@@ -3013,7 +3000,6 @@ function makeList(scope, value) {
     "data-display-mode": "step",
     "data-item-label": scope,
     "data-item-style": "example",
-    "data-item-mode": "text",
     "data-anki-action-scope": scope
   }, value);
 }
@@ -3432,7 +3418,7 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
 
     def test_collection_validates_table_schema_selection_and_order(self):
         config = {
-            "schema_version": 2,
+            "schema_version": 3,
             "name": "Structured Collection",
             "field_content": {
                 "Choices": {
@@ -3651,7 +3637,6 @@ function makeCollection(side, text, id, order, selectionMode, count, visibleColu
     "data-selection-count": String(count),
     "data-order-mode": order,
     "data-item-style": "collection",
-    "data-item-mode": "text",
     "data-display-mode": "all",
     "data-anki-action-scope": id
   });

@@ -14,18 +14,13 @@ def render_regex_input_component(component):
     if questions_field:
         questions_content = component["questions_field_content"]
         separator = html.escape(questions_content["separator"], quote=True)
-        item_mode = questions_content["item_mode"]
-        field_substitution = (
-            "{{text:" + questions_field + "}}"
-            if item_mode == "text"
-            else "{{" + questions_field + "}}"
-        )
+        field_substitution = "{{" + questions_field + "}}"
         questions_markup = (
             "{{#" + questions_field + "}}"
             '<section class="anki-regex-input__questions">'
             '<div class="anki-field-list anki-regex-input__questions-list" '
             'data-anki-list data-anki-random-question data-separator="' + separator + '" '
-            'data-order="original" data-display-mode="all" data-item-mode="' + item_mode + '" '
+            'data-order="original" data-display-mode="all" '
             'data-item-style="question" data-item-label="Question"'
             + ">"
             + field_substitution

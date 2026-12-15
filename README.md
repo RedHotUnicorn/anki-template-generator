@@ -24,7 +24,7 @@ python3 scripts/update_baseline.py --check
 
 Примеры: [HTML-список с аудио](examples/audio_list/README.md), [Choices](examples/collections/choices/README.md) и [SQL Clause Order](examples/collections/sql-order/README.md).
 
-Конфигурации Component Mode используют обязательное поле `"schema_version": 2`; массивы `front` и `back` задают независимые композиции.
+Конфигурации Component Mode используют обязательное поле `"schema_version": 3`; массивы `front` и `back` задают независимые композиции.
 
 ## Документация
 
