@@ -5,6 +5,7 @@
 From the repository root:
 
 ```bash
+python3 scripts/update_baseline.py --check
 python3 -m unittest -v
 python3 generator.py --help
 python3 generator.py generate-all examples --output /tmp/anki-template-generator-batch-check
@@ -19,6 +20,8 @@ git diff --check
 The unit suite currently has 66 tests and covers both generation modes, schema version 2, independent Front/Back composition, Header visibility, instance-scoped Term appearance, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, stale-JavaScript cleanup, and CLI errors. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list only `generate` as a CLI command. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
 
 `python3 -m unittest -v` also runs a byte-level output baseline check. The compact input fixtures are under `tests/fixtures/baseline/`; `sha256.json` records a digest for each output file in four scenarios rather than storing copies of generated HTML/CSS/JavaScript. The test generates each scenario twice into temporary directories and reports mismatches by scenario and filename. The manifest includes Component Mode with and without JavaScript, and Custom HTML with the repeatable renderer both with and without a separate user JavaScript source. A missing `javascript.js` is part of each scenario's expected file set. Update this baseline only as a deliberate, reviewed behavior change after inspecting the per-file diff.
+
+Use `python3 scripts/update_baseline.py --check` to regenerate every scenario twice and compare all output files with the committed manifest. It fails on non-deterministic output and lists every filename whose hash or presence changed. After reviewing the corresponding generated output, run `python3 scripts/update_baseline.py --write` to update the manifest in one operation. The `--write` mode also refuses non-deterministic output. Do not edit hashes manually; a baseline change is an explicit approval of the current generated output, not a way to silence a failing test.
 
 The Component Mode CSS hashes also include scoped Rich Content and compact Term rules. Back HTML hashes reflect independent configured Front and Back arrays. The Component example's INSTALL hash reflects its explicitly configured DecisionMedia field. Generated Front/Back HTML hashes also cover the embedded source block and explanatory comments. Inspect per-file differences before changing the manifest.
 
@@ -148,7 +151,21 @@ Use a separate Anki profile. Record the Anki Desktop version and OS.
 
 ### Debugging User Actions on AnkiMobile
 
-The diagnostics collector is initialized automatically whenever the Interaction Runtime is included. The panel remains hidden by default. On touch devices, tap five times quickly in the top-left 40×40 px card area to open or close it. On desktop, use `Ctrl+Shift+D` (or `Cmd+Shift+D`); Escape or Close dismisses it. Explicitly setting `"debug": true` inside `interaction` still opens the panel immediately for focused troubleshooting. The overlay does not move card content. When open, its red outline marks the active component; when closed, the active component keeps only the subtle left-side marker.
+The diagnostics collector is initialized automatically whenever the Interaction Runtime is included. The panel remains hidden by default and no card clicks or reserved keyboard shortcuts are intercepted. Assign `diagnostics.toggle` to an available User Action slot; the Component Mode example uses slot 6. In AnkiMobile, open the tools menu and invoke `User Action 6`, or assign that action to the top bar in AnkiMobile preferences. The same action can be assigned to a tap, swipe, or gamepad button using the client's normal controls.
+
+For manual client checks, use a bundle generated from the current source, not an older copy already under `generated/`. Generate it locally with:
+
+```bash
+python3 generator.py generate examples/component_mode/template.json --output generated
+```
+
+On desktop, add an optional keyboard binding to `interaction.keyboard`, for example:
+
+```json
+{"key": "F8", "action": "diagnostics.toggle", "prevent_default": true}
+```
+
+Choose a key that does not conflict with Anki or other shortcuts in your setup. Escape or Close dismisses the panel. Explicitly setting `"debug": true` inside `interaction` still opens the panel immediately for focused troubleshooting. The overlay does not move card content. When open, its red outline marks the active component; when closed, the active component keeps only the subtle left-side marker.
 
 1. Confirm the configured slots show `BRIDGE READY`.
 2. Open the card's gear menu and tap the matching `User Action N` entry.
@@ -158,7 +175,7 @@ The diagnostics collector is initialized automatically whenever the Interaction 
    - `returned false` means the callback arrived, but the active section has no matching control or the action was already at a boundary.
    - `CONFLICT` or `NOT INSTALLED` means the JavaScript bridge was not installed as expected.
 
-If a slot says `BRIDGE READY` but remains at `no callback received yet` after tapping the corresponding User Action, verify that the same slot number is selected in AnkiMobile and that the newly generated card template was installed. AnkiMobile documents User Actions as calls to the template's `userJs1`–`userJs8` JavaScript functions. The panel can be closed with five rapid taps in the hotspot, the keyboard shortcut, Escape, or Close.
+If a slot says `BRIDGE READY` but remains at `no callback received yet` after invoking the corresponding User Action, verify that the same slot number is selected in AnkiMobile and that the newly generated card template was installed. AnkiMobile documents User Actions as calls to the template's `userJs1`–`userJs8` JavaScript functions. The panel can be closed with its Close button or Escape; it can also be toggled with the same User Action or an explicitly configured keyboard binding.
 
 Record the client version, OS, steps completed, and any rendering/interaction differences. Until this procedure is performed, visual and client-specific status remains unverified.
 
