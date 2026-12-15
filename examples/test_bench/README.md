@@ -46,11 +46,11 @@ Eine Wahl zwischen zwei oder mehreren Möglichkeiten. | Das Ergebnis eines bewus
 
 ### `Examples`
 
-The first item contains a visible HTML audio player. The other items let you test list navigation without audio.
+The first item uses an HTML audio player, the second uses Anki's native sound marker, and the third is plain text. This lets you compare the three cases while navigating the list.
 
 ```html
 <p><strong>Nach langem Überlegen</strong> traf sie eine Entscheidung.</p><audio controls preload="none" src="entscheidung.mp3"></audio> |
-<p>Wir müssen heute eine Entscheidung treffen.</p> |
+<p>Wir müssen heute eine Entscheidung treffen.</p> [sound:entscheidung.mp3] |
 <p>Diese Entscheidung hat weitreichende Folgen.</p>
 ```
 
@@ -63,7 +63,7 @@ entscheiden → die Entscheidung: the ending -ung often forms a feminine noun. |
 ### `Hints`
 
 ```text
-d__ E________ | eine Wahl zwischen mehreren Möglichkeiten | das Ergebnis, wenn man Optionen sorgfältig abwägt
+d__ E___________ | eine Wahl zwischen mehreren Möglichkeiten | das Ergebnis, wenn man Optionen sorgfältig abwägt
 ```
 
 ### `POS`
@@ -157,10 +157,10 @@ Add it to the Anki collection's media so the exact filename is `entscheidung.mp3
 
 **Attribution:** “De-Entscheidung.ogg”, recorded by Jeuwre, via Wikimedia Commons; licensed under [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The linked MP3 is Wikimedia's transcoded version of that recording. See the [original file page](https://commons.wikimedia.org/wiki/File:De-Entscheidung.ogg) for source and license details.
 
-The two audio approaches test different paths:
+The fixture intentionally places both audio formats in a repeatable field and native Anki audio in whole-field Rich Content:
 
-- `<audio controls src="entscheidung.mp3">` is used in the repeatable Examples/DecisionMedia fields.
-- `[sound:entscheidung.mp3]` is Anki's native sound marker in Rich Content. Treat its behavior inside dynamically rendered list items as a separate client smoke test; this fixture does not claim that every client rebinds native sound buttons after dynamic DOM updates.
+- `<audio controls src="entscheidung.mp3">` appears in the first Examples item and in DecisionMedia. The `audio.replay` action targets HTML audio elements.
+- `[sound:entscheidung.mp3]` appears in the second Examples item and in Explanation. Tap the native Anki sound button directly when it is shown. Its behavior after the repeatable renderer dynamically rebuilds an item is an exploratory client test, not a guaranteed feature; the `audio.replay` action does not promise to control Anki's native sound buttons.
 
 ## 4. Use the same note with the Basic examples
 
