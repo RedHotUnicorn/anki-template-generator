@@ -17,9 +17,6 @@ def render_answer_reveal_component(component):
         if item_mode == "text"
         else "{{" + questions_field + "}}"
     )
-    preserve_html = (
-        ' data-preserve-html-wrappers="true"' if item_mode == "html" else ""
-    )
     component_id = html.escape(component["for"], quote=True)
     question_markup = (
         "{{#" + questions_field + "}}"
@@ -29,7 +26,7 @@ def render_answer_reveal_component(component):
         'data-order="original" data-display-mode="all" '
         'data-item-mode="' + item_mode + '" data-item-style="question" '
         'data-separator="' + separator + '"'
-        + preserve_html + ">"
+        + ">"
         + field_substitution
         + "</div></section>"
         "{{/" + questions_field + "}}"

@@ -12,11 +12,6 @@ def _repeatable_component_markup(component, style):
     field_content = component["field_content"]
     initial_visible = component["initial_visible"]
     display_limit = component["display_limit"]
-    preserve_html_wrappers = (
-        style == "example"
-        and component["display_mode"] == "step"
-        and field_content["item_mode"] == "html"
-    )
     item_style = component.get("item_style", style)
     item_labels = {
         "definition": "Definition",
@@ -37,8 +32,6 @@ def _repeatable_component_markup(component, style):
             html.escape(component["action_scope"], quote=True)
         ),
     ]
-    if preserve_html_wrappers:
-        attributes.append('data-preserve-html-wrappers="true"')
     if initial_visible is not None:
         attributes.append('data-initial-visible="{}"'.format(initial_visible))
         attributes.append('data-max-items="{}"'.format(initial_visible))

@@ -560,8 +560,7 @@
           : splitFieldValue(
             source,
             separator,
-            itemMode === "html" &&
-              container.getAttribute("data-preserve-html-wrappers") === "true"
+            itemMode === "html"
           );
         var order = container.getAttribute("data-order");
         if (!isCollection && order === "random") {
