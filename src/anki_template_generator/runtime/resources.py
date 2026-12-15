@@ -21,6 +21,7 @@ def _scoped_css(css, scope_class=None):
         raise RuntimeError("Bundled Component Mode CSS is missing its scope placeholder")
     return css.replace(_CARD_SCOPE_TOKEN, selector)
 
+
 JAVASCRIPT_ASSETS = (
     ("ANKI_TEMPLATE_JS_BOOTSTRAP", ("assets", "runtime", "bootstrap.js")),
     ("INTERACTION_RUNTIME_JS", ("assets", "runtime", "interactions.js")),
@@ -53,12 +54,11 @@ def load_javascript_assets():
         for name, parts in JAVASCRIPT_ASSETS
     }
 
+
 def load_hint_css(scope_class=None):
     """Return card-scoped styles used only by templates containing a Hint component."""
     css = _read_asset(("assets", "themes", "editorial", "hint.css"))
     return _scoped_css(css, scope_class)
-
-
 
 
 def load_regex_input_css(scope_class=None):

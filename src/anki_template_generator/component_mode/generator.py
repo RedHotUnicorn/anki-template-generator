@@ -24,6 +24,7 @@ from anki_template_generator.rendering.source_config import (
     render_html_comment,
 )
 
+
 def _component_card_scope_class(config):
     """Return a stable, content-derived CSS namespace for this card template."""
     canonical_config = json.dumps(
@@ -71,6 +72,7 @@ def generate_component_template(config, output_root, config_path=None):
     front_markup = render_components(front_components, "front")
     back_markup = render_components(back_components, "back")
     scope_class = _component_card_scope_class(config)
+
     def render_page_header(side):
         if side not in header["show_on"]:
             return ""

@@ -2229,6 +2229,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             javascript = (output / "javascript.js").read_text(encoding="utf-8")
             stylesheet = (output / "styling.css").read_text(encoding="utf-8")
+            scope_selector = self._card_scope_selector(front)
             self.assertNotIn("{{text:AnswerRegex}}", front)
             self.assertIn("data-anki-regex-answer", front)
             self.assertIn('data-anki-answer-storage-key="atg:qa:main_qa:answer"', front)
@@ -2237,7 +2238,11 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             self.assertIn("function matchesEntireInput", front)
             self.assertNotIn("function matchesEntireInput", back)
             self.assertIn("function matchesEntireInput", javascript)
-            self.assertIn(".anki-component--regex-input", stylesheet)
+            self.assertIn(scope_selector + " .anki-component--regex-input", stylesheet)
+            self.assertIn(
+                ".nightMode " + scope_selector + " .anki-regex-input__answer",
+                stylesheet,
+            )
             self.assertIn("- AnswerRegex", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
     def test_regex_input_supports_multiple_questions_for_one_answer(self):
