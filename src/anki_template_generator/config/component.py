@@ -660,6 +660,7 @@ def validate_component_config(config):
                 "card.scroll_down",
                 "card.section_next",
                 "card.section_previous",
+                "diagnostics.toggle",
             ):
                 return
             if action in ("list.active.next", "list.active.previous") and has_active_navigation_components:
