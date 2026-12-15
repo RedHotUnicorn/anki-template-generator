@@ -7,6 +7,9 @@ from anki_template_generator.config.custom_html import validate_custom_html_conf
 from anki_template_generator.custom_html.validation import validate_custom_html
 from anki_template_generator.packaging import write_template_files
 from anki_template_generator.rendering.scripts import _inline_javascript
+from anki_template_generator.rendering.source_config import (
+    annotate_generated_template,
+)
 
 
 def generate_custom_html(config, config_path, output_root):
@@ -42,6 +45,21 @@ def generate_custom_html(config, config_path, output_root):
         javascript,
         include_field_list_renderer=back_has_lists
         or (back_uses_frontside and front_has_lists),
+    )
+    front = annotate_generated_template(
+        front,
+        config["name"],
+        "front",
+        config,
+        config_path=config_path,
+        include_source=True,
+    )
+    back = annotate_generated_template(
+        back,
+        config["name"],
+        "back",
+        config,
+        config_path=config_path,
     )
     lines = [
         "Anki Template: {}".format(config["name"]),

@@ -3,6 +3,7 @@
 import re
 
 from anki_template_generator.runtime.bundle import _component_javascript_source
+from anki_template_generator.rendering.source_config import render_html_comment
 
 
 def _inline_javascript(
@@ -26,7 +27,19 @@ def _inline_javascript(
         include_hint_runtime,
         include_regex_input_runtime,
     )
-    script = """<script>
+    runtime_details = ["Bundled runtime code runs once for this card template."]
+    if include_interaction_runtime:
+        runtime_details.append("Interaction and diagnostics runtime.")
+    if include_field_list_renderer:
+        runtime_details.append("Repeatable and collection list rendering.")
+    if include_hint_runtime:
+        runtime_details.append("Progressive Hint component.")
+    if include_regex_input_runtime:
+        runtime_details.append("Regex Input and Answer Reveal components.")
+    if user_javascript:
+        runtime_details.append("User-authored JavaScript runs after built-in APIs.")
+    script_comment = render_html_comment("JAVASCRIPT RUNTIME", runtime_details)
+    script = script_comment + """\n<script>
 (function (script) {
   if (!script || script.getAttribute("data-atg-initialized") === "true") return;
   script.setAttribute("data-atg-initialized", "true");

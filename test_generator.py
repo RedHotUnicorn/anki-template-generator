@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+from html.parser import HTMLParser
 import re
 import shutil
 import subprocess
@@ -185,14 +186,14 @@ class GeneratorTests(unittest.TestCase):
                 {path.name for path in output.iterdir()},
                 {"front.html", "back.html", "styling.css", "INSTALL.txt"},
             )
-            self.assertEqual(
-                (output / "front.html").read_text(encoding="utf-8"),
-                "<main>{{Lemma}}</main>\n",
-            )
-            self.assertEqual(
-                (output / "back.html").read_text(encoding="utf-8"),
-                "<main>{{MeaningEN}}</main>\n",
-            )
+            front_output = (output / "front.html").read_text(encoding="utf-8")
+            back_output = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn("<main>{{Lemma}}</main>\n", front_output)
+            self.assertIn("<main>{{MeaningEN}}</main>\n", back_output)
+            self.assertIn('id="atg-source-config"', front_output)
+            self.assertNotIn('id="atg-source-config"', back_output)
+            self.assertIn("ATG GENERATED FRONT TEMPLATE", front_output)
+            self.assertIn("ATG CARD CONTENT", front_output)
 
     def test_custom_html_preserves_template_html_without_javascript(self):
         front = "<article>\r\n  {{Lemma}}\r\n</article>\r\n"
@@ -204,12 +205,117 @@ class GeneratorTests(unittest.TestCase):
             output = generator.generate_custom_html(
                 config, config_path, Path(directory, "generated")
             )
-            self.assertEqual((output / "front.html").read_bytes(), front.encode("utf-8"))
-            self.assertEqual((output / "back.html").read_bytes(), back.encode("utf-8"))
+            front_output = (output / "front.html").read_bytes()
+            back_output = (output / "back.html").read_bytes()
+            self.assertIn(front.encode("utf-8"), front_output)
+            self.assertIn(back.encode("utf-8"), back_output)
+            self.assertIn(b'id="atg-source-config"', front_output)
+            self.assertNotIn(b'id="atg-source-config"', back_output)
             self.assertFalse((output / "javascript.js").exists())
-            self.assertNotIn(
-                "<script", (output / "front.html").read_text(encoding="utf-8")
+            self.assertNotIn(b"<script", front_output)
+
+
+    def test_component_front_embeds_verbatim_source_json_and_html_comments(self):
+        config = json.loads(
+            (ROOT / "examples/component_mode/template.json").read_text(encoding="utf-8")
+        )
+        marker = 'Preserve </template> & <markup> exactly'
+        config["javascript"] = "custom-{{Anki}}.js"
+        config["header"]["items"].append({
+            "type": "text",
+            "text": marker,
+            "position": "left",
+        })
+        source_text = json.dumps(config, ensure_ascii=False, indent=2) + "\n"
+
+        class SourceParser(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.in_source = False
+                self.source_parts = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "template" and dict(attrs).get("id") == "atg-source-config":
+                    self.in_source = True
+
+            def handle_endtag(self, tag):
+                if tag == "template" and self.in_source:
+                    self.in_source = False
+
+            def handle_data(self, data):
+                if self.in_source:
+                    self.source_parts.append(data)
+
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory, "template.json")
+            config_path.write_text(source_text, encoding="utf-8")
+            Path(directory, config["javascript"]).write_text(
+                "// embedded source filename contains Anki delimiters\n",
+                encoding="utf-8",
             )
+            output = generator.generate_component_template(
+                config, Path(directory, "generated"), config_path
+            )
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+
+        parser = SourceParser()
+        parser.feed(front)
+        self.assertEqual("".join(parser.source_parts), source_text)
+        self.assertIn("ATG GENERATED FRONT TEMPLATE", front)
+        self.assertIn("ATG SOURCE CONFIGURATION", front)
+        self.assertIn("ATG COMPONENT: TERM", front)
+        self.assertIn("ATG JAVASCRIPT RUNTIME", front)
+        self.assertIn("data-generator-version=", front)
+        self.assertIn("data-schema-version=", front)
+        self.assertIn("data-source-sha256=", front)
+        source_hash = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+        self.assertIn('data-source-sha256="{}"'.format(source_hash), front)
+        self.assertNotIn(marker, front, "HTML-like source values must be encoded")
+        self.assertIn("&#123;&#123;Anki", front)
+        self.assertNotIn("{{Anki}}", front, "embedded source must not trigger Anki substitutions")
+        self.assertNotIn('id="atg-source-config"', back)
+        self.assertIn("ATG GENERATED BACK TEMPLATE", back)
+        self.assertIn("ATG COMPONENT: EXAMPLE_LIST", back)
+
+    def test_custom_html_source_block_is_recoverable_without_mutating_authored_markup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path, config = self._custom_html_files(
+                directory,
+                front="<article>\n  {{Lemma}}\n</article>\n",
+                back="<section>{{MeaningEN}}</section>\n",
+            )
+            original_source = config_path.read_text(encoding="utf-8")
+            output = generator.generate_custom_html(
+                config, config_path, Path(directory, "generated")
+            )
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+
+        class SourceParser(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.in_source = False
+                self.source_parts = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "template" and dict(attrs).get("id") == "atg-source-config":
+                    self.in_source = True
+
+            def handle_endtag(self, tag):
+                if tag == "template" and self.in_source:
+                    self.in_source = False
+
+            def handle_data(self, data):
+                if self.in_source:
+                    self.source_parts.append(data)
+
+        parser = SourceParser()
+        parser.feed(front)
+        self.assertEqual("".join(parser.source_parts), original_source)
+        self.assertIn("<article>\n  {{Lemma}}\n</article>\n", front)
+        self.assertIn("<section>{{MeaningEN}}</section>\n", back)
+        self.assertNotIn('id="atg-source-config"', back)
 
     def test_custom_html_embeds_and_preserves_javascript_source(self):
         javascript = 'const marker = "</script>";\nwindow.testMarker = marker;'
@@ -777,16 +883,18 @@ class GeneratorTests(unittest.TestCase):
             output = generator.generate_component_template(config, directory)
             front = (output / "front.html").read_text(encoding="utf-8")
             back = (output / "back.html").read_text(encoding="utf-8")
-            self.assertIn("{{#Term}}", front)
-            self.assertIn("{{#FrontOnly}}", front)
-            self.assertNotIn("BackFirst", front)
-            self.assertNotIn("BackSecond", front)
-            self.assertNotIn("{{FrontSide}}", back)
-            self.assertNotIn("{{Term}}", back)
-            self.assertNotIn("FrontOnly", back)
-            self.assertLess(back.index("{{#BackFirst}}"), back.index("{{#BackSecond}}"))
-            self.assertEqual(front.count("MARK"), 1)
-            self.assertEqual(back.count("MARK"), 1)
+            front_markup = front.split("ATG CARD CONTENT", 1)[1].split("</main>", 1)[0]
+            back_markup = back.split("ATG CARD CONTENT", 1)[1].split("</main>", 1)[0]
+            self.assertIn("{{#Term}}", front_markup)
+            self.assertIn("{{#FrontOnly}}", front_markup)
+            self.assertNotIn("BackFirst", front_markup)
+            self.assertNotIn("BackSecond", front_markup)
+            self.assertNotIn("{{FrontSide}}", back_markup)
+            self.assertNotIn("{{Term}}", back_markup)
+            self.assertNotIn("FrontOnly", back_markup)
+            self.assertLess(back_markup.index("{{#BackFirst}}"), back_markup.index("{{#BackSecond}}"))
+            self.assertEqual(front_markup.count("MARK"), 1)
+            self.assertEqual(back_markup.count("MARK"), 1)
 
             back_only_header = dict(
                 config,
@@ -798,8 +906,10 @@ class GeneratorTests(unittest.TestCase):
             )
             front_only = (back_only_output / "front.html").read_text(encoding="utf-8")
             back_only = (back_only_output / "back.html").read_text(encoding="utf-8")
-            self.assertNotIn("MARK", front_only)
-            self.assertIn("MARK", back_only)
+            front_only_markup = front_only.split("ATG CARD CONTENT", 1)[1].split("</main>", 1)[0]
+            back_only_markup = back_only.split("ATG CARD CONTENT", 1)[1].split("</main>", 1)[0]
+            self.assertNotIn("MARK", front_only_markup)
+            self.assertIn("MARK", back_only_markup)
 
     def test_term_appearance_is_instance_scoped_and_validated(self):
         renderer = generator.COMPONENT_REGISTRY["term"].renderer
@@ -1414,6 +1524,194 @@ assert.equal(navA.listeners.keydown.length, 1);
                 text=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_audio_replay_uses_one_visible_audio_in_active_or_next_section(self):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        runtime = generator.ANKI_TEMPLATE_JS_BOOTSTRAP + generator.INTERACTION_RUNTIME_JS
+        custom_javascript = (
+            ROOT / "examples/component_mode/javascript.js"
+        ).read_text(encoding="utf-8")
+        node_program = r"""
+const assert = require("node:assert/strict");
+const vm = require("vm");
+
+class FakeElement {
+  constructor(tagName, attributes, rect) {
+    this.tagName = tagName.toLowerCase();
+    this.attributes = Object.assign({}, attributes || {});
+    this.children = [];
+    this.parentNode = null;
+    this.hidden = false;
+    this.rect = rect || { top: 10, bottom: 30, left: 0, right: 320, width: 320, height: 20 };
+    this.cssDisplay = "";
+    this.cssVisibility = "";
+    this.listeners = {};
+  }
+  getAttribute(name) {
+    return Object.prototype.hasOwnProperty.call(this.attributes, name)
+      ? this.attributes[name] : null;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  addEventListener(name, handler) {
+    (this.listeners[name] || (this.listeners[name] = [])).push(handler);
+  }
+  click() { (this.listeners.click || []).forEach((handler) => handler({ target: this })); }
+  getBoundingClientRect() { return this.rect; }
+  matches(selector) {
+    return selector.split(",").some((part) => {
+      const current = part.trim();
+      if (current[0] === ".") {
+        return (this.attributes.class || "").split(/\s+/).includes(current.slice(1));
+      }
+      if (current[0] === "[") {
+        const name = current.slice(1, current.indexOf("]")).split("=")[0].trim();
+        return Object.prototype.hasOwnProperty.call(this.attributes, name);
+      }
+      return this.tagName === current.toLowerCase();
+    });
+  }
+  querySelectorAll(selector) {
+    const found = [];
+    const pending = this.children.slice();
+    while (pending.length) {
+      const node = pending.shift();
+      if (node.matches(selector)) found.push(node);
+      pending.unshift(...node.children);
+    }
+    return found;
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+}
+class FakeDocument extends FakeElement {
+  constructor() { super("document"); }
+  replaceChildren(...children) {
+    this.children.forEach((child) => { child.parentNode = null; });
+    this.children = [];
+    children.forEach((child) => this.appendChild(child));
+  }
+}
+function section(top, bottom) {
+  return new FakeElement("section", { class: "anki-component" }, {
+    top, bottom, height: bottom - top, left: 0, right: 320, width: 320
+  });
+}
+function card(...sections) {
+  const root = new FakeElement("main", { class: "anki-component-card--back" });
+  sections.forEach((item) => root.appendChild(item));
+  return root;
+}
+function audio(tagName, attributes, onPlay) {
+  const element = new FakeElement(tagName, attributes, {
+    top: 210, bottom: 235, height: 25, left: 8, right: 200, width: 192
+  });
+  if (tagName === "audio") element.play = onPlay;
+  else element.addEventListener("click", onPlay);
+  return element;
+}
+
+const document = new FakeDocument();
+global.document = document;
+global.window = globalThis;
+window.innerHeight = 500;
+window.innerWidth = 320;
+window.getComputedStyle = (element) => ({
+  display: element.cssDisplay || (element.hidden ? "none" : "block"),
+  visibility: element.cssVisibility || "visible"
+});
+vm.runInThisContext(__RUNTIME__);
+vm.runInThisContext(__CUSTOM_JS__);
+const api = window.AnkiTemplate;
+api.configureInteractions({ keyboard: [], user_actions: { "1": "audio.replay" } });
+
+let previousPlays = 0;
+let hiddenPlays = 0;
+let currentPlays = 0;
+let secondCurrentPlays = 0;
+let hiddenFollowingPlays = 0;
+let followingPlays = 0;
+
+const previous = section(30, 110);
+previous.appendChild(audio("audio", { class: "gw-word-audio" }, () => { previousPlays += 1; }));
+
+const active = section(190, 310);
+const stepList = new FakeElement("div", {
+  "data-anki-list": "",
+  "data-display-mode": "step"
+});
+const hiddenStep = new FakeElement("li");
+hiddenStep.hidden = true;
+hiddenStep.appendChild(audio("audio", {}, () => { hiddenPlays += 1; }));
+const currentStep = new FakeElement("li");
+currentStep.appendChild(audio("audio", {}, () => { currentPlays += 1; }));
+currentStep.appendChild(audio("a", { class: "replay-button" }, () => { secondCurrentPlays += 1; }));
+stepList.appendChild(hiddenStep);
+stepList.appendChild(currentStep);
+active.appendChild(stepList);
+
+const hiddenFollowing = section(320, 390);
+hiddenFollowing.cssDisplay = "none";
+hiddenFollowing.appendChild(audio("audio", {}, () => { hiddenFollowingPlays += 1; }));
+
+const following = section(330, 430);
+following.appendChild(audio("a", { "data-anki-audio": "" }, () => { followingPlays += 1; }));
+document.replaceChildren(card(previous, active, hiddenFollowing, following));
+
+assert.equal(api.dispatchAction("audio.replay"), true);
+assert.equal(currentPlays, 1, "the current visible step item should play");
+assert.equal(secondCurrentPlays, 0, "one action must play only one audio item");
+assert.equal(hiddenPlays, 0, "hidden step items must be skipped");
+assert.equal(hiddenFollowingPlays, 0, "audio inside display:none sections must be skipped");
+assert.equal(followingPlays, 0, "the active section takes priority over later sections");
+assert.equal(previousPlays, 0, "audio before the active section must not be selected");
+
+assert.equal(window.customActions.replayWord(), true);
+assert.equal(currentPlays, 2, "the custom replay alias must use the same active-audio selection");
+assert.equal(secondCurrentPlays, 0);
+
+currentStep.hidden = true;
+assert.equal(api.dispatchAction("audio.replay"), true, "missing active audio should fall forward");
+assert.equal(followingPlays, 1, "the next visible section should supply the fallback audio");
+assert.equal(previousPlays, 0, "fallback must not wrap backward");
+
+following.hidden = true;
+assert.equal(api.dispatchAction("audio.replay"), false, "no visible audio after the active section returns false");
+assert.equal(previousPlays, 0, "an earlier audio item must not be replayed as a fallback");
+
+let expandCurrentPlays = 0;
+let expandHiddenPlays = 0;
+const expandSection = section(190, 310);
+const expandList = new FakeElement("div", {
+  "data-anki-list": "",
+  "data-display-mode": "expand"
+});
+const visibleExpandedItem = new FakeElement("li");
+visibleExpandedItem.appendChild(audio("a", { class: "replay-button" }, () => { expandCurrentPlays += 1; }));
+const collapsedItem = new FakeElement("li");
+collapsedItem.hidden = true;
+collapsedItem.appendChild(audio("audio", {}, () => { expandHiddenPlays += 1; }));
+expandList.appendChild(visibleExpandedItem);
+expandList.appendChild(collapsedItem);
+expandSection.appendChild(expandList);
+document.replaceChildren(card(expandSection));
+
+assert.equal(api.dispatchAction("audio.replay"), true);
+assert.equal(expandCurrentPlays, 1, "the visible expand item should play");
+assert.equal(expandHiddenPlays, 0, "collapsed expand items must be skipped");
+""";
+        node_program = node_program.replace(
+            "__RUNTIME__", json.dumps(runtime)
+        ).replace(
+            "__CUSTOM_JS__", json.dumps(custom_javascript)
+        )
+        result = subprocess.run(
+            ["node", "-e", node_program],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_interaction_layer_dispatches_actions_and_reinitializes_safely(self):
         if not shutil.which("node"):
@@ -2753,6 +3051,11 @@ document.replaceChildren(frontCard, backCard);
 
 vm.runInThisContext(__RUNTIME__);
 const api = window.AnkiTemplate;
+const initiallyHiddenPanel = backCard.querySelector("[data-atg-debug-panel]");
+assert.ok(initiallyHiddenPanel, "diagnostics initialize without an interaction.debug setting");
+assert.equal(initiallyHiddenPanel.hidden, true, "diagnostics panel starts hidden");
+assert.equal(typeof api.reportDiagnostic, "function", "components can report diagnostics");
+assert.equal(typeof api.openDiagnostics, "function", "diagnostics can be opened programmatically");
 api.renderFieldLists(document);
 api.configureInteractions({
   debug: true,
@@ -2771,9 +3074,9 @@ api.configureInteractions({
 });
 
 const debugPanel = backCard.querySelector("[data-atg-debug-panel]");
-assert.ok(debugPanel, "debug mode should render an in-card diagnostic panel");
-assert.equal(backCard.children[0], debugPanel, "debug panel should stay in document flow before card content");
-assert.equal(debugPanel.open, false, "debug details should be collapsed by default");
+assert.ok(debugPanel, "diagnostics runtime should render its hidden panel");
+assert.equal(backCard.children[backCard.children.length - 1], debugPanel, "debug panel should be appended as an overlay, not inserted into card flow");
+assert.equal(debugPanel.hidden, false, "explicit debug configuration opens the panel");
 const normalDown = {
   key: "ArrowDown", shiftKey: false, ctrlKey: false, altKey: false,
   target: document, cancelable: true, defaultPrevented: false,
@@ -2781,12 +3084,12 @@ const normalDown = {
 };
 (document.listeners.keydown || []).forEach((handler) => handler(normalDown));
 assert.equal(normalDown.defaultPrevented, false, "plain Down remains available for scrolling");
-function pressKey(key, shiftKey) {
-  const event = {
+function pressKey(key, shiftKey, modifiers) {
+  const event = Object.assign({
     key, shiftKey: Boolean(shiftKey), ctrlKey: false, altKey: false,
-    target: document, cancelable: true, defaultPrevented: false,
+    metaKey: false, target: document, cancelable: true, defaultPrevented: false,
     preventDefault() { this.defaultPrevented = true; }
-  };
+  }, modifiers || {});
   (document.listeners.keydown || []).forEach((handler) => handler(event));
   return event;
 }
@@ -2898,9 +3201,48 @@ api.configureInteractions({
     "5": "list.active.next"
   }
 });
-assert.equal(document.querySelector("[data-atg-debug-panel]"), null, "normal mode removes the debug panel");
+const hiddenDebugPanel = document.querySelector("[data-atg-debug-panel]");
+assert.ok(hiddenDebugPanel, "diagnostics stay installed when the panel is closed");
+assert.equal(hiddenDebugPanel.hidden, true, "diagnostics panel is hidden by default");
 assert.equal(frontHint.section.getAttribute("data-atg-active-section"), "true");
-assert.equal(frontHint.section.getAttribute("data-atg-debug-active"), null, "normal mode removes the red debug outline");
+assert.equal(frontHint.section.getAttribute("data-atg-debug-active"), null, "closed diagnostics remove the red debug outline");
+
+const warning = api.reportDiagnostic("WARNING", "MALFORMED_ROW", "Expected two columns", {
+  field: "Choices", row: 4, column: 2
+});
+assert.equal(warning.level, "WARNING");
+assert.equal(api.getDiagnostics().length, 1);
+assert.equal(hiddenDebugPanel.hidden, true, "reporting diagnostics must not open the panel");
+api.openDiagnostics();
+assert.equal(hiddenDebugPanel.hidden, false);
+assert.match(hiddenDebugPanel.textContent, /MALFORMED_ROW: Expected two columns/);
+assert.match(hiddenDebugPanel.textContent, /field=Choices, row=4, column=2/);
+api.closeDiagnostics();
+assert.equal(hiddenDebugPanel.hidden, true);
+
+for (let index = 0; index < 55; index += 1) {
+  api.reportDiagnostic("INFO", "EVENT_" + index, "Bounded history event");
+}
+assert.equal(api.getDiagnostics().length, 50, "diagnostic history is bounded");
+assert.equal(api.getDiagnostics()[0].code, "EVENT_5", "oldest events are discarded");
+api.clearDiagnostics();
+assert.equal(api.getDiagnostics().length, 0);
+
+const debugShortcut = pressKey("d", true, { ctrlKey: true });
+assert.equal(debugShortcut.defaultPrevented, true);
+assert.equal(hiddenDebugPanel.hidden, false, "Ctrl+Shift+D opens diagnostics");
+pressKey("d", true, { ctrlKey: true });
+assert.equal(hiddenDebugPanel.hidden, true, "Ctrl+Shift+D toggles diagnostics closed");
+
+const hotspotClick = { detail: 1, clientX: 10, clientY: 10, target: document };
+for (let index = 0; index < 5; index += 1) {
+  (document.listeners.click || []).forEach((handler) => handler(hotspotClick));
+}
+assert.equal(hiddenDebugPanel.hidden, false, "five rapid top-left taps open diagnostics");
+for (let index = 0; index < 5; index += 1) {
+  (document.listeners.click || []).forEach((handler) => handler(hotspotClick));
+}
+assert.equal(hiddenDebugPanel.hidden, true, "five rapid top-left taps close diagnostics");
 """;
         node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
         result = subprocess.run(
