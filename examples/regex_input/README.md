@@ -22,20 +22,7 @@ The Front shows one randomly selected question and a single text input; it delib
 
 The current implementation supports one connected Regex Input / Answer Reveal pair per template. When using Answer Reveal, place exactly one Regex Input on Front and exactly one Term component on Back.
 
-If browser storage is unavailable, the selected question falls back to the first prompt and no answer feedback can be preserved between Front and Back. By default, question items are rendered as plain text. To preserve Anki HTML formatting and media, set `field_content.Questions.item_mode` to `html`:
-
-```json
-"field_content": {
-  "Questions": {
-    "format": "delimited",
-    "shape": "list",
-    "separator": "|",
-    "item_mode": "html"
-  }
-}
-```
-
-The same mode is used on Back, so the selected question is displayed consistently on both sides. HTML mode treats the field as trusted Anki content; add images through Anki's editor so their media references are managed by Anki.
+If browser storage is unavailable, the selected question falls back to the first prompt and no answer feedback can be preserved between Front and Back. Question items are always rendered as Anki HTML. Ordinary text works without markup; formatting and HTML media can be placed in the same field. No `item_mode` setting is required. The selected question is rendered the same way on Front and Back. Treat HTML in these fields as trusted content; add images through Anki's editor so their media references are managed by Anki.
 
 `AnswerRegex` accepts raw patterns and slash-delimited patterns with flags:
 

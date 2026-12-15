@@ -52,7 +52,7 @@ def validate_component_config(config):
         must_mapping(descriptor, field_path)
         unknown_content_keys = sorted(
             set(descriptor) - {
-                "format", "shape", "separator", "item_mode",
+                "format", "shape", "separator",
                 "row_separator", "column_separator", "columns",
             }
         )
@@ -83,7 +83,7 @@ def validate_component_config(config):
                         field_path
                     )
                 )
-            unsupported = {"separator", "item_mode", "row_separator",
+            unsupported = {"separator", "row_separator",
                            "column_separator", "columns"} & set(descriptor)
             if unsupported:
                 raise ValueError(
@@ -98,7 +98,7 @@ def validate_component_config(config):
         elif shape == "list":
             if "row_separator" in descriptor or "column_separator" in descriptor or "columns" in descriptor:
                 raise ValueError(
-                    "'{}' uses 'separator' and 'item_mode' for list-shaped delimited content".format(
+                    "'{}' accepts only 'separator' for list-shaped delimited content".format(
                         field_path
                     )
                 )
@@ -109,19 +109,13 @@ def validate_component_config(config):
                         field_path
                     )
                 )
-            item_mode = descriptor.get("item_mode", "text")
-            if item_mode not in ("text", "html"):
-                raise ValueError(
-                    "'{}.item_mode' must be 'text' or 'html'".format(field_path)
-                )
             normalized_field_content[field_name] = {
                 "format": content_format,
                 "shape": shape,
                 "separator": separator,
-                "item_mode": item_mode,
             }
         elif shape == "table":
-            if "separator" in descriptor or "item_mode" in descriptor:
+            if "separator" in descriptor:
                 raise ValueError(
                     "'{}' uses 'row_separator' and 'column_separator' for table-shaped content".format(
                         field_path
@@ -248,7 +242,7 @@ def validate_component_config(config):
             )
             normalized_component = dict(component)
             if component_definition.repeatable:
-                for field_option in ("separator", "item_mode"):
+                for field_option in ("separator",):
                     if field_option in component:
                         raise ValueError(
                             "'{}.{}' belongs in 'field_content.{}'".format(
@@ -619,11 +613,10 @@ def validate_component_config(config):
                 if (
                     content_config["format"] != "delimited"
                     or content_config["shape"] != "list"
-                    or content_config["item_mode"] != "text"
                 ):
                     raise ValueError(
-                        "'field_content.{}' must use format 'delimited', shape 'list', "
-                        "and item_mode 'text' for {}".format(field_name, component_type)
+                        "'field_content.{}' must use format 'delimited' and shape 'list' "
+                        "for {}".format(field_name, component_type)
                     )
                 normalized_component["field_content"] = content_config
                 order = component.get("order", "random")

@@ -1,27 +1,27 @@
 {
   "component_example": {
     "INSTALL.txt": "9c33c0df8ff1b9509d44056dd68ff4df0c148fec3d2d980f369b60a690906e27",
-    "back.html": "d69bcb7a7116c8c4a9c3f64494f2ea3146abba33e1da2ad389cf8d28fe695ede",
-    "front.html": "fc51a424819e3e43b6f09aa0a0e95d3e0a7de82f5ff84ff3af8ea748dd124ace",
-    "javascript.js": "44301e9eeada84313e2ea55afb41a406173c21aa34d4a7078800141ddcb23d58",
+    "back.html": "43f7cbd1f07d08ca87d90a94ec45f5d352bdf347cbe0d06d1779777f60a61b74",
+    "front.html": "e9d25216b05967461af4520c07df26bc3c6dbecc3544e903b789a6143efe1fef",
+    "javascript.js": "0045c0177f418b8e208bed67112bd9fe1a0e7cf54e2061b2e0c0d24e7cab1eee",
     "styling.css": "123629fd89a7f943065d5d8b33016da05113c6d2ae8c9823ea026e3499cdbf70"
   },
   "component_term_only": {
     "INSTALL.txt": "7fed9d299435394948617831e47d8aa5c2d7542aebdc7e466bd68db4137ea405",
-    "back.html": "e1f5a995dedeb8e3773975ea5205063b0529531ddb343ccb246eb441a05126d6",
-    "front.html": "cae6b28b713a06ece4f99ad9447bc1e09d278d38148c64d30ee4c3ae8d16d97d",
+    "back.html": "f8bcef5ab8e1b46b2dcc5e4533731bf2a23683e422e22b98f7a93bc584c7308d",
+    "front.html": "8a535198760b54a7b078d1fdcb81695f784de36efd14306317052c2bc181e3b1",
     "styling.css": "85190aaee9e9c4b4ad9de93813174427641f45136dacf8718750fe289648faca"
   },
   "custom_html_repeatable": {
     "INSTALL.txt": "517fdff14ede8441b834ed6b6b682fa6235f8b213b18e0b20c1c9460a722401d",
-    "back.html": "c8bc12e99e21be9366d3ab73e8205527ec4334dcf7883bae4476d30337339a16",
+    "back.html": "809d97b03196febb03e702c98db21cfd99acf7e13cc69ff6c577e24eac659cf5",
     "front.html": "1e89870043d91b6a8a7865609faf53c6c4eebc8554ee9ede9ac07bac1b8c083e",
     "javascript.js": "2162c645cfe3abf45d5cd60ebf7477154a8b4a806ed60f8ee91f9ce114b2d866",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   },
   "custom_html_repeatable_no_source_js": {
     "INSTALL.txt": "1ebe95e96438ede1730912fa8b306196c6abfbfabe98479a9c59573263bb4e83",
-    "back.html": "ef2be187d1d23255b8ab7fb62200843eec429e45940e39bad33238c47142afa3",
+    "back.html": "af6ffb826a9b5b3376c3c89330445eb134a82787baccf45997884cf54de654b6",
     "front.html": "68188f8f81cc3678b38ffcddb80e447725e7643f464b809608854e7407a13f17",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   }

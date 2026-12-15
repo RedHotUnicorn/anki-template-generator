@@ -1,7 +1,7 @@
 """Shared config validation primitives."""
 
 SCHEMA_VERSION = 1
-COMPONENT_SCHEMA_VERSION = 2
+COMPONENT_SCHEMA_VERSION = 3
 
 
 def must_mapping(value, name):

@@ -38,7 +38,7 @@
     return closing;
   }
 
-  function splitFieldValue(value, separator, preserveHtmlWrappers) {
+  function splitFieldValue(value, separator) {
     var input = String(value);
     if (!separator) {
       var single = input.trim();
@@ -68,11 +68,9 @@
         }
       } else if (input.slice(index, index + separator.length) === separator) {
         items.push((current + closeHtmlTags(openHtmlTags)).trim());
-        current = preserveHtmlWrappers
-          ? openHtmlTags.map(function (tag) { return tag.raw; }).join("")
-          : "";
+        current = openHtmlTags.map(function (tag) { return tag.raw; }).join("");
         index += separator.length;
-      } else if (preserveHtmlWrappers && input.charAt(index) === "<") {
+      } else if (input.charAt(index) === "<") {
         var tag = readHtmlTag(input, index);
         if (tag) {
           current += tag.raw;
@@ -543,25 +541,14 @@
   function renderFieldLists(root) {
     root.querySelectorAll("[data-anki-list]").forEach(function (container) {
       if (container.getAttribute("data-anki-list-processed") !== "true") {
-        var itemMode = container.getAttribute("data-item-mode") || "text";
-        if (itemMode !== "text" && itemMode !== "html") {
-          warn("Unknown data-item-mode; rendering list items as text.");
-          itemMode = "text";
-        }
-
         var isCollection = container.getAttribute("data-anki-collection") !== null;
         var collectionData = isCollection ? prepareStructuredCollection(container) : null;
         var separator = container.getAttribute("data-separator");
         if (separator === null) separator = "|";
         if (separator === "") warn("Empty data-separator treats the field as one item.");
-        var source = itemMode === "html" ? container.innerHTML : container.textContent;
         var items = isCollection
           ? collectionData.rows
-          : splitFieldValue(
-            source,
-            separator,
-            itemMode === "html"
-          );
+          : splitFieldValue(container.innerHTML, separator);
         var order = container.getAttribute("data-order");
         if (!isCollection && order === "random") {
           shuffleItems(items);
@@ -637,10 +624,8 @@
               collectionData.schema,
               collectionData.visibleColumns
             );
-          } else if (itemMode === "html") {
-            item.innerHTML = items[index];
           } else {
-            item.textContent = items[index];
+            item.innerHTML = items[index];
           }
           item.hidden = (displayMode === "expand" && index >= visibleCount) ||
             (displayMode === "step" && index !== 0);

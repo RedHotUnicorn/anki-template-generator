@@ -24,9 +24,9 @@ Included:
 - The `hint` Component Mode renderer, which progressively reveals plain-text field values with `stop` or `cycle` behavior.
 - Generation of HTML, CSS, optional/bundled JavaScript, and install instructions.
 - Validation of template configuration and referenced Anki fields.
-- Runtime rendering of independent repeatable lists and typed delimited collections in the card WebView.
+- Runtime rendering of independent repeatable lists as Anki HTML and typed delimited collections as structured text in the card WebView.
 - Collection selection by all/random/balanced/all-correct strategies, Front/Back selection restoration, and typed column sorting.
-- Component Mode schema version 2, with independent ordered Front and Back compositions; a component appears on a side only when configured in that side's array.
+- Component Mode schema version 3, with independent ordered Front and Back compositions; a component appears on a side only when configured in that side's array.
 
 Excluded from the active product:
 

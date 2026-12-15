@@ -1,12 +1,11 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "name": "Hint Example",
   "field_content": {
     "Hints": {
       "format": "delimited",
       "shape": "list",
-      "separator": "|",
-      "item_mode": "text"
+      "separator": "|"
     }
   },
   "front": [

@@ -25,7 +25,7 @@ def _repeatable_component_markup(component, style):
         'data-display-mode="{}"'.format(component["display_mode"]),
         'data-overflow="{}"'.format(component["legacy_overflow"]),
         'data-item-style="{}"'.format(item_style),
-        'data-item-mode="{}"'.format(field_content["item_mode"]),
+
         'data-order="{}"'.format(component["order"]),
         'data-item-label="{}"'.format(item_labels[style]),
         'data-anki-action-scope="{}"'.format(
@@ -140,7 +140,6 @@ def render_collection_component(component, *, legacy_heading=False):
             "column" if isinstance(order, dict) else order
         ),
         'data-item-style="collection"',
-        'data-item-mode="text"',
         'data-display-mode="{}"'.format(component["display_mode"]),
         'data-overflow="{}"'.format(component["legacy_overflow"]),
         'data-item-label="Item"',
