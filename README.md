@@ -13,6 +13,9 @@ anki-template-generator generate-all templates --output .generated
 
 # Локальный запуск из исходного репозитория без установки
 python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-output
+
+# Проверка воспроизводимости сгенерированных файлов и baseline
+python3 scripts/update_baseline.py --check
 ```
 
 Команда `generate-all` обходит JSON-файлы рекурсивно, сохраняет структуру исходных подпапок и прекращает неоднозначные конфликты выходных имён до записи файлов. Если хотя бы одна конфигурация ошибочна, команда обрабатывает остальные и возвращает ненулевой код.
@@ -30,3 +33,4 @@ python3 generator.py generate examples/component_mode/template.json --output /tm
 - [Принятые архитектурные решения](docs/adr/README.md)
 - [Журнал изменений](CHANGELOG.md)
 - [Инструкции AI-агентам](AGENTS.md)
+- [Рабочий процесс разработки и Pull Request](docs/CONTRIBUTING.md)
