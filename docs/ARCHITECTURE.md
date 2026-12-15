@@ -72,6 +72,14 @@ The renderer wraps the direct Anki substitution `{{Explanation}}` in a field gua
 Custom HTML Mode accepts user-authored Front, Back, CSS, and optional JavaScript. It checks declared fields, known Anki template constructs, conditional blocks, and `FrontSide`; unfamiliar syntax can be reported as a warning because this validator is not Anki's template engine. Custom HTML can opt into the shared repeatable renderer with `data-anki-list`; the shared renderer now treats list items as HTML and no longer exposes a text/HTML mode.
 
 
+## Component Mode CSS isolation
+
+Each generated Component Mode card root carries a deterministic `atg-scope-<hash>` class derived from the normalized configuration content. Front and Back from the same configuration share that class; a different configuration receives a different class, even when its `name` is identical. The scope is present on the `.anki-component-card` root, and all packaged Editorial, Hint, and Regex Input CSS selectors are prefixed with that root selector. This includes responsive and Night Mode rules. The generator resolves a source CSS placeholder during generation; the emitted `styling.css` contains ordinary CSS and no runtime CSS parser is needed.
+
+Anki has one shared Styling field per note type, not one per Card Type. Multiple generated Component Mode card templates can therefore coexist under one note type: concatenate their complete `styling.css` files in the shared Styling field and keep each card type's own Front and Back templates. The generated `INSTALL.txt` repeats this instruction. Replacing the shared Styling field with only the newest bundle would remove the other card templates' styles. Different note types continue to have separate Styling fields.
+
+Custom HTML Mode is intentionally unchanged. Its HTML and CSS are user-authored, so the generator preserves them verbatim rather than rewriting selectors; authors who share a note type across several Custom HTML card templates should namespace their own CSS selectors.
+
 ## Generated HTML source and annotations
 
 Every generated `front.html` contains the exact UTF-8 source text of the `template.json` used for generation. The source is stored in one inert HTML `<template id="atg-source-config">` element at the top of Front HTML; it is not duplicated into Back HTML and is not visible as card content.

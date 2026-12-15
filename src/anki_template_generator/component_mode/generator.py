@@ -1,5 +1,7 @@
 """Orchestration for Component Mode output."""
 
+import hashlib
+import json
 from pathlib import Path
 
 from anki_template_generator.components.registry import COMPONENT_REGISTRY
@@ -21,6 +23,14 @@ from anki_template_generator.rendering.source_config import (
     annotate_generated_template,
     render_html_comment,
 )
+
+def _component_card_scope_class(config):
+    """Return a stable, content-derived CSS namespace for this card template."""
+    canonical_config = json.dumps(
+        config, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    )
+    digest = hashlib.sha256(canonical_config.encode("utf-8")).hexdigest()[:16]
+    return "atg-scope-" + digest
 
 
 def generate_component_template(config, output_root, config_path=None):
@@ -60,6 +70,7 @@ def generate_component_template(config, output_root, config_path=None):
 
     front_markup = render_components(front_components, "front")
     back_markup = render_components(back_components, "back")
+    scope_class = _component_card_scope_class(config)
     def render_page_header(side):
         if side not in header["show_on"]:
             return ""
@@ -78,14 +89,14 @@ def generate_component_template(config, output_root, config_path=None):
     front_header = render_page_header("front")
     back_header = render_page_header("back")
     front_template = (
-        '<main class="anki-component-card anki-component-card--front">\n'
+        '<main class="anki-component-card anki-component-card--front {}">\n'.format(scope_class)
         + front_header
         + ("\n\n" if front_header and front_markup else "")
         + front_markup
         + "\n</main>"
     )
     back_template = (
-        '<main class="anki-component-card anki-component-card--back">\n'
+        '<main class="anki-component-card anki-component-card--back {}">\n'.format(scope_class)
         + back_header
         + ("\n\n" if back_header and back_markup else "")
         + back_markup
@@ -171,11 +182,14 @@ def generate_component_template(config, output_root, config_path=None):
             front_has_regex_inputs or back_has_regex_inputs,
         )
 
-    stylesheet = load_editorial_css()
+    stylesheet = (
+        "/* ATG template CSS scope: {} */\n".format(scope_class)
+        + load_editorial_css(scope_class)
+    )
     if front_has_hints or back_has_hints:
-        stylesheet += load_hint_css()
+        stylesheet += load_hint_css(scope_class)
     if front_has_regex_inputs or back_has_regex_inputs:
-        stylesheet += load_regex_input_css()
+        stylesheet += load_regex_input_css(scope_class)
 
     lines = [
         "Anki Template: {}".format(config["name"]),
@@ -189,6 +203,11 @@ def generate_component_template(config, output_root, config_path=None):
             "",
             "Install front.html as Front Template, back.html as Back Template, "
             "and styling.css as Styling.",
+            "This CSS is scoped to this generated Component Mode card template.",
+            "Styling is shared by all Card Types in one Anki note type. When adding another "
+            "generated template as a Card Type under the same note type, append its "
+            "styling.css to the existing shared Styling field; do not replace earlier CSS.",
+            "Different Anki note types have separate Styling fields.",
             "Generated JavaScript is embedded automatically; do not install javascript.js separately.",
         ]
     )
