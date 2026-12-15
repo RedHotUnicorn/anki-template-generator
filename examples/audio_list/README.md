@@ -22,7 +22,7 @@ Use this as the value of the `Examples` field (replace the MP3 names with files 
 <p><em>Ich kann mich nicht entscheiden.</em> — I cannot make up my mind.</p><audio controls preload="none" src="example-02.mp3"></audio>
 ```
 
-The `|` separates the two list items. `item_mode: "html"` keeps the markup inside each item, so the text and its audio player are shown together. The repeatable-list runtime preserves shared HTML wrappers around list content; no extra per-component switch is required.
+The `|` separates the two list items. Repeatable list items are always rendered as Anki HTML in schema v3, so the text and its audio player stay together. Ordinary plain-text list items also work without any HTML markup or per-component mode setting.
 
 Add `example-01.mp3` and `example-02.mp3` through Anki's media editor or by inserting the audio into the field, and make sure the `src` filenames match the media filenames exactly. The example contains no audio files.
 
