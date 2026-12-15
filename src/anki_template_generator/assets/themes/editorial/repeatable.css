@@ -12,6 +12,15 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.anki-field-list__item img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.anki-field-list__item audio,
+.anki-field-list__item video {
+  max-width: 100%;
+}
 .anki-field-list__item--definition {
   padding: 0.55rem 0.75rem;
   border-left: 3px solid #587b70;

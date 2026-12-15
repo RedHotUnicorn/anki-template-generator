@@ -55,3 +55,12 @@ git pull --ff-only origin dev
 ```
 
 This keeps the history linear enough to review, avoids accidentally building on stale code, and makes each PR easier to validate independently.
+
+## Protect the integration branch
+
+After the first successful run on `dev`, add a branch protection rule for the exact branch name `dev` in GitHub Settings → Branches. Require pull requests before merging and require these status checks:
+
+- `Python 3.11`
+- `Python 3.12`
+
+Also block force pushes and branch deletion. Review approval is optional for this single-maintainer project; the important safeguards are the PR path and both CI jobs. The workflow runs on pushes to `dev` as well as on pull requests, so the merged integration commit is checked too.

@@ -741,7 +741,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn(
                 'data-item-style="callout" data-item-mode="html"', back
             )
-            self.assertIn('data-preserve-html-wrappers="true"', back)
+            self.assertNotIn('data-preserve-html-wrappers="true"', back)
             self.assertIn(
                 'class="anki-component__heading"><p class="anki-component__eyebrow">EXAMPLE</p>'
                 '<h2 class="anki-component__title">Examples</h2></div>',
@@ -1384,7 +1384,7 @@ const expanded = makeList({
 const htmlItems = makeList({
   "data-separator": "||", "data-overflow": "all",
   "data-item-mode": "html", "data-item-style": "example"
-}, "<strong>first</strong>||<em>second</em>", true);
+}, '<div class="anki-note-field"><p><strong>first</strong>||<em>second</em></p></div>', true);
 const defaultExpand = makeList({
   "data-display-mode": "expand", "data-initial-visible": "1",
   "data-display-limit": "2", "data-item-style": "definition"
@@ -1395,8 +1395,7 @@ const limited = makeList({
 }, "one|two|three");
 const stepA = makeList({
   "data-display-mode": "step", "data-item-label": "Example",
-  "data-item-style": "callout", "data-item-mode": "html",
-  "data-preserve-html-wrappers": "true"
+  "data-item-style": "callout", "data-item-mode": "html"
 }, '<aside class="anki-component anki-component--mnemonic"><strong>first</strong>|<strong>second</strong>|<strong>third</strong>|<strong>fourth</strong></aside>', true);
 const stepB = makeList({
   "data-display-mode": "step", "data-item-label": "Example"
@@ -1506,7 +1505,10 @@ toggle.click();
 assert.equal(renderedItems(expanded)[1].hidden, true);
 assert.deepEqual(
   renderedItems(htmlItems).map((item) => item.innerHTML),
-  ["<strong>first</strong>", "<em>second</em>"]
+  [
+    '<div class="anki-note-field"><p><strong>first</strong></p></div>',
+    '<div class="anki-note-field"><p><em>second</em></p></div>'
+  ]
 );
 window.AnkiTemplate.renderFieldLists(document);
 assert.equal(toggle.listeners.click.length, 1);
@@ -2113,6 +2115,21 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             config, Path(directory, "generated")
         )
 
+    def test_audio_list_example_generates_html_repeatable_runtime(self):
+        config_path = ROOT / "examples" / "audio_list" / "template.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        self.assertEqual(config["field_content"]["Examples"]["item_mode"], "html")
+        self.assertEqual(config["interaction"]["user_actions"]["1"], "audio.replay")
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertIn('data-item-mode="html"', back)
+            self.assertIn("splitFieldValue", back)
+            self.assertIn('data-anki-action', back)
+            self.assertIn("audio.replay", back)
+
+
     def test_cloze_component_uses_native_anki_filter_without_javascript(self):
         config = {
             "schema_version": 2,
@@ -2278,7 +2295,7 @@ Math.random = originalRandom;
                 self.assertIn("{{Questions}}", markup)
                 self.assertNotIn("{{text:Questions}}", markup)
                 self.assertIn('data-item-mode="html"', markup)
-                self.assertIn('data-preserve-html-wrappers="true"', markup)
+                self.assertNotIn('data-preserve-html-wrappers="true"', markup)
 
             self.assertIn(".anki-regex-input__questions-list img", stylesheet)
             self.assertIn(".anki-answer-reveal__question-list img", stylesheet)

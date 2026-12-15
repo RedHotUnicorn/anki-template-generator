@@ -20,9 +20,6 @@ def render_regex_input_component(component):
             if item_mode == "text"
             else "{{" + questions_field + "}}"
         )
-        preserve_html = (
-            ' data-preserve-html-wrappers="true"' if item_mode == "html" else ""
-        )
         questions_markup = (
             "{{#" + questions_field + "}}"
             '<section class="anki-regex-input__questions">'
@@ -30,7 +27,7 @@ def render_regex_input_component(component):
             'data-anki-list data-anki-random-question data-separator="' + separator + '" '
             'data-order="original" data-display-mode="all" data-item-mode="' + item_mode + '" '
             'data-item-style="question" data-item-label="Question"'
-            + preserve_html + ">"
+            + ">"
             + field_substitution
             + "</div></section>"
             "{{/" + questions_field + "}}"

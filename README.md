@@ -22,7 +22,7 @@ python3 scripts/update_baseline.py --check
 
 Подробное описание режимов, конфигураций, клиентских ограничений и ручной Anki QA находится в документации ниже.
 
-Примеры структурированных коллекций (табличные данные в одном поле Anki): [Choices](examples/collections/choices/README.md) и [SQL Clause Order](examples/collections/sql-order/README.md).
+Примеры: [HTML-список с аудио](examples/audio_list/README.md), [Choices](examples/collections/choices/README.md) и [SQL Clause Order](examples/collections/sql-order/README.md).
 
 Конфигурации Component Mode используют обязательное поле `"schema_version": 2`; массивы `front` и `back` задают независимые композиции.
 
