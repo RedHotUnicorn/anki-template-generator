@@ -17,6 +17,15 @@ ROOT = Path(__file__).parent
 BASELINE_DIR = ROOT / "tests" / "fixtures" / "baseline"
 
 
+def _card_scope_selector(test_case, markup):
+    match = re.search(
+        r'<main class="anki-component-card anki-component-card--(?:front|back) (atg-scope-[0-9a-f]{16})">',
+        markup,
+    )
+    test_case.assertIsNotNone(match, "generated card root should include its CSS scope class")
+    return ".anki-component-card." + match.group(1)
+
+
 class GeneratorTests(unittest.TestCase):
 
     def _custom_html_files(self, directory, javascript=None, front=None, back=None):
@@ -49,14 +58,6 @@ class GeneratorTests(unittest.TestCase):
         config_path = root / "template.json"
         config_path.write_text(json.dumps(config), encoding="utf-8")
         return config_path, config
-
-    def _card_scope_selector(self, markup):
-        match = re.search(
-            r'<main class="anki-component-card anki-component-card--(?:front|back) (atg-scope-[0-9a-f]{16})">',
-            markup,
-        )
-        self.assertIsNotNone(match, "generated card root should include its CSS scope class")
-        return ".anki-component-card." + match.group(1)
 
 
 
@@ -729,7 +730,7 @@ class GeneratorTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             css = (output / "styling.css").read_text(encoding="utf-8")
             javascript = (output / "javascript.js").read_text(encoding="utf-8")
-            scope_selector = self._card_scope_selector(front)
+            scope_selector = _card_scope_selector(self, front)
             self.assertEqual(scope_selector, self._card_scope_selector(back))
             self.assertIn("{{#Term}}", front)
             self.assertNotIn("{{FrontSide}}", back)
@@ -2026,7 +2027,8 @@ assert.equal(document.listeners.keydown.length, 1);
             self.assertIn("function renderHints", front_html)
             self.assertNotIn("data-anki-hint", back_html)
             self.assertIn(".anki-hint__button", stylesheet)
-            self.assertIn(".nightMode .anki-hint__button", stylesheet)
+            scope_selector = _card_scope_selector(self, front)
+            self.assertIn(".nightMode " + scope_selector + " .anki-hint__button", stylesheet)
             self.assertIn("Hints", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
         invalid_behavior = dict(config)
