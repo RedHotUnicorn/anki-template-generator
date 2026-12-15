@@ -741,7 +741,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn(
                 'data-item-style="callout" data-item-mode="html"', back
             )
-            self.assertIn('data-preserve-html-wrappers="true"', back)
+            self.assertNotIn('data-preserve-html-wrappers="true"', back)
             self.assertIn(
                 'class="anki-component__heading"><p class="anki-component__eyebrow">EXAMPLE</p>'
                 '<h2 class="anki-component__title">Examples</h2></div>',
