@@ -321,6 +321,7 @@
   }
 
   globalActions["audio.replay"] = replayAudio;
+  globalActions["diagnostics.toggle"] = function () { return api.toggleDiagnostics(); };
   globalActions["card.scroll_up"] = function () { return scrollCard(-1); };
   globalActions["card.scroll_down"] = function () { return scrollCard(1); };
   globalActions["card.section_next"] = function () { return scrollToAdjacentSection(1); };
@@ -408,8 +409,6 @@
   var interactionEventsBound = Boolean(api._interactionEventsBound);
   var interactionRefreshPending = false;
   var interactionRefreshRecalculate = false;
-  var debugTapCount = 0;
-  var debugTapTimer = null;
 
   function debugComponentLabel(component) {
     if (!component) return "none";
@@ -676,29 +675,6 @@
     return setInteractionDebugOpen(!interactionDebugOpen);
   };
 
-  function handleDebugHotspotClick(event) {
-    if (!event || event.detail === 0 || isEditableTarget(event.target)) return;
-    if (typeof event.clientX !== "number" || typeof event.clientY !== "number") return;
-    if (event.clientX > 40 || event.clientY > 40) {
-      debugTapCount = 0;
-      if (debugTapTimer && window.clearTimeout) window.clearTimeout(debugTapTimer);
-      debugTapTimer = null;
-      return;
-    }
-    debugTapCount += 1;
-    if (debugTapTimer && window.clearTimeout) window.clearTimeout(debugTapTimer);
-    debugTapTimer = window.setTimeout ? window.setTimeout(function () {
-      debugTapCount = 0;
-      debugTapTimer = null;
-    }, 1400) : null;
-    if (debugTapCount >= 5) {
-      debugTapCount = 0;
-      if (debugTapTimer && window.clearTimeout) window.clearTimeout(debugTapTimer);
-      debugTapTimer = null;
-      setInteractionDebugOpen(!interactionDebugOpen);
-    }
-  }
-
   function bindDiagnosticErrorEvents() {
     if (api._diagnosticErrorEventsBound) return;
     api._diagnosticErrorEventsBound = true;
@@ -745,7 +721,6 @@
     }
     if (typeof document.addEventListener === "function") {
       document.addEventListener("scroll", scheduleInteractionRefresh, true);
-      document.addEventListener("click", handleDebugHotspotClick, true);
     }
     bindDiagnosticErrorEvents();
   }
@@ -831,14 +806,6 @@
     if (typeof api.bindOnce === "function") {
       api.bindOnce(document, "keydown", "anki-interaction-keyboard", function (event) {
         if (!event || isEditableTarget(event.target)) return;
-        if ((event.ctrlKey || event.metaKey) && event.shiftKey &&
-            String(event.key || "").toLowerCase() === "d") {
-          if (event.cancelable !== false && typeof event.preventDefault === "function") {
-            event.preventDefault();
-          }
-          setInteractionDebugOpen(!interactionDebugOpen);
-          return;
-        }
         if (event.key === "Escape" && interactionDebugOpen) {
           setInteractionDebugOpen(false);
           return;
