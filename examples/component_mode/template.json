@@ -52,7 +52,8 @@
       "2": "card.section_previous",
       "3": "card.section_next",
       "4": "list.active.previous",
-      "5": "list.active.next"
+      "5": "list.active.next",
+      "6": "diagnostics.toggle"
     }
   },
   "front": [
