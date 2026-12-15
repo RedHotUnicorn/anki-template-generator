@@ -731,7 +731,7 @@ class GeneratorTests(unittest.TestCase):
             css = (output / "styling.css").read_text(encoding="utf-8")
             javascript = (output / "javascript.js").read_text(encoding="utf-8")
             scope_selector = _card_scope_selector(self, front)
-            self.assertEqual(scope_selector, self._card_scope_selector(back))
+            self.assertEqual(scope_selector, _card_scope_selector(self, back))
             self.assertIn("{{#Term}}", front)
             self.assertNotIn("{{FrontSide}}", back)
             self.assertEqual(front.count("anki-component-header\""), 1)
@@ -950,12 +950,12 @@ class GeneratorTests(unittest.TestCase):
             first_front = (first_output / "front.html").read_text(encoding="utf-8")
             first_back = (first_output / "back.html").read_text(encoding="utf-8")
             second_front = (second_output / "front.html").read_text(encoding="utf-8")
-            first_scope = self._card_scope_selector(first_front)
-            second_scope = self._card_scope_selector(second_front)
-            self.assertEqual(first_scope, self._card_scope_selector(first_back))
+            first_scope = _card_scope_selector(self, first_front)
+            second_scope = _card_scope_selector(self, second_front)
+            self.assertEqual(first_scope, _card_scope_selector(self, first_back))
             self.assertEqual(
                 second_scope,
-                self._card_scope_selector(
+                _card_scope_selector(self, 
                     (second_output / "back.html").read_text(encoding="utf-8")
                 ),
             )
@@ -1022,7 +1022,7 @@ class GeneratorTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             self.assertNotIn("anki-component--term-compact", front)
             self.assertEqual(back.count("anki-component--term-compact"), 1)
-            scope_selector = self._card_scope_selector(back)
+            scope_selector = _card_scope_selector(self, back)
             self.assertIn(scope_selector + " .anki-component--term-compact h1", (output / "styling.css").read_text(encoding="utf-8"))
 
         invalid = dict(config)
@@ -1296,7 +1296,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("<h2 class=\"anki-component__title\">Back Explanation</h2>", back_html)
             self.assertFalse((output / "javascript.js").exists())
             stylesheet = (output / "styling.css").read_text(encoding="utf-8")
-            scope_selector = self._card_scope_selector(front_html)
+            scope_selector = _card_scope_selector(self, front_html)
             self.assertIn(scope_selector + " .anki-rich-content img", stylesheet)
             self.assertIn("max-width: 100%;", stylesheet)
             self.assertIn("height: auto;", stylesheet)
@@ -2027,7 +2027,7 @@ assert.equal(document.listeners.keydown.length, 1);
             self.assertIn("function renderHints", front_html)
             self.assertNotIn("data-anki-hint", back_html)
             self.assertIn(".anki-hint__button", stylesheet)
-            scope_selector = _card_scope_selector(self, front)
+            scope_selector = _card_scope_selector(self, front_html)
             self.assertIn(".nightMode " + scope_selector + " .anki-hint__button", stylesheet)
             self.assertIn("Hints", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
@@ -2231,7 +2231,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             javascript = (output / "javascript.js").read_text(encoding="utf-8")
             stylesheet = (output / "styling.css").read_text(encoding="utf-8")
-            scope_selector = self._card_scope_selector(front)
+            scope_selector = _card_scope_selector(self, front)
             self.assertNotIn("{{text:AnswerRegex}}", front)
             self.assertIn("data-anki-regex-answer", front)
             self.assertIn('data-anki-answer-storage-key="atg:qa:main_qa:answer"', front)
@@ -2662,7 +2662,7 @@ Math.random = originalRandom;
             self.assertIn("data-anki-answer-result", back_markup)
             self.assertNotIn("{{Answer}}", back_markup)
             self.assertIn("anki-component--term-compact", back_markup)
-            scope_selector = self._card_scope_selector(back_markup)
+            scope_selector = _card_scope_selector(self, back_markup)
             self.assertIn(
                 scope_selector + ".anki-component-card--back > .anki-component--term + "
                 ".anki-component--answer-reveal,",
