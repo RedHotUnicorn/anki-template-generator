@@ -7,12 +7,28 @@
   background: transparent;
   box-shadow: none;
 }
+.anki-component--collection {
+  margin: 0 0 0.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .anki-component--mnemonic {
   margin: 0 0 0.9rem;
   padding: clamp(0.75rem, 2.5vw, 1.1rem);
   border: 1px solid #e1e5e2;
   border-radius: 0.75rem;
   background: #fff;
+}
+.anki-component-card--back .anki-component--collection {
+  margin-top: 0.65rem;
+  padding: clamp(0.75rem, 2.5vw, 1.1rem);
+  border: 1px solid #e1e5e2;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none;
 }
 .anki-component--term-compact h1 {
   max-width: none;

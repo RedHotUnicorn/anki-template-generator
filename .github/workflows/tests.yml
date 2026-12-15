@@ -26,14 +26,3 @@ jobs:
         run: python scripts/update_baseline.py --check
       - name: Run unit tests
         run: python -m unittest -v
-      - name: Generate Vocabulary Starter bundle
-        if: matrix.python-version == '3.12'
-        run: python generator.py generate examples/component_mode/template.json --output /tmp/atg-generated
-      - name: Upload generated Vocabulary Starter bundle
-        if: matrix.python-version == '3.12'
-        uses: actions/upload-artifact@v4
-        with:
-          name: vocabulary-starter-bundle
-          path: /tmp/atg-generated/Vocabulary Starter/
-          if-no-files-found: error
-          retention-days: 7

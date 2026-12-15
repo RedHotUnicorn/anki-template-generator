@@ -11,7 +11,7 @@ The product saves users from hand-authoring template HTML and CSS. It does not a
 1. **Compose from components.** A user names Anki fields and arranges supported components on Front and Back in JSON. The generator infers the field list and emits a ready-to-install template bundle.
 2. **Display a complete rich field.** A user places one Anki field containing text and user-authored HTML on Front or Back. For example, `{"type": "rich_content", "field": "Explanation", "label": "Explanation"}` displays that complete field. Anki handles its normal field substitutions, including its own media references; the generator only adds a component wrapper.
 3. **Author HTML directly.** A user supplies their own Front, Back, CSS, and optional JavaScript. The generator checks template references and packages those resources.
-4. **Display several values in one field.** A user stores a delimiter-separated independent list in one Anki field and chooses whether to show all values, cap the list, expand it, or step through it.
+4. **Display structured rows from one field.** A user edits a small delimited table directly in Anki, declares typed columns in the template, then selects and orders rows independently from their presentation mode. The same collection can show choices on Front and reveal correctness or a sorted order on Back.
 5. **Add simple interactions.** In Component Mode a user maps keyboard keys or AnkiMobile User Actions to registered component actions, built-in actions, or functions in their own JavaScript.
 6. **Reveal progressive hints.** A Hint component reveals delimited text levels from a field, starting with a placeholder and showing a level counter.
 
@@ -24,7 +24,8 @@ Included:
 - The `hint` Component Mode renderer, which progressively reveals plain-text field values with `stop` or `cycle` behavior.
 - Generation of HTML, CSS, optional/bundled JavaScript, and install instructions.
 - Validation of template configuration and referenced Anki fields.
-- Runtime rendering of independent repeatable lists in the card WebView.
+- Runtime rendering of independent repeatable lists and typed delimited collections in the card WebView.
+- Collection selection by all/random/balanced/all-correct strategies, Front/Back selection restoration, and typed column sorting.
 - Component Mode schema version 2, with independent ordered Front and Back compositions; a component appears on a side only when configured in that side's array.
 
 Excluded from the active product:
