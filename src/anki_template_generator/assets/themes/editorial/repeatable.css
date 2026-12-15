@@ -1,48 +1,48 @@
-.anki-component__list {
+__ATG_CARD_SCOPE__ .anki-component__list {
   margin-top: 0.4rem;
 }
-.anki-field-list__items {
+__ATG_CARD_SCOPE__ .anki-field-list__items {
   display: grid;
   gap: 0.65rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.anki-field-list__item {
+__ATG_CARD_SCOPE__ .anki-field-list__item {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.anki-field-list__item img {
+__ATG_CARD_SCOPE__ .anki-field-list__item img {
   display: block;
   max-width: 100%;
   height: auto;
 }
-.anki-field-list__item audio,
-.anki-field-list__item video {
+__ATG_CARD_SCOPE__ .anki-field-list__item audio,
+__ATG_CARD_SCOPE__ .anki-field-list__item video {
   max-width: 100%;
 }
-.anki-field-list__item--definition {
+__ATG_CARD_SCOPE__ .anki-field-list__item--definition {
   padding: 0.55rem 0.75rem;
   border-left: 3px solid #587b70;
   border-radius: 0.25rem 0.65rem 0.65rem 0.25rem;
   background: #f2f6f3;
 }
-.anki-field-list__item--example {
+__ATG_CARD_SCOPE__ .anki-field-list__item--example {
   padding: 0.4rem 0;
   color: #46575c;
 }
-.anki-field-list__item--mnemonic,
-.anki-field-list__item--callout {
+__ATG_CARD_SCOPE__ .anki-field-list__item--mnemonic,
+__ATG_CARD_SCOPE__ .anki-field-list__item--callout {
   padding: 0.8rem 1rem;
   border: 1px dashed #b5a16e;
   border-radius: 0.65rem;
   background: #fbf8ef;
   color: #574d35;
 }
-.anki-collection .anki-field-list__items {
+__ATG_CARD_SCOPE__ .anki-collection .anki-field-list__items {
   gap: 0.45rem;
 }
-.anki-collection .anki-field-list__item--collection {
+__ATG_CARD_SCOPE__ .anki-collection .anki-field-list__item--collection {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -53,23 +53,23 @@
   border-radius: 0.55rem;
   background: #f7faf8;
 }
-.anki-collection__cell {
+__ATG_CARD_SCOPE__ .anki-collection__cell {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.anki-collection__cell--boolean {
+__ATG_CARD_SCOPE__ .anki-collection__cell--boolean {
   max-width: 1.4rem;
   font-weight: 750;
   text-align: center;
 }
-.anki-collection__cell--true {
+__ATG_CARD_SCOPE__ .anki-collection__cell--true {
   color: #26734d;
 }
-.anki-collection__cell--false {
+__ATG_CARD_SCOPE__ .anki-collection__cell--false {
   color: #a64b45;
 }
 
-.anki-field-list__toggle {
+__ATG_CARD_SCOPE__ .anki-field-list__toggle {
   min-height: 40px;
   margin-top: 0.5rem;
   padding: 0.25rem 0;
@@ -80,13 +80,13 @@
   font-size: 0.82rem;
   cursor: pointer;
 }
-.anki-field-list__toggle:hover { color: #304941; }
-.anki-field-list__toggle:focus-visible,
-.anki-field-list__step-button:focus-visible {
+__ATG_CARD_SCOPE__ .anki-field-list__toggle:hover { color: #304941; }
+__ATG_CARD_SCOPE__ .anki-field-list__toggle:focus-visible,
+__ATG_CARD_SCOPE__ .anki-field-list__step-button:focus-visible {
   outline: 2px solid #587b70;
   outline-offset: 3px;
 }
-.anki-field-list__step-navigation {
+__ATG_CARD_SCOPE__ .anki-field-list__step-navigation {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -98,7 +98,7 @@
   margin: 0;
   flex: 0 0 auto;
 }
-.anki-component__title-row .anki-field-list__step-navigation {
+__ATG_CARD_SCOPE__ .anki-component__title-row .anki-field-list__step-navigation {
   position: static;
   transform: none;
   grid-column: auto;
@@ -106,7 +106,7 @@
   justify-self: auto;
   margin: 0 0 0 auto;
 }
-.anki-field-list__step-button {
+__ATG_CARD_SCOPE__ .anki-field-list__step-button {
   box-sizing: border-box;
   min-width: 32px;
   min-height: 28px;
@@ -120,12 +120,12 @@
   line-height: 1;
   cursor: pointer;
 }
-.anki-field-list__step-button:hover:not(:disabled) { color: #344a43; }
-.anki-field-list__step-button:disabled {
+__ATG_CARD_SCOPE__ .anki-field-list__step-button:hover:not(:disabled) { color: #344a43; }
+__ATG_CARD_SCOPE__ .anki-field-list__step-button:disabled {
   color: #bdc4c1;
   cursor: default;
 }
-.anki-field-list__step-position {
+__ATG_CARD_SCOPE__ .anki-field-list__step-position {
   color: #899391;
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
