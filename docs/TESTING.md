@@ -17,7 +17,7 @@ python3 generator.py generate examples/collections/sql-order/template.json --out
 git diff --check
 ```
 
-The unit suite currently has 66 tests and covers both generation modes, schema version 2, independent Front/Back composition, Header visibility, instance-scoped Term appearance, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, stale-JavaScript cleanup, and CLI errors. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list only `generate` as a CLI command. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
+The unit suite currently has 68 tests and covers both generation modes, schema version 3, independent Front/Back composition, Header visibility, instance-scoped Term appearance, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, stale-JavaScript cleanup, and CLI errors. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list only `generate` as a CLI command. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
 
 `python3 -m unittest -v` also runs a byte-level output baseline check. The compact input fixtures are under `tests/fixtures/baseline/`; `sha256.json` records a digest for each output file in four scenarios rather than storing copies of generated HTML/CSS/JavaScript. The test generates each scenario twice into temporary directories and reports mismatches by scenario and filename. The manifest includes Component Mode with and without JavaScript, and Custom HTML with the repeatable renderer both with and without a separate user JavaScript source. A missing `javascript.js` is part of each scenario's expected file set. Update this baseline only as a deliberate, reviewed behavior change after inspecting the per-file diff.
 
@@ -137,6 +137,10 @@ python3 generator.py generate-all path/to/templates --output /tmp/anki-template-
 The command searches recursively for JSON files, creates one bundle per valid configuration, and preserves the source subdirectory structure under the output directory. It does not modify the source directory, connect to Anki, or install/update templates in a collection. If some configurations fail, the other valid bundles are still generated and the command exits with a non-zero status; review the reported errors before installing.
 
 Anki templates are attached to **note types**, not individual notes. Replacing Front, Back, and Styling for a note type updates every note that uses that note type. It does not update other note types. To update a collection that uses several note types, install the matching generated bundle separately for each note type, following that bundle's `INSTALL.txt`. The generator currently has no automatic Anki synchronization or bulk-install command.
+
+## Reusable test note
+
+For one reusable Basic note that exercises every Basic example, use the field values and setup instructions in [the Universal Test Bench](../examples/test_bench/README.md). The same note can be reused while replacing the installed template for each Basic example. The Cloze example is the only exception because it requires Anki's Cloze note type; the test bench documents the separate Cloze note.
 
 ## Manual Anki Desktop check
 
