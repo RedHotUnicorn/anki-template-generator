@@ -3165,12 +3165,15 @@ assert.equal(frontHint.level.textContent, "1 / 3");
 
 api.configureInteractions({
   debug: false,
-  keyboard: [],
+  keyboard: [
+    { key: "F8", action: "diagnostics.toggle", ctrl: false, alt: false, shift: false, prevent_default: true }
+  ],
   user_actions: {
     "2": "card.section_previous",
     "3": "card.section_next",
     "4": "list.active.previous",
-    "5": "list.active.next"
+    "5": "list.active.next",
+    "6": "diagnostics.toggle"
   }
 });
 const hiddenDebugPanel = document.querySelector("[data-atg-debug-panel]");
@@ -3200,21 +3203,23 @@ assert.equal(api.getDiagnostics()[0].code, "EVENT_5", "oldest events are discard
 api.clearDiagnostics();
 assert.equal(api.getDiagnostics().length, 0);
 
-const debugShortcut = pressKey("d", true, { ctrlKey: true });
-assert.equal(debugShortcut.defaultPrevented, true);
-assert.equal(hiddenDebugPanel.hidden, false, "Ctrl+Shift+D opens diagnostics");
-pressKey("d", true, { ctrlKey: true });
-assert.equal(hiddenDebugPanel.hidden, true, "Ctrl+Shift+D toggles diagnostics closed");
+const reservedShortcut = pressKey("d", true, { ctrlKey: true });
+assert.equal(reservedShortcut.defaultPrevented, false, "ATG does not claim Ctrl+Shift+D");
+assert.equal(hiddenDebugPanel.hidden, true, "the reserved Anki shortcut does not open diagnostics");
+assert.equal((document.listeners.click || []).length, 0, "diagnostics do not intercept card taps");
 
-const hotspotClick = { detail: 1, clientX: 10, clientY: 10, target: document };
-for (let index = 0; index < 5; index += 1) {
-  (document.listeners.click || []).forEach((handler) => handler(hotspotClick));
-}
-assert.equal(hiddenDebugPanel.hidden, false, "five rapid top-left taps open diagnostics");
-for (let index = 0; index < 5; index += 1) {
-  (document.listeners.click || []).forEach((handler) => handler(hotspotClick));
-}
-assert.equal(hiddenDebugPanel.hidden, true, "five rapid top-left taps close diagnostics");
+assert.ok(api.getAvailableActions().includes("diagnostics.toggle"));
+assert.equal(window.userJs6(), true, "User Action 6 opens diagnostics");
+assert.equal(hiddenDebugPanel.hidden, false);
+assert.match(hiddenDebugPanel.textContent, /Last User Action: slot 6 .*diagnostics.toggle : SUCCESS/);
+assert.equal(window.userJs6(), false, "User Action 6 closes diagnostics");
+assert.equal(hiddenDebugPanel.hidden, true);
+
+const optionalKeyboardShortcut = pressKey("F8", false);
+assert.equal(optionalKeyboardShortcut.defaultPrevented, true, "an explicitly configured shortcut is honored");
+assert.equal(hiddenDebugPanel.hidden, false, "a user-configured keyboard binding can open diagnostics");
+pressKey("F8", false);
+assert.equal(hiddenDebugPanel.hidden, true, "the configured shortcut can toggle diagnostics closed");
 """;
         node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
         result = subprocess.run(
