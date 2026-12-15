@@ -10,6 +10,7 @@ Status reflects the current package source, automated test suite, baseline, and 
 - Package CSS and JavaScript are loaded through `importlib.resources`, independent of the current working directory. Custom HTML resources remain relative to their configuration file.
 - Component Mode and Custom HTML Mode remain implemented. The static Component Registry holds component identifiers, repeatability, allowed options, content requirements, and renderers. `hint` progressively reveals delimited plain-text levels and supports `stop` and `cycle`; `rich_content` wraps and directly inserts one complete Anki field without parsing it or processing media. Dedicated Image and Audio Components are not implemented.
 - Component Mode uses required schema version 2. Front and Back are independent ordered component arrays; nothing is copied automatically between sides. Headers are controlled independently by `header.show_on`. `term.appearance` supports instance-scoped `default` and `compact` styles. Regex Input silently saves the selected question index and typed answer for a paired Back-side `answer_reveal`; Back checks the answer against the linked pattern. Repeatable lists and Hint support random-by-default or explicit original ordering.
+- When the Interaction Runtime is included, a diagnostics collector is initialized automatically and its overlay remains hidden by default. It records bounded INFO/WARNING/ERROR events, exposes a reporting API for components, and captures unhandled JavaScript errors/rejections. Five rapid taps in the top-left card hotspot or `Ctrl+Shift+D` / `Cmd+Shift+D` toggles the overlay; explicit `interaction.debug: true` opens it immediately.
 
 ## Automated coverage and baseline
 
@@ -19,7 +20,7 @@ The SHA-256 baseline has four scenarios: Component Mode with and without generat
 
 ## Not confirmed in Anki clients
 
-No manual Anki-client QA is recorded as complete. Hint behavior also needs visual verification in Anki Desktop, including the placeholder, level counter, stop/cycle modes, empty fields, and Night Mode. Python tests, Node execution, baseline comparison, and installed-wheel smoke tests do not run Anki's template engine or confirm client rendering. These still require the separate manual procedure in [Testing](TESTING.md), including Front/Back composition, `FrontSide`, Night Mode, narrow layouts, WebView reuse, keyboard behavior, and AnkiMobile User Actions. AnkiDroid-specific User Action integration is not implemented.
+No manual Anki-client QA is recorded as complete. The hidden diagnostics overlay and its five-tap AnkiMobile gesture also require manual verification. Hint behavior also needs visual verification in Anki Desktop, including the placeholder, level counter, stop/cycle modes, empty fields, and Night Mode. Python tests, Node execution, baseline comparison, and installed-wheel smoke tests do not run Anki's template engine or confirm client rendering. These still require the separate manual procedure in [Testing](TESTING.md), including Front/Back composition, `FrontSide`, Night Mode, narrow layouts, WebView reuse, keyboard behavior, and AnkiMobile User Actions. AnkiDroid-specific User Action integration is not implemented.
 
 ## Remaining product gaps
 

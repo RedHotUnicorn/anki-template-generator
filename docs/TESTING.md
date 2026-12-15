@@ -127,7 +127,7 @@ Use a separate Anki profile. Record the Anki Desktop version and OS.
 
 ### Debugging User Actions on AnkiMobile
 
-The `examples/component_mode/template.json` example currently has `"debug": true` enabled for interaction testing. For another template, set `"debug": true` inside its `interaction` object, then regenerate and reinstall it. The collapsible diagnostic panel appears at the top of the card in English, without covering card content. Expand it to inspect bridge state and the last action. Its red outline marks the active component; in normal mode, the active component has only a subtle left-side marker.
+The diagnostics collector is initialized automatically whenever the Interaction Runtime is included. The panel remains hidden by default. On touch devices, tap five times quickly in the top-left 40×40 px card area to open or close it. On desktop, use `Ctrl+Shift+D` (or `Cmd+Shift+D`); Escape or Close dismisses it. Explicitly setting `"debug": true` inside `interaction` still opens the panel immediately for focused troubleshooting. The overlay does not move card content. When open, its red outline marks the active component; when closed, the active component keeps only the subtle left-side marker.
 
 1. Confirm the configured slots show `BRIDGE READY`.
 2. Open the card's gear menu and tap the matching `User Action N` entry.
@@ -137,7 +137,7 @@ The `examples/component_mode/template.json` example currently has `"debug": true
    - `returned false` means the callback arrived, but the active section has no matching control or the action was already at a boundary.
    - `CONFLICT` or `NOT INSTALLED` means the JavaScript bridge was not installed as expected.
 
-If a slot says `BRIDGE READY` but remains at `no callback received yet` after tapping the corresponding User Action, verify that the same slot number is selected in AnkiMobile and that the newly generated card template was installed. AnkiMobile documents User Actions as calls to the template's `userJs1`–`userJs8` JavaScript functions. Turn debug mode off again by removing the option or setting it to `false`.
+If a slot says `BRIDGE READY` but remains at `no callback received yet` after tapping the corresponding User Action, verify that the same slot number is selected in AnkiMobile and that the newly generated card template was installed. AnkiMobile documents User Actions as calls to the template's `userJs1`–`userJs8` JavaScript functions. The panel can be closed with five rapid taps in the hotspot, the keyboard shortcut, Escape, or Close.
 
 Record the client version, OS, steps completed, and any rendering/interaction differences. Until this procedure is performed, visual and client-specific status remains unverified.
 

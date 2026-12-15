@@ -2835,6 +2835,11 @@ document.replaceChildren(frontCard, backCard);
 
 vm.runInThisContext(__RUNTIME__);
 const api = window.AnkiTemplate;
+const initiallyHiddenPanel = backCard.querySelector("[data-atg-debug-panel]");
+assert.ok(initiallyHiddenPanel, "diagnostics initialize without an interaction.debug setting");
+assert.equal(initiallyHiddenPanel.hidden, true, "diagnostics panel starts hidden");
+assert.equal(typeof api.reportDiagnostic, "function", "components can report diagnostics");
+assert.equal(typeof api.openDiagnostics, "function", "diagnostics can be opened programmatically");
 api.renderFieldLists(document);
 api.configureInteractions({
   debug: true,
@@ -2853,9 +2858,9 @@ api.configureInteractions({
 });
 
 const debugPanel = backCard.querySelector("[data-atg-debug-panel]");
-assert.ok(debugPanel, "debug mode should render an in-card diagnostic panel");
-assert.equal(backCard.children[0], debugPanel, "debug panel should stay in document flow before card content");
-assert.equal(debugPanel.open, false, "debug details should be collapsed by default");
+assert.ok(debugPanel, "diagnostics runtime should render its hidden panel");
+assert.equal(backCard.children[backCard.children.length - 1], debugPanel, "debug panel should be appended as an overlay, not inserted into card flow");
+assert.equal(debugPanel.hidden, false, "explicit debug configuration opens the panel");
 const normalDown = {
   key: "ArrowDown", shiftKey: false, ctrlKey: false, altKey: false,
   target: document, cancelable: true, defaultPrevented: false,
@@ -2863,12 +2868,12 @@ const normalDown = {
 };
 (document.listeners.keydown || []).forEach((handler) => handler(normalDown));
 assert.equal(normalDown.defaultPrevented, false, "plain Down remains available for scrolling");
-function pressKey(key, shiftKey) {
-  const event = {
+function pressKey(key, shiftKey, modifiers) {
+  const event = Object.assign({
     key, shiftKey: Boolean(shiftKey), ctrlKey: false, altKey: false,
-    target: document, cancelable: true, defaultPrevented: false,
+    metaKey: false, target: document, cancelable: true, defaultPrevented: false,
     preventDefault() { this.defaultPrevented = true; }
-  };
+  }, modifiers || {});
   (document.listeners.keydown || []).forEach((handler) => handler(event));
   return event;
 }
@@ -2980,9 +2985,48 @@ api.configureInteractions({
     "5": "list.active.next"
   }
 });
-assert.equal(document.querySelector("[data-atg-debug-panel]"), null, "normal mode removes the debug panel");
+const hiddenDebugPanel = document.querySelector("[data-atg-debug-panel]");
+assert.ok(hiddenDebugPanel, "diagnostics stay installed when the panel is closed");
+assert.equal(hiddenDebugPanel.hidden, true, "diagnostics panel is hidden by default");
 assert.equal(frontHint.section.getAttribute("data-atg-active-section"), "true");
-assert.equal(frontHint.section.getAttribute("data-atg-debug-active"), null, "normal mode removes the red debug outline");
+assert.equal(frontHint.section.getAttribute("data-atg-debug-active"), null, "closed diagnostics remove the red debug outline");
+
+const warning = api.reportDiagnostic("WARNING", "MALFORMED_ROW", "Expected two columns", {
+  field: "Choices", row: 4, column: 2
+});
+assert.equal(warning.level, "WARNING");
+assert.equal(api.getDiagnostics().length, 1);
+assert.equal(hiddenDebugPanel.hidden, true, "reporting diagnostics must not open the panel");
+api.openDiagnostics();
+assert.equal(hiddenDebugPanel.hidden, false);
+assert.match(hiddenDebugPanel.textContent, /MALFORMED_ROW: Expected two columns/);
+assert.match(hiddenDebugPanel.textContent, /field=Choices, row=4, column=2/);
+api.closeDiagnostics();
+assert.equal(hiddenDebugPanel.hidden, true);
+
+for (let index = 0; index < 55; index += 1) {
+  api.reportDiagnostic("INFO", "EVENT_" + index, "Bounded history event");
+}
+assert.equal(api.getDiagnostics().length, 50, "diagnostic history is bounded");
+assert.equal(api.getDiagnostics()[0].code, "EVENT_5", "oldest events are discarded");
+api.clearDiagnostics();
+assert.equal(api.getDiagnostics().length, 0);
+
+const debugShortcut = pressKey("d", true, { ctrlKey: true });
+assert.equal(debugShortcut.defaultPrevented, true);
+assert.equal(hiddenDebugPanel.hidden, false, "Ctrl+Shift+D opens diagnostics");
+pressKey("d", true, { ctrlKey: true });
+assert.equal(hiddenDebugPanel.hidden, true, "Ctrl+Shift+D toggles diagnostics closed");
+
+const hotspotClick = { detail: 1, clientX: 10, clientY: 10, target: document };
+for (let index = 0; index < 5; index += 1) {
+  (document.listeners.click || []).forEach((handler) => handler(hotspotClick));
+}
+assert.equal(hiddenDebugPanel.hidden, false, "five rapid top-left taps open diagnostics");
+for (let index = 0; index < 5; index += 1) {
+  (document.listeners.click || []).forEach((handler) => handler(hotspotClick));
+}
+assert.equal(hiddenDebugPanel.hidden, true, "five rapid top-left taps close diagnostics");
 """;
         node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
         result = subprocess.run(
