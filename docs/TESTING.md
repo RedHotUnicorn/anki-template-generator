@@ -126,6 +126,18 @@ cd /tmp
 
 Run the installed CLI command block from the repository root so the `REPO` variable captures the checkout path before changing directories. Confirm that the printed module path is inside the virtual environment rather than the checkout, both outputs contain the expected bundle files, and package CSS/JS loads from the wheel. Compare generated files by name and SHA-256 with `tests/fixtures/baseline/sha256.json`; the unit suite performs this comparison for four scenarios and also checks that term-only Component Mode omits `javascript.js`. Check the wheel's metadata for the absence of runtime dependency declarations rather than inferring this from a successful local import.
 
+## Batch generation and installation boundary
+
+Generate all configurations under a directory in one run:
+
+```bash
+python3 generator.py generate-all path/to/templates --output /tmp/anki-template-bundles
+```
+
+The command searches recursively for JSON files, creates one bundle per valid configuration, and preserves the source subdirectory structure under the output directory. It does not modify the source directory, connect to Anki, or install/update templates in a collection. If some configurations fail, the other valid bundles are still generated and the command exits with a non-zero status; review the reported errors before installing.
+
+Anki templates are attached to **note types**, not individual notes. Replacing Front, Back, and Styling for a note type updates every note that uses that note type. It does not update other note types. To update a collection that uses several note types, install the matching generated bundle separately for each note type, following that bundle's `INSTALL.txt`. The generator currently has no automatic Anki synchronization or bulk-install command.
+
 ## Manual Anki Desktop check
 
 Use a separate Anki profile. Record the Anki Desktop version and OS.
