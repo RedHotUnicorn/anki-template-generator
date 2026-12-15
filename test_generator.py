@@ -1067,10 +1067,12 @@ class GeneratorTests(unittest.TestCase):
     def test_component_registry_drives_validation_and_renderers(self):
         expected_types = {
             "term", "hint", "cloze", "regex_input", "answer_reveal", "definition_list",
-            "example_list", "mnemonic", "rich_content"
+            "example_list", "mnemonic", "collection", "rich_content"
         }
-        expected_repeatable_types = {"definition_list", "example_list", "mnemonic"}
-        expected_list_content_types = expected_repeatable_types | {"hint"}
+        expected_repeatable_types = {
+            "definition_list", "example_list", "mnemonic", "collection"
+        }
+        expected_list_content_types = {"definition_list", "example_list", "mnemonic", "hint"}
         self.assertEqual(set(generator.COMPONENT_REGISTRY), expected_types)
         self.assertEqual(set(generator.COMPONENT_RENDERERS), expected_types)
         self.assertNotIn("rich_content", generator.COMPONENT_LIST_TYPES)
@@ -1085,15 +1087,32 @@ class GeneratorTests(unittest.TestCase):
                     "schema_version": 2,
                     "name": "Registry Check",
                     "field_content": {
-                        "Value": {
+                        "Value": (
+                        {
+                            "format": "delimited",
+                            "shape": "table",
+                            "row_separator": "\n|",
+                            "column_separator": "~",
+                            "columns": [
+                                {"name": "correct", "type": "boolean"},
+                                {"name": "value", "type": "text"},
+                            ],
+                        }
+                        if component_type == "collection"
+                        else {
                             "format": "delimited",
                             "shape": "list",
                             "separator": "|",
                             "item_mode": "text",
                         }
-                    } if component_type in expected_list_content_types else {},
+                    )
+                    } if component_type in expected_list_content_types | {"collection"} else {},
                     "front": [{"type": "term", "field": "Term"}],
-                    "back": [{"type": component_type, **({"field": "Value"} if component_type != "answer_reveal" else {})}],
+                    "back": [{
+                        "type": component_type,
+                        **({"field": "Value"} if component_type != "answer_reveal" else {}),
+                        **({"id": "registry_collection"} if component_type == "collection" else {}),
+                    }],
                 }
                 if component_type == "answer_reveal":
                     config["field_content"] = {
@@ -1125,10 +1144,13 @@ class GeneratorTests(unittest.TestCase):
                     self.assertEqual(
                         back[0]["item_style"], definition.default_item_style
                     )
+                    required_options = (
+                        {"selection", "order", "display", "show_columns"}
+                        if component_type == "collection"
+                        else {"item_style", "display"}
+                    )
                     self.assertTrue(
-                        {"item_style", "display"}.issubset(
-                            definition.allowed_options
-                        )
+                        required_options.issubset(definition.allowed_options)
                     )
                     self.assertNotIn("item_mode", definition.allowed_options)
                     self.assertNotIn("separator", definition.allowed_options)
@@ -1862,13 +1884,19 @@ assert.equal(frontPosition.textContent, "1 / 2");
 assert.equal(backPosition.textContent, "2 / 3");
 assert.equal(document.listeners.keydown.length, 1);
 """;
-        node_program = node_program.replace("__RUNTIME__", json.dumps(runtime))
-        result = subprocess.run(
-            ["node", "-e", node_program],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
+        node_program = node_program.replace(
+            "__RUNTIME__",
+            'require("node:fs").readFileSync(process.argv[1], "utf8")',
         )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            runtime_path = Path(temp_dir) / "interaction-runtime.js"
+            runtime_path.write_text(runtime, encoding="utf-8")
+            result = subprocess.run(
+                ["node", "-e", node_program, str(runtime_path)],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+            )
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
@@ -3378,6 +3406,438 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
         self.assertNotIn('.anki-answer-reveal__result::before', css)
         self.assertNotIn('border-left-width: 3px;', css)
 
+
+
+    def test_collection_validates_table_schema_selection_and_order(self):
+        config = {
+            "schema_version": 2,
+            "name": "Structured Collection",
+            "field_content": {
+                "Choices": {
+                    "format": "delimited",
+                    "shape": "table",
+                    "row_separator": "\n|",
+                    "column_separator": "~",
+                    "columns": [
+                        {"name": "correct", "type": "boolean"},
+                        {"name": "value", "type": "text"},
+                    ],
+                }
+            },
+            "front": [{
+                "type": "collection",
+                "id": "choices",
+                "field": "Choices",
+                "selection": {"mode": "balanced", "count": 5},
+                "show_columns": ["value"],
+                "order": "random",
+                "display": {"mode": "all"},
+            }],
+            "back": [{
+                "type": "collection",
+                "id": "choices",
+                "field": "Choices",
+                "selection": {"mode": "balanced", "count": 5},
+                "show_columns": ["correct", "value"],
+                "order": {"by": "value", "direction": "asc"},
+                "display": {"mode": "all"},
+            }],
+        }
+        field_names, front, back, _, _ = generator.validate_component_config(config)
+        self.assertEqual(field_names, ["Choices"])
+        self.assertEqual(front[0]["field_content"]["shape"], "table")
+        self.assertEqual(front[0]["selection"], {"mode": "balanced", "count": 5})
+        self.assertEqual(front[0]["show_columns"], ["value"])
+        self.assertEqual(back[0]["order"], {"by": "value", "direction": "asc"})
+        self.assertEqual(back[0]["action_scope"], "choices")
+
+        invalid = json.loads(json.dumps(config))
+        invalid["field_content"]["Choices"]["columns"][1]["type"] = "object"
+        with self.assertRaisesRegex(ValueError, "must be 'text', 'boolean', or 'number'"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["front"][0]["show_columns"] = ["missing"]
+        with self.assertRaisesRegex(ValueError, "references unknown column"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["front"][0]["selection"] = {"mode": "balanced", "count": 5}
+        invalid["field_content"]["Choices"]["columns"] = [
+            {"name": "position", "type": "number"},
+            {"name": "value", "type": "text"},
+        ]
+        invalid["back"][0]["selection"] = {"mode": "balanced", "count": 5}
+        with self.assertRaisesRegex(ValueError, "requires exactly one boolean column"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["back"][0]["selection"] = {"mode": "random", "count": 5}
+        with self.assertRaisesRegex(ValueError, "same field and selection"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["front"][0].pop("id")
+        with self.assertRaisesRegex(ValueError, "id.*required"):
+            generator.validate_component_config(invalid)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+
+    def test_collection_examples_validate_and_generate_both_sides(self):
+        for relative_path in (
+            "examples/collections/choices/template.json",
+            "examples/collections/sql-order/template.json",
+        ):
+            with self.subTest(example=relative_path):
+                config_path = ROOT / relative_path
+                config = json.loads(config_path.read_text(encoding="utf-8"))
+                field_names, front_components, back_components, _, _ = (
+                    generator.validate_component_config(config)
+                )
+                self.assertIn("collection", {item["type"] for item in front_components})
+                self.assertIn("collection", {item["type"] for item in back_components})
+                self.assertEqual(field_names, ["Question", "Choices"] if "choices" in relative_path else ["Question", "Clauses"])
+                with tempfile.TemporaryDirectory() as directory:
+                    output = generator.generate_component_template(
+                        config, directory, config_path
+                    )
+                    front = (output / "front.html").read_text(encoding="utf-8")
+                    back = (output / "back.html").read_text(encoding="utf-8")
+                    self.assertIn('data-anki-collection', front)
+                    self.assertIn('data-anki-collection', back)
+                    self.assertIn('data-row-separator="&#10;|"', front)
+                    self.assertIn('data-column-separator="~"', front)
+                    self.assertIn('data-collection-id=', front)
+                    self.assertIn('data-column-schema=', back)
+
+    def test_collection_runtime_parses_rows_selects_balanced_and_restores_front_selection(self):
+        runtime = ROOT / "src/anki_template_generator/assets/runtime/repeatable.js"
+        script = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+class Element {
+  constructor(tagName, attributes, text) {
+    this.tagName = String(tagName || "div").toLowerCase();
+    this.attributes = Object.assign({}, attributes || {});
+    this.children = [];
+    this.parentNode = null;
+    this.className = this.attributes.class || "";
+    this.hidden = false;
+    this.disabled = false;
+    this._text = text || "";
+    this.innerText = this._text;
+  }
+  getAttribute(name) {
+    return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  removeAttribute(name) { delete this.attributes[name]; }
+  get firstChild() { return this.children[0] || null; }
+  get textContent() {
+    return this.children.length
+      ? this.children.map((child) => child.textContent).join("")
+      : this._text;
+  }
+  set textContent(value) {
+    this.children = [];
+    this._text = String(value);
+    this.innerText = this._text;
+  }
+  appendChild(child) {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+  removeChild(child) {
+    const index = this.children.indexOf(child);
+    if (index >= 0) this.children.splice(index, 1);
+    child.parentNode = null;
+    return child;
+  }
+  matches(selector) {
+    if (selector[0] === ".") {
+      return this.className.split(/\s+/).includes(selector.slice(1));
+    }
+    if (selector[0] === "[") {
+      const attr = selector.slice(1, selector.indexOf("]")).split("=")[0].replace(/['"\s]/g, "");
+      return Object.hasOwn(this.attributes, attr);
+    }
+    return this.tagName === selector.toLowerCase();
+  }
+  querySelectorAll(selector) {
+    const result = [];
+    const pending = this.children.slice();
+    while (pending.length) {
+      const node = pending.shift();
+      if (node.matches(selector)) result.push(node);
+      pending.push(...node.children);
+    }
+    return result;
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  closest(selector) {
+    for (let node = this; node; node = node.parentNode) {
+      if (node.matches(selector)) return node;
+    }
+    return null;
+  }
+}
+class FakeDocument extends Element {
+  constructor() { super("document"); }
+  createElement(tagName) { return new Element(tagName); }
+  replaceChildren(...children) {
+    this.children.slice().forEach((child) => this.removeChild(child));
+    children.forEach((child) => this.appendChild(child));
+  }
+}
+const values = new Map();
+global.localStorage = {
+  setItem(key, value) { values.set(String(key), String(value)); },
+  getItem(key) { return values.has(String(key)) ? values.get(String(key)) : null; },
+  removeItem(key) { values.delete(String(key)); }
+};
+const diagnostics = [];
+global.window = globalThis;
+window.AnkiTemplate = {
+  reportDiagnostic(level, code, message, context) {
+    diagnostics.push({level, code, message, context});
+  }
+};
+const document = new FakeDocument();
+global.document = document;
+
+const columns = [
+  {name: "correct", type: "boolean"},
+  {name: "value", type: "text"}
+];
+function makeCollection(side, text, id, order, selectionMode, count, visibleColumns) {
+  const root = new Element("main", {
+    class: "anki-component-card--" + side
+  });
+  const component = new Element("section", {class: "anki-component anki-component--collection"});
+  const container = new Element("div", {
+    "data-anki-list": "",
+    "data-anki-collection": "",
+    "data-anki-field": "Choices",
+    "data-collection-id": id,
+    "data-row-separator": "\n|",
+    "data-column-separator": "~",
+    "data-column-schema": JSON.stringify(columns),
+    "data-show-columns": JSON.stringify(visibleColumns),
+    "data-selection-mode": selectionMode,
+    "data-selection-count": String(count),
+    "data-order-mode": order,
+    "data-item-style": "collection",
+    "data-item-mode": "text",
+    "data-display-mode": "all",
+    "data-anki-action-scope": id
+  });
+  container.innerText = text;
+  container._text = text;
+  component.appendChild(container);
+  root.appendChild(component);
+  return {root, container};
+}
+function renderedRows(container) {
+  const list = container.querySelector(".anki-field-list__items");
+  return list.children.map((item) => item.children.map((cell) => cell.textContent));
+}
+
+const source = [
+  "| true ~ alpha",
+  "| false ~ beta",
+  "| true ~ gamma",
+  "| false ~ delta",
+  "| true ~ epsilon",
+  "| false ~ zeta"
+].join("\n");
+const originalRandom = Math.random;
+Math.random = () => 0.99;
+const front = makeCollection("front", source, "choices", "random", "balanced", 5, ["value"]);
+document.replaceChildren(front.root);
+vm.runInThisContext(require("node:fs").readFileSync(process.argv[1], "utf8"));
+let frontRows = renderedRows(front.container);
+assert.equal(frontRows.length, 5);
+assert.ok(frontRows.every((row) => row.length === 1), "Front hides the correctness column");
+assert.deepEqual(frontRows.map((row) => row[0]), [
+  "alpha", "gamma", "beta", "delta", "zeta"
+], "balanced selection should contain two true and three false rows for this deterministic random value");
+const saved = JSON.parse(values.get("atg:collection:choices:selection"));
+assert.equal(saved.indexes.length, 5);
+assert.ok(saved.signature, "selection stores a source signature");
+
+const back = makeCollection("back", source, "choices", "original", "balanced", 5, ["correct", "value"]);
+document.replaceChildren(back.root);
+window.AnkiTemplate.renderFieldLists(back.root);
+const backRows = renderedRows(back.container);
+assert.deepEqual(backRows.map((row) => row[1]), [
+  "alpha", "beta", "gamma", "delta", "zeta"
+], "Back restores the same selected rows and returns them to original order");
+assert.deepEqual(backRows.map((row) => row[0]), ["+", "−", "+", "−", "−"]);
+
+const changedBack = makeCollection(
+  "back",
+  source.replace("epsilon", "changed"),
+  "choices",
+  "original",
+  "balanced",
+  5,
+  ["correct", "value"]
+);
+document.replaceChildren(changedBack.root);
+window.AnkiTemplate.renderFieldLists(changedBack.root);
+assert.ok(diagnostics.some((event) =>
+  event.code === "COLLECTION_SELECTION_RESTORE_FAILED"
+), "a stored selection must not be reused for changed field data");
+
+const shiftedBack = makeCollection(
+  "back",
+  source.replace("| false ~ beta", "| maybe ~ inserted invalid row\\n| false ~ beta"),
+  "choices",
+  "original",
+  "balanced",
+  5,
+  ["correct", "value"]
+);
+document.replaceChildren(shiftedBack.root);
+window.AnkiTemplate.renderFieldLists(shiftedBack.root);
+assert.ok(diagnostics.filter((event) =>
+  event.code === "COLLECTION_SELECTION_RESTORE_FAILED"
+).length >= 2, "inserting an invalid row must also invalidate saved original row indexes");
+
+const malformed = makeCollection(
+  "front",
+  "| true ~ valid\n| maybe ~ invalid boolean\n| false ~ too ~ many columns\n| false ~ also valid",
+  "malformed",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+document.replaceChildren(malformed.root);
+window.AnkiTemplate.renderFieldLists(malformed.root);
+assert.deepEqual(renderedRows(malformed.container), [
+  ["+", "valid"],
+  ["−", "also valid"]
+], "malformed rows are skipped without losing valid rows");
+assert.ok(diagnostics.some((event) => event.code === "COLLECTION_ROW_VALUE_INVALID"));
+assert.ok(diagnostics.some((event) => event.code === "COLLECTION_ROW_COLUMN_COUNT"));
+
+const sqlColumns = [
+  {name: "position", type: "number"},
+  {name: "clause", type: "text"}
+];
+const sql = makeCollection(
+  "back",
+  "| 10 ~ ORDER BY\n| 2 ~ WHERE\n| 1 ~ FROM",
+  "sql",
+  "column",
+  "all",
+  0,
+  ["position", "clause"]
+);
+sql.container.setAttribute("data-column-schema", JSON.stringify(sqlColumns));
+sql.container.setAttribute("data-order-by", "position");
+sql.container.setAttribute("data-order-direction", "asc");
+document.replaceChildren(sql.root);
+window.AnkiTemplate.renderFieldLists(sql.root);
+assert.deepEqual(renderedRows(sql.container), [
+  ["1", "FROM"],
+  ["2", "WHERE"],
+  ["10", "ORDER BY"]
+], "numeric columns sort numerically rather than lexicographically");
+assert.equal(values.has("atg:collection:sql:selection"), false,
+  "selecting all rows does not require Front/Back persistence");
+
+const allCorrect = makeCollection(
+  "front",
+  source,
+  "all-correct",
+  "original",
+  "all_correct",
+  5,
+  ["correct", "value"]
+);
+document.replaceChildren(allCorrect.root);
+window.AnkiTemplate.renderFieldLists(allCorrect.root);
+const allCorrectRows = renderedRows(allCorrect.container);
+assert.equal(allCorrectRows.length, 5);
+assert.equal(allCorrectRows.filter((row) => row[0] === "+").length, 3,
+  "all_correct keeps every correct row and fills remaining slots with incorrect rows");
+
+const correctOverflow = makeCollection(
+  "front",
+  "| true ~ one\n| true ~ two\n| true ~ three\n| true ~ four\n| false ~ five",
+  "correct-overflow",
+  "original",
+  "all_correct",
+  3,
+  ["correct", "value"]
+);
+document.replaceChildren(correctOverflow.root);
+window.AnkiTemplate.renderFieldLists(correctOverflow.root);
+assert.equal(renderedRows(correctOverflow.container).length, 4,
+  "all_correct keeps every correct row even when that exceeds the requested count");
+assert.ok(diagnostics.some((event) =>
+  event.code === "COLLECTION_CORRECT_COUNT_EXCEEDS_LIMIT"
+), "correct-row overflow is reported");
+
+const escaped = makeCollection(
+  "front",
+  "| true ~ A \\~ B",
+  "escaped",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+document.replaceChildren(escaped.root);
+window.AnkiTemplate.renderFieldLists(escaped.root);
+assert.deepEqual(renderedRows(escaped.container), [["+", "A ~ B"]]);
+
+const originalReportDiagnostic = window.AnkiTemplate.reportDiagnostic;
+const originalConsoleWarn = console.warn;
+const fallbackMessages = [];
+delete window.AnkiTemplate.reportDiagnostic;
+console.warn = (...args) => fallbackMessages.push(args.join(" "));
+const quietCollection = makeCollection(
+  "front",
+  "| true ~ quiet",
+  "quiet",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+document.replaceChildren(quietCollection.root);
+window.AnkiTemplate.renderFieldLists(quietCollection.root);
+assert.equal(fallbackMessages.length, 0,
+  "normal INFO events must not produce console warnings when diagnostics are unavailable");
+
+const warningCollection = makeCollection(
+  "front",
+  "| maybe ~ malformed",
+  "warning",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+document.replaceChildren(warningCollection.root);
+window.AnkiTemplate.renderFieldLists(warningCollection.root);
+assert.ok(fallbackMessages.some((message) => message.includes("COLLECTION_ROW_VALUE_INVALID")),
+  "warnings still fall back to console.warn without the diagnostics collector");
+window.AnkiTemplate.reportDiagnostic = originalReportDiagnostic;
+console.warn = originalConsoleWarn;
+Math.random = originalRandom;
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(runtime)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 if __name__ == "__main__":
     unittest.main()

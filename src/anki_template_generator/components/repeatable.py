@@ -1,6 +1,7 @@
 """Repeatable component markup shared by list component types."""
 
 import html
+import json
 import re
 
 from anki_template_generator.rendering.html import _component_field_guard
@@ -111,3 +112,65 @@ def render_mnemonic_component(component, *, legacy_heading=False):
         + "</aside>"
     )
     return _component_field_guard(component["field"], content)
+
+
+def render_collection_component(component, *, legacy_heading=False):
+    """Render a structured delimited table through the shared repeatable runtime."""
+    field_name = component["field"]
+    field_content = component["field_content"]
+    selection = component["selection"]
+    order = component["order"]
+    schema = html.escape(
+        json.dumps(field_content["columns"], ensure_ascii=False, separators=(",", ":")),
+        quote=True,
+    )
+    visible_columns = html.escape(
+        json.dumps(component["show_columns"], ensure_ascii=False, separators=(",", ":")),
+        quote=True,
+    )
+    row_separator = html.escape(field_content["row_separator"], quote=True)
+    row_separator = row_separator.replace("\n", "&#10;").replace("\r", "&#13;")
+    column_separator = html.escape(field_content["column_separator"], quote=True)
+
+    attributes = [
+        'class="anki-field-list anki-component__list anki-collection"',
+        "data-anki-list",
+        "data-anki-collection",
+        'data-anki-field="{}"'.format(html.escape(field_name, quote=True)),
+        'data-collection-id="{}"'.format(html.escape(component["id"], quote=True)),
+        'data-row-separator="{}"'.format(row_separator),
+        'data-column-separator="{}"'.format(column_separator),
+        'data-column-schema="{}"'.format(schema),
+        'data-show-columns="{}"'.format(visible_columns),
+        'data-selection-mode="{}"'.format(selection["mode"]),
+        'data-order-mode="{}"'.format(
+            "column" if isinstance(order, dict) else order
+        ),
+        'data-item-style="collection"',
+        'data-item-mode="text"',
+        'data-display-mode="{}"'.format(component["display_mode"]),
+        'data-overflow="{}"'.format(component["legacy_overflow"]),
+        'data-item-label="Item"',
+        'data-anki-action-scope="{}"'.format(html.escape(component["id"], quote=True)),
+    ]
+    if "count" in selection:
+        attributes.append('data-selection-count="{}"'.format(selection["count"]))
+    if isinstance(order, dict):
+        attributes.append('data-order-by="{}"'.format(html.escape(order["by"], quote=True)))
+        attributes.append('data-order-direction="{}"'.format(order["direction"]))
+    if component["initial_visible"] is not None:
+        attributes.append('data-initial-visible="{}"'.format(component["initial_visible"]))
+        attributes.append('data-max-items="{}"'.format(component["initial_visible"]))
+    if component["display_limit"] is not None:
+        attributes.append('data-display-limit="{}"'.format(component["display_limit"]))
+        if component["display_mode"] == "limit":
+            attributes.append('data-max-items="{}"'.format(component["display_limit"]))
+
+    heading = _repeatable_component_heading(component, "COLLECTION")
+    content = (
+        '<section class="anki-component anki-component--collection">'
+        + heading
+        + '<div ' + " ".join(attributes) + '>{{' + field_name + '}}</div>'
+        + "</section>"
+    )
+    return _component_field_guard(field_name, content)

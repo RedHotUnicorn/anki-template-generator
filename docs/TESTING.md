@@ -11,10 +11,12 @@ python3 generator.py generate-all examples --output /tmp/anki-template-generator
 python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-check
 python3 generator.py generate examples/rich_content/template.json --output /tmp/anki-template-generator-rich-content
 python3 generator.py generate examples/hint/template.json --output /tmp/anki-template-generator-hint
+python3 generator.py generate examples/collections/choices/template.json --output /tmp/anki-template-generator-choices
+python3 generator.py generate examples/collections/sql-order/template.json --output /tmp/anki-template-generator-sql-order
 git diff --check
 ```
 
-The unit suite currently has 54 tests and covers both generation modes, schema version 2, independent Front/Back composition, Header visibility, instance-scoped Term appearance, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, stale-JavaScript cleanup, and CLI errors. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list only `generate` as a CLI command. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
+The unit suite currently has 66 tests and covers both generation modes, schema version 2, independent Front/Back composition, Header visibility, instance-scoped Term appearance, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, stale-JavaScript cleanup, and CLI errors. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list only `generate` as a CLI command. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
 
 `python3 -m unittest -v` also runs a byte-level output baseline check. The compact input fixtures are under `tests/fixtures/baseline/`; `sha256.json` records a digest for each output file in four scenarios rather than storing copies of generated HTML/CSS/JavaScript. The test generates each scenario twice into temporary directories and reports mismatches by scenario and filename. The manifest includes Component Mode with and without JavaScript, and Custom HTML with the repeatable renderer both with and without a separate user JavaScript source. A missing `javascript.js` is part of each scenario's expected file set. Update this baseline only as a deliberate, reviewed behavior change after inspecting the per-file diff.
 
@@ -25,6 +27,24 @@ The baseline test invokes `generator.py` with config and output paths outside it
 These checks do not run Anki's template engine and do not count as visual QA.
 
 Every generated `front.html` should begin with readable ATG comments and contain an inert `<template id="atg-source-config">` block. Confirm the block is absent from `back.html`. The source block is HTML-entity encoded to protect Anki template delimiters; in a browser/WebView DOM, recover the original JSON with `document.getElementById("atg-source-config").content.textContent`. The value should exactly match the original `template.json` text, and `data-source-sha256` should match its UTF-8 bytes. This is a source-preservation check, not a check that external resources referenced by the JSON have been embedded.
+
+## Structured collection checks
+
+Generate both collection examples with the commands above. Create note types with the fields listed in each example README.
+
+For Structured Choices, enter one row per line in the `Choices` field, for example:
+
+```text
+| true ~ aufstehen
+| false ~ verstehen
+| true ~ einkaufen
+| false ~ bekommen
+| true ~ anrufen
+```
+
+Confirm Front shows five selected values without correctness, Back shows the same five values with `+` / `−`, and a later card presentation can choose a different subset. Test fewer true rows than the requested balanced count, fewer false rows, malformed column counts, invalid boolean values, an escaped `\~`, empty input, and Night Mode. Confirm malformed rows do not prevent valid rows from displaying. Inspect skipped-row events in the Diagnostics overlay; collection warnings also fall back to the console when the diagnostics collector is unavailable.
+
+For SQL Clause Order, enter the rows from `examples/collections/sql-order/README.md`. Confirm Front is shuffled and Back displays the same rows sorted numerically by `position` (so `2` appears before `10`). Test the actual Anki editor's line-break markup on Desktop and AnkiMobile; Python/Node tests cannot establish whether a client exposes the expected rendered text through the WebView's `innerText`.
 
 ## Wheel and installed CLI checks
 

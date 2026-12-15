@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "name": "SQL Clause Order",
+  "field_content": {
+    "Clauses": {
+      "format": "delimited",
+      "shape": "table",
+      "row_separator": "\n|",
+      "column_separator": "~",
+      "columns": [
+        {"name": "position", "type": "number"},
+        {"name": "clause", "type": "text"}
+      ]
+    }
+  },
+  "front": [
+    {"type": "term", "field": "Question"},
+    {
+      "type": "collection",
+      "id": "sql-clauses",
+      "field": "Clauses",
+      "selection": {"mode": "all"},
+      "show_columns": ["clause"],
+      "order": "random",
+      "display": {"mode": "all"}
+    }
+  ],
+  "back": [
+    {"type": "term", "field": "Question", "appearance": "compact"},
+    {
+      "type": "collection",
+      "id": "sql-clauses",
+      "field": "Clauses",
+      "selection": {"mode": "all"},
+      "show_columns": ["position", "clause"],
+      "order": {"by": "position", "direction": "asc"},
+      "display": {"mode": "all"}
+    }
+  ]
+}

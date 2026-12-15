@@ -51,7 +51,10 @@ def validate_component_config(config):
             raise ValueError("'{}' contains unsupported characters".format(field_path))
         must_mapping(descriptor, field_path)
         unknown_content_keys = sorted(
-            set(descriptor) - {"format", "shape", "separator", "item_mode"}
+            set(descriptor) - {
+                "format", "shape", "separator", "item_mode",
+                "row_separator", "column_separator", "columns",
+            }
         )
         if unknown_content_keys:
             raise ValueError(
@@ -66,9 +69,9 @@ def validate_component_config(config):
                 "'{}.format' must be 'anki_html' or 'delimited'".format(field_path)
             )
         shape = descriptor.get("shape")
-        if shape not in ("single", "list", "document"):
+        if shape not in ("single", "list", "document", "table"):
             raise ValueError(
-                "'{}.shape' must be 'single', 'list', or 'document'".format(
+                "'{}.shape' must be 'single', 'list', 'document', or 'table'".format(
                     field_path
                 )
             )
@@ -80,9 +83,11 @@ def validate_component_config(config):
                         field_path
                     )
                 )
-            if "separator" in descriptor or "item_mode" in descriptor:
+            unsupported = {"separator", "item_mode", "row_separator",
+                           "column_separator", "columns"} & set(descriptor)
+            if unsupported:
                 raise ValueError(
-                    "'{}' does not accept 'separator' or 'item_mode' for anki_html".format(
+                    "'{}' does not accept delimited options for anki_html".format(
                         field_path
                     )
                 )
@@ -90,10 +95,12 @@ def validate_component_config(config):
                 "format": content_format,
                 "shape": shape,
             }
-        else:
-            if shape != "list":
+        elif shape == "list":
+            if "row_separator" in descriptor or "column_separator" in descriptor or "columns" in descriptor:
                 raise ValueError(
-                    "'{}.shape' must be 'list' for delimited".format(field_path)
+                    "'{}' uses 'separator' and 'item_mode' for list-shaped delimited content".format(
+                        field_path
+                    )
                 )
             separator = descriptor.get("separator")
             if not isinstance(separator, str) or separator == "":
@@ -113,6 +120,80 @@ def validate_component_config(config):
                 "separator": separator,
                 "item_mode": item_mode,
             }
+        elif shape == "table":
+            if "separator" in descriptor or "item_mode" in descriptor:
+                raise ValueError(
+                    "'{}' uses 'row_separator' and 'column_separator' for table-shaped content".format(
+                        field_path
+                    )
+                )
+            row_separator = descriptor.get("row_separator", "\n|")
+            column_separator = descriptor.get("column_separator", "~")
+            if not isinstance(row_separator, str) or not row_separator:
+                raise ValueError(
+                    "'{}.row_separator' must be a non-empty string".format(field_path)
+                )
+            if not isinstance(column_separator, str) or not column_separator:
+                raise ValueError(
+                    "'{}.column_separator' must be a non-empty string".format(field_path)
+                )
+            if row_separator in column_separator or column_separator in row_separator:
+                raise ValueError(
+                    "'{}.row_separator' and 'column_separator' must not contain each other".format(
+                        field_path
+                    )
+                )
+            columns = descriptor.get("columns")
+            if not isinstance(columns, list) or len(columns) < 2:
+                raise ValueError(
+                    "'{}.columns' must contain at least two column definitions".format(
+                        field_path
+                    )
+                )
+            normalized_columns = []
+            seen_column_names = set()
+            for column_index, column in enumerate(columns):
+                column_path = "{}.columns[{}]".format(field_path, column_index)
+                must_mapping(column, column_path)
+                unknown_column_keys = sorted(set(column) - {"name", "type"})
+                if unknown_column_keys:
+                    raise ValueError(
+                        "Unsupported option(s) in {}: {}".format(
+                            column_path, ", ".join(unknown_column_keys)
+                        )
+                    )
+                column_name = column.get("name")
+                must_string(column_name, column_path + ".name")
+                if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", column_name):
+                    raise ValueError(
+                        "'{}.name' must be a simple column identifier".format(column_path)
+                    )
+                if column_name in seen_column_names:
+                    raise ValueError(
+                        "Duplicate column name {!r} in {}".format(column_name, field_path)
+                    )
+                seen_column_names.add(column_name)
+                column_type = column.get("type", "text")
+                if column_type not in ("text", "boolean", "number"):
+                    raise ValueError(
+                        "'{}.type' must be 'text', 'boolean', or 'number'".format(
+                            column_path
+                        )
+                    )
+                normalized_columns.append(
+                    {"name": column_name, "type": column_type}
+                )
+            normalized_field_content[field_name] = {
+                "format": content_format,
+                "shape": shape,
+                "row_separator": row_separator,
+                "column_separator": column_separator,
+                "columns": normalized_columns,
+            }
+        else:
+            raise ValueError(
+                "'{}.shape' must be 'list' or 'table' for delimited".format(field_path)
+            )
 
     name = config.get("name")
     must_string(name, "name")
@@ -127,6 +208,7 @@ def validate_component_config(config):
     field_names = []
     normalized_sides = {}
     regex_input_ids = {}
+    collection_id_configs = {}
     for side in ("front", "back"):
         components = config.get(side)
         if not isinstance(components, list):
@@ -248,33 +330,148 @@ def validate_component_config(config):
                             label
                         )
                     )
+                is_collection = component_type == "collection"
+                expected_shape = "table" if is_collection else "list"
                 if (
                     content_config["format"] != "delimited"
-                    or content_config["shape"] != "list"
+                    or content_config["shape"] != expected_shape
                 ):
                     raise ValueError(
-                        "'field_content.{}' must use format 'delimited' and shape 'list' for {}".format(
-                            field_name, component_type
+                        "'field_content.{}' must use format 'delimited' and shape '{}' for {}".format(
+                            field_name, expected_shape, component_type
                         )
                     )
                 normalized_component["field_content"] = content_config
                 default_item_style = component_definition.default_item_style
-                order = component.get("order", "random")
-                if order not in ("random", "original"):
-                    raise ValueError(
-                        "'{}.order' must be 'random' or 'original'".format(label)
-                    )
-                item_style = component.get("item_style", default_item_style)
-                if not isinstance(item_style, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", item_style):
-                    raise ValueError("'{}.item_style' must contain only letters, digits, '_' or '-'".format(label))
                 component_id = component.get("id")
-                if component_id is not None and (
-                    not isinstance(component_id, str)
-                    or not re.fullmatch(r"[a-z][a-z0-9_-]*", component_id)
-                ):
-                    raise ValueError(
-                        "'{}.id' must use lowercase letters, digits, '_' or '-' and start with a letter".format(label)
+                if is_collection:
+                    if not isinstance(component_id, str) or not re.fullmatch(
+                        r"[a-z][a-z0-9_-]*", component_id
+                    ):
+                        raise ValueError(
+                            "'{}.id' is required and must use lowercase letters, digits, '_' or '-' and start with a letter".format(label)
+                        )
+                    selection = component.get("selection", {"mode": "all"})
+                    must_mapping(selection, label + ".selection")
+                    unknown_selection_keys = sorted(set(selection) - {"mode", "count"})
+                    if unknown_selection_keys:
+                        raise ValueError(
+                            "Unsupported option(s) in {}.selection: {}".format(
+                                label, ", ".join(unknown_selection_keys)
+                            )
+                        )
+                    selection_mode = selection.get("mode", "all")
+                    if selection_mode not in ("all", "random", "balanced", "all_correct"):
+                        raise ValueError(
+                            "'{}.selection.mode' must be 'all', 'random', 'balanced', or 'all_correct'".format(label)
+                        )
+                    normalized_selection = {"mode": selection_mode}
+                    selection_count = selection.get("count")
+                    if selection_mode == "all":
+                        if "count" in selection:
+                            raise ValueError(
+                                "'{}.selection.count' is not valid for mode 'all'".format(label)
+                            )
+                    else:
+                        if (
+                            not isinstance(selection_count, int)
+                            or isinstance(selection_count, bool)
+                            or selection_count < 1
+                        ):
+                            raise ValueError(
+                                "'{}.selection.count' must be a positive integer".format(label)
+                            )
+                        normalized_selection["count"] = selection_count
+                    boolean_columns = [
+                        column["name"] for column in content_config["columns"]
+                        if column["type"] == "boolean"
+                    ]
+                    if selection_mode in ("balanced", "all_correct") and len(boolean_columns) != 1:
+                        raise ValueError(
+                            "'{}.selection.mode' requires exactly one boolean column".format(label)
+                        )
+                    show_columns = component.get(
+                        "show_columns",
+                        [column["name"] for column in content_config["columns"]],
                     )
+                    if not isinstance(show_columns, list) or not show_columns:
+                        raise ValueError("'{}.show_columns' must be a non-empty array".format(label))
+                    schema_names = {column["name"] for column in content_config["columns"]}
+                    seen_show_columns = set()
+                    for column_name in show_columns:
+                        must_string(column_name, label + ".show_columns[]")
+                        if column_name not in schema_names:
+                            raise ValueError(
+                                "'{}.show_columns' references unknown column {!r}".format(
+                                    label, column_name
+                                )
+                            )
+                        if column_name in seen_show_columns:
+                            raise ValueError(
+                                "'{}.show_columns' contains duplicate column {!r}".format(
+                                    label, column_name
+                                )
+                            )
+                        seen_show_columns.add(column_name)
+                    order = component.get("order", "random")
+                    if isinstance(order, dict):
+                        must_mapping(order, label + ".order")
+                        unknown_order_keys = sorted(set(order) - {"by", "direction"})
+                        if unknown_order_keys:
+                            raise ValueError(
+                                "Unsupported option(s) in {}.order: {}".format(
+                                    label, ", ".join(unknown_order_keys)
+                                )
+                            )
+                        order_by = order.get("by")
+                        must_string(order_by, label + ".order.by")
+                        if order_by not in schema_names:
+                            raise ValueError(
+                                "'{}.order.by' references unknown column {!r}".format(
+                                    label, order_by
+                                )
+                            )
+                        order_direction = order.get("direction", "asc")
+                        if order_direction not in ("asc", "desc"):
+                            raise ValueError(
+                                "'{}.order.direction' must be 'asc' or 'desc'".format(label)
+                            )
+                        order = {"by": order_by, "direction": order_direction}
+                    elif order not in ("random", "original"):
+                        raise ValueError(
+                            "'{}.order' must be 'random', 'original', or a column sort object".format(label)
+                        )
+                    shared_config = {
+                        "field": field_name,
+                        "selection": normalized_selection,
+                    }
+                    previous_shared_config = collection_id_configs.get(component_id)
+                    if previous_shared_config is not None and previous_shared_config != shared_config:
+                        raise ValueError(
+                            "Collection id {!r} must use the same field and selection on Front and Back".format(
+                                component_id
+                            )
+                        )
+                    collection_id_configs[component_id] = shared_config
+                    normalized_component["selection"] = normalized_selection
+                    normalized_component["show_columns"] = list(show_columns)
+                    item_style = "collection"
+                else:
+                    order = component.get("order", "random")
+                    if order not in ("random", "original"):
+                        raise ValueError(
+                            "'{}.order' must be 'random' or 'original'".format(label)
+                        )
+                    item_style = component.get("item_style", default_item_style)
+                    if not isinstance(item_style, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", item_style):
+                        raise ValueError("'{}.item_style' must contain only letters, digits, '_' or '-'".format(label))
+                    if component_id is not None and (
+                        not isinstance(component_id, str)
+                        or not re.fullmatch(r"[a-z][a-z0-9_-]*", component_id)
+                    ):
+                        raise ValueError(
+                            "'{}.id' must use lowercase letters, digits, '_' or '-' and start with a letter".format(label)
+                        )
                 action_scope = component_id or re.sub(
                     r"[^a-z0-9_-]+", "-", field_name.lower()
                 ).strip("-")
