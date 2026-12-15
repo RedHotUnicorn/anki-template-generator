@@ -2445,7 +2445,10 @@ class Element {
     this.hidden = false;
     this.disabled = false;
     this._text = text || "";
+    this._html = this._text;
   }
+  get innerHTML() { return this._html; }
+  set innerHTML(value) { this.children = []; this._html = String(value); this._text = this._html; }
   getAttribute(name) { return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   get firstChild() { return this.children[0] || null; }
