@@ -3625,6 +3625,11 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
         self.assertIn("flex: 0 0 1.4rem;", css)
         self.assertIn("flex: 1 1 0;", css)
         self.assertIn("border-radius: 50%;", css)
+        night_mode = (
+            ROOT / "src/anki_template_generator/assets/themes/editorial/night-mode.css"
+        ).read_text(encoding="utf-8")
+        self.assertIn(".anki-collection__cell--true {\n  background:", night_mode)
+        self.assertIn(".anki-collection__cell--false {\n  background:", night_mode)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
 
