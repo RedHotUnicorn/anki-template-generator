@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "name": "Local Card Config",
+  "local_config": {
+    "field": "CardConfig"
+  },
+  "field_content": {
+    "Examples": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": " | "
+    },
+    "Choices": {
+      "format": "delimited",
+      "shape": "table",
+      "row_separator": "\n|",
+      "column_separator": "~",
+      "columns": [
+        {"name": "correct", "type": "boolean"},
+        {"name": "value", "type": "text"}
+      ]
+    }
+  },
+  "front": [
+    {"type": "term", "field": "Term"},
+    {
+      "type": "example_list",
+      "field": "Examples",
+      "label": "Examples",
+      "order": "original",
+      "display": {"mode": "all"}
+    },
+    {
+      "type": "collection",
+      "id": "choices",
+      "field": "Choices",
+      "selection": {"mode": "balanced", "count": 3},
+      "show_columns": ["value"],
+      "order": "random",
+      "display": {"mode": "all"}
+    }
+  ],
+  "back": [
+    {"type": "term", "field": "Term", "appearance": "compact"},
+    {
+      "type": "example_list",
+      "field": "Examples",
+      "label": "Examples",
+      "order": "original",
+      "display": {"mode": "all"}
+    },
+    {
+      "type": "collection",
+      "id": "choices",
+      "field": "Choices",
+      "selection": {"mode": "balanced", "count": 3},
+      "show_columns": ["correct", "value"],
+      "order": "original",
+      "display": {"mode": "all"}
+    }
+  ]
+}
