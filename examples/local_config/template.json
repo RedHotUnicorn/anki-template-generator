@@ -5,12 +5,12 @@
     "field": "CardConfig"
   },
   "field_content": {
-    "Examples": {
+    "LocalExamples": {
       "format": "delimited",
       "shape": "list",
       "separator": " | "
     },
-    "Choices": {
+    "LocalChoices": {
       "format": "delimited",
       "shape": "table",
       "row_separator": "\n|",
@@ -25,16 +25,15 @@
     {"type": "term", "field": "Term"},
     {
       "type": "example_list",
-      "field": "Examples",
+      "field": "LocalExamples",
       "label": "Examples",
-      "show_label": true,
       "order": "original",
       "display": {"mode": "all"}
     },
     {
       "type": "collection",
       "id": "choices",
-      "field": "Choices",
+      "field": "LocalChoices",
       "selection": {"mode": "balanced", "count": 3},
       "show_columns": ["value"],
       "order": "random",
@@ -42,19 +41,18 @@
     }
   ],
   "back": [
-    {"type": "term", "field": "Term", "appearance": "compact"},
+    {"type": "term", "field": "Term", "font_size": "medium"},
     {
       "type": "example_list",
-      "field": "Examples",
+      "field": "LocalExamples",
       "label": "Examples",
-      "show_label": true,
       "order": "original",
       "display": {"mode": "all"}
     },
     {
       "type": "collection",
       "id": "choices",
-      "field": "Choices",
+      "field": "LocalChoices",
       "selection": {"mode": "balanced", "count": 3},
       "show_columns": ["correct", "value"],
       "order": "original",
