@@ -303,16 +303,6 @@
       }
     });
 
-    Object.keys(localConfig.fields).forEach(function (fieldName) {
-      if (!visualFields[fieldName] &&
-          !root.querySelector('[data-anki-field="' + fieldName.replace(/"/g, '\\"') + '"]')) {
-        reportLocalConfigDiagnostic(
-          "LOCAL_CONFIG_FIELD_NOT_FOUND",
-          "CardConfig references field '" + fieldName + "', which is not used by this card side.",
-          { field: fieldName }
-        );
-      }
-    });
   }
 
   function splitStructuredTable(input, rowSeparator, columnSeparator) {
