@@ -53,6 +53,7 @@ def write_combined_stylesheet(output_directories, output_root):
     )
 
     batch_note = (
+        "[ATG batch CSS instructions]\n"
         "Batch generation note:\n"
         "- The batch output root also contains combined.css, which concatenates the "
         "styling.css files from successful bundles in deterministic order.\n"
@@ -61,6 +62,7 @@ def write_combined_stylesheet(output_directories, output_root):
         "per-template stylesheet.\n"
         "- The individual styling.css remains available for single-template installs "
         "or when templates use different note types.\n"
+        "[/ATG batch CSS instructions]\n"
     )
     for output_dir in directories:
         install_path = output_dir / "INSTALL.txt"
@@ -74,3 +76,24 @@ def write_combined_stylesheet(output_directories, output_root):
                 newline="",
             )
     return combined_path
+
+
+def remove_combined_stylesheet(output_directories, output_root):
+    """Remove a previously generated batch stylesheet and its install note."""
+    output_root = Path(output_root)
+    (output_root / "combined.css").unlink(missing_ok=True)
+    for output_dir in output_directories:
+        install_path = Path(output_dir) / "INSTALL.txt"
+        if not install_path.is_file():
+            continue
+        install_text = install_path.read_text(encoding="utf-8")
+        start = install_text.find("[ATG batch CSS instructions]")
+        if start < 0:
+            continue
+        end_marker = "[/ATG batch CSS instructions]"
+        end = install_text.find(end_marker, start)
+        if end < 0:
+            continue
+        end += len(end_marker)
+        cleaned = install_text[:start].rstrip() + install_text[end:]
+        install_path.write_text(cleaned.rstrip() + "\n", encoding="utf-8", newline="")
