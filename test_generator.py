@@ -4032,6 +4032,78 @@ assert.ok(fallbackMessages.some((message) => message.includes("COLLECTION_ROW_VA
   "warnings still fall back to console.warn without the diagnostics collector");
 window.AnkiTemplate.reportDiagnostic = originalReportDiagnostic;
 console.warn = originalConsoleWarn;
+
+// Per-note CardConfig overrides both collection table separators before parsing.
+const localTable = makeCollection(
+  "front",
+  "# true :: local alpha\\n# false :: local beta",
+  "local-table",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+const localTableConfig = new Element("textarea", {"data-atg-local-config": ""});
+localTableConfig.value = JSON.stringify({
+  fields: {
+    Choices: {row_separator: "\\n#", column_separator: "::"}
+  }
+});
+localTable.root.appendChild(localTableConfig);
+document.replaceChildren(localTable.root);
+window.AnkiTemplate.renderFieldLists(localTable.root);
+assert.deepEqual(renderedRows(localTable.container), [
+  ["+", "local alpha"],
+  ["−", "local beta"]
+], "CardConfig changes the row and column separators for a collection");
+
+// Per-note CardConfig can also override ordinary repeatable list separators.
+const localListRoot = new Element("main");
+const localListComponent = new Element("section", {class: "anki-component"});
+const localList = new Element("div", {
+  "data-anki-list": "",
+  "data-anki-field": "Examples",
+  "data-separator": "|",
+  "data-order": "original",
+  "data-display-mode": "all",
+  "data-item-style": "example",
+  "data-item-label": "Example"
+});
+localList.innerHTML = "first item ~~ second item";
+localListComponent.appendChild(localList);
+localListRoot.appendChild(localListComponent);
+const localListConfig = new Element("textarea", {"data-atg-local-config": ""});
+localListConfig.value = JSON.stringify({
+  fields: {Examples: {separator: "~~"}}
+});
+localListRoot.appendChild(localListConfig);
+document.replaceChildren(localListRoot);
+window.AnkiTemplate.renderFieldLists(localListRoot);
+assert.equal(localList.getAttribute("data-separator"), "~~");
+assert.equal(localList.querySelector(".anki-field-list__items").children.length, 2);
+
+// Invalid JSON is ignored, the default delimiter remains in use, and Diagnostics gets a warning.
+const invalidConfigRoot = new Element("main");
+const invalidConfigComponent = new Element("section", {class: "anki-component"});
+const invalidConfigList = new Element("div", {
+  "data-anki-list": "",
+  "data-anki-field": "Examples",
+  "data-separator": "|",
+  "data-order": "original",
+  "data-display-mode": "all",
+  "data-item-style": "example",
+  "data-item-label": "Example"
+});
+invalidConfigList.innerHTML = "first | second";
+invalidConfigComponent.appendChild(invalidConfigList);
+invalidConfigRoot.appendChild(invalidConfigComponent);
+const invalidConfigField = new Element("textarea", {"data-atg-local-config": ""});
+invalidConfigField.value = "{invalid json";
+invalidConfigRoot.appendChild(invalidConfigField);
+document.replaceChildren(invalidConfigRoot);
+window.AnkiTemplate.renderFieldLists(invalidConfigRoot);
+assert.equal(invalidConfigList.getAttribute("data-separator"), "|");
+assert.ok(diagnostics.some((event) => event.code === "LOCAL_CONFIG_JSON_INVALID"));
 Math.random = originalRandom;
 """
         result = subprocess.run(
