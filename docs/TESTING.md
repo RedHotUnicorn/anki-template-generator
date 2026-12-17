@@ -27,7 +27,7 @@ The Component Mode CSS hashes also include scoped Rich Content and compact Term 
 
 The baseline test invokes `generator.py` with config and output paths outside its working directory; this also checks that Custom HTML resource paths remain relative to their config file. Separate tests check JS assembly order and its relationship to the inline script. Filesystem directory iteration order is not a portable contract; the generated file names, exact contents, and declared JavaScript assembly order are the baseline.
 
-These checks do not run Anki's template engine and do not count as visual QA.
+These checks do not run Anki's template engine and do not count as visual QA. The batch-generation test checks that `combined.css` contains each successful bundle's stylesheet in deterministic order and that `--no-combined-css` preserves the per-template files without writing the combined file.
 
 ## Component Mode CSS isolation QA
 
