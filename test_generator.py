@@ -3552,6 +3552,48 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
 
 
 
+    def test_local_config_field_is_validated_and_inferred(self):
+        config = json.loads(
+            (ROOT / "examples/local_config/template.json").read_text(encoding="utf-8")
+        )
+        field_names, _, _, _, _ = generator.validate_component_config(config)
+        self.assertEqual(field_names, ["Term", "Examples", "Choices", "CardConfig"])
+
+        invalid = json.loads(json.dumps(config))
+        invalid["local_config"]["field"] = "Term"
+        with self.assertRaisesRegex(ValueError, "must be separate from component and header fields"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["local_config"]["extra"] = True
+        with self.assertRaisesRegex(ValueError, "Unsupported option.*local_config: extra"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["field_content"]["CardConfig"] = {
+            "format": "delimited", "shape": "list", "separator": "|"
+        }
+        with self.assertRaisesRegex(ValueError, "cannot also be declared in 'field_content'"):
+            generator.validate_component_config(invalid)
+
+    def test_local_config_example_generates_hidden_field_on_front_and_back(self):
+        config_path = ROOT / "examples/local_config/template.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(
+                config, directory, config_path
+            )
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            install = (output / "INSTALL.txt").read_text(encoding="utf-8")
+
+        carrier = '<textarea data-atg-local-config hidden>{{text:CardConfig}}</textarea>'
+        self.assertIn(carrier, front)
+        self.assertIn(carrier, back)
+        self.assertIn('data-anki-field="Examples"', front)
+        self.assertIn("LOCAL_CONFIG_JSON_INVALID", front)
+        self.assertIn("- CardConfig", install)
+
     def test_collection_validates_table_schema_selection_and_order(self):
         config = {
             "schema_version": 3,
@@ -3990,6 +4032,78 @@ assert.ok(fallbackMessages.some((message) => message.includes("COLLECTION_ROW_VA
   "warnings still fall back to console.warn without the diagnostics collector");
 window.AnkiTemplate.reportDiagnostic = originalReportDiagnostic;
 console.warn = originalConsoleWarn;
+
+// Per-note CardConfig overrides both collection table separators before parsing.
+const localTable = makeCollection(
+  "front",
+  "# true :: local alpha\n# false :: local beta",
+  "local-table",
+  "original",
+  "all",
+  0,
+  ["correct", "value"]
+);
+const localTableConfig = new Element("textarea", {"data-atg-local-config": ""});
+localTableConfig.value = JSON.stringify({
+  fields: {
+    Choices: {row_separator: "\n#", column_separator: "::"}
+  }
+});
+localTable.root.appendChild(localTableConfig);
+document.replaceChildren(localTable.root);
+window.AnkiTemplate.renderFieldLists(localTable.root);
+assert.deepEqual(renderedRows(localTable.container), [
+  ["+", "local alpha"],
+  ["−", "local beta"]
+], "CardConfig changes the row and column separators for a collection");
+
+// Per-note CardConfig can also override ordinary repeatable list separators.
+const localListRoot = new Element("main");
+const localListComponent = new Element("section", {class: "anki-component"});
+const localList = new Element("div", {
+  "data-anki-list": "",
+  "data-anki-field": "Examples",
+  "data-separator": "|",
+  "data-order": "original",
+  "data-display-mode": "all",
+  "data-item-style": "example",
+  "data-item-label": "Example"
+});
+localList.innerHTML = "first item ~~ second item";
+localListComponent.appendChild(localList);
+localListRoot.appendChild(localListComponent);
+const localListConfig = new Element("textarea", {"data-atg-local-config": ""});
+localListConfig.value = JSON.stringify({
+  fields: {Examples: {separator: "~~"}}
+});
+localListRoot.appendChild(localListConfig);
+document.replaceChildren(localListRoot);
+window.AnkiTemplate.renderFieldLists(localListRoot);
+assert.equal(localList.getAttribute("data-separator"), "~~");
+assert.equal(localList.querySelector(".anki-field-list__items").children.length, 2);
+
+// Invalid JSON is ignored, the default delimiter remains in use, and Diagnostics gets a warning.
+const invalidConfigRoot = new Element("main");
+const invalidConfigComponent = new Element("section", {class: "anki-component"});
+const invalidConfigList = new Element("div", {
+  "data-anki-list": "",
+  "data-anki-field": "Examples",
+  "data-separator": "|",
+  "data-order": "original",
+  "data-display-mode": "all",
+  "data-item-style": "example",
+  "data-item-label": "Example"
+});
+invalidConfigList.innerHTML = "first | second";
+invalidConfigComponent.appendChild(invalidConfigList);
+invalidConfigRoot.appendChild(invalidConfigComponent);
+const invalidConfigField = new Element("textarea", {"data-atg-local-config": ""});
+invalidConfigField.value = "{invalid json";
+invalidConfigRoot.appendChild(invalidConfigField);
+document.replaceChildren(invalidConfigRoot);
+window.AnkiTemplate.renderFieldLists(invalidConfigRoot);
+assert.equal(invalidConfigList.getAttribute("data-separator"), "|");
+assert.ok(diagnostics.some((event) => event.code === "LOCAL_CONFIG_JSON_INVALID"));
 Math.random = originalRandom;
 """
         result = subprocess.run(

@@ -21,6 +21,7 @@ def _repeatable_component_markup(component, style):
     attributes = [
         'class="anki-field-list anki-component__list"',
         "data-anki-list",
+        'data-anki-field="{}"'.format(html.escape(field_name, quote=True)),
         'data-separator="{}"'.format(html.escape(field_content["separator"], quote=True)),
         'data-display-mode="{}"'.format(component["display_mode"]),
         'data-overflow="{}"'.format(component["legacy_overflow"]),

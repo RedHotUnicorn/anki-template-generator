@@ -19,7 +19,9 @@ def render_regex_input_component(component):
             "{{#" + questions_field + "}}"
             '<section class="anki-regex-input__questions">'
             '<div class="anki-field-list anki-regex-input__questions-list" '
-            'data-anki-list data-anki-random-question data-separator="' + separator + '" '
+            'data-anki-list data-anki-random-question '
+            'data-anki-field="' + html.escape(questions_field, quote=True) + '" '
+            'data-separator="' + separator + '" '
             'data-order="original" data-display-mode="all" '
             'data-item-style="question" data-item-label="Question"'
             + ">"

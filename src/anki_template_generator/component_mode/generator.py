@@ -72,6 +72,14 @@ def generate_component_template(config, output_root, config_path=None):
     front_markup = render_components(front_components, "front")
     back_markup = render_components(back_components, "back")
     scope_class = _component_card_scope_class(config)
+    local_config_markup = ""
+    if "local_config" in config:
+        local_config_field = config["local_config"]["field"]
+        local_config_markup = (
+            '<textarea data-atg-local-config hidden>{{text:'
+            + local_config_field
+            + "}}</textarea>\n"
+        )
 
     def render_page_header(side):
         if side not in header["show_on"]:
@@ -92,6 +100,7 @@ def generate_component_template(config, output_root, config_path=None):
     back_header = render_page_header("back")
     front_template = (
         '<main class="anki-component-card anki-component-card--front {}">\n'.format(scope_class)
+        + local_config_markup
         + front_header
         + ("\n\n" if front_header and front_markup else "")
         + front_markup
@@ -99,6 +108,7 @@ def generate_component_template(config, output_root, config_path=None):
     )
     back_template = (
         '<main class="anki-component-card anki-component-card--back {}">\n'.format(scope_class)
+        + local_config_markup
         + back_header
         + ("\n\n" if back_header and back_markup else "")
         + back_markup

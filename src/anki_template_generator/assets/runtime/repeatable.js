@@ -117,6 +117,131 @@
     }
   }
 
+  function reportLocalConfigDiagnostic(code, message, context) {
+    var api = window.AnkiTemplate;
+    if (api && typeof api.reportDiagnostic === "function") {
+      api.reportDiagnostic("WARNING", code, message, context);
+    } else {
+      warn("CardConfig [" + code + "]: " + message);
+    }
+  }
+
+  function isPlainConfigObject(value) {
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function applyLocalCardConfig(root) {
+    if (!root || typeof root.querySelector !== "function") return;
+    var configElement = root.querySelector("[data-atg-local-config]");
+    if (!configElement) return;
+
+    var rawConfig = typeof configElement.value === "string"
+      ? configElement.value
+      : configElement.textContent || "";
+    if (!rawConfig.trim()) return;
+
+    var localConfig;
+    try {
+      localConfig = JSON.parse(rawConfig);
+    } catch (error) {
+      reportLocalConfigDiagnostic(
+        "LOCAL_CONFIG_JSON_INVALID",
+        "CardConfig is not valid JSON; template defaults are being used.",
+        { error: error && error.message ? error.message : String(error) }
+      );
+      return;
+    }
+    if (!isPlainConfigObject(localConfig) ||
+        Object.keys(localConfig).some(function (key) { return key !== "fields"; }) ||
+        !isPlainConfigObject(localConfig.fields)) {
+      reportLocalConfigDiagnostic(
+        "LOCAL_CONFIG_SHAPE_INVALID",
+        "CardConfig must be an object with a 'fields' object; template defaults are being used."
+      );
+      return;
+    }
+
+    var seenFields = Object.create(null);
+    root.querySelectorAll("[data-anki-list]").forEach(function (container) {
+      var fieldName = container.getAttribute("data-anki-field");
+      if (!fieldName || !Object.prototype.hasOwnProperty.call(localConfig.fields, fieldName)) {
+        return;
+      }
+      seenFields[fieldName] = true;
+      var fieldOverrides = localConfig.fields[fieldName];
+      if (!isPlainConfigObject(fieldOverrides)) {
+        reportLocalConfigDiagnostic(
+          "LOCAL_CONFIG_FIELD_INVALID",
+          "The override for field '" + fieldName + "' must be an object; template defaults are being used.",
+          { field: fieldName }
+        );
+        return;
+      }
+
+      var isCollection = container.getAttribute("data-anki-collection") !== null;
+      var allowedKeys = isCollection
+        ? ["row_separator", "column_separator"]
+        : ["separator"];
+      var overrideKeys = Object.keys(fieldOverrides);
+      var unsupported = overrideKeys.filter(function (key) {
+        return allowedKeys.indexOf(key) === -1;
+      });
+      if (unsupported.length) {
+        reportLocalConfigDiagnostic(
+          "LOCAL_CONFIG_OPTIONS_UNSUPPORTED",
+          "Unsupported CardConfig option(s) for field '" + fieldName + "': " +
+            unsupported.join(", ") + "; template defaults are being used.",
+          { field: fieldName, options: unsupported }
+        );
+        return;
+      }
+
+      var invalid = overrideKeys.filter(function (key) {
+        return typeof fieldOverrides[key] !== "string" || fieldOverrides[key] === "";
+      });
+      if (invalid.length) {
+        reportLocalConfigDiagnostic(
+          "LOCAL_CONFIG_SEPARATOR_INVALID",
+          "Separator overrides for field '" + fieldName + "' must be non-empty strings; template defaults are being used.",
+          { field: fieldName, options: invalid }
+        );
+        return;
+      }
+
+      if (isCollection) {
+        var rowSeparator = Object.prototype.hasOwnProperty.call(fieldOverrides, "row_separator")
+          ? fieldOverrides.row_separator
+          : container.getAttribute("data-row-separator");
+        var columnSeparator = Object.prototype.hasOwnProperty.call(fieldOverrides, "column_separator")
+          ? fieldOverrides.column_separator
+          : container.getAttribute("data-column-separator");
+        if (
+          typeof rowSeparator !== "string" ||
+          typeof columnSeparator !== "string" ||
+          !rowSeparator ||
+          !columnSeparator ||
+          rowSeparator.indexOf(columnSeparator) !== -1 ||
+          columnSeparator.indexOf(rowSeparator) !== -1
+        ) {
+          reportLocalConfigDiagnostic(
+            "LOCAL_CONFIG_TABLE_SEPARATORS_INVALID",
+            "The row and column separators for field '" + fieldName + "' must be non-empty and must not contain each other; template defaults are being used.",
+            { field: fieldName }
+          );
+          return;
+        }
+        if (Object.prototype.hasOwnProperty.call(fieldOverrides, "row_separator")) {
+          container.setAttribute("data-row-separator", rowSeparator);
+        }
+        if (Object.prototype.hasOwnProperty.call(fieldOverrides, "column_separator")) {
+          container.setAttribute("data-column-separator", columnSeparator);
+        }
+      } else if (Object.prototype.hasOwnProperty.call(fieldOverrides, "separator")) {
+        container.setAttribute("data-separator", fieldOverrides.separator);
+      }
+    });
+  }
+
   function splitStructuredTable(input, rowSeparator, columnSeparator) {
     var source = String(input).replace(/\r\n?/g, "\n").replace(/\n{2,}/g, "\n").trim();
     var firstRowMarker = rowSeparator.slice(rowSeparator.lastIndexOf("\n") + 1);
@@ -539,6 +664,7 @@
   }
 
   function renderFieldLists(root) {
+    applyLocalCardConfig(root);
     root.querySelectorAll("[data-anki-list]").forEach(function (container) {
       if (container.getAttribute("data-anki-list-processed") !== "true") {
         var isCollection = container.getAttribute("data-anki-collection") !== null;
