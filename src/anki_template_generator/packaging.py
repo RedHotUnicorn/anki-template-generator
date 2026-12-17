@@ -62,6 +62,8 @@ def write_combined_stylesheet(output_directories, output_root):
         "per-template stylesheet.\n"
         "- The individual styling.css remains available for single-template installs "
         "or when templates use different note types.\n"
+        "- Custom HTML CSS is copied as authored; namespace its selectors to prevent "
+        "unintended effects on other card templates.\n"
         "[/ATG batch CSS instructions]\n"
     )
     for output_dir in directories:
