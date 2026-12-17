@@ -3552,6 +3552,48 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
 
 
 
+    def test_local_config_field_is_validated_and_inferred(self):
+        config = json.loads(
+            (ROOT / "examples/local_config/template.json").read_text(encoding="utf-8")
+        )
+        field_names, _, _, _, _ = generator.validate_component_config(config)
+        self.assertEqual(field_names, ["Term", "Examples", "Choices", "CardConfig"])
+
+        invalid = json.loads(json.dumps(config))
+        invalid["local_config"]["field"] = "Term"
+        with self.assertRaisesRegex(ValueError, "must be separate from component and header fields"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["local_config"]["extra"] = True
+        with self.assertRaisesRegex(ValueError, "Unsupported option.*local_config: extra"):
+            generator.validate_component_config(invalid)
+
+        invalid = json.loads(json.dumps(config))
+        invalid["field_content"]["CardConfig"] = {
+            "format": "delimited", "shape": "list", "separator": "|"
+        }
+        with self.assertRaisesRegex(ValueError, "cannot also be declared in 'field_content'"):
+            generator.validate_component_config(invalid)
+
+    def test_local_config_example_generates_hidden_field_on_front_and_back(self):
+        config_path = ROOT / "examples/local_config/template.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(
+                config, directory, config_path
+            )
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            install = (output / "INSTALL.txt").read_text(encoding="utf-8")
+
+        carrier = '<textarea data-atg-local-config hidden>{{text:CardConfig}}</textarea>'
+        self.assertIn(carrier, front)
+        self.assertIn(carrier, back)
+        self.assertIn('data-anki-field="Examples"', front)
+        self.assertIn("LOCAL_CONFIG_JSON_INVALID", front)
+        self.assertIn("- CardConfig", install)
+
     def test_collection_validates_table_schema_selection_and_order(self):
         config = {
             "schema_version": 3,
