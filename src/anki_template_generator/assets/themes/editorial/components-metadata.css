@@ -1,4 +1,4 @@
-.anki-component-header {
+__ATG_CARD_SCOPE__ .anki-component-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
@@ -11,16 +11,16 @@
   font-weight: 560;
   letter-spacing: 0.045em;
 }
-.anki-component-header__item {
+__ATG_CARD_SCOPE__ .anki-component-header__item {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.anki-component-header__item--left { grid-column: 1; justify-self: start; text-align: left; }
-.anki-component-header__item--center { grid-column: 2; justify-self: center; text-align: center; }
-.anki-component-header__item--right { grid-column: 3; justify-self: end; text-align: right; }
-.anki-component-header__item--level {
+__ATG_CARD_SCOPE__ .anki-component-header__item--left { grid-column: 1; justify-self: start; text-align: left; }
+__ATG_CARD_SCOPE__ .anki-component-header__item--center { grid-column: 2; justify-self: center; text-align: center; }
+__ATG_CARD_SCOPE__ .anki-component-header__item--right { grid-column: 3; justify-self: end; text-align: right; }
+__ATG_CARD_SCOPE__ .anki-component-header__item--level {
   padding: 0.16rem 0.45rem;
   border-radius: 999px;
   background: #e9efec;
@@ -29,7 +29,7 @@
 }
 
 /* Subtle active-section marker for normal review mode. */
-.anki-component[data-atg-active-section="true"] {
+__ATG_CARD_SCOPE__ .anki-component[data-atg-active-section="true"] {
   box-shadow: inset 2px 0 0 rgba(88, 123, 112, 0.62);
   transition: box-shadow 140ms ease;
 }

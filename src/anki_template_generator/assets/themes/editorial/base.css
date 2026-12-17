@@ -1,4 +1,4 @@
-.anki-component-card {
+__ATG_CARD_SCOPE__ {
   box-sizing: border-box;
   width: min(100%, 54rem);
   margin: 0 auto;
@@ -10,10 +10,10 @@
   line-height: 1.65;
   text-align: left;
 }
-.anki-component-card--front {
+__ATG_CARD_SCOPE__.anki-component-card--front {
   display: block;
 }
-.anki-component--term h1 {
+__ATG_CARD_SCOPE__ .anki-component--term h1 {
   max-width: 15ch;
   margin: 0;
   color: #18272f;
@@ -23,7 +23,7 @@
   line-height: 1.02;
   overflow-wrap: anywhere;
 }
-.anki-component__heading {
+__ATG_CARD_SCOPE__ .anki-component__heading {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -33,7 +33,7 @@
   padding-bottom: 0.3rem;
   border-bottom: 1px solid #e1e5e2;
 }
-.anki-component__eyebrow {
+__ATG_CARD_SCOPE__ .anki-component__eyebrow {
   margin: 0 0 0.25rem;
   color: #728087;
   font-size: 0.66rem;
@@ -42,13 +42,13 @@
   line-height: 1.4;
   text-transform: uppercase;
 }
-.anki-component__heading .anki-component__eyebrow {
+__ATG_CARD_SCOPE__ .anki-component__heading .anki-component__eyebrow {
   grid-column: 1;
   grid-row: 1;
   min-width: 0;
   margin: 0;
 }
-.anki-component__title {
+__ATG_CARD_SCOPE__ .anki-component__title {
   margin: 0;
   color: #25353c;
   font-size: clamp(1.25rem, 3vw, 1.65rem);
@@ -56,7 +56,7 @@
   letter-spacing: -0.025em;
   line-height: 1.25;
 }
-.anki-component__heading .anki-component__title {
+__ATG_CARD_SCOPE__ .anki-component__heading .anki-component__title {
   grid-column: 3;
   grid-row: 1;
   min-width: 0;
@@ -68,7 +68,7 @@
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-.anki-component__title-row {
+__ATG_CARD_SCOPE__ .anki-component__title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -17,6 +17,15 @@ ROOT = Path(__file__).parent
 BASELINE_DIR = ROOT / "tests" / "fixtures" / "baseline"
 
 
+def _card_scope_selector(test_case, markup):
+    match = re.search(
+        r'<main class="anki-component-card anki-component-card--(?:front|back) (atg-scope-[0-9a-f]{16})">',
+        markup,
+    )
+    test_case.assertIsNotNone(match, "generated card root should include its CSS scope class")
+    return ".anki-component-card." + match.group(1)
+
+
 class GeneratorTests(unittest.TestCase):
 
     def _custom_html_files(self, directory, javascript=None, front=None, back=None):
@@ -721,6 +730,8 @@ class GeneratorTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             css = (output / "styling.css").read_text(encoding="utf-8")
             javascript = (output / "javascript.js").read_text(encoding="utf-8")
+            scope_selector = _card_scope_selector(self, front)
+            self.assertEqual(scope_selector, _card_scope_selector(self, back))
             self.assertIn("{{#Term}}", front)
             self.assertNotIn("{{FrontSide}}", back)
             self.assertEqual(front.count("anki-component-header\""), 1)
@@ -761,8 +772,8 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn("data-item-mode", back)
             self.assertIn("anki-component--term", css)
             self.assertIn("anki-component-header", css)
-            self.assertIn(".anki-component--term-compact h1", css)
-            self.assertIn(".nightMode .anki-component-header", css)
+            self.assertIn(scope_selector + " .anki-component--term-compact h1", css)
+            self.assertIn(".nightMode " + scope_selector + " .anki-component-header", css)
             self.assertIn("@media (max-width: 480px)", css)
             self.assertNotIn("min-height: 68vh", css)
             self.assertNotIn("min-height: 72vh", css)
@@ -770,26 +781,26 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("anki-field-list__item--example", css)
             self.assertIn("anki-field-list__item--mnemonic", css)
             self.assertIn(
-                ".anki-field-list__item--mnemonic,\n.anki-field-list__item--callout",
+                scope_selector + " .anki-field-list__item--mnemonic,\n" + scope_selector + " .anki-field-list__item--callout",
                 css,
             )
             self.assertIn("min-height: 28px", css)
             self.assertIn("min-height: 44px", css)
-            heading_css = css.split(".anki-component__heading {", 1)[1].split("}", 1)[0]
+            heading_css = css.split(scope_selector + " .anki-component__heading {", 1)[1].split("}", 1)[0]
             self.assertNotIn("min-height", heading_css)
             self.assertIn("position: absolute", css.split(
-                ".anki-field-list__step-navigation {", 1
+                scope_selector + " .anki-field-list__step-navigation {", 1
             )[1].split("}", 1)[0])
             self.assertIn("titleRow.appendChild(navigation)", javascript)
             self.assertIn(".anki-component__heading", javascript)
             self.assertIn(
                 "grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)", css
             )
-            self.assertIn(".anki-component--definition-list,\n.anki-component--example-list", css)
+            self.assertIn(scope_selector + " .anki-component--definition-list,\n" + scope_selector + " .anki-component--example-list", css)
             back_surface = (
-                ".anki-component-card--back .anki-component--definition-list,\n"
-                ".anki-component-card--back .anki-component--example-list,\n"
-                ".anki-component-card--back .anki-component--mnemonic {\n"
+                scope_selector + ".anki-component-card--back .anki-component--definition-list,\n"
+                + scope_selector + ".anki-component-card--back .anki-component--example-list,\n"
+                + scope_selector + ".anki-component-card--back .anki-component--mnemonic {\n"
                 "  padding: clamp(0.75rem, 2.5vw, 1.1rem);\n"
                 "  border: 1px solid #e1e5e2;\n"
                 "  border-radius: 0.75rem;\n"
@@ -797,15 +808,15 @@ class GeneratorTests(unittest.TestCase):
             )
             self.assertIn(back_surface, css)
             night_surface = (
-                ".nightMode .anki-component-card--back .anki-component--definition-list,\n"
-                ".nightMode .anki-component-card--back .anki-component--example-list,\n"
-                ".nightMode .anki-component-card--back .anki-component--mnemonic {\n"
+                ".nightMode " + scope_selector + ".anki-component-card--back .anki-component--definition-list,\n"
+                + ".nightMode " + scope_selector + ".anki-component-card--back .anki-component--example-list,\n"
+                + ".nightMode " + scope_selector + ".anki-component-card--back .anki-component--mnemonic {\n"
                 "  border-color: #354146;\n"
                 "  background: #263237;"
             )
             self.assertIn(night_surface, css)
             self.assertNotIn(
-                ".anki-component-card--front .anki-component--definition-list", css
+                scope_selector + ".anki-component-card--front .anki-component--definition-list", css
             )
             for class_name, close_tag in (
                 ("anki-component--definition-list", "</section>"),
@@ -910,6 +921,80 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn("MARK", front_only_markup)
             self.assertIn("MARK", back_only_markup)
 
+    def test_component_css_scopes_are_unique_and_shared_by_front_back(self):
+        base = {
+            "schema_version": 3,
+            "name": "Shared Note Type",
+            "field_content": {
+                "Hints": {"format": "delimited", "shape": "list", "separator": "|"}
+            },
+            "front": [
+                {"type": "term", "field": "Term"},
+                {"type": "hint", "field": "Hints"},
+            ],
+            "back": [{"type": "term", "field": "Term"}],
+        }
+        second = {
+            "schema_version": 3,
+            "name": "Shared Note Type",
+            "front": [{"type": "term", "field": "Prompt"}],
+            "back": [{"type": "term", "field": "Prompt"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            first_output = generator.generate_component_template(
+                base, Path(directory, "first")
+            )
+            second_output = generator.generate_component_template(
+                second, Path(directory, "second")
+            )
+            first_front = (first_output / "front.html").read_text(encoding="utf-8")
+            first_back = (first_output / "back.html").read_text(encoding="utf-8")
+            second_front = (second_output / "front.html").read_text(encoding="utf-8")
+            first_scope = _card_scope_selector(self, first_front)
+            second_scope = _card_scope_selector(self, second_front)
+            self.assertEqual(first_scope, _card_scope_selector(self, first_back))
+            self.assertEqual(
+                second_scope,
+                _card_scope_selector(self, 
+                    (second_output / "back.html").read_text(encoding="utf-8")
+                ),
+            )
+            self.assertNotEqual(first_scope, second_scope)
+
+            first_css = (first_output / "styling.css").read_text(encoding="utf-8")
+            second_css = (second_output / "styling.css").read_text(encoding="utf-8")
+            self.assertIn(first_scope, first_css)
+            self.assertIn(second_scope, second_css)
+            self.assertNotIn(second_scope, first_css)
+            self.assertNotIn(first_scope, second_css)
+            self.assertIn(first_scope + " .anki-hint__button", first_css)
+            self.assertIn(".nightMode " + first_scope + " .anki-hint__button", first_css)
+            self.assertNotIn("__ATG_CARD_SCOPE__", first_css)
+            for stylesheet, scope_selector in (
+                (first_css, first_scope), (second_css, second_scope)
+            ):
+                for line in stylesheet.splitlines():
+                    selector_line = line.strip()
+                    if (
+                        not selector_line
+                        or selector_line.startswith("@")
+                        or selector_line.startswith("/*")
+                        or selector_line == "}"
+                    ):
+                        continue
+                    if selector_line.endswith("{") or selector_line.endswith(","):
+                        self.assertIn(
+                            scope_selector,
+                            selector_line,
+                            "every generated CSS selector must be scoped to its card root",
+                        )
+
+            install_text = (first_output / "INSTALL.txt").read_text(encoding="utf-8")
+            self.assertIn(
+                "append its styling.css to the existing shared Styling field",
+                install_text,
+            )
+
     def test_term_appearance_is_instance_scoped_and_validated(self):
         renderer = generator.COMPONENT_REGISTRY["term"].renderer
         default_markup = renderer({"field": "Term"})
@@ -937,7 +1022,8 @@ class GeneratorTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             self.assertNotIn("anki-component--term-compact", front)
             self.assertEqual(back.count("anki-component--term-compact"), 1)
-            self.assertIn(".anki-component--term-compact h1", (output / "styling.css").read_text(encoding="utf-8"))
+            scope_selector = _card_scope_selector(self, back)
+            self.assertIn(scope_selector + " .anki-component--term-compact h1", (output / "styling.css").read_text(encoding="utf-8"))
 
         invalid = dict(config)
         invalid["back"] = [{"type": "term", "field": "Term", "appearance": "large"}]
@@ -1210,11 +1296,12 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("<h2 class=\"anki-component__title\">Back Explanation</h2>", back_html)
             self.assertFalse((output / "javascript.js").exists())
             stylesheet = (output / "styling.css").read_text(encoding="utf-8")
-            self.assertIn(".anki-rich-content img", stylesheet)
+            scope_selector = _card_scope_selector(self, front_html)
+            self.assertIn(scope_selector + " .anki-rich-content img", stylesheet)
             self.assertIn("max-width: 100%;", stylesheet)
             self.assertIn("height: auto;", stylesheet)
             self.assertNotIn("\nimg {", stylesheet)
-            self.assertIn(".nightMode .anki-component-card--back .anki-component--rich-content", stylesheet)
+            self.assertIn(".nightMode " + scope_selector + ".anki-component-card--back .anki-component--rich-content", stylesheet)
 
     def test_rich_content_rejects_repeatable_options_with_parameter_path(self):
         repeatable_options = (
@@ -1940,7 +2027,8 @@ assert.equal(document.listeners.keydown.length, 1);
             self.assertIn("function renderHints", front_html)
             self.assertNotIn("data-anki-hint", back_html)
             self.assertIn(".anki-hint__button", stylesheet)
-            self.assertIn(".nightMode .anki-hint__button", stylesheet)
+            scope_selector = _card_scope_selector(self, front_html)
+            self.assertIn(".nightMode " + scope_selector + " .anki-hint__button", stylesheet)
             self.assertIn("Hints", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
         invalid_behavior = dict(config)
@@ -2143,6 +2231,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             javascript = (output / "javascript.js").read_text(encoding="utf-8")
             stylesheet = (output / "styling.css").read_text(encoding="utf-8")
+            scope_selector = _card_scope_selector(self, front)
             self.assertNotIn("{{text:AnswerRegex}}", front)
             self.assertIn("data-anki-regex-answer", front)
             self.assertIn('data-anki-answer-storage-key="atg:qa:main_qa:answer"', front)
@@ -2151,7 +2240,11 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             self.assertIn("function matchesEntireInput", front)
             self.assertNotIn("function matchesEntireInput", back)
             self.assertIn("function matchesEntireInput", javascript)
-            self.assertIn(".anki-component--regex-input", stylesheet)
+            self.assertIn(scope_selector + " .anki-component--regex-input", stylesheet)
+            self.assertIn(
+                ".nightMode " + scope_selector + " .anki-regex-input__answer",
+                stylesheet,
+            )
             self.assertIn("- AnswerRegex", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
     def test_regex_input_supports_multiple_questions_for_one_answer(self):
@@ -2569,13 +2662,14 @@ Math.random = originalRandom;
             self.assertIn("data-anki-answer-result", back_markup)
             self.assertNotIn("{{Answer}}", back_markup)
             self.assertIn("anki-component--term-compact", back_markup)
+            scope_selector = _card_scope_selector(self, back_markup)
             self.assertIn(
-                ".anki-component-card--back > .anki-component--term + "
+                scope_selector + ".anki-component-card--back > .anki-component--term + "
                 ".anki-component--answer-reveal,",
                 (output / "styling.css").read_text(encoding="utf-8"),
             )
             self.assertIn(
-                ".anki-component-card--back > .anki-component--answer-reveal + "
+                scope_selector + ".anki-component-card--back > .anki-component--answer-reveal + "
                 ".anki-component--term {",
                 (output / "styling.css").read_text(encoding="utf-8"),
             )
