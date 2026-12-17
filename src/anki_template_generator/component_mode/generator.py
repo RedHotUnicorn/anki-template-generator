@@ -78,7 +78,7 @@ def generate_component_template(config, output_root, config_path=None):
         local_config_markup = (
             '<textarea data-atg-local-config hidden>{{text:'
             + local_config_field
-            + "}}</textarea>\\n"
+            + "}}</textarea>\n"
         )
 
     def render_page_header(side):
