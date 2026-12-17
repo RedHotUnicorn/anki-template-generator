@@ -7,6 +7,7 @@ from pathlib import Path
 
 from anki_template_generator.component_mode.generator import generate_component_template
 from anki_template_generator.custom_html.generator import generate_custom_html
+from anki_template_generator.packaging import write_combined_stylesheet
 
 
 def load_config(config_path):
@@ -42,7 +43,7 @@ def _safe_template_name(name):
     )
 
 
-def generate_all_configs(source_root, output_root):
+def generate_all_configs(source_root, output_root, combine_css=True):
     source_root = Path(source_root).resolve()
     output_root = Path(output_root).resolve()
     if not source_root.is_dir():
@@ -107,6 +108,13 @@ def generate_all_configs(source_root, output_root):
             failed.append((config_path, error))
             print("Error {}: {}".format(config_path, error), file=sys.stderr)
 
+    if combine_css:
+        combined_path = write_combined_stylesheet(
+            [output_dir for _, output_dir in succeeded], output_root
+        )
+        if combined_path is not None:
+            print("Combined CSS -> {}".format(combined_path))
+
     print("Batch generation: {} succeeded, {} failed.".format(len(succeeded), len(failed)))
     return succeeded, failed
 
@@ -122,10 +130,19 @@ def main():
     )
     all_parser.add_argument("source", type=Path, help="directory containing template JSON files")
     all_parser.add_argument("--output", type=Path, default=Path(".generated"))
+    all_parser.add_argument(
+        "--no-combined-css",
+        action="store_false",
+        dest="combine_css",
+        default=True,
+        help="skip the default combined.css stylesheet at the output root",
+    )
     args = parser.parse_args()
     if args.command == "generate-all":
         try:
-            _, failed = generate_all_configs(args.source, args.output)
+            _, failed = generate_all_configs(
+                args.source, args.output, combine_css=args.combine_css
+            )
         except (OSError, ValueError) as error:
             parser.exit(1, "Error: {}\n".format(error))
         if failed:
