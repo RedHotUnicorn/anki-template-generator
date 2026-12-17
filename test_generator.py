@@ -4036,7 +4036,7 @@ console.warn = originalConsoleWarn;
 // Per-note CardConfig overrides both collection table separators before parsing.
 const localTable = makeCollection(
   "front",
-  "# true :: local alpha\\n# false :: local beta",
+  "# true :: local alpha\n# false :: local beta",
   "local-table",
   "original",
   "all",
@@ -4046,7 +4046,7 @@ const localTable = makeCollection(
 const localTableConfig = new Element("textarea", {"data-atg-local-config": ""});
 localTableConfig.value = JSON.stringify({
   fields: {
-    Choices: {row_separator: "\\n#", column_separator: "::"}
+    Choices: {row_separator: "\n#", column_separator: "::"}
   }
 });
 localTable.root.appendChild(localTableConfig);
