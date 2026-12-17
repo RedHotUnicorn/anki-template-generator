@@ -4113,5 +4113,52 @@ Math.random = originalRandom;
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_component_labels_are_hidden_by_default_and_term_font_size_is_configurable(self):
+        config = {
+            "schema_version": 3,
+            "name": "Visual Options",
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{
+                "type": "term",
+                "field": "Term",
+                "font_size": "small",
+                "show_label": True,
+                "label": "Word",
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, Path(directory))
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            css = (output / "styling.css").read_text(encoding="utf-8")
+
+        self.assertIn('data-atg-show-label="false"', front)
+        self.assertIn('data-atg-font-size="large"', front)
+        self.assertIn('<p class="anki-component__eyebrow">TERM</p>', front)
+        self.assertIn('data-atg-show-label="true"', back)
+        self.assertIn('data-atg-font-size="small"', back)
+        self.assertIn('<p class="anki-component__eyebrow">Word</p>', back)
+        self.assertIn('font-weight: 400;', css)
+        self.assertIn('data-atg-font-size="small"', back)
+        self.assertIn('[data-atg-show-label="false"] .anki-component__heading', css)
+
+    def test_local_config_loads_visual_overrides_for_term_only_templates(self):
+        config = {
+            "schema_version": 3,
+            "name": "Term Local Visual",
+            "local_config": {"field": "CardConfig"},
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [{"type": "term", "field": "Term"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, Path(directory))
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            javascript = (output / "javascript.js").read_text(encoding="utf-8")
+        self.assertIn("data-atg-local-config", front)
+        self.assertIn("function applyLocalCardConfig", front)
+        self.assertIn("function applyLocalCardConfig", back)
+        self.assertIn("function applyLocalCardConfig", javascript)
+        self.assertIn("data-atg-font-size", front)
 if __name__ == "__main__":
     unittest.main()
