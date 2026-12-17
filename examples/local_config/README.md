@@ -1,6 +1,6 @@
 # Local Card Config example
 
-This example demonstrates note-specific delimiter overrides without changing the generated card template.
+This example demonstrates note-specific delimiter and visual overrides without changing the generated card template.
 
 ## Anki fields
 
@@ -41,17 +41,23 @@ The template declares the default row separator as a newline followed by `|`, an
 
 ### `CardConfig`
 
-Paste this JSON into the field. The values in this field override only the matching separators for this note.
+Paste this JSON into the field. The values override matching separators and visual settings for this note. Labels are normally hidden; the example turns them on for selected components and makes the Term smaller.
 
 ```json
 {
   "fields": {
+    "Term": {
+      "font_size": "medium",
+      "show_label": true
+    },
     "Examples": {
-      "separator": "~~"
+      "separator": "~~",
+      "show_label": true
     },
     "Choices": {
-      "row_separator": "\n#",
-      "column_separator": "::"
+      "row_separator": "\\n#",
+      "column_separator": "::",
+      "show_label": true
     }
   }
 }
@@ -61,8 +67,11 @@ Paste this JSON into the field. The values in this field override only the match
 
 - Front and Back both split `Examples` using `~~`.
 - Front and Back both parse `Choices` using the local row and column separators.
+- `Term` uses `medium` font size and shows its label on both sides.
+- The `Examples` and `Choices` component headings are visible on both sides.
 - Front hides the correctness column; Back shows `+` / `−`.
 - Clearing `CardConfig` restores the separators declared by `template.json`.
 - Invalid JSON or unsupported per-field options are ignored; the template defaults remain active and the Diagnostics overlay records a warning when available.
+- Supported visual overrides are `show_label` for label-capable components and `font_size` for `term` (`small`, `medium`, `large`, or `xlarge`).
 
 The `CardConfig` field is plain JSON text. Keep it as text rather than HTML. To represent HTML-sensitive characters in a JSON string, use JSON Unicode escapes (for example `\\u0026` for `&`) so HTML textarea parsing does not alter the value.
