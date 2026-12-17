@@ -27,6 +27,7 @@
       "type": "example_list",
       "field": "Examples",
       "label": "Examples",
+      "show_label": true,
       "order": "original",
       "display": {"mode": "all"}
     },
@@ -46,6 +47,7 @@
       "type": "example_list",
       "field": "Examples",
       "label": "Examples",
+      "show_label": true,
       "order": "original",
       "display": {"mode": "all"}
     },
