@@ -135,12 +135,23 @@ class GeneratorTests(unittest.TestCase):
             (source / "template.json").write_text(json.dumps(config), encoding="utf-8")
             output = root / ".generated"
             with patch("sys.argv", [
+                "generator.py", "generate-all", str(source), "--output", str(output)
+            ]):
+                generator.main()
+            self.assertTrue((output / "combined.css").is_file())
+            install_path = output / "Words" / "INSTALL.txt"
+            self.assertIn("Batch generation note:", install_path.read_text(encoding="utf-8"))
+
+            with patch("sys.argv", [
                 "generator.py", "generate-all", str(source),
                 "--output", str(output), "--no-combined-css"
             ]):
                 generator.main()
             self.assertTrue((output / "Words" / "styling.css").is_file())
             self.assertFalse((output / "combined.css").exists())
+            self.assertNotIn(
+                "Batch generation note:", install_path.read_text(encoding="utf-8")
+            )
 
     def test_generate_all_cli_returns_nonzero_and_reports_errors_on_stderr(self):
         with tempfile.TemporaryDirectory() as directory:
