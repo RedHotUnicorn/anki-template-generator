@@ -7,7 +7,10 @@ from pathlib import Path
 
 from anki_template_generator.component_mode.generator import generate_component_template
 from anki_template_generator.custom_html.generator import generate_custom_html
-from anki_template_generator.packaging import write_combined_stylesheet
+from anki_template_generator.packaging import (
+    remove_combined_stylesheet,
+    write_combined_stylesheet,
+)
 
 
 def load_config(config_path):
@@ -108,12 +111,13 @@ def generate_all_configs(source_root, output_root, combine_css=True):
             failed.append((config_path, error))
             print("Error {}: {}".format(config_path, error), file=sys.stderr)
 
+    output_directories = [output_dir for _, output_dir in succeeded]
     if combine_css:
-        combined_path = write_combined_stylesheet(
-            [output_dir for _, output_dir in succeeded], output_root
-        )
+        combined_path = write_combined_stylesheet(output_directories, output_root)
         if combined_path is not None:
             print("Combined CSS -> {}".format(combined_path))
+    else:
+        remove_combined_stylesheet(output_directories, output_root)
 
     print("Batch generation: {} succeeded, {} failed.".format(len(succeeded), len(failed)))
     return succeeded, failed
