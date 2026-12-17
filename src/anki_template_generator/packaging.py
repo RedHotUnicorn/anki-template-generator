@@ -28,7 +28,7 @@ def write_template_files(
     )
     return output_dir
 
-  
+
 def write_combined_stylesheet(output_directories, output_root):
     """Combine the stylesheets from successful batch outputs into one root file."""
     output_root = Path(output_root)
