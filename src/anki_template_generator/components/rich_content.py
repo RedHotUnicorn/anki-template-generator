@@ -22,8 +22,14 @@ def _readable_field_label(field_name):
 def render_rich_content_component(component):
     field_name = component["field"]
     label = component.get("label") or _readable_field_label(field_name)
+    show_label = "true" if component.get("show_label", False) else "false"
+    attributes = (
+        ' data-atg-field="' + html.escape(field_name, quote=True) + '"'
+        ' data-atg-component-type="rich_content"'
+        ' data-atg-show-label="' + show_label + '"'
+    )
     markup = (
-        '<section class="anki-component anki-component--rich-content">'
+        '<section class="anki-component anki-component--rich-content"' + attributes + '>'
         '<div class="anki-component__heading">'
         '<p class="anki-component__eyebrow">CONTENT</p>'
         '<h2 class="anki-component__title">'
