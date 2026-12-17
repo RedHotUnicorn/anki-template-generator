@@ -779,8 +779,9 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn('{{#POS}}<span class="anki-component-header__item', front)
             self.assertIn('{{#CEFR}}<span class="anki-component-header__item', back)
             self.assertIn(
-                '{{#Term}}<header class="anki-component anki-component--term '
-                'anki-component--term-compact">',
+                '{{#Term}}<header class="anki-component anki-component--term" '
+                'data-atg-field="Term" data-atg-component-type="term" '
+                'data-atg-show-label="false" data-atg-font-size="medium">',
                 back,
             )
             self.assertEqual(back.count("{{Term}}"), 1)
@@ -1145,11 +1146,12 @@ class GeneratorTests(unittest.TestCase):
             front = (output / "front.html").read_text(encoding="utf-8")
             back = (output / "back.html").read_text(encoding="utf-8")
             self.assertIn(
+                '<div class="anki-component__heading">'
                 '<p class="anki-component__eyebrow">IN CONTEXT</p>'
-                '<div class="anki-component__title-row">',
+                '<h2 class="anki-component__title">Examples</h2></div>',
                 front,
             )
-            self.assertNotIn('class="anki-component__heading"', front)
+            self.assertIn('class="anki-component__heading"', front)
             self.assertIn(
                 '<p class="anki-component__eyebrow">DEFINITION</p>', back
             )
@@ -1296,7 +1298,7 @@ class GeneratorTests(unittest.TestCase):
         definition = generator.COMPONENT_REGISTRY["rich_content"]
         self.assertEqual(definition.identifier, "rich_content")
         self.assertFalse(definition.repeatable)
-        self.assertEqual(definition.allowed_options, frozenset({"label"}))
+        self.assertEqual(definition.allowed_options, frozenset({"label", "show_label"}))
         self.assertIsNone(definition.default_item_style)
         self.assertIs(generator.COMPONENT_RENDERERS["rich_content"], definition.renderer)
 
@@ -2192,7 +2194,6 @@ random.button.click();
 assert.equal(random.value.textContent, "second");
 assert.equal(random.level.textContent, "1 / 3");
 // CardConfig can override Term size and component-label visibility without any list.
-const visualRoot = new Element("main");
 const visualTerm = new Element("header", {
   "data-atg-field": "Term",
   "data-atg-component-type": "term",
@@ -2204,6 +2205,8 @@ const visualExamples = new Element("section", {
   "data-atg-component-type": "example_list",
   "data-atg-show-label": "false"
 });
+visualTerm.parts = {};
+visualExamples.parts = {};
 const visualConfig = new Element("textarea", {"data-atg-local-config": ""});
 visualConfig.value = JSON.stringify({
   fields: {
@@ -2211,10 +2214,14 @@ visualConfig.value = JSON.stringify({
     Examples: {show_label: true}
   }
 });
-visualRoot.appendChild(visualTerm);
-visualRoot.appendChild(visualExamples);
-visualRoot.appendChild(visualConfig);
-document.replaceChildren(visualRoot);
+const visualRoot = {
+  querySelector(selector) {
+    return selector === "[data-atg-local-config]" ? visualConfig : null;
+  },
+  querySelectorAll(selector) {
+    return selector === "[data-atg-field]" ? [visualTerm, visualExamples] : [];
+  }
+};
 window.AnkiTemplate.renderFieldLists(visualRoot);
 assert.equal(visualTerm.getAttribute("data-atg-font-size"), "small");
 assert.equal(visualTerm.getAttribute("data-atg-show-label"), "true");
@@ -3586,7 +3593,7 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
             (ROOT / "examples/local_config/template.json").read_text(encoding="utf-8")
         )
         field_names, _, _, _, _ = generator.validate_component_config(config)
-        self.assertEqual(field_names, ["Term", "Examples", "Choices", "CardConfig"])
+        self.assertEqual(field_names, ["Term", "LocalExamples", "LocalChoices", "CardConfig"])
 
         invalid = json.loads(json.dumps(config))
         invalid["local_config"]["field"] = "Term"
@@ -3619,7 +3626,7 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
         carrier = '<textarea data-atg-local-config hidden>{{text:CardConfig}}</textarea>'
         self.assertIn(carrier, front)
         self.assertIn(carrier, back)
-        self.assertIn('data-anki-field="Examples"', front)
+        self.assertIn('data-anki-field="LocalExamples"', front)
         self.assertIn("LOCAL_CONFIG_JSON_INVALID", front)
         self.assertIn("- CardConfig", install)
 
