@@ -1535,13 +1535,39 @@ componentB.appendChild(titleRowB);
 stepA.parentNode = componentA;
 stepB.parentNode = componentB;
 const lists = [all, hidden, expanded, htmlItems, defaultExpand, limited, stepA, stepB, emptyStep];
+const visualTerm = new FakeElement("header", {
+  "data-atg-field": "Term",
+  "data-atg-component-type": "term",
+  "data-atg-show-label": "false",
+  "data-atg-font-size": "large"
+});
+const visualExamples = new FakeElement("section", {
+  "data-atg-field": "Examples",
+  "data-atg-component-type": "example_list",
+  "data-atg-show-label": "false"
+});
+const visualConfig = new FakeElement("textarea", {"data-atg-local-config": ""});
+visualConfig.value = JSON.stringify({
+  fields: {
+    Term: {font_size: "small", show_label: true},
+    Examples: {show_label: true}
+  }
+});
 global.window = globalThis;
 global.document = {
   currentScript: new FakeElement("script"),
-  querySelectorAll: (selector) => selector === "[data-anki-list]" ? lists : [],
+  querySelector: (selector) => selector === "[data-atg-local-config]" ? visualConfig : null,
+  querySelectorAll: (selector) => {
+    if (selector === "[data-anki-list]") return lists;
+    if (selector === "[data-atg-field]") return [visualTerm, visualExamples];
+    return [];
+  },
   createElement: (tagName) => new FakeElement(tagName)
 };
 vm.runInThisContext(__RUNTIME__);
+assert.equal(visualTerm.getAttribute("data-atg-font-size"), "small");
+assert.equal(visualTerm.getAttribute("data-atg-show-label"), "true");
+assert.equal(visualExamples.getAttribute("data-atg-show-label"), "true");
 function renderedItems(container) { return container.children[0].children; }
 assert.deepEqual(renderedItems(all).map((item) => item.textContent), ["first", "second||part"]);
 assert.equal(all.children.length, 1, "all mode has no step navigation");
@@ -2193,40 +2219,6 @@ assert.equal(random.value.textContent, "?");
 random.button.click();
 assert.equal(random.value.textContent, "second");
 assert.equal(random.level.textContent, "1 / 3");
-// CardConfig can override Term size and component-label visibility without any list.
-const visualTerm = new Element("header", {
-  "data-atg-field": "Term",
-  "data-atg-component-type": "term",
-  "data-atg-show-label": "false",
-  "data-atg-font-size": "large"
-});
-const visualExamples = new Element("section", {
-  "data-atg-field": "Examples",
-  "data-atg-component-type": "example_list",
-  "data-atg-show-label": "false"
-});
-visualTerm.parts = {};
-visualExamples.parts = {};
-const visualConfig = new Element("textarea", {"data-atg-local-config": ""});
-visualConfig.value = JSON.stringify({
-  fields: {
-    Term: {font_size: "small", show_label: true},
-    Examples: {show_label: true}
-  }
-});
-const visualRoot = {
-  querySelector(selector) {
-    return selector === "[data-atg-local-config]" ? visualConfig : null;
-  },
-  querySelectorAll(selector) {
-    return selector === "[data-atg-field]" ? [visualTerm, visualExamples] : [];
-  }
-};
-window.AnkiTemplate.renderFieldLists(visualRoot);
-assert.equal(visualTerm.getAttribute("data-atg-font-size"), "small");
-assert.equal(visualTerm.getAttribute("data-atg-show-label"), "true");
-assert.equal(visualExamples.getAttribute("data-atg-show-label"), "true");
-
 Math.random = originalRandom;
 assert.deepEqual(window.AnkiTemplate.splitHints("a\\|b|c", "|"), ["a|b", "c"]);
 
