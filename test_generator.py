@@ -2191,6 +2191,35 @@ assert.equal(random.value.textContent, "?");
 random.button.click();
 assert.equal(random.value.textContent, "second");
 assert.equal(random.level.textContent, "1 / 3");
+// CardConfig can override Term size and component-label visibility without any list.
+const visualRoot = new Element("main");
+const visualTerm = new Element("header", {
+  "data-atg-field": "Term",
+  "data-atg-component-type": "term",
+  "data-atg-show-label": "false",
+  "data-atg-font-size": "large"
+});
+const visualExamples = new Element("section", {
+  "data-atg-field": "Examples",
+  "data-atg-component-type": "example_list",
+  "data-atg-show-label": "false"
+});
+const visualConfig = new Element("textarea", {"data-atg-local-config": ""});
+visualConfig.value = JSON.stringify({
+  fields: {
+    Term: {font_size: "small", show_label: true},
+    Examples: {show_label: true}
+  }
+});
+visualRoot.appendChild(visualTerm);
+visualRoot.appendChild(visualExamples);
+visualRoot.appendChild(visualConfig);
+document.replaceChildren(visualRoot);
+window.AnkiTemplate.renderFieldLists(visualRoot);
+assert.equal(visualTerm.getAttribute("data-atg-font-size"), "small");
+assert.equal(visualTerm.getAttribute("data-atg-show-label"), "true");
+assert.equal(visualExamples.getAttribute("data-atg-show-label"), "true");
+
 Math.random = originalRandom;
 assert.deepEqual(window.AnkiTemplate.splitHints("a\\|b|c", "|"), ["a|b", "c"]);
 
