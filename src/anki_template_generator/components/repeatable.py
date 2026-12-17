@@ -43,17 +43,26 @@ def _repeatable_component_markup(component, style):
     return '<div ' + " ".join(attributes) + '>{{' + field_name + '}}</div>'
 
 
+def _component_display_attributes(component):
+    field_name = component["field"]
+    component_type = component["type"]
+    show_label = "true" if component.get("show_label", False) else "false"
+    return (
+        ' data-atg-field="' + html.escape(field_name, quote=True) + '"'
+        ' data-atg-component-type="' + html.escape(component_type, quote=True) + '"'
+        ' data-atg-show-label="' + show_label + '"'
+    )
+
+
 def _repeatable_component_heading(component, component_type, legacy=None):
     if legacy:
         eyebrow, default_label = legacy
-        return (
-            '<p class="anki-component__eyebrow">{}</p>'
-            '<div class="anki-component__title-row">'
-            '<h2 class="anki-component__title">{}</h2></div>'.format(
-                eyebrow, html.escape(component.get("label", default_label))
-            )
-        )
+    else:
+        eyebrow = component_type
+        default_label = None
     field_label = component.get("label")
+    if not field_label:
+        field_label = default_label
     if not field_label:
         field_label = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", component["field"])
         field_label = re.sub(r"[_-]+", " ", field_label)
@@ -61,14 +70,14 @@ def _repeatable_component_heading(component, component_type, legacy=None):
         '<div class="anki-component__heading">'
         '<p class="anki-component__eyebrow">{}</p>'
         '<h2 class="anki-component__title">{}</h2></div>'.format(
-            component_type, html.escape(field_label)
+            html.escape(eyebrow), html.escape(field_label)
         )
     )
 
 
 def render_definition_list_component(component, *, legacy_heading=False):
     content = (
-        '<section class="anki-component anki-component--definition-list">'
+        '<section class="anki-component anki-component--definition-list"' + _component_display_attributes(component) + '>'
         + _repeatable_component_heading(
             component,
             "DEFINITION",
@@ -82,7 +91,7 @@ def render_definition_list_component(component, *, legacy_heading=False):
 
 def render_example_list_component(component, *, legacy_heading=False):
     content = (
-        '<section class="anki-component anki-component--example-list">'
+        '<section class="anki-component anki-component--example-list"' + _component_display_attributes(component) + '>'
         + _repeatable_component_heading(
             component,
             "EXAMPLE",
@@ -96,7 +105,7 @@ def render_example_list_component(component, *, legacy_heading=False):
 
 def render_mnemonic_component(component, *, legacy_heading=False):
     content = (
-        '<aside class="anki-component anki-component--mnemonic">'
+        '<aside class="anki-component anki-component--mnemonic"' + _component_display_attributes(component) + '>'
         + _repeatable_component_heading(
             component,
             "HINT",
@@ -161,7 +170,7 @@ def render_collection_component(component, *, legacy_heading=False):
 
     heading = _repeatable_component_heading(component, "COLLECTION")
     content = (
-        '<section class="anki-component anki-component--collection">'
+        '<section class="anki-component anki-component--collection"' + _component_display_attributes(component) + '>'
         + heading
         + '<div ' + " ".join(attributes) + '>{{' + field_name + '}}</div>'
         + "</section>"
