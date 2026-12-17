@@ -55,7 +55,7 @@ Paste this JSON into the field. The values override matching separators and visu
       "show_label": true
     },
     "LocalChoices": {
-      "row_separator": "\\n#",
+      "row_separator": "\n#",
       "column_separator": "::",
       "show_label": true
     }
