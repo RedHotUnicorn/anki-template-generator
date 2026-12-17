@@ -43,29 +43,46 @@ __ATG_CARD_SCOPE__ .anki-collection .anki-field-list__items {
   gap: 0.45rem;
 }
 __ATG_CARD_SCOPE__ .anki-collection .anki-field-list__item--collection {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   padding: 0.65rem 0.75rem;
   border: 1px solid #e1e8e4;
   border-radius: 0.55rem;
   background: #f7faf8;
 }
 __ATG_CARD_SCOPE__ .anki-collection__cell {
+  flex: 1 1 0;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 __ATG_CARD_SCOPE__ .anki-collection__cell--boolean {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 1.4rem;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
   max-width: 1.4rem;
+  border-radius: 50%;
+  font-size: 0.82rem;
   font-weight: 750;
+  line-height: 1;
   text-align: center;
 }
+__ATG_CARD_SCOPE__ .anki-collection__cell--number {
+  flex: 0 0 auto;
+  min-width: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
 __ATG_CARD_SCOPE__ .anki-collection__cell--true {
+  background: #e8f3ec;
   color: #26734d;
 }
 __ATG_CARD_SCOPE__ .anki-collection__cell--false {
+  background: #f7eae8;
   color: #a64b45;
 }
 
