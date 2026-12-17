@@ -161,13 +161,15 @@
       return;
     }
 
-    var seenFields = Object.create(null);
-    root.querySelectorAll("[data-anki-list]").forEach(function (container) {
-      var fieldName = container.getAttribute("data-anki-field");
-      if (!fieldName || !Object.prototype.hasOwnProperty.call(localConfig.fields, fieldName)) {
+    var visualFields = Object.create(null);
+    root.querySelectorAll("[data-atg-field]").forEach(function (component) {
+      var fieldName = component.getAttribute("data-atg-field");
+      var componentType = component.getAttribute("data-atg-component-type");
+      if (!fieldName || !componentType ||
+          !Object.prototype.hasOwnProperty.call(localConfig.fields, fieldName)) {
         return;
       }
-      seenFields[fieldName] = true;
+      visualFields[fieldName] = true;
       var fieldOverrides = localConfig.fields[fieldName];
       if (!isPlainConfigObject(fieldOverrides)) {
         reportLocalConfigDiagnostic(
@@ -178,25 +180,85 @@
         return;
       }
 
-      var isCollection = container.getAttribute("data-anki-collection") !== null;
-      var allowedKeys = isCollection
-        ? ["row_separator", "column_separator"]
-        : ["separator"];
-      var overrideKeys = Object.keys(fieldOverrides);
-      var unsupported = overrideKeys.filter(function (key) {
-        return allowedKeys.indexOf(key) === -1;
+      if (Object.prototype.hasOwnProperty.call(fieldOverrides, "show_label")) {
+        if (typeof fieldOverrides.show_label !== "boolean") {
+          reportLocalConfigDiagnostic(
+            "LOCAL_CONFIG_SHOW_LABEL_INVALID",
+            "The show_label override for field '" + fieldName + "' must be a boolean.",
+            { field: fieldName }
+          );
+        } else {
+          component.setAttribute("data-atg-show-label", String(fieldOverrides.show_label));
+        }
+      }
+
+      if (Object.prototype.hasOwnProperty.call(fieldOverrides, "font_size")) {
+        if (componentType !== "term") {
+          reportLocalConfigDiagnostic(
+            "LOCAL_CONFIG_FONT_SIZE_UNSUPPORTED",
+            "font_size can only be overridden for a Term component.",
+            { field: fieldName, component_type: componentType }
+          );
+        } else if (["small", "medium", "large", "xlarge"].indexOf(fieldOverrides.font_size) === -1) {
+          reportLocalConfigDiagnostic(
+            "LOCAL_CONFIG_FONT_SIZE_INVALID",
+            "font_size for field '" + fieldName + "' must be small, medium, large, or xlarge.",
+            { field: fieldName }
+          );
+        } else {
+          component.setAttribute("data-atg-font-size", fieldOverrides.font_size);
+        }
+      }
+
+      var supportedVisualKeys = componentType === "term"
+        ? ["show_label", "font_size"]
+        : ["show_label"];
+      var unsupportedVisual = Object.keys(fieldOverrides).filter(function (key) {
+        return ["show_label", "font_size"].indexOf(key) !== -1 &&
+          supportedVisualKeys.indexOf(key) === -1;
       });
-      if (unsupported.length) {
+      if (unsupportedVisual.length) {
         reportLocalConfigDiagnostic(
           "LOCAL_CONFIG_OPTIONS_UNSUPPORTED",
-          "Unsupported CardConfig option(s) for field '" + fieldName + "': " +
-            unsupported.join(", ") + "; template defaults are being used.",
-          { field: fieldName, options: unsupported }
+          "Unsupported CardConfig visual option(s) for field '" + fieldName + "': " +
+            unsupportedVisual.join(", ") + ".",
+          { field: fieldName, options: unsupportedVisual }
+        );
+      }
+    });
+
+    root.querySelectorAll("[data-anki-list]").forEach(function (container) {
+      var fieldName = container.getAttribute("data-anki-field");
+      if (!fieldName || !Object.prototype.hasOwnProperty.call(localConfig.fields, fieldName)) {
+        return;
+      }
+      var fieldOverrides = localConfig.fields[fieldName];
+      if (!isPlainConfigObject(fieldOverrides)) return;
+
+      var isCollection = container.getAttribute("data-anki-collection") !== null;
+      var separatorKeys = isCollection
+        ? ["row_separator", "column_separator"]
+        : ["separator"];
+      var allSeparatorKeys = ["separator", "row_separator", "column_separator"];
+      var unsupportedSeparators = Object.keys(fieldOverrides).filter(function (key) {
+        return allSeparatorKeys.indexOf(key) !== -1 && separatorKeys.indexOf(key) === -1;
+      });
+      if (unsupportedSeparators.length) {
+        reportLocalConfigDiagnostic(
+          "LOCAL_CONFIG_OPTIONS_UNSUPPORTED",
+          "Unsupported CardConfig separator option(s) for field '" + fieldName + "': " +
+            unsupportedSeparators.join(", ") + "; template defaults are being used.",
+          { field: fieldName, options: unsupportedSeparators }
         );
         return;
       }
 
-      var invalid = overrideKeys.filter(function (key) {
+      var requestedSeparators = Object.keys(fieldOverrides).filter(function (key) {
+        return separatorKeys.indexOf(key) !== -1;
+      });
+      if (!requestedSeparators.length) return;
+
+      var invalid = requestedSeparators.filter(function (key) {
         return typeof fieldOverrides[key] !== "string" || fieldOverrides[key] === "";
       });
       if (invalid.length) {
@@ -238,6 +300,17 @@
         }
       } else if (Object.prototype.hasOwnProperty.call(fieldOverrides, "separator")) {
         container.setAttribute("data-separator", fieldOverrides.separator);
+      }
+    });
+
+    Object.keys(localConfig.fields).forEach(function (fieldName) {
+      if (!visualFields[fieldName] &&
+          !root.querySelector('[data-anki-field="' + fieldName.replace(/"/g, '\\"') + '"]')) {
+        reportLocalConfigDiagnostic(
+          "LOCAL_CONFIG_FIELD_NOT_FOUND",
+          "CardConfig references field '" + fieldName + "', which is not used by this card side.",
+          { field: fieldName }
+        );
       }
     });
   }
