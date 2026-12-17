@@ -31,7 +31,7 @@ def validate_component_config(config):
     allowed_config_keys = {
         "mode", "schema_version", "name", "theme", "front", "back", "fields",
         "field_content",
-        "header", "interaction", "javascript",
+        "header", "interaction", "javascript", "local_config",
     }
     unknown_keys = sorted(set(config) - allowed_config_keys)
     if unknown_keys:
@@ -783,6 +783,34 @@ def validate_component_config(config):
                 normalized_item["style"] = style
             normalized_items.append(normalized_item)
         header = {"enabled": enabled, "show_on": show_on, "items": normalized_items}
+
+    if "local_config" in config:
+        local_config_config = config["local_config"]
+        must_mapping(local_config_config, "local_config")
+        unknown_local_config_keys = sorted(
+            set(local_config_config) - {"field"}
+        )
+        if unknown_local_config_keys:
+            raise ValueError(
+                "Unsupported option(s) in local_config: {}".format(
+                    ", ".join(unknown_local_config_keys)
+                )
+            )
+        local_config_field = local_config_config.get("field")
+        must_string(local_config_field, "local_config.field")
+        if any(char in local_config_field for char in "{}<>") or any(
+            ord(char) < 32 for char in local_config_field
+        ):
+            raise ValueError("'local_config.field' contains unsupported characters")
+        if local_config_field in field_names:
+            raise ValueError(
+                "'local_config.field' must be separate from component and header fields"
+            )
+        if local_config_field in normalized_field_content:
+            raise ValueError(
+                "'local_config.field' cannot also be declared in 'field_content'"
+            )
+        field_names.append(local_config_field)
 
     for field_name, content_config in normalized_field_content.items():
         if field_name not in field_names:
