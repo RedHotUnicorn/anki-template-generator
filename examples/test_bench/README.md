@@ -172,7 +172,7 @@ The SQL-order example uses a generic numeric position column, so this test data 
 {
   "fields": {
     "LocalExamples": {"separator": "~~"},
-    "LocalChoices": {"row_separator": "\\n#", "column_separator": "::"}
+    "LocalChoices": {"row_separator": "\n#", "column_separator": "::"}
   }
 }
 ```
