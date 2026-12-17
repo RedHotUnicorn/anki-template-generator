@@ -50,7 +50,7 @@ Paste this JSON into the field. The values in this field override only the match
       "separator": "~~"
     },
     "Choices": {
-      "row_separator": "\\n#",
+      "row_separator": "\n#",
       "column_separator": "::"
     }
   }
