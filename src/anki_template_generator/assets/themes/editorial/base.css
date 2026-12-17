@@ -18,10 +18,26 @@ __ATG_CARD_SCOPE__ .anki-component--term h1 {
   margin: 0;
   color: #18272f;
   font-size: clamp(2.8rem, 8vw, 5.25rem);
-  font-weight: 680;
+  font-weight: 400;
   letter-spacing: -0.055em;
   line-height: 1.02;
   overflow-wrap: anywhere;
+}
+__ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="small"] h1 {
+  font-size: clamp(1.2rem, 3.8vw, 1.55rem);
+}
+__ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="medium"] h1 {
+  font-size: clamp(1.65rem, 5vw, 2.6rem);
+}
+__ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="large"] h1 {
+  font-size: clamp(2.8rem, 8vw, 5.25rem);
+}
+__ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="xlarge"] h1 {
+  font-size: clamp(3.2rem, 9vw, 6rem);
+}
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading,
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] > .anki-component__eyebrow {
+  display: none;
 }
 __ATG_CARD_SCOPE__ .anki-component__heading {
   position: relative;

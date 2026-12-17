@@ -36,9 +36,13 @@ To verify that independently generated Component Mode card templates coexist in 
 
 Every generated `front.html` should begin with readable ATG comments and contain an inert `<template id="atg-source-config">` block. Confirm the block is absent from `back.html`. The source block is HTML-entity encoded to protect Anki template delimiters; in a browser/WebView DOM, recover the original JSON with `document.getElementById("atg-source-config").content.textContent`. The value should exactly match the original `template.json` text, and `data-source-sha256` should match its UTF-8 bytes. This is a source-preservation check, not a check that external resources referenced by the JSON have been embedded.
 
+## Component labels and Term sizing
+
+Generate `examples/component_mode/template.json`. Confirm component labels (including `TERM`, `CORE`, and list field names) are hidden by default. Set `"show_label": true` on an individual Term, list, Collection, or Rich Content component and confirm only that component's heading appears. Set a custom `"label"` on a supported component and confirm the text changes. Try Term `font_size` values `small`, `medium`, `large`, and `xlarge` on both Front and Back. Confirm the word uses regular (not bold) weight and the size remains usable on a narrow phone screen and in Night Mode. The legacy `appearance: "compact"` option should continue to map to `medium`.
+
 ## Per-note CardConfig checks
 
-Generate `examples/local_config/template.json` and create the four fields named in its README. Put the sample JSON in `CardConfig`. Confirm that the note-specific list separator and collection row/column separators override the values declared in `template.json` on both Front and Back. Clear `CardConfig` and confirm the declared defaults work again. Then test malformed JSON, an unsupported option, and an empty separator: none should break the card; defaults should remain and a warning should appear in Diagnostics when available. This feature currently overrides separators only, not component structure, selection, order, or display settings.
+Generate `examples/local_config/template.json` and create the four fields named in its README. Put the sample JSON in `CardConfig`. Confirm that the note-specific list separator and collection row/column separators override the values declared in `template.json` on both Front and Back. Confirm that the local `show_label` options reveal only the selected component headings and that the local `font_size` value changes Term sizing. Clear `CardConfig` and confirm the declared defaults work again. Then test malformed JSON, an unsupported option, a non-boolean `show_label`, and an invalid `font_size`: none should break the card; defaults should remain and a warning should appear in Diagnostics when available. Also generate a Term-only template with `local_config` enabled and confirm the visual overrides still work without list components.
 
 ## Structured collection checks
 

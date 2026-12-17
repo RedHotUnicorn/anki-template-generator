@@ -114,6 +114,7 @@ def generate_component_template(config, output_root, config_path=None):
         + back_markup
         + "\n</main>"
     )
+    local_config_enabled = "local_config" in config
     front_has_lists = any(
         COMPONENT_REGISTRY[component["type"]].repeatable
         or (
@@ -149,7 +150,7 @@ def generate_component_template(config, output_root, config_path=None):
     front_output = _inline_javascript(
         front_template,
         user_javascript,
-        include_field_list_renderer=front_has_lists,
+        include_field_list_renderer=front_has_lists or local_config_enabled,
         include_interaction_runtime=include_interaction_runtime,
         interaction_config=interaction,
         include_hint_runtime=front_has_hints,
@@ -158,7 +159,7 @@ def generate_component_template(config, output_root, config_path=None):
     back_output = _inline_javascript(
         back_template,
         user_javascript,
-        include_field_list_renderer=back_has_lists,
+        include_field_list_renderer=back_has_lists or local_config_enabled,
         include_interaction_runtime=include_interaction_runtime,
         interaction_config=interaction,
         include_hint_runtime=back_has_hints,
@@ -183,11 +184,11 @@ def generate_component_template(config, output_root, config_path=None):
     javascript = None
     if (
         include_interaction_runtime or user_javascript or front_has_hints or back_has_hints
-        or front_has_regex_inputs or back_has_regex_inputs
+        or front_has_regex_inputs or back_has_regex_inputs or local_config_enabled
     ):
         javascript = _component_javascript_source(
             user_javascript,
-            front_has_lists or back_has_lists,
+            front_has_lists or back_has_lists or local_config_enabled,
             include_interaction_runtime,
             interaction,
             front_has_hints or back_has_hints,
