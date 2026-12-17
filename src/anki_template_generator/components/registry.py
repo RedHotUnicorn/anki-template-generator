@@ -28,12 +28,12 @@ class ComponentDefinition:
 
 
 _REPEATABLE_OPTIONS = frozenset(
-    {"id", "limit", "overflow", "display", "item_style", "label", "order"}
+    {"id", "limit", "overflow", "display", "item_style", "label", "show_label", "order"}
 )
 
 
 _COLLECTION_OPTIONS = frozenset(
-    {"id", "selection", "order", "display", "label", "show_columns"}
+    {"id", "selection", "order", "display", "label", "show_label", "show_columns"}
 )
 
 
@@ -41,14 +41,14 @@ COMPONENT_REGISTRY = {
     "term": ComponentDefinition(
         identifier="term",
         repeatable=False,
-        allowed_options=frozenset({"appearance"}),
+        allowed_options=frozenset({"appearance", "font_size", "label", "show_label"}),
         default_item_style=None,
         renderer=render_term_component,
     ),
     "rich_content": ComponentDefinition(
         identifier="rich_content",
         repeatable=False,
-        allowed_options=frozenset({"label"}),
+        allowed_options=frozenset({"label", "show_label"}),
         default_item_style=None,
         renderer=render_rich_content_component,
     ),
