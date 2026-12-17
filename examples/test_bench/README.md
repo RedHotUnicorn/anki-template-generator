@@ -27,6 +27,9 @@ Then add the remaining fields below, keeping the names exactly as written. The c
 12. `Question`
 13. `Choices`
 14. `Clauses`
+15. `LocalExamples`
+16. `LocalChoices`
+17. `CardConfig`
 
 Create one note with the values below. Each heading is the exact Anki field name; copy the contents of its fenced block into that field.
 
@@ -147,6 +150,33 @@ The SQL-order example uses a generic numeric position column, so this test data 
 | 8 ~ Ergebnis überprüfen
 ```
 
+### `LocalExamples`
+
+```html
+<p>Ziele und Kriterien vor dem Vergleich klären.</p> ~~ <p>Vor- und Nachteile der Möglichkeiten abwägen.</p> ~~ <p>Folgen und mögliche Risiken berücksichtigen.</p>
+```
+
+### `LocalChoices`
+
+```text
+# true :: Ziele und Kriterien vor dem Vergleich klären
+# true :: Vor- und Nachteile der Möglichkeiten abwägen
+# true :: Folgen und mögliche Risiken berücksichtigen
+# false :: Die Auswahl ausschließlich dem Zufall überlassen
+# false :: Alle Alternativen vermeiden
+```
+
+### `CardConfig`
+
+```json
+{
+  "fields": {
+    "LocalExamples": {"separator": "~~"},
+    "LocalChoices": {"row_separator": "\\n#", "column_separator": "::"}
+  }
+}
+```
+
 ## 3. Audio file
 
 Download the MP3 rendition of the short German pronunciation sample:
@@ -181,6 +211,7 @@ For each Basic example below, install its generated `front.html` and `back.html`
 | `rich_content` — Rich Content Example | Term, Explanation |
 | `collections/choices` — Structured Choices | Question, Choices |
 | `collections/sql-order` — SQL Clause Order | Question, Clauses |
+| `local_config` — Local Card Config | Term, LocalExamples, LocalChoices, CardConfig |
 
 Fields not used by the currently installed template are simply ignored. This lets one note exercise all seven Basic examples without repeatedly creating or editing notes.
 
