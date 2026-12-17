@@ -113,6 +113,45 @@ class GeneratorTests(unittest.TestCase):
             self.assertEqual(len(failed), 1)
             self.assertTrue((output / "words" / "Words" / "front.html").is_file())
             self.assertTrue((output / "ideas" / "philosophy" / "Ideas" / "front.html").is_file())
+            combined_css = (output / "combined.css").read_text(encoding="utf-8")
+            self.assertIn("ATG template stylesheet: words/Words", combined_css)
+            self.assertIn("ATG template stylesheet: ideas/philosophy/Ideas", combined_css)
+            install_text = (output / "words" / "Words" / "INSTALL.txt").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn("Batch generation note:", install_text)
+
+    def test_generate_all_can_disable_combined_stylesheet(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "templates"
+            source.mkdir()
+            config = {
+                "schema_version": 3,
+                "name": "Words",
+                "front": [{"type": "term", "field": "Term"}],
+                "back": [{"type": "term", "field": "Term"}],
+            }
+            (source / "template.json").write_text(json.dumps(config), encoding="utf-8")
+            output = root / ".generated"
+            with patch("sys.argv", [
+                "generator.py", "generate-all", str(source), "--output", str(output)
+            ]):
+                generator.main()
+            self.assertTrue((output / "combined.css").is_file())
+            install_path = output / "Words" / "INSTALL.txt"
+            self.assertIn("Batch generation note:", install_path.read_text(encoding="utf-8"))
+
+            with patch("sys.argv", [
+                "generator.py", "generate-all", str(source),
+                "--output", str(output), "--no-combined-css"
+            ]):
+                generator.main()
+            self.assertTrue((output / "Words" / "styling.css").is_file())
+            self.assertFalse((output / "combined.css").exists())
+            self.assertNotIn(
+                "Batch generation note:", install_path.read_text(encoding="utf-8")
+            )
 
     def test_generate_all_cli_returns_nonzero_and_reports_errors_on_stderr(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -3585,6 +3624,23 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
         invalid["front"][0].pop("id")
         with self.assertRaisesRegex(ValueError, "id.*required"):
             generator.validate_component_config(invalid)
+
+    def test_collection_css_uses_compact_status_and_flexible_content_columns(self):
+        css = (
+            ROOT / "src/anki_template_generator/assets/themes/editorial/repeatable.css"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            ".anki-collection .anki-field-list__item--collection {", css
+        )
+        self.assertIn("display: flex;", css)
+        self.assertIn("flex: 0 0 1.4rem;", css)
+        self.assertIn("flex: 1 1 0;", css)
+        self.assertIn("border-radius: 50%;", css)
+        night_mode = (
+            ROOT / "src/anki_template_generator/assets/themes/editorial/night-mode.css"
+        ).read_text(encoding="utf-8")
+        self.assertIn(".anki-collection__cell--true {\n  background:", night_mode)
+        self.assertIn(".anki-collection__cell--false {\n  background:", night_mode)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
 

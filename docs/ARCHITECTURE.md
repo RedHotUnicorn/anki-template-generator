@@ -10,7 +10,7 @@ The root `generator.py` is a source-checkout and legacy-import compatibility wra
 
 ## Module responsibilities
 
-- `cli.py` parses `generate` and `generate-all`, dispatches Component Mode or Custom HTML Mode, and reports per-file results for recursive batch generation.
+- `cli.py` parses `generate` and `generate-all`, dispatches Component Mode or Custom HTML Mode, reports per-file results, and optionally writes a batch-level `combined.css` from successful outputs (enabled by default).
 - `config/common.py`, `config/component.py`, and `config/custom_html.py` validate and normalize common values and mode-specific configuration. The Component Mode validator uses the registry for component types and options.
 - `components/registry.py` defines the static `COMPONENT_REGISTRY`. Each `ComponentDefinition` records its identifier, whether it is repeatable, allowed options, default `item_style`, and HTML renderer. The derived type/renderer collections are compatibility views of this registry, not independent sources of component metadata.
 - `components/term.py`, `components/repeatable.py`, `components/rich_content.py`, `components/hint.py`, `components/cloze.py`, and `components/regex_input.py` render component markup. `components/rendering.py` selects a registered renderer and builds Header markup. Renderers do not import the CLI or validators.

@@ -56,9 +56,11 @@
   background: #263237;
 }
 .nightMode __ATG_CARD_SCOPE__ .anki-collection__cell--true {
+  background: #254637;
   color: #8bd1a9;
 }
 .nightMode __ATG_CARD_SCOPE__ .anki-collection__cell--false {
+  background: #4b302e;
   color: #e58b82;
 }
 .nightMode __ATG_CARD_SCOPE__ .anki-field-list__toggle {

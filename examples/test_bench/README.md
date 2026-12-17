@@ -170,7 +170,7 @@ Generate the bundles once:
 python3 generator.py generate-all examples --output /tmp/anki-template-bundles
 ```
 
-For each example below, install its generated `front.html`, `back.html`, and `styling.css` into the card template editor of the same `ATG Test Bench` note type. The note and its field values stay unchanged; only the installed template changes. Follow the generated bundle's `INSTALL.txt`.
+For each Basic example below, install its generated `front.html` and `back.html` into a separate Card Type under the same `ATG Test Bench` note type. Since the bundles were created by `generate-all`, paste the output-root `combined.css` into the note type's shared Styling field once; do not replace it or append each individual stylesheet again. The per-bundle `styling.css` files remain available for standalone installs or separate note types. The note and its field values stay unchanged; only the installed Card Type changes. Follow the generated bundle's `INSTALL.txt`.
 
 | Example | Fields exercised |
 | --- | --- |
