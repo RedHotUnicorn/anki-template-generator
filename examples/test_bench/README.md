@@ -171,8 +171,11 @@ The SQL-order example uses a generic numeric position column, so this test data 
 ```json
 {
   "fields": {
-    "LocalExamples": {"separator": "~~"},
-    "LocalChoices": {"row_separator": "\n#", "column_separator": "::"}
+    "Term": {"font_size": "medium", "show_label": true},
+    "Examples": {"show_label": true},
+    "Definitions": {"show_label": true},
+    "LocalExamples": {"separator": "~~", "show_label": true},
+    "LocalChoices": {"row_separator": "\\n#", "column_separator": "::", "show_label": true}
   }
 }
 ```
