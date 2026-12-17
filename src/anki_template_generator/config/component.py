@@ -255,6 +255,14 @@ def validate_component_config(config):
                     raise ValueError(
                         "'{}.appearance' must be 'default' or 'compact'".format(label)
                     )
+                font_size = component.get(
+                    "font_size", "medium" if appearance == "compact" else "large"
+                )
+                if font_size not in ("small", "medium", "large", "xlarge"):
+                    raise ValueError(
+                        "'{}.font_size' must be 'small', 'medium', 'large', or 'xlarge'".format(label)
+                    )
+                normalized_component["font_size"] = font_size
             elif component_type == "regex_input":
                 placeholder = component.get("placeholder", "Введите ответ")
                 must_string(placeholder, label + ".placeholder")
@@ -656,6 +664,12 @@ def validate_component_config(config):
                 and "label" in component_definition.allowed_options
             ):
                 must_string(component["label"], label + ".label")
+                if not component["label"].strip():
+                    raise ValueError("'{}.label' must not be empty".format(label))
+            if "show_label" in component:
+                if not isinstance(component["show_label"], bool):
+                    raise ValueError("'{}.show_label' must be a boolean".format(label))
+                normalized_component["show_label"] = component["show_label"]
 
             unknown_component_keys = sorted(set(component) - allowed_component_keys)
             if unknown_component_keys:
