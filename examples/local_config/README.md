@@ -7,8 +7,8 @@ This example demonstrates note-specific delimiter and visual overrides without c
 Create these four fields:
 
 - `Term`
-- `LocalLocalExamples`
-- `LocalLocalChoices`
+- `LocalExamples`
+- `LocalChoices`
 - `CardConfig`
 
 ## Field values
@@ -19,7 +19,7 @@ Create these four fields:
 die Entscheidung
 ```
 
-### `LocalLocalExamples`
+### `LocalExamples`
 
 The template declares the default list separator as ` | `, but this note uses `~~`.
 
@@ -27,7 +27,7 @@ The template declares the default list separator as ` | `, but this note uses `~
 <p>Ziele und Kriterien vor dem Vergleich klären.</p> ~~ <p>Vor- und Nachteile der Möglichkeiten abwägen.</p> ~~ <p>Folgen und mögliche Risiken berücksichtigen.</p>
 ```
 
-### `LocalLocalChoices`
+### `LocalChoices`
 
 The template declares the default row separator as a newline followed by `|`, and the default column separator as `~`. This note uses `#` for rows and `::` for columns.
 
@@ -65,10 +65,10 @@ Paste this JSON into the field. The values override matching separators and visu
 
 ## Expected behavior
 
-- Front and Back both split `LocalLocalExamples` using `~~`.
-- Front and Back both parse `LocalLocalChoices` using the local row and column separators.
+- Front and Back both split `LocalExamples` using `~~`.
+- Front and Back both parse `LocalChoices` using the local row and column separators.
 - `Term` uses `medium` font size and shows its label on both sides.
-- The `LocalLocalExamples` and `LocalLocalChoices` component headings are visible on both sides.
+- The `LocalExamples` and `LocalChoices` component headings are visible on both sides.
 - Front hides the correctness column; Back shows `+` / `−`.
 - Clearing `CardConfig` restores the separators declared by `template.json`.
 - Invalid JSON or unsupported per-field options are ignored; the template defaults remain active and the Diagnostics overlay records a warning when available.
