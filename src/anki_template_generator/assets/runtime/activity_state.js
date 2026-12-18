@@ -162,6 +162,84 @@
     return { valid: true, errors: [], state: next };
   }
 
+  function evaluateAttempt(state) {
+    var checked = validateAttempt(state);
+    if (!checked.valid) return checked;
+
+    var itemResults = state.items.map(function (item) {
+      var selectedGroupIds = state.answers[item.id] || [];
+      var correctGroupIds = item.correctGroupIds.slice();
+      var selectedLookup = Object.create(null);
+      var correctLookup = Object.create(null);
+      selectedGroupIds.forEach(function (id) { selectedLookup["$" + id] = true; });
+      correctGroupIds.forEach(function (id) { correctLookup["$" + id] = true; });
+
+      var matchedGroupIds = correctGroupIds.filter(function (id) {
+        return hasOwn(selectedLookup, "$" + id);
+      });
+      var missingGroupIds = correctGroupIds.filter(function (id) {
+        return !hasOwn(selectedLookup, "$" + id);
+      });
+      var incorrectGroupIds = selectedGroupIds.filter(function (id) {
+        return !hasOwn(correctLookup, "$" + id);
+      });
+
+      var status;
+      if (selectedGroupIds.length === 0) {
+        status = "unanswered";
+      } else if (missingGroupIds.length === 0 && incorrectGroupIds.length === 0) {
+        status = "correct";
+      } else if (matchedGroupIds.length > 0 && incorrectGroupIds.length === 0) {
+        status = "partial";
+      } else {
+        status = "incorrect";
+      }
+
+      return {
+        itemId: item.id,
+        status: status,
+        selectedGroupIds: selectedGroupIds.slice(),
+        correctGroupIds: correctGroupIds,
+        matchedGroupIds: matchedGroupIds,
+        missingGroupIds: missingGroupIds,
+        incorrectGroupIds: incorrectGroupIds
+      };
+    });
+
+    var summary = {
+      totalItems: itemResults.length,
+      answeredItems: 0,
+      correctItems: 0,
+      partialItems: 0,
+      incorrectItems: 0,
+      unansweredItems: 0,
+      totalCorrectLinks: 0,
+      matchedCorrectLinks: 0,
+      missingCorrectLinks: 0,
+      incorrectLinks: 0
+    };
+
+    itemResults.forEach(function (result) {
+      if (result.status === "unanswered") summary.unansweredItems += 1;
+      else summary.answeredItems += 1;
+      if (result.status === "correct") summary.correctItems += 1;
+      if (result.status === "partial") summary.partialItems += 1;
+      if (result.status === "incorrect") summary.incorrectItems += 1;
+      summary.totalCorrectLinks += result.correctGroupIds.length;
+      summary.matchedCorrectLinks += result.matchedGroupIds.length;
+      summary.missingCorrectLinks += result.missingGroupIds.length;
+      summary.incorrectLinks += result.incorrectGroupIds.length;
+    });
+
+    return {
+      valid: true,
+      errors: [],
+      allCorrect: itemResults.length > 0 && summary.correctItems === itemResults.length,
+      summary: summary,
+      items: itemResults
+    };
+  }
+
   function stableStringify(value) {
     if (Array.isArray(value)) {
       return "[" + value.map(stableStringify).join(",") + "]";
@@ -252,6 +330,7 @@
   api.create = createAttempt;
   api.validate = validateAttempt;
   api.setAnswer = setAnswer;
+  api.evaluate = evaluateAttempt;
   api.signature = signature;
   api.save = save;
   api.load = load;
