@@ -144,6 +144,11 @@
       var selected = rows[index].getAttribute("data-atg-sequence-item") === selectedId;
       rows[index].classList.toggle("is-selected", selected);
       rows[index].setAttribute("aria-current", selected ? "true" : "false");
+      var value = rows[index].querySelector(".atg-sequence__value");
+      if (value) {
+        value.classList.toggle("is-selected", selected);
+        value.setAttribute("aria-pressed", selected ? "true" : "false");
+      }
     }
   }
 
