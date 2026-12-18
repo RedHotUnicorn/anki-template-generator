@@ -11,6 +11,7 @@ INTERACTION_RUNTIME_JS = _RUNTIME_ASSETS["INTERACTION_RUNTIME_JS"]
 FIELD_LIST_RENDERER_JS = _RUNTIME_ASSETS["FIELD_LIST_RENDERER_JS"]
 HINT_COMPONENT_RUNTIME_JS = _RUNTIME_ASSETS["HINT_COMPONENT_RUNTIME_JS"]
 REGEX_INPUT_RUNTIME_JS = _RUNTIME_ASSETS["REGEX_INPUT_RUNTIME_JS"]
+ATTEMPT_PERSISTENCE_RUNTIME_JS = _RUNTIME_ASSETS["ATTEMPT_PERSISTENCE_RUNTIME_JS"]
 ACTIVITY_RUNTIME_JS = _RUNTIME_ASSETS["ACTIVITY_RUNTIME_JS"]
 ACTIVITY_STATE_RUNTIME_JS = _RUNTIME_ASSETS["ACTIVITY_STATE_RUNTIME_JS"]
 ACTIVITY_UI_RUNTIME_JS = _RUNTIME_ASSETS["ACTIVITY_UI_RUNTIME_JS"]
@@ -56,6 +57,11 @@ def _component_javascript_source(
         script_source += (
             "\n// ATG COMPONENT: Regex Input and Answer Reveal behavior.\n"
             + REGEX_INPUT_RUNTIME_JS
+        )
+    if include_activity_runtime or include_sequence_runtime:
+        script_source += (
+            "\\n// ATG RUNTIME: shared Activity attempt identity and persistence.\\n"
+            + ATTEMPT_PERSISTENCE_RUNTIME_JS
         )
     if include_activity_runtime:
         script_source += (
