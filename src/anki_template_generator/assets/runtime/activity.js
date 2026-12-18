@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
 
-  function splitTable(input, rowSeparator, columnSeparator, expectedColumns) {
+  function splitTable(input, rowSeparator, columnSeparator, maxColumnSplits) {
     var source = String(input == null ? "" : input).replace(/\r\n?/g, "\n").replace(/\n[ \t]*\n+/g, "\n");
     var marker = rowSeparator.slice(rowSeparator.lastIndexOf("\n") + 1);
     var rows = [];
@@ -35,6 +35,7 @@
         cell = "";
         index += rowSeparator.length;
       } else if (columnSeparator &&
+                 (maxColumnSplits === undefined || row.length < maxColumnSplits) &&
                  source.slice(index, index + columnSeparator.length) === columnSeparator) {
         row.push(cell.trim());
         cell = "";
@@ -58,21 +59,25 @@
     var rows = splitTable(raw, options.rowSeparator, options.columnSeparator, 2);
     rows.forEach(function (cells, index) {
       var rowNumber = index + 1;
-      if (cells.length !== 2 || !cells[0] || !cells[1]) {
+      if ((cells.length !== 2 && cells.length !== 3) || !cells[0] || !cells[1]) {
         fail(errors, field, rowNumber, "DIMENSION_ROW_INVALID",
-          "Each dimension row must contain a non-empty ID and display value.");
+          "Each dimension row must contain a non-empty ID and short display value.");
         return;
       }
       var id = cells[0];
-      var display = cells[1];
+      var presentation = {
+        display: cells[1],
+        rich: cells.length === 3 ? cells[2] : ""
+      };
       if (Object.prototype.hasOwnProperty.call(result, id)) {
-        if (result[id] !== display) {
+        var existing = result[id];
+        if (existing.display !== presentation.display || existing.rich !== presentation.rich) {
           fail(errors, field, rowNumber, "DIMENSION_ID_CONFLICT",
             "The same ID has conflicting display values.");
         }
         return;
       }
-      result[id] = display;
+      result[id] = presentation;
     });
     return result;
   }
@@ -122,7 +127,7 @@
     var targetDistractorIds = targetDistractorsField
       ? parseDistractors(config.targetDistractors, targetDistractorsField, options, errors) : [];
 
-    var facts = splitTable(config.facts, options.rowSeparator, options.columnSeparator, 2);
+    var facts = splitTable(config.facts, options.rowSeparator, options.columnSeparator);
     var relations = [];
     var relationSeen = Object.create(null);
     var sourceObjects = Object.create(null);
@@ -163,8 +168,10 @@
             "Distractor ID '" + id + "' is missing from its dimension.");
           return result;
         }
-        var display = map ? map[id] : id;
-        result.push({ id: id, display: display });
+        var presentation = map ? map[id] : { display: id, rich: "" };
+        var entry = { id: id, display: presentation.display };
+        if (presentation.rich) entry.rich = presentation.rich;
+        result.push(entry);
         return result;
       }, []);
     }
@@ -178,7 +185,11 @@
 
     function toObjects(values) {
       return Object.keys(values).map(function (id) {
-        return { id: id, display: values[id] };
+        var presentation = values[id];
+        if (typeof presentation === "string") presentation = { display: presentation };
+        var entry = { id: id, display: presentation.display };
+        if (presentation.rich) entry.rich = presentation.rich;
+        return entry;
       });
     }
 
@@ -234,10 +245,10 @@
     var correctGroupsByItem = Object.create(null);
 
     itemObjects.forEach(function (item) {
-      itemLookup["$" + item.id] = item.display;
+      itemLookup["$" + item.id] = item;
     });
     groupObjects.forEach(function (group) {
-      groupLookup["$" + group.id] = group.display;
+      groupLookup["$" + group.id] = group;
     });
     data.relations.forEach(function (relation) {
       var itemId = relation[itemIdKey];
@@ -259,30 +270,40 @@
 
     var items = itemIds.map(function (id) {
       var key = "$" + id;
-      return {
+      var presentation = Object.prototype.hasOwnProperty.call(itemLookup, key)
+        ? itemLookup[key] : { display: id };
+      var item = {
         id: id,
-        display: Object.prototype.hasOwnProperty.call(itemLookup, key) ? itemLookup[key] : id,
+        display: presentation.display,
         correctGroupIds: correctGroupsByItem[key].slice()
       };
+      if (presentation.rich) item.rich = presentation.rich;
+      return item;
     });
     var groups = groupIds.map(function (id) {
       var key = "$" + id;
-      return {
+      var presentation = Object.prototype.hasOwnProperty.call(groupLookup, key)
+        ? groupLookup[key] : { display: id };
+      var group = {
         id: id,
-        display: Object.prototype.hasOwnProperty.call(groupLookup, key) ? groupLookup[key] : id,
+        display: presentation.display,
         isDistractor: false
       };
+      if (presentation.rich) group.rich = presentation.rich;
+      return group;
     });
 
     additionalGroups.forEach(function (group) {
       var key = "$" + group.id;
       if (Object.prototype.hasOwnProperty.call(groupSeen, key)) return;
       groupSeen[key] = true;
-      groups.push({
+      var distractor = {
         id: group.id,
         display: group.display,
         isDistractor: true
-      });
+      };
+      if (group.rich) distractor.rich = group.rich;
+      groups.push(distractor);
     });
 
     return {

@@ -9,8 +9,11 @@ Create these fields:
 - `CityCategories`: required facts table with Source ID and Target ID.
 - `Cities`: optional Source dimension mapping IDs to display values.
 - `Categories`: optional Target dimension mapping IDs to display values.
+
 - `CategoryDistractors`: optional extra Target choices, one ID per row.
 - `CardConfig`: per-note override JSON; leave empty to use the template defaults.
+
+Dimension rows support either `ID ~ short text` or `ID ~ short text ~ rich HTML`. The ID and short text are required; the third part is optional. When rich HTML is present, Activity renders it instead of the short text in questions, choices, and results. The short text remains available as the accessible label and as a fallback when rich is absent. Only the first two `~` separators are structural, so further `~` characters belong to the rich part.
 
 Example values:
 
@@ -39,6 +42,8 @@ Categories:
 CategoryDistractors:
 | spain
 ```
+
+A rich row can look like `| germany ~ Germany ~ <img src="germany.png" alt="Germany">`; make sure the referenced image already exists in Anki's media collection.
 
 Berlin belongs to Germany and Europe; Munich belongs to Germany, Bavaria, and Europe; Paris belongs to France and Europe. The Europe choice is reusable across questions. Selecting a choice does not remove it from the pool.
 
@@ -87,7 +92,7 @@ Only slots 2/3 are view-aware: they focus answer choices on Front and result car
 
 ## Scope
 
-Activity v1 supports Categorize in either Source → Target or Target → Source direction. Every question may have multiple correct choices, and choices may be reused across questions. Cells contain plain text; HTML and media inside cells are not part of this version.
+Activity v1 supports Categorize in either Source → Target or Target → Source direction. Every question may have multiple correct choices, and choices may be reused across questions. Facts and distractor rows remain ID-based plain text. Dimension rows may add an optional rich HTML fragment; image display is supported when the referenced media already exists in Anki. Dedicated audio playback and media-file packaging are not included.
 
 Sequence exercises, such as arranging SQL clauses into a valid order without asking for numeric positions, are a separate future activity type and are not implemented by this example.
 

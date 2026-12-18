@@ -126,6 +126,52 @@ process.stdout.write(JSON.stringify(
             {"id": "pt", "display": "Portugal"}
         ])
 
+    def test_dimensions_support_optional_rich_html_and_literal_column_separators(self):
+        result = self.parse({
+            "facts": "| berlin ~ de\n| munich ~ de\n| london ~ de",
+            "factsField": "Facts",
+            "sourceDimensionField": "Cities",
+            "sourceDimension": (
+                '| berlin ~ Berlin\n'
+                '| munich ~ Munich ~ <img src="munich.png" alt="Munich ~ Bavaria">\n'
+                '| london ~ London ~ '
+            ),
+        })
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["sources"], [
+            {"id": "berlin", "display": "Berlin"},
+            {
+                "id": "munich",
+                "display": "Munich",
+                "rich": '<img src="munich.png" alt="Munich ~ Bavaria">',
+            },
+            {"id": "london", "display": "London"},
+        ])
+
+    def test_direction_model_preserves_rich_content_in_both_directions(self):
+        data = {
+            "facts": "| berlin ~ germany",
+            "factsField": "Facts",
+            "sourceDimensionField": "Cities",
+            "sourceDimension": '| berlin ~ Berlin ~ <img src="berlin.png">',
+            "targetDimensionField": "Countries",
+            "targetDimension": '| germany ~ Germany ~ <strong>Germany</strong>',
+        }
+        forward = self.build({
+            "direction": "source_to_target",
+            "data": data,
+        })
+        reverse = self.build({
+            "direction": "target_to_source",
+            "data": data,
+        })
+        self.assertTrue(forward["valid"], forward["errors"])
+        self.assertTrue(reverse["valid"], reverse["errors"])
+        self.assertEqual(forward["items"][0]["rich"], '<img src="berlin.png">')
+        self.assertEqual(forward["groups"][0]["rich"], '<strong>Germany</strong>')
+        self.assertEqual(reverse["items"][0]["rich"], '<strong>Germany</strong>')
+        self.assertEqual(reverse["groups"][0]["rich"], '<img src="berlin.png">')
+
     def test_exact_duplicates_and_blank_lines_are_ignored(self):
         result = self.parse({
             "facts": "\n| a ~ x\n\n| a ~ x\n| b ~ y\n",
