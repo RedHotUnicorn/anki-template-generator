@@ -73,7 +73,7 @@ For AnkiMobile / 8BitDo Micro, assign User Actions exactly as documented in the 
 
 On Back, confirm that the exact Front attempt is restored. Check fully correct, partially correct, incorrect (including extra selections), and unanswered questions. The result view should distinguish selected choices, correct choices, missing choices, and extras. Re-showing the Front should start a fresh attempt rather than carrying previous answers. Test both `source_to_target` and `target_to_source` by changing the example direction. Also test a blank distractor field and the Anki editor's actual line-break representation in the delimited fields.
 
-Repeat the visual check in Night Mode and at a narrow phone width. Test touch targets, text wrapping for long labels, and the Overview list with several questions. Node-backed tests verify the state machine but do not validate Anki's template filters, WebView storage, native User Actions, or actual mobile rendering; those checks remain manual.
+Repeat the visual check in Night Mode and at a narrow phone width. Test touch targets, text wrapping for long labels, and the Overview list with several questions. Node-backed tests verify the state machine but do not validate Anki's template filters, WebView storage, native User Actions, or actual mobile rendering; those checks remain manual. The project owner has manually verified the Back result navigation and Front User Actions 2/3, 4/5, 7, and 8 on AnkiMobile. Broader Categorize Desktop QA and visual checks remain open.
 
 ## Sequence Activity checks
 
