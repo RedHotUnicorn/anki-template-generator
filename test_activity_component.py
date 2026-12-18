@@ -1,4 +1,5 @@
 """Tests for the paired Categorize Activity Component Mode components."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -56,7 +57,7 @@ class CategorizeComponentTests(unittest.TestCase):
 
     def test_activity_example_enables_per_note_selection_overrides(self):
         config_path = Path(__file__).parent / "examples" / "activity_categorize" / "template.json"
-        config = __import__("json").loads(config_path.read_text(encoding="utf-8"))
+        config = json.loads(config_path.read_text(encoding="utf-8"))
         fields, _front, _back, _header, _interaction = validate_component_config(config)
         self.assertIn("CardConfig", fields)
         with tempfile.TemporaryDirectory() as directory:
