@@ -236,6 +236,10 @@ Generate `examples/hint/template.json`. Create a Basic note type with `Term` and
 
 Use the separate [Rich Content example](../examples/rich_content/README.md) to create a note type with `Term` and `Explanation`. Test a field containing ordinary text, HTML, an image inserted by Anki's editor, and an Anki audio reference inserted by Anki. Confirm on Back that the field is wrapped as expected and that Anki handles media references. To check Front manually, also place a `rich_content` component in the example's `front` array. The generator itself does not inspect, convert, or manage this content. Record the Anki client/version and results; Python and Node checks do not verify image or audio rendering in Anki.
 
+## Manual Activity Dimension rich-content check
+
+Generate `examples/activity_categorize/template.json` and install the paired Front/Back templates in a test note type. In a dimension field, compare a plain row such as `| berlin ~ Berlin` with a rich row such as `| munich ~ Munich ~ <img src="munich.png" alt="Munich">`. Add the referenced image to Anki's media collection. Confirm that the rich representation appears for the question, answer-pool choice, selected-answer chip, and Back result, while the two-part row still displays its short text. Also check the Overview, Target → Source direction, Night Mode, and a narrow/mobile screen. Rich content is carried into the saved attempt so it should remain identical on Back. This is HTML rendering only; audio playback controls and media packaging are not part of this change.
+
 ## Manual list ordering check
 
 Generate `examples/component_mode/template.json`. Confirm Definitions, Examples, and Mnemonics are shuffled by default. Set `"order": "original"` on one list and regenerate; confirm that list follows the source field order. The Hint example explicitly uses `order: "original"` because its levels are intentionally progressive. For a `step` list, confirm that navigation follows the shuffled sequence.
