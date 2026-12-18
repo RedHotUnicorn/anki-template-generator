@@ -96,6 +96,7 @@ class CategorizeComponentTests(unittest.TestCase):
         self.assertIn("data-atg-categorize", front)
         self.assertIn("data-atg-categorize-reveal", back)
         self.assertIn("data-atg-activity-field=\"Facts\"", front)
+        self.assertIn("data-atg-activity-card-type>{{Card}}", front)
         self.assertIn("data-atg-activity-field=\"ExtraCategories\"", back)
         self.assertIn("AnkiTemplateActivityUi", front)
         self.assertIn("AnkiTemplateActivityUi", back)
