@@ -14,11 +14,12 @@ python3 generator.py generate examples/rich_content/template.json --output /tmp/
 python3 generator.py generate examples/hint/template.json --output /tmp/anki-template-generator-hint
 python3 generator.py generate examples/collections/choices/template.json --output /tmp/anki-template-generator-choices
 python3 generator.py generate examples/collections/sql-order/template.json --output /tmp/anki-template-generator-sql-order
+python3 generator.py generate examples/activity_sequence/template.json --output /tmp/anki-template-generator-sequence
 python3 generator.py generate examples/local_config/template.json --output /tmp/anki-template-generator-local-config
 git diff --check
 ```
 
-The `test_generator.py` suite currently has 75 tests and covers both generation modes, schema version 3, independent Front/Back composition, Header visibility, instance-scoped Term appearance, per-note CardConfig validation and generation, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, structured collections, batch CSS packaging, stale-JavaScript cleanup, and CLI errors. Additional Activity suites cover parser/model/selection, attempt state and lifecycle, Categorize component validation and generation, and the controller state machine under Node. Node-backed runtime checks skip if Node is not installed. `--help` should list `generate` and `generate-all`; batch generation creates `combined.css` by default, while `--no-combined-css` disables it. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
+The `test_generator.py` suite currently has 75 tests and covers both generation modes, schema version 3, independent Front/Back composition, Header visibility, instance-scoped Term appearance, per-note CardConfig validation and generation, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, structured collections, batch CSS packaging, stale-JavaScript cleanup, and CLI errors. Additional Activity suites cover parser/model/selection, attempt state and lifecycle, Categorize component validation and generation, and the controller state machine under Node. Sequence suites cover typed-table parsing, numeric canonical ordering, ordered-ID attempt persistence/evaluation, component pairing and generation, and the separate focus/move controller actions. Node-backed runtime checks skip if Node is not installed. `--help` should list `generate` and `generate-all`; batch generation creates `combined.css` by default, while `--no-combined-css` disables it. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
 
 `python3 -m unittest -v` also runs a byte-level output baseline check. The compact input fixtures are under `tests/fixtures/baseline/`; `sha256.json` records a digest for each output file in four scenarios rather than storing copies of generated HTML/CSS/JavaScript. The test generates each scenario twice into temporary directories and reports mismatches by scenario and filename. The manifest includes Component Mode with and without JavaScript, and Custom HTML with the repeatable renderer both with and without a separate user JavaScript source. A missing `javascript.js` is part of each scenario's expected file set. Update this baseline only as a deliberate, reviewed behavior change after inspecting the per-file diff.
 
@@ -63,6 +64,24 @@ For AnkiMobile / 8BitDo Micro, assign User Actions exactly as documented in the 
 On Back, confirm that the exact Front attempt is restored. Check fully correct, partially correct, incorrect (including extra selections), and unanswered questions. The result view should distinguish selected choices, correct choices, missing choices, and extras. Re-showing the Front should start a fresh attempt rather than carrying previous answers. Test both `source_to_target` and `target_to_source` by changing the example direction. Also test a blank distractor field and the Anki editor's actual line-break representation in the delimited fields.
 
 Repeat the visual check in Night Mode and at a narrow phone width. Test touch targets, text wrapping for long labels, and the Overview list with several questions. Node-backed tests verify the state machine but do not validate Anki's template filters, WebView storage, native User Actions, or actual mobile rendering; those checks remain manual.
+
+## Sequence Activity checks
+
+Generate the dedicated example:
+
+```bash
+python3 generator.py generate examples/activity_sequence/template.json --output /tmp/anki-template-activity-sequence
+```
+
+Create a test note type with the single field `Clauses`, then install the generated Front, Back, and Styling. Use the rows from [the Sequence README](../examples/activity_sequence/README.md).
+
+On Front, verify that all clauses appear in a shuffled order and the numeric positions are not shown. Tap a row's text to select it; the selected marker should remain on that row. Drag the dedicated handle to move the row. The handle alone disables touch scrolling for the duration of a drag; dragging the text area or the space between rows should still allow normal page scrolling. After a successful drag, the row should remain selected and the updated order should be saved.
+
+For AnkiMobile / a controller, assign User Actions 2–5 as documented in the Sequence README: 2/3 move focus between rows, and 4/5 move the focused row up/down. Confirm a move does not accidentally change which item is focused. On desktop keyboard, Up/Down move focus and Shift+Up/Shift+Down move the selected item. Check that the first/last item boundaries do nothing.
+
+On Back, confirm that the submitted order is restored exactly and that every position is compared with the canonical numeric order. Test one fully correct arrangement, one partially correct arrangement, and one completely incorrect arrangement. Also test duplicate display labels, position values such as 2 and 10 (numeric rather than lexical sorting), a gap in positions, duplicate position values (which should produce a Front data error), a blank row, and a source edit between Front and Back (which should reject restoration).
+
+Repeat in Night Mode and at a narrow phone width. Test long labels and dragging near the top and bottom of the list. Node tests cover the parser, state, evaluator, and controller; they do not prove Pointer Events, native User Actions, localStorage behavior, Anki template filters, or touch/scroll interaction in AnkiMobile. Those client checks remain manual.
 
 ## Structured collection checks
 
