@@ -101,7 +101,7 @@ Keep component-specific structure and behavior. Components should look related, 
 
 **Implementation:** Added `include_activity_runtime` to the inline-runtime early-return guard and a direct unit regression that exercises Activity-only and Sequence-only inclusion with all other runtime flags disabled. Added a dedicated GitHub Actions wheel-smoke job: it builds a wheel, installs it into a clean virtual environment, changes to a directory outside the checkout, and uses the installed CLI to generate the Vocabulary Starter, Categorize, and Sequence examples. The smoke check verifies that the package is loaded from the virtual environment, the required runtime assets are present in the wheel, and Activity/Sequence bundles contain their respective UI runtime plus the shared table tokenizer. The generated-output baselines remain unchanged because normal orchestrated output was already activating the runtime through other flags. Full Activity/Sequence bundle snapshots were not added; the focused parser/runtime tests, generated-bundle assertions, and fresh wheel smoke provide more direct coverage without duplicating large output snapshots.
 
-**Status:** Implemented; pending the new PR's CI run on Python 3.11/3.12 and the wheel-smoke job.
+**Status:** Implemented in PR #56. CI run 727 passed the generated-output baseline and all 164 tests on Python 3.11 and 3.12; the independent wheel build/install/generation smoke job also passed. Ready for merge.
 
 ## P2 — Follow-up quality and product backlog
 
