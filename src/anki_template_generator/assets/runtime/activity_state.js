@@ -1,4 +1,4 @@
-/* Activity attempt state and persistence. UI-independent and isolated from other runtimes. */
+/* Categorize-specific attempt schema, validation, and evaluation. */
 (function (root) {
   "use strict";
 
@@ -319,7 +319,7 @@
   // selection here: missing or stale state is returned as an explicit failure.
   function restoreAttemptLifecycle(identity, context, storage) {
     var key = activityStorageKey(identity);
-    var contextHash = contextSignature(context);
+    var contextHash = persistence.contextSignature(context);
     if (!key) return { ok: false, reason: "invalid_identity" };
     if (!contextHash) return { ok: false, reason: "invalid_context" };
 
