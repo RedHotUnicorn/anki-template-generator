@@ -112,10 +112,15 @@ class CategorizeComponentTests(unittest.TestCase):
         self.assertIn("data-atg-categorize", front)
         self.assertIn("data-atg-categorize-reveal", back)
         self.assertIn("data-atg-activity-field=\"Facts\"", front)
-        for field_name in ("Facts", "PlaceNames", "CategoryNames", "ExtraCategories"):
+        for field_name in ("Facts", "ExtraCategories"):
             template_reference = "{{text:" + field_name + "}}"
             self.assertIn(template_reference, front)
             self.assertIn(template_reference, back)
+        for field_name in ("PlaceNames", "CategoryNames"):
+            template_reference = "{{" + field_name + "}}"
+            self.assertIn(template_reference, front)
+            self.assertIn(template_reference, back)
+            self.assertNotIn("{{text:" + field_name + "}}", front)
         self.assertIn("data-atg-activity-card-type>{{Card}}", front)
         self.assertIn("data-atg-activity-field=\"ExtraCategories\"", back)
         self.assertIn("AnkiTemplateActivityUi", front)
