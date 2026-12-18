@@ -153,6 +153,7 @@ class SequenceComponentTests(unittest.TestCase):
         self.assertIn("{{text:Clauses}}", back)
         self.assertIn("AnkiTemplateAttemptPersistence", front)
         self.assertIn("AnkiTemplateAttemptPersistence", back)
+        self.assertIn("AnkiTemplateTableTokenizer", javascript)
         self.assertIn("AnkiTemplateSequenceUi", front)
         self.assertIn("AnkiTemplateSequenceUi", back)
         self.assertNotIn("AnkiTemplateActivityUi", front)
