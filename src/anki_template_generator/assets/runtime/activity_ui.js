@@ -263,9 +263,26 @@
     mount.appendChild(panel);
   }
 
-  function displayForGroup(state, groupId) {
-    var group = state.groups.find(function (entry) { return entry.id === groupId; });
-    return group ? group.display : groupId;
+  function groupForId(state, groupId) {
+    return state.groups.find(function (entry) { return entry.id === groupId; }) ||
+      { id: groupId, display: groupId };
+  }
+
+  function appendPresentation(parent, entry) {
+    var doc = parent.ownerDocument;
+    var display = entry && typeof entry.display === "string" ? entry.display : "";
+    var wrapper = makeElement(doc, "span", "atg-activity__presentation");
+    if (entry && typeof entry.rich === "string" && entry.rich.trim()) {
+      // Rich fragments are authored in the user's Anki field, like ordinary template HTML.
+      wrapper.className += " atg-activity__presentation--rich";
+      wrapper.innerHTML = entry.rich;
+      wrapper.setAttribute("aria-label", display);
+    } else {
+      wrapper.className += " atg-activity__presentation--text";
+      wrapper.textContent = display;
+    }
+    parent.appendChild(wrapper);
+    return wrapper;
   }
 
   function renderEdit(controller, mount, config) {
@@ -290,7 +307,9 @@
 
     var prompt = makeElement(doc, "section", "atg-activity__question");
     prompt.appendChild(makeElement(doc, "div", "atg-activity__label", config.item_label));
-    prompt.appendChild(makeElement(doc, "h2", "atg-activity__question-text", question.display));
+    var questionTitle = makeElement(doc, "h2", "atg-activity__question-text");
+    appendPresentation(questionTitle, question);
+    prompt.appendChild(questionTitle);
     mount.appendChild(prompt);
 
     var selected = makeElement(doc, "section", "atg-activity__selected");
@@ -300,7 +319,9 @@
       selectedList.appendChild(makeElement(doc, "span", "atg-activity__empty", "None selected"));
     } else {
       selectedIds.forEach(function (id) {
-        selectedList.appendChild(makeElement(doc, "span", "atg-activity__chip", displayForGroup(state, id)));
+        var chip = makeElement(doc, "span", "atg-activity__chip");
+        appendPresentation(chip, groupForId(state, id));
+        selectedList.appendChild(chip);
       });
     }
     selected.appendChild(selectedList);
@@ -318,11 +339,15 @@
       if (isFocused) classes.push("is-focused");
       var button = makeButton(
         doc,
-        (isSelected ? "✓  " : "○  ") + group.display,
+        "",
         classes.join(" "),
         false,
         function () { controller.toggleGroup(group.id); }
       );
+      button.appendChild(makeElement(
+        doc, "span", "atg-activity__option-marker", isSelected ? "✓" : "○"
+      ));
+      appendPresentation(button, group);
       button.setAttribute("aria-pressed", isSelected ? "true" : "false");
       button.setAttribute("aria-current", isFocused ? "true" : "false");
       if (isFocused) focusedOption = button;
@@ -368,16 +393,29 @@
     var list = makeElement(doc, "div", "atg-activity__overview-list");
     state.items.forEach(function (item, index) {
       var ids = controller.getSelectedGroupIds(item);
-      var text = item.display + "\n" +
-        (ids.length
-          ? ids.map(function (id) { return displayForGroup(state, id); }).join(" · ")
-          : "No answers selected");
       var row = makeButton(
-        doc, text,
+        doc, "",
         "atg-activity__overview-row" + (index === activeIndex ? " is-current" : ""),
         false,
         function () { controller.selectQuestion(index); }
       );
+      var questionContent = makeElement(doc, "span", "atg-activity__overview-question");
+      appendPresentation(questionContent, item);
+      row.appendChild(questionContent);
+
+      var answerList = makeElement(doc, "span", "atg-activity__overview-answers");
+      if (ids.length) {
+        ids.forEach(function (id) {
+          var answer = makeElement(doc, "span", "atg-activity__chip");
+          appendPresentation(answer, groupForId(state, id));
+          answerList.appendChild(answer);
+        });
+      } else {
+        answerList.appendChild(makeElement(
+          doc, "span", "atg-activity__empty", "No answers selected"
+        ));
+      }
+      row.appendChild(answerList);
       row.setAttribute("aria-current", index === activeIndex ? "true" : "false");
       list.appendChild(row);
     });
@@ -563,12 +601,14 @@
     mount.appendChild(summaryPanel);
 
     var groupMap = Object.create(null);
-    restored.state.groups.forEach(function (group) { groupMap[group.id] = group.display; });
+    restored.state.groups.forEach(function (group) { groupMap[group.id] = group; });
     var resultPanels = [];
     evaluated.items.forEach(function (itemResult, index) {
       var item = restored.state.items[index];
       var panel = makeElement(doc, "section", "atg-activity__result-item status-" + itemResult.status);
-      panel.appendChild(makeElement(doc, "h3", "", item.display));
+      var itemHeading = makeElement(doc, "h3", "");
+      appendPresentation(itemHeading, item);
+      panel.appendChild(itemHeading);
       panel.appendChild(makeElement(
         doc, "div", "atg-activity__result-status", resultLabel(itemResult.status)
       ));
@@ -581,12 +621,16 @@
       } else {
         itemResult.selectedGroupIds.forEach(function (id) {
           var matched = itemResult.matchedGroupIds.indexOf(id) !== -1;
-          yourList.appendChild(makeElement(
+          var chip = makeElement(
             doc,
             "span",
-            "atg-activity__result-chip " + (matched ? "is-matched" : "is-incorrect"),
-            (matched ? "✓ " : "× ") + (groupMap[id] || id)
+            "atg-activity__result-chip " + (matched ? "is-matched" : "is-incorrect")
+          );
+          chip.appendChild(makeElement(
+            doc, "span", "atg-activity__result-chip-marker", matched ? "✓" : "×"
           ));
+          appendPresentation(chip, groupMap[id] || { display: id });
+          yourList.appendChild(chip);
         });
       }
       yourAnswer.appendChild(yourList);
@@ -597,12 +641,16 @@
       var correctList = makeElement(doc, "div", "atg-activity__chips");
       itemResult.correctGroupIds.forEach(function (id) {
         var missing = itemResult.missingGroupIds.indexOf(id) !== -1;
-        correctList.appendChild(makeElement(
+        var chip = makeElement(
           doc,
           "span",
-          "atg-activity__result-chip " + (missing ? "is-missing" : "is-matched"),
-          (missing ? "＋ " : "✓ ") + (groupMap[id] || id)
+          "atg-activity__result-chip " + (missing ? "is-missing" : "is-matched")
+        );
+        chip.appendChild(makeElement(
+          doc, "span", "atg-activity__result-chip-marker", missing ? "＋" : "✓"
         ));
+        appendPresentation(chip, groupMap[id] || { display: id });
+        correctList.appendChild(chip);
       });
       if (!itemResult.correctGroupIds.length) {
         correctList.appendChild(makeElement(doc, "span", "atg-activity__empty", "No correct groups defined"));
