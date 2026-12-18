@@ -20,9 +20,9 @@ The next development phase should stabilize these foundations before adding more
 - Component Mode and Custom HTML Mode remain separate generation paths.
 - The Component Registry is static metadata plus renderer dispatch; it is not a dynamic plugin system.
 - Categorize and Sequence have separate parser, state, evaluator, UI, and conditional asset modules.
-- CI on the reviewed baseline passed the Python 3.11 and 3.12 jobs. The repository reported 153 automated tests: 75 general generator tests, 47 Categorize tests, and 31 Sequence tests.
-- Sequence's basic user-tested scenario was manually verified by the project owner in both Anki Desktop and AnkiMobile. Client versions and a complete client test matrix are not recorded; this is not a claim that every drag, accessibility, Night Mode, and persistence edge case has passed.
-- A fresh wheel/package smoke check is still required after the Sequence renderer and CSS/JS assets were added. Earlier packaging checks predate those assets.
+- CI passed on the reviewed baseline under Python 3.11 and 3.12. That baseline's 153-test count is historical; the current automated test inventory is maintained in `docs/STATUS.md`.
+- Sequence's basic scenario has been manually verified by the owner on Anki Desktop and AnkiMobile; subsequent interaction and visual checks are recorded below.
+- The fresh wheel/package installation and generation smoke check was completed in PR #56. This is no longer an outstanding verification task.
 
 ## P1 — Stabilization work, in recommended order
 
@@ -122,9 +122,10 @@ Keep component-specific structure and behavior. Components should look related, 
 - Sequence now has a Node-backed fake-DOM/Pointer Events harness for drag start, successful reorder, cancellation, and top/bottom edge auto-scroll. It does not emulate the actual Anki WebView.
 - **Resolved in PR #64:** split the broad `test_activity_ui.py` controller test into focused checks for state/persistence/Overview, Front focus actions and touch selection, global action registration, Back result navigation/focus, and mobile Bottom Bar scroll clearance. The Node scenario is initialized once per test class.
 - **Resolved in PR #65:** exercise the real Interaction Runtime User Action bridge using the Categorize example's configured slots. Tests call `window.userJs2`–`window.userJs8` and verify Front group/question focus, answer toggle, Overview blocking, and action-slot readiness.
-- **Manually verified by the owner on AnkiMobile:** Categorize Back result navigation reaches the final result above the native Bottom Bar; Front User Actions 2/3 move answer focus, 4/5 move between questions, 7 toggles the focused choice, and 8 opens/closes Overview. These specific mobile paths are confirmed. The owner has also done an exploratory manual spot-check by clicking through Categorize Front and Back on Anki Desktop; individual behaviors were not checked systematically. The owner has additionally checked Categorize Front and Back in Night Mode on Linux and reports that both work. The owner has additionally checked Categorize on a narrow iPhone screen: long category labels, Overview, and Back result scrolling all work. Other remaining client-specific scenarios remain open.
-- **Manually confirmed by the owner:** Sequence User Actions 2–5 work, long-list edge auto-scroll works, exact Front-to-Back restoration preserves the submitted order and evaluates positions against canonical numeric order, and drag cancellation clears transient indicators without committing an unfinished reorder. The client/version for these checks was not recorded. The owner has also visually checked Sequence in Night Mode and at a narrow screen width and reports that both work; the client/version were not recorded. Broader WebView-specific behavior remains open.
-- Collection parsing/appearance, diagnostics overlay, and Hint behavior retain their own manual QA items. Do not infer their acceptance from Sequence testing.
+- **Manually verified by the owner on AnkiMobile:** Categorize Back result navigation reaches the final result above the native Bottom Bar; Front User Actions 2/3 move answer focus, 4/5 move between questions, 7 toggles the focused choice, and 8 opens/closes Overview.
+- **Owner-reported Categorize checks:** exploratory clicking through Front and Back on Anki Desktop (not a systematic feature matrix); Front and Back in Night Mode on Linux; and a narrow iPhone screen, including long category labels, Overview, and Back result scrolling. These checks are recorded as positive; no Anki Desktop version was specified.
+- **Manually confirmed by the owner:** Sequence User Actions 2–5, long-list edge auto-scroll, exact Front-to-Back restoration with position evaluation, and drag-cancellation cleanup. The client/version for the individual checks was not recorded. Sequence Night Mode and narrow-screen appearance were also reported as working.
+- Collection parsing/appearance, Diagnostics overlay, and Hint behavior still have detailed procedures in `docs/TESTING.md`; these are optional, targeted checks rather than blockers for closing this architecture audit. Run them when changing those features or investigating a concrete issue. A complete WebView/client matrix is not a standing requirement.
 
 ### Visual and interaction polish
 
@@ -146,14 +147,13 @@ Keep component-specific structure and behavior. Components should look related, 
 - Keep note-content authoring/import, APKG/TSV generation, GUID/note identity processing, and media packaging outside scope unless the product owner explicitly changes that scope.
 - Do not add a new Activity type until the P1 foundations and client QA are in a stable state.
 
-## Suggested delivery order
+## Current audit disposition
 
-1. P1.1 — public global-action API (small isolated change).
-2. P1.2 — stronger synchronous context signature.
-3. P1.3 — design-system proposal, then a token migration in small component groups.
-4. P1.4 — shared attempt/persistence envelope.
-5. P1.5 — shared Activity/Sequence table tokenizer; keep Collection parsing separate.
-6. P1.6 — helper regression test and fresh wheel/package verification.
-7. P2 — remaining runtime polish, tests, documentation, and deferred capabilities.
+- **P1 stabilization: complete.** PRs #50–#56 delivered the public action API, stronger synchronous signatures, scoped design tokens, shared attempt persistence, shared table tokenization, and fresh wheel/package verification. The numbered P1 delivery sequence above is historical, not remaining work.
+- **P2 runtime stabilization: complete for the identified drag, navigation, persistence, scroll, and UI-test issues.** PRs #57–#66 delivered the targeted fixes and tests. Do not add a generic Activity Engine, broad DOM-helper abstraction, or line-count-driven module split.
+- **One remaining validation hardening:** ensure `field_content` descriptors are attached only to fields actually consumed by components that support that contract. The current review found that a descriptor could otherwise be accepted on a raw Regex Input pattern field or another field whose parser does not use it. The focused fix and regression test are in the current `field-content-consumer-validation` PR.
+- **One product-default decision:** Hint currently defaults to random order. Since Hint reveals progressive levels, the recommended default is `original`, with explicit `order: "random"` retained for users who want random hints. This is a small behavior decision, not an architectural blocker.
+- **Deferred visual work:** keep Sequence handle/row proportions and the remaining Editorial token review for one consolidated styling pass. Do not create another series of component-by-component QA sessions.
+- **Optional QA:** Collection, Diagnostics, Hint, and deeper WebView checks are targeted to active feature changes or reported defects. They are not a requirement to keep expanding the manual test matrix.
 
-This order is a proposal for incremental PRs. Each stage should be independently reviewable and tested before the next stage builds on it.
+**Audit conclusion:** the architecture does not need a rewrite. Once the focused `field_content` validation hardening and the Hint default decision are resolved, the post-Activity stabilization audit can be considered closed. Visual polish and optional client checks remain separate follow-up work.
