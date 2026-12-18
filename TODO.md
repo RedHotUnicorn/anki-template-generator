@@ -1,12 +1,30 @@
-# TODO
+# Follow-up register
 
-## P1 — follow-up improvements
+## Remaining product decision
 
-- [ ] Generalize preservation of Anki-generated HTML wrappers to every HTML-mode repeatable list, not only the current special cases. Verify against markup produced by Anki's editor.
-- [ ] Move responsive image sizing into shared repeatable-list CSS so images inside definition, example, and mnemonic items also fit narrow/mobile screens.
-- [ ] Decide whether progressive Hint levels should default to `order: "original"` rather than random; align validation, examples, docs, and tests after the product decision.
-- [ ] Define and document the `field_content` capability matrix consistently across components (including Regex Input question items); reject descriptors that a component does not actually use.
-- [ ] Clarify whether `item_style` is a supported CSS extension hook. Either document available styles/custom CSS behavior or validate values against supported styles.
-- [ ] Decide what `content_hint` means in Custom HTML Mode: make it affect validation, or document/remove it as informational metadata.
-- [ ] Refresh the status/architecture docs and record actual Anki Desktop/mobile manual QA results after the pending examples and PRs are checked.
+- [ ] **Hint ordering default:** Hint currently defaults to random order, while both examples explicitly request `original`. Because Hint reveals progressive levels, the recommended default is `original`; explicit `order: "random"` should remain available. Treat this as a small product-default decision, not an architecture blocker.
 
+## Deferred visual polish
+
+- [ ] In one later shared styling pass, reduce the Sequence handle's highlighted height to match its row and review the selected/active handle treatment. Do not mix this into runtime work.
+- [ ] Review the Editorial token pilot across the remaining components as one coherent visual pass, rather than scheduling per-component device checks.
+
+## Optional, targeted QA
+
+- Collection parsing/appearance, the Diagnostics overlay, and Hint behavior have component-specific procedures in `docs/TESTING.md`. They are not mandatory blockers for closing the current architecture audit; run those checks when a feature is actively being changed or a concrete issue is reported.
+- Broader WebView/client-matrix review is similarly targeted, not an open-ended requirement to test every component on every client.
+
+## Deliberately deferred
+
+- Do not extract the duplicated Activity/Sequence DOM helpers until a third concrete caller or a clear maintenance benefit appears.
+- Split large modules only when a specific responsibility boundary is demonstrated; do not refactor by line count.
+- Localization, multiple Sequence lists, richer Sequence rows, and additional Activity types remain future product work, not P2 completion criteria.
+
+## Resolved in the current implementation
+
+- Repeatable list splitting now preserves and reopens nested HTML wrappers across item separators; the Node-backed runtime test covers nested wrappers.
+- Shared repeatable-list CSS already constrains images to `max-width: 100%` and preserves their aspect ratio.
+- `item_style` is a validated CSS modifier-class extension hook; its contract is documented in `docs/ARCHITECTURE.md`.
+- `content_hint` in Custom HTML Mode is informational metadata only; this behavior is documented in `docs/ARCHITECTURE.md`.
+- The `field_content` consumer check and capability matrix are being completed in PR for `fix/field-content-consumer-validation`.
+- Recent owner-reported Sequence and Categorize client checks are being recorded in PR #70.
