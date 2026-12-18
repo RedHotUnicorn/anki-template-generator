@@ -2567,6 +2567,24 @@ Math.random = originalRandom;
         with self.assertRaisesRegex(ValueError, "must be different"):
             generator.validate_component_config(config)
 
+    def test_field_content_rejects_regex_pattern_field_descriptor(self):
+        config = {
+            "schema_version": 3,
+            "name": "Regex Pattern Field Content",
+            "field_content": {
+                "AnswerRegex": {
+                    "format": "anki_html",
+                    "shape": "single",
+                }
+            },
+            "front": [{"type": "regex_input", "field": "AnswerRegex"}],
+            "back": [{"type": "term", "field": "Term"}],
+        }
+        with self.assertRaisesRegex(
+            ValueError, "field_content.*not used by a component that supports"
+        ):
+            generator.validate_component_config(config)
+
     def test_regex_input_validates_placeholder(self):
         config = {
             "schema_version": 3,
