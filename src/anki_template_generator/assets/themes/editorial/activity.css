@@ -4,7 +4,7 @@ __ATG_CARD_SCOPE__ .anki-component--categorize-reveal {
 }
 
 __ATG_CARD_SCOPE__ .atg-activity {
-  color: #202b27;
+  color: var(--atg-color-text);
   font-size: 1rem;
   line-height: 1.45;
 }
@@ -15,8 +15,8 @@ __ATG_CARD_SCOPE__ .atg-activity__header {
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 0.8rem;
-  color: #68746e;
-  font-size: 0.82rem;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-caption);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__eyebrow {
@@ -35,17 +35,17 @@ __ATG_CARD_SCOPE__ .atg-activity__result-summary,
 __ATG_CARD_SCOPE__ .atg-activity__result-item {
   margin: 0 0 0.85rem;
   padding: clamp(0.75rem, 3vw, 1rem);
-  border: 1px solid #e1e7e3;
-  border-radius: 0.8rem;
-  background: #fff;
+  border: 1px solid var(--atg-color-border-panel);
+  border-radius: var(--atg-radius-panel);
+  background: var(--atg-color-surface-card);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__label,
 __ATG_CARD_SCOPE__ .atg-activity__selected h3,
 __ATG_CARD_SCOPE__ .atg-activity__pool h3 {
   margin: 0 0 0.45rem;
-  color: #68746e;
-  font-size: 0.78rem;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-label);
   font-weight: 650;
   letter-spacing: 0.035em;
   text-transform: uppercase;
@@ -104,16 +104,16 @@ __ATG_CARD_SCOPE__ .atg-activity__result-chip {
   align-items: center;
   min-height: 2rem;
   padding: 0.35rem 0.65rem;
-  border-radius: 999px;
-  background: #edf2ef;
-  color: #25352e;
-  font-size: 0.9rem;
+  border-radius: var(--atg-radius-pill);
+  background: var(--atg-color-surface-chip);
+  color: var(--atg-color-text);
+  font-size: var(--atg-font-size-body);
   overflow-wrap: anywhere;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__empty {
-  color: #7a8580;
-  font-size: 0.9rem;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-body);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__option,
@@ -121,10 +121,10 @@ __ATG_CARD_SCOPE__ .atg-activity__nav-button,
 __ATG_CARD_SCOPE__ .atg-activity__overview-button,
 __ATG_CARD_SCOPE__ .atg-activity__overview-row {
   appearance: none;
-  border: 1px solid #d8e0db;
+  border: 1px solid var(--atg-color-border-strong);
   border-radius: 0.7rem;
-  background: #fff;
-  color: #26332d;
+  background: var(--atg-color-surface-button);
+  color: var(--atg-color-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -134,21 +134,21 @@ __ATG_CARD_SCOPE__ .atg-activity__overview-row {
 __ATG_CARD_SCOPE__ .atg-activity__option {
   display: flex;
   align-items: center;
-  min-height: 2.8rem;
+  min-height: var(--atg-control-min-height);
   padding: 0.6rem 0.85rem;
   flex: 1 1 42%;
   gap: 0.4rem;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__option.is-selected {
-  border-color: #8aa995;
-  background: #edf5ef;
+  border-color: var(--atg-color-border-selected);
+  background: var(--atg-color-surface-selected);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__option.is-focused,
 __ATG_CARD_SCOPE__ .atg-activity__overview-row.is-current {
-  outline: 2px solid #6c9079;
-  outline-offset: 1px;
+  outline: 2px solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__controls {
@@ -159,14 +159,14 @@ __ATG_CARD_SCOPE__ .atg-activity__controls {
 
 __ATG_CARD_SCOPE__ .atg-activity__nav-button,
 __ATG_CARD_SCOPE__ .atg-activity__overview-button {
-  min-height: 2.8rem;
+  min-height: var(--atg-control-min-height);
   padding: 0.65rem 0.8rem;
   text-align: center;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__overview-button {
   grid-column: 1 / -1;
-  background: #edf2ef;
+  background: var(--atg-color-surface-chip);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__nav-button:disabled,
@@ -199,7 +199,7 @@ __ATG_CARD_SCOPE__ .atg-activity__overview-answers {
 
 __ATG_CARD_SCOPE__ .atg-activity__result-summary p {
   margin: 0;
-  color: #68746e;
+  color: var(--atg-color-text-muted-strong);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__result-item h3 {
@@ -209,7 +209,7 @@ __ATG_CARD_SCOPE__ .atg-activity__result-item h3 {
 
 __ATG_CARD_SCOPE__ .atg-activity__result-status {
   margin-bottom: 0.75rem;
-  color: #64736b;
+  color: var(--atg-color-text-secondary);
   font-size: 0.85rem;
   font-weight: 650;
 }
@@ -221,27 +221,27 @@ __ATG_CARD_SCOPE__ .atg-activity__result-group + .atg-activity__result-group {
 __ATG_CARD_SCOPE__ .atg-activity__result-group strong {
   display: block;
   margin-bottom: 0.35rem;
-  color: #68746e;
-  font-size: 0.78rem;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-label);
   text-transform: uppercase;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__result-chip.is-matched {
-  background: #e5f2e8;
-  color: #285d38;
+  background: var(--atg-color-success-soft-bg);
+  color: var(--atg-color-success-soft-text);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__result-chip.is-incorrect,
 __ATG_CARD_SCOPE__ .atg-activity__result-chip.is-missing {
-  background: #fff0e8;
-  color: #8a4828;
+  background: var(--atg-color-error-soft-bg);
+  color: var(--atg-color-error-soft-text);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__message {
   padding: 0.8rem;
-  border-left: 3px solid #b67a46;
-  background: #fff7ef;
-  color: #5c4030;
+  border-left: 3px solid var(--atg-color-warning-border);
+  background: var(--atg-color-warning-bg);
+  color: var(--atg-color-warning-text);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -253,61 +253,7 @@ __ATG_CARD_SCOPE__ .atg-activity__message h3 {
 
 __ATG_CARD_SCOPE__ .atg-activity__message p {
   margin: 0;
-  font-size: 0.9rem;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-activity,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity {
-  color: #e1e8e4;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__question,
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__selected,
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__pool,
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__result-summary,
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__result-item,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__question,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__selected,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__pool,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__result-summary,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__result-item {
-  border-color: #46534c;
-  background: #252e29;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__option,
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__nav-button,
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__overview-button,
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__overview-row,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__option,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__nav-button,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__overview-button,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__overview-row {
-  border-color: #56645c;
-  background: #303b34;
-  color: #e1e8e4;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__chip,
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__result-chip,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__chip,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__result-chip {
-  background: #36443b;
-  color: #e1e8e4;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__result-chip.is-matched,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__result-chip.is-matched {
-  background: #264b32;
-  color: #bce3c6;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__result-chip.is-incorrect,
-.night_mode __ATG_CARD_SCOPE__ .atg-activity__result-chip.is-missing,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__result-chip.is-incorrect,
-.nightMode __ATG_CARD_SCOPE__ .atg-activity__result-chip.is-missing {
-  background: #56392c;
-  color: #f0c2a9;
+  font-size: var(--atg-font-size-body);
 }
 
 @media (max-width: 420px) {
@@ -323,5 +269,5 @@ __ATG_CARD_SCOPE__ .anki-component--categorize-reveal[data-atg-active-section="t
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__result-item.is-focused {
-  box-shadow: inset 3px 0 0 rgba(88, 123, 112, 0.82);
+  box-shadow: inset 3px 0 0 var(--atg-color-active-marker-strong);
 }
