@@ -84,7 +84,7 @@ __ATG_CARD_SCOPE__ .atg-sequence__handle {
   flex: 0 0 2.8rem;
   align-items: center;
   justify-content: center;
-  min-height: 3.2rem;
+  min-height: var(--atg-control-min-height);
   border-radius: var(--atg-radius-control) 0 0 var(--atg-radius-control);
   color: var(--atg-color-text-muted);
   font-size: 1.35rem;
@@ -102,7 +102,7 @@ __ATG_CARD_SCOPE__ .atg-sequence__handle:active {
 __ATG_CARD_SCOPE__ .atg-sequence__value {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0.75rem 0.85rem 0.75rem 0.2rem;
+  padding: 0.55rem 0.85rem 0.55rem 0.2rem;
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;

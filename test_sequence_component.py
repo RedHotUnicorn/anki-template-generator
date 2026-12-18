@@ -160,6 +160,8 @@ class SequenceComponentTests(unittest.TestCase):
         self.assertNotIn("AnkiTemplateActivityUi", back)
         self.assertIn("sequence.item_move_up", javascript)
         self.assertIn(".atg-sequence__handle", css)
+        self.assertIn("min-height: var(--atg-control-min-height);", css)
+        self.assertIn("padding: 0.55rem 0.85rem 0.55rem 0.2rem;", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
     def test_example_config_is_valid(self):
