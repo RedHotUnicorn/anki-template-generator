@@ -327,6 +327,109 @@
     }
   }
 
+
+  function activityStorageKey(identity) {
+    if (!isObject(identity) ||
+        (typeof identity.cardId !== "string" && typeof identity.cardId !== "number") ||
+        String(identity.cardId) === "" ||
+        typeof identity.activityId !== "string" || !identity.activityId) {
+      return null;
+    }
+    return "atg:activity:v1:" +
+      encodeURIComponent(String(identity.cardId)) + ":" +
+      encodeURIComponent(identity.activityId);
+  }
+
+  function createLifecycleAttemptId(options) {
+    options = options || {};
+    var timestamp = hasOwn(options, "now") ? options.now : Date.now();
+    var randomValue = typeof options.random === "function"
+      ? options.random() : Math.random();
+    if (typeof timestamp !== "number" || !isFinite(timestamp) ||
+        typeof randomValue !== "number" || !isFinite(randomValue) ||
+        randomValue < 0 || randomValue >= 1) {
+      return null;
+    }
+    return "attempt-" + Math.floor(timestamp).toString(36) + "-" +
+      Math.floor(randomValue * 4294967296).toString(36);
+  }
+
+  function contextSignature(context) {
+    if (context === undefined) return null;
+    try {
+      return signature(context);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // Call on Front to create a fresh attempt and overwrite any older attempt
+  // for this card/activity pair. The returned key is used for later answer saves.
+  function beginAttemptLifecycle(selection, identity, context, storage, idOptions) {
+    var key = activityStorageKey(identity);
+    var contextHash = contextSignature(context);
+    if (!key) return { ok: false, reason: "invalid_identity" };
+    if (!contextHash) return { ok: false, reason: "invalid_context" };
+
+    var attemptId = createLifecycleAttemptId(idOptions);
+    if (!attemptId) return { ok: false, reason: "attempt_id_failed" };
+
+    var created = createAttempt(selection, {
+      activityId: identity.activityId,
+      attemptId: attemptId,
+      contextSignature: contextHash
+    });
+    if (!created.valid) {
+      return { ok: false, reason: "invalid_selection", errors: created.errors };
+    }
+
+    // Clear stale review state before writing this fresh Front attempt.
+    var cleared = remove(key, storage);
+    if (!cleared.ok) {
+      return {
+        ok: false,
+        reason: cleared.reason,
+        key: key,
+        contextSignature: contextHash,
+        state: created.state,
+        persisted: false
+      };
+    }
+
+    var persisted = save(key, created.state, storage);
+    return {
+      ok: persisted.ok,
+      reason: persisted.ok ? null : persisted.reason,
+      key: key,
+      contextSignature: contextHash,
+      state: created.state,
+      persisted: persisted.ok
+    };
+  }
+
+  // Call on Back to restore the exact Front attempt. Never create a new
+  // selection here: missing or stale state is returned as an explicit failure.
+  function restoreAttemptLifecycle(identity, context, storage) {
+    var key = activityStorageKey(identity);
+    var contextHash = contextSignature(context);
+    if (!key) return { ok: false, reason: "invalid_identity" };
+    if (!contextHash) return { ok: false, reason: "invalid_context" };
+
+    var restored = load(key, {
+      activityId: identity.activityId,
+      contextSignature: contextHash
+    }, storage);
+    if (!restored.ok) {
+      return {
+        ok: false,
+        reason: restored.reason,
+        key: key,
+        errors: restored.errors || []
+      };
+    }
+    return { ok: true, key: key, state: restored.state };
+  }
+
   api.create = createAttempt;
   api.validate = validateAttempt;
   api.setAnswer = setAnswer;
@@ -335,4 +438,7 @@
   api.save = save;
   api.load = load;
   api.remove = remove;
+  api.storageKey = activityStorageKey;
+  api.begin = beginAttemptLifecycle;
+  api.restore = restoreAttemptLifecycle;
 })(typeof window !== "undefined" ? window : globalThis);
