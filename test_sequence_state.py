@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parent
 SEQUENCE_RUNTIME = (
     ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "sequence.js"
 )
+ATTEMPT_PERSISTENCE_RUNTIME = (
+    ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "attempt_persistence.js"
+)
 STATE_RUNTIME = (
     ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "sequence_state.js"
 )
@@ -24,6 +27,7 @@ const input = JSON.parse(fs.readFileSync(0, "utf8"));
 global.window = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
+eval(fs.readFileSync(process.argv[3], "utf8"));
 const sequence = window.AnkiTemplateSequence;
 const api = window.AnkiTemplateSequenceState;
 const parsed = {
@@ -163,7 +167,7 @@ process.stdout.write(JSON.stringify(result));
         result = subprocess.run(
             [
                 shutil.which("node"), "-e", script,
-                str(SEQUENCE_RUNTIME), str(STATE_RUNTIME),
+                str(SEQUENCE_RUNTIME), str(ATTEMPT_PERSISTENCE_RUNTIME), str(STATE_RUNTIME),
             ],
             input=json.dumps(payload),
             capture_output=True,
