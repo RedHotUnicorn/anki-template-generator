@@ -28,18 +28,28 @@ def _activity_config(component):
 
 def _field_carriers(component):
     fields = [component["facts_field"]]
+    dimension_fields = set()
     for side in ("source", "target"):
+        dimension_field = component[side].get("dimension_field")
+        if dimension_field:
+            dimension_fields.add(dimension_field)
         for option in ("dimension_field", "distractors_field"):
             field_name = component[side].get(option)
             if field_name and field_name not in fields:
                 fields.append(field_name)
 
-    carriers = [
-        '<textarea hidden data-atg-activity-field="{}">{{{{text:{}}}}}</textarea>'.format(
-            html.escape(field_name, quote=True), field_name
+    carriers = []
+    for field_name in fields:
+        field_template = (
+            "{{" + field_name + "}}"
+            if field_name in dimension_fields
+            else "{{text:" + field_name + "}}"
         )
-        for field_name in fields
-    ]
+        carriers.append(
+            '<textarea hidden data-atg-activity-field="{}">{}</textarea>'.format(
+                html.escape(field_name, quote=True), field_template
+            )
+        )
     carriers.append(
         '<textarea hidden data-atg-activity-card-type>{{Card}}</textarea>'
     )
