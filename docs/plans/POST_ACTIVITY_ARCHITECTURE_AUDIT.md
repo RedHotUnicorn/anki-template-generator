@@ -46,7 +46,7 @@ The next development phase should stabilize these foundations before adding more
 
 **Decision:** Use the same synchronous `fnv1a64-u16:` 64-bit FNV-1a-style digest in both paths. Keep the existing `schemaVersion: 1` state shape and `atg:activity:v1:` / `atg:sequence:v1:` storage-key prefixes. Old eight-hex-digit attempts are intentionally not migrated; Back rejects them as a context mismatch, and the next Front overwrites the stale entry with a fresh attempt.
 
-**Status:** Implemented in PR #51; CI verification pending.
+**Status:** Implemented in PR #51; Python 3.11 and 3.12 CI checks pass.
 
 ### P1.3 One visual system for every Component Mode component
 
