@@ -1,6 +1,6 @@
 # Activity architecture audit for a future Sequence type
 
-> **Scope:** read-only audit of the implementation on `dev`, using the Sequence proposal in [SEQUENCE_ACTIVITY_PROPOSAL.md](SEQUENCE_ACTIVITY_PROPOSAL.md) as the target. This is not a refactor plan approval and does not claim that Sequence is implemented.
+> **Scope:** pre-implementation, read-only audit of the `dev` architecture, using the Sequence proposal in [SEQUENCE_ACTIVITY_PROPOSAL.md](SEQUENCE_ACTIVITY_PROPOSAL.md) as the target. The initial Sequence vertical slice is now under review on `feat/sequence-activity-drag-reorder`; this document remains a snapshot of the extension boundaries before implementation, not a refactor plan approval.
 
 ## Findings
 
@@ -56,7 +56,7 @@ A practical first slice is:
 2. Parse rows and build a canonical order by numeric position; create a shuffled Front order.
 3. Implement ordered-ID answer updates and persistence.
 4. Restore the exact attempt and evaluate position-by-position on Back.
-5. Add touch controls and semantic controller actions.
+5. Add row selection, a dedicated drag handle, and semantic focus/move controller actions.
 6. Add Node coverage and perform manual Desktop/AnkiMobile QA.
 
 No broad Activity refactor is justified before this slice. The Sequence implementation is the point where real shared seams can be verified instead of guessed.
