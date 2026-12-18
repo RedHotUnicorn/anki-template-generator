@@ -456,6 +456,14 @@
       });
     }
 
+    function snapshotGroupCounts() {
+      var snapshot = Object.create(null);
+      linkedGroupIds.forEach(function (id) {
+        snapshot[id] = selectedCountByGroup["$" + id] || 0;
+      });
+      return snapshot;
+    }
+
     function groupDeficit(groupId) {
       return minPerGroup - (selectedCountByGroup["$" + groupId] || 0);
     }
@@ -488,7 +496,7 @@
               count: count,
               min_per_group: minPerGroup,
               selected_ids: selectedIds.slice(),
-              group_counts: selectedCountByGroup
+              group_counts: snapshotGroupCounts()
             }
           );
         }
@@ -567,15 +575,15 @@
     if (shuffleItems) selectedItems = shuffleCopy(selectedItems, random);
     if (shuffleGroups) selectedGroups = shuffleCopy(selectedGroups, random);
 
-    var groupCounts = Object.create(null);
-    linkedGroupIds.forEach(function (id) {
-      groupCounts[id] = selectedCountByGroup["$" + id] || 0;
-    });
+    var groupCounts = snapshotGroupCounts();
 
     return {
       valid: true,
       errors: [],
       mode: mode,
+      direction: directionModel.direction,
+      itemSide: directionModel.itemSide,
+      groupSide: directionModel.groupSide,
       count: selectedItems.length,
       items: selectedItems,
       groups: selectedGroups,
