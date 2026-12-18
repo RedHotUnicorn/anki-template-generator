@@ -59,6 +59,15 @@ switch (input.action) {
     result = api.load("attempt", metadata, storage);
     break;
   }
+  case "rich_round_trip": {
+    const richSelection = JSON.parse(JSON.stringify(selection));
+    richSelection.items[0].rich = '<img src="berlin.png">';
+    richSelection.groups[0].rich = '<strong>Germany</strong>';
+    const richCreated = api.create(richSelection, metadata);
+    api.save("rich-attempt", richCreated.state, storage);
+    result = api.load("rich-attempt", metadata, storage);
+    break;
+  }
   case "context_mismatch": {
     api.save("attempt", created.state, storage);
     result = api.load("attempt", { activityId: "cities-countries", contextSignature: "source-v2" }, storage);
@@ -205,6 +214,12 @@ process.stdout.write(JSON.stringify(result));
         self.assertTrue(result["ok"])
         self.assertEqual(result["state"]["answers"]["munich"], ["bavaria", "de"])
         self.assertEqual([group["id"] for group in result["state"]["groups"]], ["de", "bavaria", "es"])
+
+    def test_rich_dimension_content_survives_attempt_persistence(self):
+        result = self.run_state({"action": "rich_round_trip"})
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["state"]["items"][0]["rich"], '<img src="berlin.png">')
+        self.assertEqual(result["state"]["groups"][0]["rich"], '<strong>Germany</strong>')
 
     def test_context_signature_mismatch_does_not_restore_stale_attempt(self):
         result = self.run_state({"action": "context_mismatch"})
