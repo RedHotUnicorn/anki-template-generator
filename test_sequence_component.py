@@ -19,7 +19,7 @@ def valid_config():
             "Clauses": {
                 "format": "delimited",
                 "shape": "table",
-                "row_separator": "\\n|",
+                "row_separator": "\n|",
                 "column_separator": "~",
                 "columns": [
                     {"name": "position", "type": "number"},
@@ -87,7 +87,7 @@ class SequenceComponentTests(unittest.TestCase):
         config = valid_config()
         config["back"] = [{"type": "term", "field": "Clauses"}]
         config["front"][0]["id"] = "Not valid"
-        with self.assertRaisesRegex(ValueError, "sequence.*id"):
+        with self.assertRaisesRegex(ValueError, r"front\[0\]\.id.*required"):
             validate_component_config(config)
 
         config = valid_config()
@@ -103,7 +103,7 @@ class SequenceComponentTests(unittest.TestCase):
 
         config = valid_config()
         config["field_content"]["Clauses"]["format"] = "anki_html"
-        with self.assertRaisesRegex(ValueError, "shape 'single'.*anki_html|shape 'single'"):
+        with self.assertRaisesRegex(ValueError, r"shape.*single.*document"):
             validate_component_config(config)
 
     def test_position_and_value_columns_must_exist_and_have_correct_types(self):
