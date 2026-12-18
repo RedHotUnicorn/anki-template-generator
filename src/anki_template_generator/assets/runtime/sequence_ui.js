@@ -163,16 +163,19 @@
     var doc = list.ownerDocument || root.document;
     var node = list;
     while (node) {
-      var overflowY = "";
-      if (typeof root.getComputedStyle === "function") {
-        try {
-          var style = root.getComputedStyle(node);
-          overflowY = style && style.overflowY || "";
-        } catch (error) {}
-      }
-      if ((overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") &&
-          node.scrollHeight > node.clientHeight + 1) {
-        return node;
+      var isDocumentRoot = doc && (node === doc.body || node === doc.documentElement);
+      if (!isDocumentRoot) {
+        var overflowY = "";
+        if (typeof root.getComputedStyle === "function") {
+          try {
+            var style = root.getComputedStyle(node);
+            overflowY = style && style.overflowY || "";
+          } catch (error) {}
+        }
+        if ((overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") &&
+            node.scrollHeight > node.clientHeight + 1) {
+          return node;
+        }
       }
       if (doc && node === doc.documentElement) break;
       node = node.parentNode;
