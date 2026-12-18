@@ -261,7 +261,7 @@ process.stdout.write(JSON.stringify(
             "direction": "source_to_target",
             "selection": {"mode": "all"},
             "data": {
-                "facts": "| a ~ x\\n| b ~ y",
+                "facts": "| a ~ x\n| b ~ y",
                 "factsField": "Facts",
                 "targetDistractorsField": "Extra",
                 "targetDistractors": "| z"
@@ -278,7 +278,7 @@ process.stdout.write(JSON.stringify(
             "selection": {"mode": "random", "count": 3},
             "random_values": [0.1, 0.8, 0.3, 0.6],
             "data": {
-                "facts": "| a ~ x\\n| b ~ x\\n| c ~ y\\n| d ~ y\\n| e ~ z",
+                "facts": "| a ~ x\n| b ~ x\n| c ~ y\n| d ~ y\n| e ~ z",
                 "factsField": "Facts"
             }
         })
@@ -295,9 +295,9 @@ process.stdout.write(JSON.stringify(
             "random_values": [0.5],
             "data": {
                 "facts": (
-                    "| a ~ A\\n| b ~ A\\n| c ~ A\\n"
-                    "| d ~ B\\n| e ~ B\\n| f ~ B\\n"
-                    "| g ~ C\\n| h ~ C\\n| i ~ C"
+                    "| a ~ A\n| b ~ A\n| c ~ A\n"
+                    "| d ~ B\n| e ~ B\n| f ~ B\n"
+                    "| g ~ C\n| h ~ C\n| i ~ C"
                 ),
                 "factsField": "Facts"
             }
@@ -312,7 +312,7 @@ process.stdout.write(JSON.stringify(
             "selection": {"mode": "random", "count": 3, "min_per_group": 1},
             "random_values": [0.4, 0.6, 0.2],
             "data": {
-                "facts": "| a ~ A\\n| b ~ A\\n| b ~ B\\n| c ~ B\\n| d ~ C",
+                "facts": "| a ~ A\n| b ~ A\n| b ~ B\n| c ~ B\n| d ~ C",
                 "factsField": "Facts"
             }
         })
@@ -326,7 +326,7 @@ process.stdout.write(JSON.stringify(
             "selection": {"mode": "balanced", "count": 3, "min_per_group": 1},
             "random_values": [0.25],
             "data": {
-                "facts": "| a ~ A\\n| b ~ B\\n| c ~ C\\n| d ~ A",
+                "facts": "| a ~ A\n| b ~ B\n| c ~ C\n| d ~ A",
                 "factsField": "Facts"
             }
         })
@@ -338,7 +338,7 @@ process.stdout.write(JSON.stringify(
             "direction": "source_to_target",
             "selection": {"mode": "random", "count": 2, "min_per_group": 1},
             "data": {
-                "facts": "| a ~ A\\n| b ~ B\\n| c ~ C",
+                "facts": "| a ~ A\n| b ~ B\n| c ~ C",
                 "factsField": "Facts"
             }
         })
@@ -346,7 +346,7 @@ process.stdout.write(JSON.stringify(
             "direction": "source_to_target",
             "selection": {"mode": "all", "min_per_group": 2},
             "data": {
-                "facts": "| a ~ A\\n| b ~ B\\n| c ~ B",
+                "facts": "| a ~ A\n| b ~ B\n| c ~ B",
                 "factsField": "Facts"
             }
         })
@@ -368,7 +368,7 @@ process.stdout.write(JSON.stringify(
             },
             "random_values": [0.0],
             "data": {
-                "facts": "| a ~ X\\n| b ~ Y\\n| c ~ Z",
+                "facts": "| a ~ X\n| b ~ Y\n| c ~ Z",
                 "factsField": "Facts"
             }
         })
