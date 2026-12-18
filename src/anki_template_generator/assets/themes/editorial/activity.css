@@ -40,6 +40,11 @@ __ATG_CARD_SCOPE__ .atg-activity__result-item {
   background: var(--atg-color-surface-card);
 }
 
+__ATG_CARD_SCOPE__ .atg-activity__result-scroll-clearance {
+  height: 8rem;
+  pointer-events: none;
+}
+
 __ATG_CARD_SCOPE__ .atg-activity__label,
 __ATG_CARD_SCOPE__ .atg-activity__selected h3,
 __ATG_CARD_SCOPE__ .atg-activity__pool h3 {
