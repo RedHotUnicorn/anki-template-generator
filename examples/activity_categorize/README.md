@@ -9,6 +9,8 @@ Create these fields:
 - `CityCategories`: required facts table with Source ID and Target ID.
 - `Cities`: optional Source dimension mapping IDs to display values.
 - `Categories`: optional Target dimension mapping IDs to display values.
+
+Dimension rows support either `ID ~ short text` or `ID ~ short text ~ rich HTML`. The ID and short text are required; the third part is optional. When rich HTML is present, Activity renders it instead of the short text in questions, choices, and results. The short text remains available as the accessible label and in compact text summaries. Only the first two `~` separators are structural, so further `~` characters belong to the rich part.
 - `CategoryDistractors`: optional extra Target choices, one ID per row.
 - `CardConfig`: per-note override JSON; leave empty to use the template defaults.
 
