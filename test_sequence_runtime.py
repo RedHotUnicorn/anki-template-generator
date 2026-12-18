@@ -91,7 +91,7 @@ process.stdout.write(JSON.stringify(result));
 
     def test_invalid_rows_and_non_finite_positions_are_reported(self):
         result = self.run_runtime({
-            "raw": "| NaN ~ SELECT\\n| 2 ~ WHERE ~ Extra",
+            "raw": "| NaN ~ SELECT\\n| only-one-cell",
             "config": self.config(),
         })
         self.assertFalse(result["valid"])
