@@ -27,8 +27,7 @@ UI_RUNTIME = (
 @unittest.skipUnless(shutil.which("node"), "Node.js is required for Sequence UI tests")
 class SequenceUiControllerTests(unittest.TestCase):
     def run_controller(self):
-        script = (
-            r"""
+        script = r"""
 const fs = require("fs");
 const sequenceHost = {};
 const frontRoot = {
@@ -106,7 +105,6 @@ trace.publicFocusPrevious = interactions.dispatchAction("sequence.item_focus_pre
 trace.selectedAfterPublicFocus = controller.getState().selectedId;
 process.stdout.write(JSON.stringify(trace));
 """
-        )
         result = subprocess.run(
             [
                 shutil.which("node"), "-e", script,
