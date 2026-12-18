@@ -84,6 +84,10 @@ The renderer wraps the direct Anki substitution `{{Explanation}}` in a field gua
 Custom HTML Mode accepts user-authored Front, Back, CSS, and optional JavaScript. It checks declared fields, known Anki template constructs, conditional blocks, and `FrontSide`; unfamiliar syntax can be reported as a warning because this validator is not Anki's template engine. Custom HTML can opt into the shared repeatable renderer with `data-anki-list`; the shared renderer now treats list items as HTML and no longer exposes a text/HTML mode.
 
 
+## Editorial design tokens
+
+The Editorial theme defines semantic color, typography, spacing, radius, and control tokens on the generated card root. All token declarations remain inside the existing card-scope placeholder, so independently generated card templates can coexist in one shared Anki Styling field. Light and Night Mode palettes are defined centrally; component styles consume those tokens while retaining component-specific layout and behavior. Night Mode overrides both supported host classes (`.nightMode` and `.night_mode`) at the scoped card root rather than repeating per-component color rules. The first token migration covers the core content and header styles, repeatable lists and Collection, Hint, Regex Input, Categorize, Sequence, and Rich Content. Sequence's primary row text uses the shared larger body size.
+
 ## Component Mode CSS isolation
 
 Each generated Component Mode card root carries a deterministic `atg-scope-<hash>` class derived from the normalized configuration content. Front and Back from the same configuration share that class; a different configuration receives a different class, even when its `name` is identical. The scope is present on the `.anki-component-card` root, and all packaged Editorial, Hint, and Regex Input CSS selectors are prefixed with that root selector. This includes responsive and Night Mode rules. The generator resolves a source CSS placeholder during generation; the emitted `styling.css` contains ordinary CSS and no runtime CSS parser is needed.
