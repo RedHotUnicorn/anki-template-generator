@@ -178,6 +178,7 @@ def generate_component_template(config, output_root, config_path=None):
         include_hint_runtime=back_has_hints,
         include_regex_input_runtime=back_has_regex_inputs,
         include_activity_runtime=include_activity_runtime,
+        include_sequence_runtime=include_sequence_runtime,
     )
     front_output = annotate_generated_template(
         front_output,
