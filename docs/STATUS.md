@@ -22,7 +22,7 @@ The SHA-256 baseline has four scenarios: Component Mode with and without generat
 
 ## Not confirmed in Anki clients
 
-No manual Anki-client QA is recorded as complete. The new Categorize UI still needs visual and interaction checks on Anki Desktop and especially AnkiMobile: Front/Back pairing, text-field line-break handling, localStorage restoration, controller User Actions 2–5 and 7–8, touch targets, Overview return behavior, Night Mode, narrow screens, and WebView reuse. Structured collection row parsing and appearance, the hidden diagnostics overlay, and Hint behavior also retain their existing manual checks. Python tests and Node execution do not run Anki's template engine or establish client rendering compatibility. Follow the separate procedures in [Testing](TESTING.md). AnkiDroid-specific User Action integration is not implemented.
+No manual Anki-client QA is recorded as complete. Categorize still needs its existing Desktop/AnkiMobile checks. Sequence additionally needs testing of Pointer Events on the drag handle, the distinction between row selection and movement, ordinary text-area/page scrolling during use, User Actions 2–5, exact Front/Back localStorage restoration, Night Mode, narrow screens, and WebView behavior. Structured collection row parsing and appearance, the hidden diagnostics overlay, and Hint behavior also retain their existing manual checks. Python tests and Node execution do not run Anki's template engine or establish client rendering compatibility. Follow the separate procedures in [Testing](TESTING.md). AnkiDroid-specific User Action integration is not implemented.
 
 ## Remaining product gaps
 
