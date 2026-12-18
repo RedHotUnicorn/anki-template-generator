@@ -28,6 +28,9 @@ JAVASCRIPT_ASSETS = (
     ("FIELD_LIST_RENDERER_JS", ("assets", "runtime", "repeatable.js")),
     ("HINT_COMPONENT_RUNTIME_JS", ("assets", "runtime", "hint.js")),
     ("REGEX_INPUT_RUNTIME_JS", ("assets", "runtime", "regex_input.js")),
+    ("ACTIVITY_RUNTIME_JS", ("assets", "runtime", "activity.js")),
+    ("ACTIVITY_STATE_RUNTIME_JS", ("assets", "runtime", "activity_state.js")),
+    ("ACTIVITY_UI_RUNTIME_JS", ("assets", "runtime", "activity_ui.js")),
 )
 
 EDITORIAL_CSS_ASSETS = (
@@ -70,4 +73,10 @@ def load_regex_input_css(scope_class=None):
 def load_editorial_css(scope_class=None):
     """Return the Editorial stylesheet, scoped to one generated card template."""
     css = "".join(_read_asset(parts) for parts in EDITORIAL_CSS_ASSETS)
+    return _scoped_css(css, scope_class)
+
+
+def load_activity_css(scope_class=None):
+    """Return card-scoped styles used only by Categorize Activity."""
+    css = _read_asset(("assets", "themes", "editorial", "activity.css"))
     return _scoped_css(css, scope_class)

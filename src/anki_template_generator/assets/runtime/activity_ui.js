@@ -1,0 +1,679 @@
+/* Controller-friendly Categorize UI and Back-side result view. */
+(function (root) {
+  "use strict";
+
+  var api = root.AnkiTemplateActivityUi = root.AnkiTemplateActivityUi || {};
+  var stateApi = root.AnkiTemplateActivityState;
+  var activityApi = root.AnkiTemplateActivity;
+  var controllers = [];
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function createController(attempt, key, storage, onChange) {
+    if (!stateApi || typeof stateApi.validate !== "function") {
+      return { valid: false, error: "Activity state runtime is unavailable." };
+    }
+    var checked = stateApi.validate(attempt);
+    if (!checked.valid) {
+      return { valid: false, error: "The saved Activity attempt is invalid." };
+    }
+
+    var state = clone(attempt);
+    var questionIndex = 0;
+    var groupIndex = 0;
+    var view = "edit";
+
+    function notify() {
+      if (typeof onChange === "function") onChange(controller);
+    }
+
+    function persist(nextState) {
+      if (!key) return { ok: true };
+      return stateApi.save(key, nextState, storage);
+    }
+
+    function currentItem() {
+      return state.items[questionIndex] || null;
+    }
+
+    function currentGroup() {
+      return state.groups[groupIndex] || null;
+    }
+
+    function moveQuestion(delta) {
+      if (view !== "edit" || (delta !== -1 && delta !== 1)) return false;
+      var next = questionIndex + delta;
+      if (next < 0 || next >= state.items.length) return false;
+      questionIndex = next;
+      if (groupIndex >= state.groups.length) groupIndex = Math.max(0, state.groups.length - 1);
+      notify();
+      return true;
+    }
+
+    function moveGroup(delta) {
+      if (view !== "edit" || (delta !== -1 && delta !== 1)) return false;
+      var next = groupIndex + delta;
+      if (next < 0 || next >= state.groups.length) return false;
+      groupIndex = next;
+      notify();
+      return true;
+    }
+
+    function toggleGroup(groupId) {
+      if (view !== "edit") return false;
+      var item = currentItem();
+      if (!item || typeof groupId !== "string") return false;
+      var groupPosition = state.groups.findIndex(function (group) { return group.id === groupId; });
+      if (groupPosition < 0) return false;
+      // A touch selection also becomes the controller's current focus.
+      groupIndex = groupPosition;
+      var selected = state.answers[item.id] || [];
+      var nextIds = selected.indexOf(groupId) === -1
+        ? selected.concat([groupId])
+        : selected.filter(function (id) { return id !== groupId; });
+      var updated = stateApi.setAnswer(state, item.id, nextIds);
+      if (!updated.valid) return false;
+      state = updated.state;
+      var saved = persist(state);
+      notify();
+      return saved.ok;
+    }
+
+    function toggleFocusedGroup() {
+      var group = currentGroup();
+      return group ? toggleGroup(group.id) : false;
+    }
+
+    function toggleOverview() {
+      view = view === "edit" ? "overview" : "edit";
+      notify();
+      return true;
+    }
+
+    function selectQuestion(index) {
+      if (!Number.isInteger(index) || index < 0 || index >= state.items.length) return false;
+      questionIndex = index;
+      if (groupIndex >= state.groups.length) groupIndex = Math.max(0, state.groups.length - 1);
+      view = "edit";
+      notify();
+      return true;
+    }
+
+    function isGroupSelected(groupId, item) {
+      item = item || currentItem();
+      return Boolean(item && (state.answers[item.id] || []).indexOf(groupId) !== -1);
+    }
+
+    var controller = {
+      valid: true,
+      moveQuestion: moveQuestion,
+      moveGroup: moveGroup,
+      toggleGroup: toggleGroup,
+      toggleFocusedGroup: toggleFocusedGroup,
+      toggleOverview: toggleOverview,
+      selectQuestion: selectQuestion,
+      getState: function () { return clone(state); },
+      getQuestion: currentItem,
+      getGroup: currentGroup,
+      getQuestionIndex: function () { return questionIndex; },
+      getGroupIndex: function () { return groupIndex; },
+      getView: function () { return view; },
+      isGroupSelected: isGroupSelected,
+      getSelectedGroupIds: function (item) {
+        item = item || currentItem();
+        return item ? (state.answers[item.id] || []).slice() : [];
+      }
+    };
+    return controller;
+  }
+
+  // Back-side counterpart to the Front answer-pool focus. It highlights one
+  // result card and keeps the selected card visible while moving with Up/Down.
+  function createResultController(panels) {
+    var resultPanels = Array.isArray(panels) ? panels.slice() : [];
+    var resultIndex = -1;
+
+    function setFocus(nextIndex) {
+      resultIndex = nextIndex;
+      resultPanels.forEach(function (panel, index) {
+        var classes = String(panel.className || "").split(/\s+/).filter(Boolean)
+          .filter(function (name) { return name !== "is-focused"; });
+        if (index === resultIndex) classes.push("is-focused");
+        panel.className = classes.join(" ");
+        if (typeof panel.setAttribute === "function") {
+          panel.setAttribute("aria-current", index === resultIndex ? "true" : "false");
+        }
+      });
+      var active = resultPanels[resultIndex];
+      if (active && typeof active.scrollIntoView === "function") {
+        active.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function moveResult(delta) {
+      if ((delta !== -1 && delta !== 1) || !resultPanels.length) return false;
+      var next = resultIndex < 0
+        ? (delta > 0 ? 0 : resultPanels.length - 1)
+        : resultIndex + delta;
+      if (next < 0 || next >= resultPanels.length) return false;
+      setFocus(next);
+      return true;
+    }
+
+    if (resultPanels.length) setFocus(0);
+    return {
+      valid: resultPanels.length > 0,
+      moveResult: moveResult,
+      getIndex: function () { return resultIndex; }
+    };
+  }
+
+  function makeElement(doc, tag, className, text) {
+    var node = doc.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function makeButton(doc, label, className, disabled, handler) {
+    var button = makeElement(doc, "button", className, label);
+    button.type = "button";
+    button.disabled = Boolean(disabled);
+    button.addEventListener("click", handler);
+    return button;
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function fieldCarriers(host) {
+    var result = Object.create(null);
+    var nodes = host.querySelectorAll("[data-atg-activity-field]");
+    for (var index = 0; index < nodes.length; index += 1) {
+      var field = nodes[index].getAttribute("data-atg-activity-field");
+      if (field && !Object.prototype.hasOwnProperty.call(result, field)) {
+        result[field] = nodes[index].value || "";
+      }
+    }
+    var cardType = host.querySelector("[data-atg-activity-card-type]");
+    return { fields: result, cardType: cardType ? cardType.value || "" : "" };
+  }
+
+  function readConfig(host) {
+    try {
+      return JSON.parse(host.getAttribute("data-atg-activity-config") || "{}");
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function makeEnvironment(host, config) {
+    var carrierData = fieldCarriers(host);
+    var context = {
+      version: 1,
+      activity: config,
+      fields: carrierData.fields,
+      cardType: carrierData.cardType
+    };
+    var cardRoot = host.closest(".anki-component-card");
+    var scope = "";
+    if (cardRoot && cardRoot.className) {
+      scope = String(cardRoot.className).split(/\s+/).filter(function (name) {
+        return name.indexOf("atg-scope-") === 0;
+      })[0] || "";
+    }
+    var contextHash = stateApi.signature(context);
+    // Anki templates do not expose a portable native Card ID. This stable,
+    // note-content-scoped identity is sufficient for the immediate Front/Back pair.
+    var identity = {
+      cardId: (scope || "atg-activity") + ":" + contextHash,
+      activityId: config.id
+    };
+    return {
+      data: {
+        facts: carrierData.fields[config.facts_field] || "",
+        factsField: config.facts_field,
+        sourceDimensionField: config.source.dimension_field || null,
+        sourceDimension: config.source.dimension_field
+          ? carrierData.fields[config.source.dimension_field] || "" : "",
+        targetDimensionField: config.target.dimension_field || null,
+        targetDimension: config.target.dimension_field
+          ? carrierData.fields[config.target.dimension_field] || "" : "",
+        sourceDistractorsField: config.source.distractors_field || null,
+        sourceDistractors: config.source.distractors_field
+          ? carrierData.fields[config.source.distractors_field] || "" : "",
+        targetDistractorsField: config.target.distractors_field || null,
+        targetDistractors: config.target.distractors_field
+          ? carrierData.fields[config.target.distractors_field] || "" : ""
+      },
+      context: context,
+      identity: identity
+    };
+  }
+
+  function showMessage(mount, title, detail) {
+    clear(mount);
+    var doc = mount.ownerDocument;
+    var panel = makeElement(doc, "section", "atg-activity__message");
+    panel.appendChild(makeElement(doc, "h3", "", title));
+    if (detail) panel.appendChild(makeElement(doc, "p", "", detail));
+    mount.appendChild(panel);
+  }
+
+  function groupForId(state, groupId) {
+    return state.groups.find(function (entry) { return entry.id === groupId; }) ||
+      { id: groupId, display: groupId };
+  }
+
+  function appendPresentation(parent, entry) {
+    var doc = parent.ownerDocument;
+    var display = entry && typeof entry.display === "string" ? entry.display : "";
+    var wrapper = makeElement(doc, "span", "atg-activity__presentation");
+    if (entry && typeof entry.rich === "string" && entry.rich.trim()) {
+      // Rich fragments are authored in the user's Anki field, like ordinary template HTML.
+      wrapper.className += " atg-activity__presentation--rich";
+      wrapper.innerHTML = entry.rich;
+      wrapper.setAttribute("aria-label", display);
+    } else {
+      wrapper.className += " atg-activity__presentation--text";
+      wrapper.textContent = display;
+    }
+    parent.appendChild(wrapper);
+    return wrapper;
+  }
+
+  function renderEdit(controller, mount, config) {
+    clear(mount);
+    var doc = mount.ownerDocument;
+    var state = controller.getState();
+    var question = controller.getQuestion();
+    var questionIndex = controller.getQuestionIndex();
+    var groupIndex = controller.getGroupIndex();
+    var selectedIds = controller.getSelectedGroupIds();
+
+    var header = makeElement(doc, "header", "atg-activity__header");
+    header.appendChild(makeElement(
+      doc, "div", "atg-activity__eyebrow",
+      config.item_label + " → " + config.group_label
+    ));
+    header.appendChild(makeElement(
+      doc, "div", "atg-activity__counter",
+      "Question " + (questionIndex + 1) + " / " + state.items.length
+    ));
+    mount.appendChild(header);
+
+    var prompt = makeElement(doc, "section", "atg-activity__question");
+    prompt.appendChild(makeElement(doc, "div", "atg-activity__label", config.item_label));
+    var questionTitle = makeElement(doc, "h2", "atg-activity__question-text");
+    appendPresentation(questionTitle, question);
+    prompt.appendChild(questionTitle);
+    mount.appendChild(prompt);
+
+    var selected = makeElement(doc, "section", "atg-activity__selected");
+    selected.appendChild(makeElement(doc, "h3", "", "Selected answers"));
+    var selectedList = makeElement(doc, "div", "atg-activity__chips");
+    if (!selectedIds.length) {
+      selectedList.appendChild(makeElement(doc, "span", "atg-activity__empty", "None selected"));
+    } else {
+      selectedIds.forEach(function (id) {
+        var chip = makeElement(doc, "span", "atg-activity__chip");
+        appendPresentation(chip, groupForId(state, id));
+        selectedList.appendChild(chip);
+      });
+    }
+    selected.appendChild(selectedList);
+    mount.appendChild(selected);
+
+    var pool = makeElement(doc, "section", "atg-activity__pool");
+    pool.appendChild(makeElement(doc, "h3", "", config.group_label));
+    var poolList = makeElement(doc, "div", "atg-activity__options");
+    var focusedOption = null;
+    state.groups.forEach(function (group, index) {
+      var isSelected = selectedIds.indexOf(group.id) !== -1;
+      var isFocused = index === groupIndex;
+      var classes = ["atg-activity__option"];
+      if (isSelected) classes.push("is-selected");
+      if (isFocused) classes.push("is-focused");
+      var button = makeButton(
+        doc,
+        "",
+        classes.join(" "),
+        false,
+        function () { controller.toggleGroup(group.id); }
+      );
+      button.appendChild(makeElement(
+        doc, "span", "atg-activity__option-marker", isSelected ? "✓" : "○"
+      ));
+      appendPresentation(button, group);
+      button.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      button.setAttribute("aria-current", isFocused ? "true" : "false");
+      if (isFocused) focusedOption = button;
+      poolList.appendChild(button);
+    });
+    pool.appendChild(poolList);
+    mount.appendChild(pool);
+    if (focusedOption && typeof focusedOption.scrollIntoView === "function") {
+      focusedOption.scrollIntoView({ block: "nearest" });
+    }
+
+    var controls = makeElement(doc, "nav", "atg-activity__controls");
+    controls.appendChild(makeButton(
+      doc, "Previous question", "atg-activity__nav-button",
+      questionIndex === 0,
+      function () { controller.moveQuestion(-1); }
+    ));
+    controls.appendChild(makeButton(
+      doc, "Next question", "atg-activity__nav-button",
+      questionIndex >= state.items.length - 1,
+      function () { controller.moveQuestion(1); }
+    ));
+    controls.appendChild(makeButton(
+      doc, "Overview", "atg-activity__overview-button", false,
+      function () { controller.toggleOverview(); }
+    ));
+    mount.appendChild(controls);
+  }
+
+  function renderOverview(controller, mount, config) {
+    clear(mount);
+    var doc = mount.ownerDocument;
+    var state = controller.getState();
+    var activeIndex = controller.getQuestionIndex();
+    var header = makeElement(doc, "header", "atg-activity__header");
+    header.appendChild(makeElement(doc, "h2", "atg-activity__title", "Overview"));
+    header.appendChild(makeElement(
+      doc, "div", "atg-activity__counter",
+      state.items.length + " questions"
+    ));
+    mount.appendChild(header);
+
+    var list = makeElement(doc, "div", "atg-activity__overview-list");
+    state.items.forEach(function (item, index) {
+      var ids = controller.getSelectedGroupIds(item);
+      var row = makeButton(
+        doc, "",
+        "atg-activity__overview-row" + (index === activeIndex ? " is-current" : ""),
+        false,
+        function () { controller.selectQuestion(index); }
+      );
+      var questionContent = makeElement(doc, "span", "atg-activity__overview-question");
+      appendPresentation(questionContent, item);
+      row.appendChild(questionContent);
+
+      var answerList = makeElement(doc, "span", "atg-activity__overview-answers");
+      if (ids.length) {
+        ids.forEach(function (id) {
+          var answer = makeElement(doc, "span", "atg-activity__chip");
+          appendPresentation(answer, groupForId(state, id));
+          answerList.appendChild(answer);
+        });
+      } else {
+        answerList.appendChild(makeElement(
+          doc, "span", "atg-activity__empty", "No answers selected"
+        ));
+      }
+      row.appendChild(answerList);
+      row.setAttribute("aria-current", index === activeIndex ? "true" : "false");
+      list.appendChild(row);
+    });
+    mount.appendChild(list);
+
+    mount.appendChild(makeButton(
+      doc, "Back to editing", "atg-activity__overview-button", false,
+      function () { controller.toggleOverview(); }
+    ));
+    mount.setAttribute("data-atg-activity-view", "overview");
+  }
+
+  function renderFrontController(controller, mount, config) {
+    mount.setAttribute("data-atg-activity-view", controller.getView());
+    if (controller.getView() === "overview") renderOverview(controller, mount, config);
+    else renderEdit(controller, mount, config);
+  }
+
+  function registerGlobalAction(name, handler) {
+    var interactions = root.AnkiTemplate;
+    if (!interactions) return;
+    if (typeof interactions.registerGlobalAction === "function") {
+      interactions.registerGlobalAction(name, handler);
+    } else if (interactions._globalActions) {
+      interactions._globalActions[name] = handler;
+    }
+  }
+
+  function currentFrontController() {
+    var cardRoot = root.document.querySelector(".anki-component-card--front");
+    if (!cardRoot) return null;
+    for (var index = controllers.length - 1; index >= 0; index -= 1) {
+      var entry = controllers[index];
+      if (entry.host.closest(".anki-component-card") === cardRoot) return entry.controller;
+    }
+    return null;
+  }
+
+  function currentBackResultController() {
+    if (!root.document) return null;
+    var cardRoot = root.document.querySelector(".anki-component-card--back");
+    if (!cardRoot || typeof cardRoot.querySelectorAll !== "function") return null;
+    var hosts = cardRoot.querySelectorAll("[data-atg-categorize-reveal]");
+    for (var index = 0; index < hosts.length; index += 1) {
+      if (hosts[index]._atgActivityResultsController) {
+        return hosts[index]._atgActivityResultsController;
+      }
+    }
+    return null;
+  }
+
+  function activeAction(method, argument) {
+    var controller = currentFrontController();
+    if (!controller || controller.getView() !== "edit") return false;
+    return controller[method](argument);
+  }
+
+  // The same Up/Down slots focus answer choices on Front and result cards on Back.
+  function activeGroupAction(delta) {
+    var backController = currentBackResultController();
+    if (backController) return backController.moveResult(delta);
+    return activeAction("moveGroup", delta);
+  }
+
+  registerGlobalAction("activity.group_previous", function () {
+    return activeGroupAction(-1);
+  });
+  registerGlobalAction("activity.group_next", function () {
+    return activeGroupAction(1);
+  });
+  registerGlobalAction("activity.question_previous", function () {
+    return activeAction("moveQuestion", -1);
+  });
+  registerGlobalAction("activity.question_next", function () {
+    return activeAction("moveQuestion", 1);
+  });
+  registerGlobalAction("activity.answer_toggle", function () {
+    return activeAction("toggleFocusedGroup");
+  });
+  registerGlobalAction("activity.overview_toggle", function () {
+    var controller = currentFrontController();
+    return controller ? controller.toggleOverview() : false;
+  });
+
+  function initializeFront(host) {
+    var config = readConfig(host);
+    var mount = host.querySelector("[data-atg-activity-mount]");
+    if (!config || !mount) {
+      if (mount) showMessage(mount, "Activity configuration error", "The embedded configuration could not be read.");
+      return;
+    }
+    var environment = makeEnvironment(host, config);
+    var parsed = activityApi.parse(environment.data);
+    if (!parsed.valid) {
+      showMessage(mount, "Activity data error", parsed.errors.map(function (entry) {
+        return entry.message;
+      }).join(" "));
+      return;
+    }
+    var model = activityApi.buildDirectionModel(parsed, config.direction);
+    if (!model.valid) {
+      showMessage(mount, "Activity direction error", model.errors.map(function (entry) {
+        return entry.message;
+      }).join(" "));
+      return;
+    }
+    var selection = activityApi.select(model, config.selection);
+    if (!selection.valid) {
+      showMessage(mount, "Activity selection error", selection.errors.map(function (entry) {
+        return entry.message;
+      }).join(" "));
+      return;
+    }
+    var started = stateApi.begin(
+      selection, environment.identity, environment.context
+    );
+    if (!started.ok || !started.persisted) {
+      showMessage(
+        mount,
+        "Could not start Activity",
+        "Anki storage is unavailable or the attempt could not be saved. The exercise was not started."
+      );
+      return;
+    }
+    var controller = createController(started.state, started.key, null, function (nextController) {
+      renderFrontController(nextController, mount, config);
+    });
+    if (!controller.valid) {
+      showMessage(mount, "Activity state error", controller.error);
+      return;
+    }
+    host._atgActivityController = controller;
+    controllers.push({ host: host, controller: controller });
+    renderFrontController(controller, mount, config);
+  }
+
+  function resultLabel(status) {
+    return {
+      correct: "Correct",
+      partial: "Partially correct",
+      incorrect: "Incorrect",
+      unanswered: "Unanswered"
+    }[status] || status;
+  }
+
+  function renderBack(host) {
+    var config = readConfig(host);
+    var mount = host.querySelector("[data-atg-activity-mount]");
+    if (!config || !mount) {
+      if (mount) showMessage(mount, "Activity configuration error", "The embedded configuration could not be read.");
+      return;
+    }
+    var environment = makeEnvironment(host, config);
+    var restored = stateApi.restore(
+      environment.identity, environment.context
+    );
+    if (!restored.ok) {
+      showMessage(
+        mount,
+        "Activity attempt could not be restored",
+        "Reason: " + restored.reason + ". Return to the card front and start a new attempt."
+      );
+      return;
+    }
+    var evaluated = stateApi.evaluate(restored.state);
+    if (!evaluated.valid) {
+      showMessage(mount, "Activity result error", evaluated.errors.map(function (entry) {
+        return entry.message;
+      }).join(" "));
+      return;
+    }
+
+    clear(mount);
+    var doc = mount.ownerDocument;
+    var summary = evaluated.summary;
+    var summaryPanel = makeElement(doc, "section", "atg-activity__result-summary");
+    summaryPanel.appendChild(makeElement(doc, "h2", "", "Results"));
+    summaryPanel.appendChild(makeElement(
+      doc, "p", "",
+      summary.correctItems + " correct · " + summary.partialItems + " partial · " +
+      summary.incorrectItems + " incorrect · " + summary.unansweredItems + " unanswered"
+    ));
+    mount.appendChild(summaryPanel);
+
+    var groupMap = Object.create(null);
+    restored.state.groups.forEach(function (group) { groupMap[group.id] = group; });
+    var resultPanels = [];
+    evaluated.items.forEach(function (itemResult, index) {
+      var item = restored.state.items[index];
+      var panel = makeElement(doc, "section", "atg-activity__result-item status-" + itemResult.status);
+      var itemHeading = makeElement(doc, "h3", "");
+      appendPresentation(itemHeading, item);
+      panel.appendChild(itemHeading);
+      panel.appendChild(makeElement(
+        doc, "div", "atg-activity__result-status", resultLabel(itemResult.status)
+      ));
+
+      var yourAnswer = makeElement(doc, "div", "atg-activity__result-group");
+      yourAnswer.appendChild(makeElement(doc, "strong", "", "Your answers"));
+      var yourList = makeElement(doc, "div", "atg-activity__chips");
+      if (!itemResult.selectedGroupIds.length) {
+        yourList.appendChild(makeElement(doc, "span", "atg-activity__empty", "None"));
+      } else {
+        itemResult.selectedGroupIds.forEach(function (id) {
+          var matched = itemResult.matchedGroupIds.indexOf(id) !== -1;
+          var chip = makeElement(
+            doc,
+            "span",
+            "atg-activity__result-chip " + (matched ? "is-matched" : "is-incorrect")
+          );
+          chip.appendChild(makeElement(
+            doc, "span", "atg-activity__result-chip-marker", matched ? "✓" : "×"
+          ));
+          appendPresentation(chip, groupMap[id] || { display: id });
+          yourList.appendChild(chip);
+        });
+      }
+      yourAnswer.appendChild(yourList);
+      panel.appendChild(yourAnswer);
+
+      var correctAnswer = makeElement(doc, "div", "atg-activity__result-group");
+      correctAnswer.appendChild(makeElement(doc, "strong", "", "Correct answers"));
+      var correctList = makeElement(doc, "div", "atg-activity__chips");
+      itemResult.correctGroupIds.forEach(function (id) {
+        var missing = itemResult.missingGroupIds.indexOf(id) !== -1;
+        var chip = makeElement(
+          doc,
+          "span",
+          "atg-activity__result-chip " + (missing ? "is-missing" : "is-matched")
+        );
+        chip.appendChild(makeElement(
+          doc, "span", "atg-activity__result-chip-marker", missing ? "＋" : "✓"
+        ));
+        appendPresentation(chip, groupMap[id] || { display: id });
+        correctList.appendChild(chip);
+      });
+      if (!itemResult.correctGroupIds.length) {
+        correctList.appendChild(makeElement(doc, "span", "atg-activity__empty", "No correct groups defined"));
+      }
+      correctAnswer.appendChild(correctList);
+      panel.appendChild(correctAnswer);
+      mount.appendChild(panel);
+      resultPanels.push(panel);
+    });
+    var resultsController = createResultController(resultPanels);
+    if (resultsController.valid) host._atgActivityResultsController = resultsController;
+    mount.setAttribute("data-atg-activity-view", "results");
+  }
+
+  function initialize() {
+    if (!root.document || !stateApi || !activityApi) return;
+    root.document.querySelectorAll("[data-atg-categorize]").forEach(initializeFront);
+    root.document.querySelectorAll("[data-atg-categorize-reveal]").forEach(renderBack);
+  }
+
+  api.createController = createController;
+  api.createResultController = createResultController;
+  api.initialize = initialize;
+  api.resultLabel = resultLabel;
+  initialize();
+})(typeof window !== "undefined" ? window : globalThis);

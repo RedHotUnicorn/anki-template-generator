@@ -203,6 +203,8 @@ def validate_component_config(config):
     normalized_sides = {}
     regex_input_ids = {}
     collection_id_configs = {}
+    categorize_ids = {}
+    categorize_components = []
     for side in ("front", "back"):
         components = config.get(side)
         if not isinstance(components, list):
@@ -225,9 +227,9 @@ def validate_component_config(config):
                     )
                 )
             field_name = component.get("field")
-            if component_type == "answer_reveal":
+            if component_type in ("answer_reveal", "categorize", "categorize_reveal"):
                 if field_name is not None:
-                    raise ValueError("'{}.field' is not used by answer_reveal".format(label))
+                    raise ValueError("'{}.field' is not used by {}".format(label, component_type))
             else:
                 must_string(field_name, label + ".field")
                 if any(char in field_name for char in "{}<>") or any(
@@ -249,7 +251,141 @@ def validate_component_config(config):
                                 label, field_option, field_name
                             )
                         )
-            if component_type == "term":
+            if component_type == "categorize":
+                if side != "front":
+                    raise ValueError("'categorize' is only valid on the Front side")
+                component_id = component.get("id")
+                if not isinstance(component_id, str) or not re.fullmatch(
+                    r"[a-z][a-z0-9_-]*", component_id
+                ):
+                    raise ValueError(
+                        "'{}.id' is required and must use lowercase letters, digits, '_' or '-' and start with a letter".format(label)
+                    )
+                if component_id in categorize_ids:
+                    raise ValueError("Duplicate Categorize id {!r}; ids must be unique".format(component_id))
+                facts_field = component.get("facts_field")
+                must_string(facts_field, label + ".facts_field")
+                if any(char in facts_field for char in "{}<>") or any(
+                    ord(char) < 32 for char in facts_field
+                ):
+                    raise ValueError("'{}.facts_field' contains unsupported characters".format(label))
+                if facts_field not in field_names:
+                    field_names.append(facts_field)
+
+                normalized_sides_config = {}
+                for activity_side in ("source", "target"):
+                    side_label = label + "." + activity_side
+                    side_options = component.get(activity_side, {})
+                    must_mapping(side_options, side_label)
+                    unknown_side_options = sorted(
+                        set(side_options) - {"label", "dimension_field", "distractors_field"}
+                    )
+                    if unknown_side_options:
+                        raise ValueError(
+                            "Unsupported option(s) in {}: {}".format(
+                                side_label, ", ".join(unknown_side_options)
+                            )
+                        )
+                    display_label = side_options.get("label", activity_side.capitalize())
+                    must_string(display_label, side_label + ".label")
+                    if not display_label.strip():
+                        raise ValueError("'{}.label' must not be empty".format(side_label))
+                    normalized_side = {"label": display_label}
+                    for field_option in ("dimension_field", "distractors_field"):
+                        referenced_field = side_options.get(field_option)
+                        if referenced_field is not None:
+                            must_string(referenced_field, side_label + "." + field_option)
+                            if any(char in referenced_field for char in "{}<>") or any(
+                                ord(char) < 32 for char in referenced_field
+                            ):
+                                raise ValueError(
+                                    "'{}.{}' contains unsupported characters".format(
+                                        side_label, field_option
+                                    )
+                                )
+                            normalized_side[field_option] = referenced_field
+                            if referenced_field not in field_names:
+                                field_names.append(referenced_field)
+                    normalized_sides_config[activity_side] = normalized_side
+
+                direction = component.get("direction", "source_to_target")
+                if direction not in ("source_to_target", "target_to_source"):
+                    raise ValueError(
+                        "'{}.direction' must be 'source_to_target' or 'target_to_source'".format(label)
+                    )
+                selection = component.get("selection", {"mode": "all"})
+                must_mapping(selection, label + ".selection")
+                unknown_selection = sorted(
+                    set(selection) - {
+                        "mode", "count", "min_per_group", "shuffle_items", "shuffle_groups"
+                    }
+                )
+                if unknown_selection:
+                    raise ValueError(
+                        "Unsupported option(s) in {}.selection: {}".format(
+                            label, ", ".join(unknown_selection)
+                        )
+                    )
+                selection_mode = selection.get("mode", "all")
+                if selection_mode not in ("all", "random", "balanced"):
+                    raise ValueError(
+                        "'{}.selection.mode' must be 'all', 'random', or 'balanced'".format(label)
+                    )
+                normalized_selection = {"mode": selection_mode}
+                selection_count = selection.get("count")
+                if selection_mode == "all":
+                    if "count" in selection:
+                        raise ValueError("'{}.selection.count' is not valid for mode 'all'".format(label))
+                else:
+                    if (
+                        not isinstance(selection_count, int)
+                        or isinstance(selection_count, bool)
+                        or selection_count < 1
+                    ):
+                        raise ValueError(
+                            "'{}.selection.count' must be a positive integer".format(label)
+                        )
+                    normalized_selection["count"] = selection_count
+                min_per_group = selection.get("min_per_group", 0)
+                if (
+                    not isinstance(min_per_group, int)
+                    or isinstance(min_per_group, bool)
+                    or min_per_group < 0
+                ):
+                    raise ValueError(
+                        "'{}.selection.min_per_group' must be a non-negative integer".format(label)
+                    )
+                normalized_selection["min_per_group"] = min_per_group
+                for shuffle_option in ("shuffle_items", "shuffle_groups"):
+                    shuffle_value = selection.get(shuffle_option, False)
+                    if not isinstance(shuffle_value, bool):
+                        raise ValueError(
+                            "'{}.selection.{}' must be a boolean".format(label, shuffle_option)
+                        )
+                    normalized_selection[shuffle_option] = shuffle_value
+
+                normalized_component.update({
+                    "facts_field": facts_field,
+                    "source": normalized_sides_config["source"],
+                    "target": normalized_sides_config["target"],
+                    "direction": direction,
+                    "selection": normalized_selection,
+                })
+                categorize_ids[component_id] = (side, normalized_component)
+                categorize_components.append(normalized_component)
+
+            elif component_type == "categorize_reveal":
+                if side != "back":
+                    raise ValueError("'categorize_reveal' is only valid on the Back side")
+                target_id = component.get("for")
+                must_string(target_id, label + ".for")
+                if not re.fullmatch(r"[a-z][a-z0-9_-]*", target_id):
+                    raise ValueError(
+                        "'{}.for' must reference a Categorize component id".format(label)
+                    )
+                normalized_component["for"] = target_id
+
+            elif component_type == "term":
                 appearance = component.get("appearance", "default")
                 if appearance not in ("default", "compact"):
                     raise ValueError(
@@ -681,6 +817,24 @@ def validate_component_config(config):
             normalized.append(normalized_component)
         normalized_sides[side] = normalized
 
+    categorize_reveals = [
+        component
+        for component in normalized_sides["back"]
+        if component["type"] == "categorize_reveal"
+    ]
+    if categorize_components or categorize_reveals:
+        if len(categorize_components) != 1:
+            raise ValueError("Categorize currently supports exactly one component on Front")
+        if len(categorize_reveals) != 1:
+            raise ValueError("Categorize requires exactly one categorize_reveal component on Back")
+        reveal = categorize_reveals[0]
+        target = categorize_ids.get(reveal["for"])
+        if target is None or target[0] != "front":
+            raise ValueError(
+                "'categorize_reveal.for' must reference a Categorize component with the same id on Front"
+            )
+        reveal["activity_config"] = target[1]
+
     answer_reveals = [
         component
         for component in normalized_sides["back"]
@@ -894,6 +1048,16 @@ def validate_component_config(config):
                 "card.section_previous",
                 "diagnostics.toggle",
             ):
+                return
+            activity_actions = {
+                "activity.group_previous",
+                "activity.group_next",
+                "activity.question_previous",
+                "activity.question_next",
+                "activity.answer_toggle",
+                "activity.overview_toggle",
+            }
+            if categorize_components and action in activity_actions:
                 return
             if action in ("list.active.next", "list.active.previous") and has_active_navigation_components:
                 return

@@ -130,6 +130,346 @@
     return Boolean(value) && typeof value === "object" && !Array.isArray(value);
   }
 
+  function hasOwn(value, key) {
+    return Object.prototype.hasOwnProperty.call(value, key);
+  }
+
+  function localSelectionError(code, message, context) {
+    return { valid: false, code: code, message: message, context: context || {} };
+  }
+
+  function mergeLocalSelection(base, overrides, componentType, container) {
+    if (!isPlainConfigObject(overrides)) {
+      return localSelectionError(
+        "LOCAL_CONFIG_SELECTION_INVALID",
+        "The selection override must be an object."
+      );
+    }
+    var allowedKeys = componentType === "activity"
+      ? ["mode", "count", "min_per_group", "shuffle_items", "shuffle_groups"]
+      : ["mode", "count"];
+    var unsupported = Object.keys(overrides).filter(function (key) {
+      return allowedKeys.indexOf(key) === -1;
+    });
+    if (unsupported.length) {
+      return localSelectionError(
+        "LOCAL_CONFIG_SELECTION_OPTIONS_UNSUPPORTED",
+        "Unsupported selection option(s): " + unsupported.join(", "),
+        { options: unsupported }
+      );
+    }
+
+    var selection = Object.assign({}, base || {});
+    Object.keys(overrides).forEach(function (key) {
+      selection[key] = overrides[key];
+    });
+    // Switching to 'all' makes an inherited count irrelevant; a new count
+    // must not be supplied explicitly for that mode.
+    if (overrides.mode === "all" && !hasOwn(overrides, "count")) {
+      delete selection.count;
+    }
+
+    var modes = componentType === "activity"
+      ? ["all", "random", "balanced"]
+      : ["all", "random", "balanced", "all_correct"];
+    if (modes.indexOf(selection.mode || "all") === -1) {
+      return localSelectionError(
+        "LOCAL_CONFIG_SELECTION_INVALID",
+        "Unsupported selection mode for " + componentType + ".",
+        { mode: selection.mode }
+      );
+    }
+    selection.mode = selection.mode || "all";
+
+    if (selection.mode === "all") {
+      if (hasOwn(selection, "count")) {
+        return localSelectionError(
+          "LOCAL_CONFIG_SELECTION_INVALID",
+          "Selection mode 'all' does not accept a count."
+        );
+      }
+    } else if (!Number.isInteger(selection.count) || selection.count < 1) {
+      return localSelectionError(
+        "LOCAL_CONFIG_SELECTION_INVALID",
+        "Selection modes other than 'all' require a positive integer count.",
+        { count: selection.count }
+      );
+    }
+
+    if (componentType === "activity") {
+      if (selection.min_per_group === undefined) selection.min_per_group = 0;
+      if (!Number.isInteger(selection.min_per_group) || selection.min_per_group < 0) {
+        return localSelectionError(
+          "LOCAL_CONFIG_SELECTION_INVALID",
+          "min_per_group must be a non-negative integer."
+        );
+      }
+      ["shuffle_items", "shuffle_groups"].forEach(function (key) {
+        if (selection[key] === undefined) selection[key] = false;
+      });
+      if (typeof selection.shuffle_items !== "boolean" ||
+          typeof selection.shuffle_groups !== "boolean") {
+        return localSelectionError(
+          "LOCAL_CONFIG_SELECTION_INVALID",
+          "shuffle_items and shuffle_groups must be booleans."
+        );
+      }
+    } else if (selection.mode === "balanced" || selection.mode === "all_correct") {
+      var columns;
+      try {
+        columns = JSON.parse(container.getAttribute("data-column-schema") || "[]");
+      } catch (error) {
+        columns = [];
+      }
+      var booleanColumns = Array.isArray(columns) ? columns.filter(function (column) {
+        return column && column.type === "boolean";
+      }) : [];
+      if (booleanColumns.length !== 1) {
+        return localSelectionError(
+          "LOCAL_CONFIG_SELECTION_INVALID",
+          "The selected Collection mode requires exactly one boolean column."
+        );
+      }
+    }
+    return { valid: true, selection: selection };
+  }
+
+  function readCollectionSelection(container) {
+    var selection = { mode: container.getAttribute("data-selection-mode") || "all" };
+    var count = container.getAttribute("data-selection-count");
+    if (count !== null && count !== "") selection.count = Number(count);
+    return selection;
+  }
+
+  function applyCollectionOrderOverride(container, order, componentId, side) {
+    var mode;
+    var by = null;
+    var direction = "asc";
+    if (order === "random" || order === "original") {
+      mode = order;
+    } else if (isPlainConfigObject(order)) {
+      var unsupported = Object.keys(order).filter(function (key) {
+        return key !== "by" && key !== "direction";
+      });
+      var schema;
+      try {
+        schema = JSON.parse(container.getAttribute("data-column-schema") || "[]");
+      } catch (error) {
+        schema = [];
+      }
+      by = order.by;
+      direction = order.direction === undefined ? "asc" : order.direction;
+      if (unsupported.length ||
+          typeof by !== "string" ||
+          !Array.isArray(schema) ||
+          !schema.some(function (column) { return column && column.name === by; }) ||
+          ["asc", "desc"].indexOf(direction) === -1) {
+        reportLocalConfigDiagnostic(
+          "LOCAL_CONFIG_ORDER_INVALID",
+          "The order override for component '" + componentId + "' is invalid; the template order is used.",
+          { component: componentId, side: side }
+        );
+        return;
+      }
+      mode = "column";
+    } else {
+      reportLocalConfigDiagnostic(
+        "LOCAL_CONFIG_ORDER_INVALID",
+        "The order override for component '" + componentId + "' must be 'random', 'original', or a column sort object; the template order is used.",
+        { component: componentId, side: side }
+      );
+      return;
+    }
+
+    container.setAttribute("data-order-mode", mode);
+    if (mode === "column") {
+      container.setAttribute("data-order-by", by);
+      container.setAttribute("data-order-direction", direction);
+    } else {
+      container.removeAttribute("data-order-by");
+      container.removeAttribute("data-order-direction");
+    }
+  }
+
+  function applyCollectionComponentOverride(container, componentId, override, side) {
+    if (!isPlainConfigObject(override)) {
+      reportLocalConfigDiagnostic(
+        "LOCAL_CONFIG_COMPONENT_INVALID",
+        "The override for component '" + componentId + "' must be an object.",
+        { component: componentId }
+      );
+      return;
+    }
+    var unsupported = Object.keys(override).filter(function (key) {
+      return ["selection", "front", "back"].indexOf(key) === -1;
+    });
+    if (unsupported.length) {
+      reportLocalConfigDiagnostic(
+        "LOCAL_CONFIG_COMPONENT_OPTIONS_UNSUPPORTED",
+        "Unsupported option(s) for Collection '" + componentId + "': " + unsupported.join(", "),
+        { component: componentId, options: unsupported }
+      );
+    }
+    if (hasOwn(override, "selection")) {
+      var merged = mergeLocalSelection(
+        readCollectionSelection(container), override.selection, "collection", container
+      );
+      if (!merged.valid) {
+        reportLocalConfigDiagnostic(
+          merged.code,
+          "Collection '" + componentId + "': " + merged.message,
+          { component: componentId, options: merged.context }
+        );
+      } else {
+        container.setAttribute("data-selection-mode", merged.selection.mode);
+        if (hasOwn(merged.selection, "count")) {
+          container.setAttribute("data-selection-count", merged.selection.count);
+        } else {
+          container.removeAttribute("data-selection-count");
+        }
+      }
+    }
+    if (hasOwn(override, side)) {
+      var sideOverride = override[side];
+      if (!isPlainConfigObject(sideOverride)) {
+        reportLocalConfigDiagnostic(
+          "LOCAL_CONFIG_COMPONENT_SIDE_INVALID",
+          "The '" + side + "' override for Collection '" + componentId + "' must be an object.",
+          { component: componentId, side: side }
+        );
+        return;
+      }
+      var sideUnsupported = Object.keys(sideOverride).filter(function (key) {
+        return key !== "order";
+      });
+      if (sideUnsupported.length) {
+        reportLocalConfigDiagnostic(
+          "LOCAL_CONFIG_COMPONENT_SIDE_OPTIONS_UNSUPPORTED",
+          "Unsupported " + side + " option(s) for Collection '" + componentId + "': " +
+            sideUnsupported.join(", "),
+          { component: componentId, side: side, options: sideUnsupported }
+        );
+      }
+      if (hasOwn(sideOverride, "order")) {
+        applyCollectionOrderOverride(container, sideOverride.order, componentId, side);
+      }
+    }
+  }
+
+  function applyActivityComponentOverride(host, componentId, override) {
+    if (!isPlainConfigObject(override)) {
+      reportLocalConfigDiagnostic(
+        "LOCAL_CONFIG_COMPONENT_INVALID",
+        "The override for Activity '" + componentId + "' must be an object.",
+        { component: componentId }
+      );
+      return;
+    }
+    var unsupported = Object.keys(override).filter(function (key) {
+      return key !== "selection";
+    });
+    if (unsupported.length) {
+      reportLocalConfigDiagnostic(
+        "LOCAL_CONFIG_COMPONENT_OPTIONS_UNSUPPORTED",
+        "Unsupported option(s) for Activity '" + componentId + "': " + unsupported.join(", "),
+        { component: componentId, options: unsupported }
+      );
+    }
+    if (!hasOwn(override, "selection")) return;
+
+    var config;
+    try {
+      config = JSON.parse(host.getAttribute("data-atg-activity-config") || "{}");
+    } catch (error) {
+      config = null;
+    }
+    if (!isPlainConfigObject(config) || !isPlainConfigObject(config.selection)) {
+      reportLocalConfigDiagnostic(
+        "LOCAL_CONFIG_ACTIVITY_CONFIG_INVALID",
+        "The embedded Activity configuration for '" + componentId + "' could not be updated.",
+        { component: componentId }
+      );
+      return;
+    }
+    var merged = mergeLocalSelection(
+      config.selection, override.selection, "activity", null
+    );
+    if (!merged.valid) {
+      reportLocalConfigDiagnostic(
+        merged.code,
+        "Activity '" + componentId + "': " + merged.message,
+        { component: componentId, options: merged.context }
+      );
+      return;
+    }
+    config.selection = merged.selection;
+    host.setAttribute("data-atg-activity-config", JSON.stringify(config));
+  }
+
+  function currentCardSide(root) {
+    if (root && typeof root.matches === "function") {
+      if (root.matches(".anki-component-card--back")) return "back";
+      if (root.matches(".anki-component-card--front")) return "front";
+    }
+    if (root && typeof root.querySelector === "function") {
+      if (root.querySelector(".anki-component-card--back")) return "back";
+      if (root.querySelector(".anki-component-card--front")) return "front";
+    }
+    return "front";
+  }
+
+  function applyLocalComponentConfig(root, componentConfig, side) {
+    if (!isPlainConfigObject(componentConfig)) {
+      reportLocalConfigDiagnostic(
+        "LOCAL_CONFIG_COMPONENTS_INVALID",
+        "CardConfig 'components' must be an object keyed by component id."
+      );
+      return;
+    }
+
+    var collections = Array.prototype.slice.call(
+      root.querySelectorAll("[data-anki-collection]")
+    );
+    var activities = []
+      .concat(Array.prototype.slice.call(root.querySelectorAll("[data-atg-categorize]")))
+      .concat(Array.prototype.slice.call(root.querySelectorAll("[data-atg-categorize-reveal]")));
+
+    Object.keys(componentConfig).forEach(function (componentId) {
+      var matchingCollections = collections.filter(function (container) {
+        return container.getAttribute("data-collection-id") === componentId;
+      });
+      var matchingActivities = activities.filter(function (host) {
+        try {
+          var config = JSON.parse(host.getAttribute("data-atg-activity-config") || "{}");
+          return config.id === componentId;
+        } catch (error) {
+          return false;
+        }
+      });
+      if (matchingCollections.length && matchingActivities.length) {
+        reportLocalConfigDiagnostic(
+          "LOCAL_CONFIG_COMPONENT_ID_AMBIGUOUS",
+          "Component id '" + componentId + "' is used by both a Collection and an Activity; its override is ignored.",
+          { component: componentId }
+        );
+        return;
+      }
+      if (matchingCollections.length) {
+        matchingCollections.forEach(function (container) {
+          applyCollectionComponentOverride(
+            container, componentId, componentConfig[componentId], side
+          );
+        });
+      } else if (matchingActivities.length) {
+        matchingActivities.forEach(function (host) {
+          applyActivityComponentOverride(host, componentId, componentConfig[componentId]);
+        });
+      }
+      // A component may exist only on the other card side, so absence here is
+      // not an error and must not generate a false diagnostic.
+    });
+  }
+
   function applyLocalCardConfig(root) {
     if (!root || typeof root.querySelector !== "function") return;
     var configElement = root.querySelector("[data-atg-local-config]");
@@ -152,14 +492,19 @@
       return;
     }
     if (!isPlainConfigObject(localConfig) ||
-        Object.keys(localConfig).some(function (key) { return key !== "fields"; }) ||
-        !isPlainConfigObject(localConfig.fields)) {
+        Object.keys(localConfig).some(function (key) {
+          return key !== "fields" && key !== "components";
+        }) ||
+        (localConfig.fields !== undefined && !isPlainConfigObject(localConfig.fields)) ||
+        (localConfig.components !== undefined && !isPlainConfigObject(localConfig.components))) {
       reportLocalConfigDiagnostic(
         "LOCAL_CONFIG_SHAPE_INVALID",
-        "CardConfig must be an object with a 'fields' object; template defaults are being used."
+        "CardConfig must contain optional 'fields' and/or 'components' objects; template defaults are being used."
       );
       return;
     }
+    localConfig.fields = localConfig.fields || {};
+    localConfig.components = localConfig.components || {};
 
     var seenFields = Object.create(null);
     root.querySelectorAll("[data-atg-field]").forEach(function (component) {
@@ -313,6 +658,10 @@
         );
       }
     });
+
+    if (Object.keys(localConfig.components).length) {
+      applyLocalComponentConfig(root, localConfig.components, currentCardSide(root));
+    }
   }
 
   function splitStructuredTable(input, rowSeparator, columnSeparator) {
