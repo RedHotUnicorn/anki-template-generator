@@ -18,7 +18,7 @@ python3 generator.py generate examples/local_config/template.json --output /tmp/
 git diff --check
 ```
 
-The unit suite currently has 73 tests and covers both generation modes, schema version 3, independent Front/Back composition, Header visibility, instance-scoped Term appearance, per-note CardConfig validation and generation, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, structured collections, batch CSS packaging, stale-JavaScript cleanup, and CLI errors. Some renderer and Interaction Layer checks run generated JavaScript under Node; those tests skip if Node is not installed. `--help` should list `generate` and `generate-all`; batch generation creates `combined.css` by default, while `--no-combined-css` disables it. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
+The `test_generator.py` suite currently has 75 tests and covers both generation modes, schema version 3, independent Front/Back composition, Header visibility, instance-scoped Term appearance, per-note CardConfig validation and generation, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, structured collections, batch CSS packaging, stale-JavaScript cleanup, and CLI errors. Additional Activity suites cover parser/model/selection, attempt state and lifecycle, Categorize component validation and generation, and the controller state machine under Node. Node-backed runtime checks skip if Node is not installed. `--help` should list `generate` and `generate-all`; batch generation creates `combined.css` by default, while `--no-combined-css` disables it. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
 
 `python3 -m unittest -v` also runs a byte-level output baseline check. The compact input fixtures are under `tests/fixtures/baseline/`; `sha256.json` records a digest for each output file in four scenarios rather than storing copies of generated HTML/CSS/JavaScript. The test generates each scenario twice into temporary directories and reports mismatches by scenario and filename. The manifest includes Component Mode with and without JavaScript, and Custom HTML with the repeatable renderer both with and without a separate user JavaScript source. A missing `javascript.js` is part of each scenario's expected file set. Update this baseline only as a deliberate, reviewed behavior change after inspecting the per-file diff.
 
@@ -43,6 +43,24 @@ Generate `examples/component_mode/template.json`. Confirm component labels (incl
 ## Per-note CardConfig checks
 
 Generate `examples/local_config/template.json` and create the four fields named in its README. Put the sample JSON in `CardConfig`. Confirm that the note-specific list separator and collection row/column separators override the values declared in `template.json` on both Front and Back. Confirm that the local `show_label` options reveal only the selected component headings and that the local `font_size` value changes Term sizing. Clear `CardConfig` and confirm the declared defaults work again. Then test malformed JSON, an unsupported option, a non-boolean `show_label`, and an invalid `font_size`: none should break the card; defaults should remain and a warning should appear in Diagnostics when available. Also generate a Term-only template with `local_config` enabled and confirm the visual overrides still work without list components.
+
+## Categorize Activity checks
+
+Generate the dedicated example:
+
+```bash
+python3 generator.py generate examples/activity_categorize/template.json --output /tmp/anki-template-activity
+```
+
+Create a test note type with the fields listed in the generated `INSTALL.txt`. Use the example values from [the Activity README](../examples/activity_categorize/README.md).
+
+On Front, verify that one question is shown with the full pool of candidate categories. Check that selecting a category marks it without removing it from the pool, that selecting it again removes only that association, and that the same category can be assigned to more than one question. Move to another question and confirm the first question's assignments remain intact. Verify the focused answer option is visually distinct from selected options.
+
+For AnkiMobile / 8BitDo Micro, assign User Actions exactly as documented in the Activity README: 2/3 move answer focus up/down, 4/5 move between questions, 7 toggles the focused answer, and 8 toggles Overview/editing. Slot 6 remains Diagnostics. Confirm slot 7 does not use or interfere with Anki's A / Show Answer action. On the touchscreen, tap choices, question navigation, Overview, and an Overview row. Verify tapping a row returns to that question, and toggling Overview off returns to the previous editing position and answer focus. The current Overview is read-only for controller navigation; actions 2–5 and 7 do not perform alternate operations while it is open.
+
+On Back, confirm that the exact Front attempt is restored. Check fully correct, partially correct, incorrect (including extra selections), and unanswered questions. The result view should distinguish selected choices, correct choices, missing choices, and extras. Re-showing the Front should start a fresh attempt rather than carrying previous answers. Test both `source_to_target` and `target_to_source` by changing the example direction. Also test a blank distractor field and the Anki editor's actual line-break representation in the delimited fields.
+
+Repeat the visual check in Night Mode and at a narrow phone width. Test touch targets, text wrapping for long labels, and the Overview list with several questions. Node-backed tests verify the state machine but do not validate Anki's template filters, WebView storage, native User Actions, or actual mobile rendering; those checks remain manual.
 
 ## Structured collection checks
 
