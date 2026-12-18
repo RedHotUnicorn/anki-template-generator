@@ -18,15 +18,23 @@
   }
 
   function copyItem(item) {
-    return {
+    var copy = {
       id: item.id,
       display: item.display,
       correctGroupIds: item.correctGroupIds.slice()
     };
+    if (typeof item.rich === "string") copy.rich = item.rich;
+    return copy;
   }
 
   function copyGroup(group) {
-    return { id: group.id, display: group.display, isDistractor: group.isDistractor === true };
+    var copy = {
+      id: group.id,
+      display: group.display,
+      isDistractor: group.isDistractor === true
+    };
+    if (typeof group.rich === "string") copy.rich = group.rich;
+    return copy;
   }
 
   function validateAttempt(state, expected) {
@@ -60,7 +68,9 @@
     for (var g = 0; g < state.groups.length; g += 1) {
       var group = state.groups[g];
       if (!isObject(group) || typeof group.id !== "string" || !group.id ||
-          typeof group.display !== "string" || hasOwn(groupIds, "$" + group.id)) {
+          typeof group.display !== "string" ||
+          (hasOwn(group, "rich") && typeof group.rich !== "string") ||
+          hasOwn(groupIds, "$" + group.id)) {
         return error("ACTIVITY_STATE_GROUP_INVALID", "Attempt contains an invalid or duplicate group.");
       }
       groupIds["$" + group.id] = true;
@@ -68,7 +78,9 @@
     for (var i = 0; i < state.items.length; i += 1) {
       var item = state.items[i];
       if (!isObject(item) || typeof item.id !== "string" || !item.id ||
-          typeof item.display !== "string" || !Array.isArray(item.correctGroupIds) ||
+          typeof item.display !== "string" ||
+          (hasOwn(item, "rich") && typeof item.rich !== "string") ||
+          !Array.isArray(item.correctGroupIds) ||
           hasOwn(itemIds, "$" + item.id)) {
         return error("ACTIVITY_STATE_ITEM_INVALID", "Attempt contains an invalid or duplicate item.");
       }
