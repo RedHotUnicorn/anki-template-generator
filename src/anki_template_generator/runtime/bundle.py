@@ -63,7 +63,7 @@ def _component_javascript_source(
         script_source += (
             "\n// ATG RUNTIME: shared Activity attempt identity and persistence.\n"
             + ATTEMPT_PERSISTENCE_RUNTIME_JS
-            + "\\n// ATG RUNTIME: shared Activity and Sequence table tokenizer.\\n"
+            + "\n// ATG RUNTIME: shared Activity and Sequence table tokenizer.\n"
             + TABLE_TOKENIZER_RUNTIME_JS
         )
     if include_activity_runtime:
