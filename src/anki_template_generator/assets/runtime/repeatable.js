@@ -332,7 +332,7 @@
     if (hasOwn(override, side)) {
       var sideOverride = override[side];
       if (!isPlainConfigObject(sideOverride)) {
-        reportLocalCardConfigDiagnostic(
+        reportLocalConfigDiagnostic(
           "LOCAL_CONFIG_COMPONENT_SIDE_INVALID",
           "The '" + side + "' override for Collection '" + componentId + "' must be an object.",
           { component: componentId, side: side }
@@ -343,7 +343,7 @@
         return key !== "order";
       });
       if (sideUnsupported.length) {
-        reportLocalCardConfigDiagnostic(
+        reportLocalConfigDiagnostic(
           "LOCAL_CONFIG_COMPONENT_SIDE_OPTIONS_UNSUPPORTED",
           "Unsupported " + side + " option(s) for Collection '" + componentId + "': " +
             sideUnsupported.join(", "),
@@ -358,7 +358,7 @@
 
   function applyActivityComponentOverride(host, componentId, override) {
     if (!isPlainConfigObject(override)) {
-      reportLocalCardConfigDiagnostic(
+      reportLocalConfigDiagnostic(
         "LOCAL_CONFIG_COMPONENT_INVALID",
         "The override for Activity '" + componentId + "' must be an object.",
         { component: componentId }
@@ -369,7 +369,7 @@
       return key !== "selection";
     });
     if (unsupported.length) {
-      reportLocalCardConfigDiagnostic(
+      reportLocalConfigDiagnostic(
         "LOCAL_CONFIG_COMPONENT_OPTIONS_UNSUPPORTED",
         "Unsupported option(s) for Activity '" + componentId + "': " + unsupported.join(", "),
         { component: componentId, options: unsupported }
@@ -384,7 +384,7 @@
       config = null;
     }
     if (!isPlainConfigObject(config) || !isPlainConfigObject(config.selection)) {
-      reportLocalCardConfigDiagnostic(
+      reportLocalConfigDiagnostic(
         "LOCAL_CONFIG_ACTIVITY_CONFIG_INVALID",
         "The embedded Activity configuration for '" + componentId + "' could not be updated.",
         { component: componentId }
@@ -395,7 +395,7 @@
       config.selection, override.selection, "activity", null
     );
     if (!merged.valid) {
-      reportLocalCardConfigDiagnostic(
+      reportLocalConfigDiagnostic(
         merged.code,
         "Activity '" + componentId + "': " + merged.message,
         { component: componentId, options: merged.context }
@@ -420,7 +420,7 @@
 
   function applyLocalComponentConfig(root, componentConfig, side) {
     if (!isPlainConfigObject(componentConfig)) {
-      reportLocalCardConfigDiagnostic(
+      reportLocalConfigDiagnostic(
         "LOCAL_CONFIG_COMPONENTS_INVALID",
         "CardConfig 'components' must be an object keyed by component id."
       );
@@ -447,7 +447,7 @@
         }
       });
       if (matchingCollections.length && matchingActivities.length) {
-        reportLocalCardConfigDiagnostic(
+        reportLocalConfigDiagnostic(
           "LOCAL_CONFIG_COMPONENT_ID_AMBIGUOUS",
           "Component id '" + componentId + "' is used by both a Collection and an Activity; its override is ignored.",
           { component: componentId }
