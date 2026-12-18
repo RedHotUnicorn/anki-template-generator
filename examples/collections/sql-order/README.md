@@ -1,4 +1,4 @@
-# SQL clause order example
+# SQL logical clause-processing order example
 
 Create these Anki fields:
 
@@ -19,7 +19,7 @@ Put one row per line in `Clauses`. The first column is a numeric position and th
 | 6 ~ ORDER BY
 ```
 
-The Front shuffles the clauses. The Back restores the same rows and sorts them by the numeric `position` column. This is a simplified illustration of logical clause processing order; it intentionally omits JOIN/ON, DISTINCT, set operators, and row limits.
+The Front shuffles the clauses. The Back restores the same rows and sorts them by the numeric `position` column. This is a simplified model of **logical query processing**, not the textual order used to write a SQL statement: SQL text normally starts with `SELECT`, followed by `FROM`, `WHERE`, `GROUP BY`, `HAVING`, and `ORDER BY`. The list here illustrates the conceptual order used to reason about the query, not a database engine's guaranteed physical execution plan. It intentionally omits JOIN/ON, DISTINCT, set operators, and row limits.
 
 For most notes, leave `CardConfig` empty. For an individual note, you can change the selected subset without changing the template:
 

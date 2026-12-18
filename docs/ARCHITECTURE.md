@@ -171,6 +171,16 @@ The standard Component Mode example keyboard bindings use the same content/secti
 
 The global actions operate on the active card root. When FrontSide content and Back components coexist in the WebView, the Back root takes priority. Configuration validation rejects `list.active.*` when neither a `step`- or `expand`-mode repeatable component nor a Hint component is configured.
 
+## Architecture history
+
+This document describes the current implementation. Earlier proposals and audits are retained as historical design records, not as the source of truth for current behavior.
+
+- [Post-Activity Architecture Audit](plans/POST_ACTIVITY_ARCHITECTURE_AUDIT.md) tracks the remaining implementation follow-ups.
+- [Activity Architecture Audit](plans/ACTIVITY_ARCHITECTURE_AUDIT.md), [Activity Engine v1 Proposal](plans/ACTIVITY_ENGINE_V1_PROPOSAL.md), and [Sequence Activity Proposal](plans/SEQUENCE_ACTIVITY_PROPOSAL.md) record pre-implementation design snapshots.
+- [Universal Content Model](plans/UNIVERSAL_CONTENT_MODEL.md) is research only; it is not an accepted schema or runtime contract.
+
+Use [Implementation Status](STATUS.md) and this architecture document for current capabilities and limitations.
+
 ## Client boundary
 
 Python validation and Node tests do not run Anki's template engine or confirm rendering in Anki's WebView. Front/Back composition, `FrontSide`, Night Mode, narrow layouts, JavaScript behavior, and client-specific interactions still require the manual Anki procedure in [Testing](TESTING.md). No visual Anki-client QA is recorded as complete.
