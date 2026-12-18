@@ -27,7 +27,8 @@ UI_RUNTIME = (
 @unittest.skipUnless(shutil.which("node"), "Node.js is required for Sequence UI tests")
 class SequenceUiControllerTests(unittest.TestCase):
     def run_controller(self):
-        script = r"""
+        script = (
+            r"""
 const fs = require("fs");
 const sequenceHost = {};
 const frontRoot = {
@@ -310,7 +311,8 @@ process.stdout.write(JSON.stringify({
 """.replace("__FINISH_EVENT__", json.dumps(finish_event))
         .replace("__POINTER_Y__", str(pointer_y))
         .replace("__AUTO_SCROLL_FRAMES__", str(auto_scroll_frames))
-        .replace("__INITIAL_SCROLL_Y__", str(initial_scroll_y))
+            .replace("__INITIAL_SCROLL_Y__", str(initial_scroll_y))
+        )
         result = subprocess.run(
             [shutil.which("node"), "-e", script, str(UI_RUNTIME)],
             capture_output=True,
