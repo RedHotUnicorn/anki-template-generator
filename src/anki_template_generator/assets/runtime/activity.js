@@ -296,8 +296,305 @@
     };
   }
 
+
+  function shuffleCopy(values, random) {
+    var copy = values.slice();
+    for (var index = copy.length - 1; index > 0; index -= 1) {
+      var target = Math.floor(random() * (index + 1));
+      var current = copy[index];
+      copy[index] = copy[target];
+      copy[target] = current;
+    }
+    return copy;
+  }
+
+  function selectionError(code, message, context) {
+    return {
+      valid: false,
+      errors: [{
+        code: code,
+        message: message,
+        context: context || {}
+      }]
+    };
+  }
+
+  function selectActivity(directionModel, options, random) {
+    options = options || {};
+    random = typeof random === "function" ? random : Math.random;
+
+    if (!directionModel || directionModel.valid !== true ||
+        !Array.isArray(directionModel.items) ||
+        !Array.isArray(directionModel.groups)) {
+      return selectionError(
+        "SELECTION_MODEL_INVALID",
+        "Selection requires a valid Direction Model."
+      );
+    }
+
+    var mode = options.mode || "all";
+    if (["all", "random", "balanced"].indexOf(mode) === -1) {
+      return selectionError(
+        "SELECTION_MODE_INVALID",
+        "Selection mode must be 'all', 'random', or 'balanced'.",
+        { mode: mode }
+      );
+    }
+
+    var items = directionModel.items;
+    var requestedCount = options.count;
+    var count;
+    if (mode === "all") {
+      if (requestedCount !== undefined && requestedCount !== null) {
+        return selectionError(
+          "SELECTION_COUNT_UNEXPECTED",
+          "Selection mode 'all' does not accept a count."
+        );
+      }
+      count = items.length;
+    } else {
+      if (typeof requestedCount !== "number" ||
+          !Number.isInteger(requestedCount) || requestedCount < 1) {
+        return selectionError(
+          "SELECTION_COUNT_INVALID",
+          "Selection modes 'random' and 'balanced' require a positive integer count."
+        );
+      }
+      if (requestedCount > items.length) {
+        return selectionError(
+          "SELECTION_COUNT_EXCEEDS_ITEMS",
+          "Requested count exceeds the number of available question items.",
+          { requested: requestedCount, available: items.length }
+        );
+      }
+      count = requestedCount;
+    }
+
+    var minPerGroup = options.min_per_group === undefined
+      ? 0 : options.min_per_group;
+    if (typeof minPerGroup !== "number" ||
+        !Number.isInteger(minPerGroup) || minPerGroup < 0) {
+      return selectionError(
+        "SELECTION_MIN_PER_GROUP_INVALID",
+        "min_per_group must be a non-negative integer."
+      );
+    }
+
+    var shuffleItems = options.shuffle_items === undefined
+      ? false : options.shuffle_items;
+    var shuffleGroups = options.shuffle_groups === undefined
+      ? false : options.shuffle_groups;
+    if (typeof shuffleItems !== "boolean" || typeof shuffleGroups !== "boolean") {
+      return selectionError(
+        "SELECTION_SHUFFLE_INVALID",
+        "shuffle_items and shuffle_groups must be booleans."
+      );
+    }
+
+    var groupOrder = [];
+    var groupSeen = Object.create(null);
+    directionModel.groups.forEach(function (group) {
+      var key = "$" + group.id;
+      if (!Object.prototype.hasOwnProperty.call(groupSeen, key)) {
+        groupSeen[key] = true;
+        groupOrder.push(group.id);
+      }
+    });
+
+    var groupItemCounts = Object.create(null);
+    groupOrder.forEach(function (id) { groupItemCounts["$" + id] = 0; });
+    items.forEach(function (item) {
+      (item.correctGroupIds || []).forEach(function (groupId) {
+        var key = "$" + groupId;
+        if (!Object.prototype.hasOwnProperty.call(groupItemCounts, key)) {
+          groupItemCounts[key] = 0;
+          groupOrder.push(groupId);
+        }
+        groupItemCounts[key] += 1;
+      });
+    });
+
+    var linkedGroupIds = groupOrder.filter(function (id) {
+      return groupItemCounts["$" + id] > 0;
+    });
+
+    if (minPerGroup > 0) {
+      var insufficient = linkedGroupIds.filter(function (id) {
+        return groupItemCounts["$" + id] < minPerGroup;
+      });
+      if (insufficient.length) {
+        return selectionError(
+          "SELECTION_MIN_PER_GROUP_UNAVAILABLE",
+          "At least one linked group has fewer available items than min_per_group.",
+          { groups: insufficient, min_per_group: minPerGroup }
+        );
+      }
+    }
+
+    var selectedById = Object.create(null);
+    var selectedIds = [];
+    var selectedCountByGroup = Object.create(null);
+    linkedGroupIds.forEach(function (id) {
+      selectedCountByGroup["$" + id] = 0;
+    });
+
+    function isSelected(item) {
+      return Object.prototype.hasOwnProperty.call(selectedById, "$" + item.id);
+    }
+
+    function addItem(item) {
+      var itemKey = "$" + item.id;
+      if (Object.prototype.hasOwnProperty.call(selectedById, itemKey)) return;
+      selectedById[itemKey] = true;
+      selectedIds.push(item.id);
+      (item.correctGroupIds || []).forEach(function (groupId) {
+        var groupKey = "$" + groupId;
+        if (!Object.prototype.hasOwnProperty.call(selectedCountByGroup, groupKey)) {
+          selectedCountByGroup[groupKey] = 0;
+        }
+        selectedCountByGroup[groupKey] += 1;
+      });
+    }
+
+    function snapshotGroupCounts() {
+      var snapshot = Object.create(null);
+      linkedGroupIds.forEach(function (id) {
+        snapshot[id] = selectedCountByGroup["$" + id] || 0;
+      });
+      return snapshot;
+    }
+
+    function groupDeficit(groupId) {
+      return minPerGroup - (selectedCountByGroup["$" + groupId] || 0);
+    }
+
+    function candidateGain(item) {
+      return (item.correctGroupIds || []).reduce(function (gain, groupId) {
+        return gain + (groupDeficit(groupId) > 0 ? 1 : 0);
+      }, 0);
+    }
+
+    function chooseCoverageCandidate() {
+      var candidates = items.filter(function (item) {
+        return !isSelected(item) && candidateGain(item) > 0;
+      });
+      if (!candidates.length) return null;
+      var bestGain = Math.max.apply(null, candidates.map(candidateGain));
+      var best = candidates.filter(function (item) {
+        return candidateGain(item) === bestGain;
+      });
+      return best[Math.floor(random() * best.length)];
+    }
+
+    if (minPerGroup > 0 && mode !== "all") {
+      while (linkedGroupIds.some(function (id) { return groupDeficit(id) > 0; })) {
+        if (selectedIds.length >= count) {
+          return selectionError(
+            "SELECTION_MIN_PER_GROUP_COUNT",
+            "The requested count cannot satisfy min_per_group for every linked group.",
+            {
+              count: count,
+              min_per_group: minPerGroup,
+              selected_ids: selectedIds.slice(),
+              group_counts: snapshotGroupCounts()
+            }
+          );
+        }
+        var coverageCandidate = chooseCoverageCandidate();
+        if (!coverageCandidate) {
+          return selectionError(
+            "SELECTION_MIN_PER_GROUP_UNSATISFIED",
+            "Could not satisfy min_per_group with the available relationships.",
+            { min_per_group: minPerGroup, group_counts: snapshotGroupCounts() }
+          );
+        }
+        addItem(coverageCandidate);
+      }
+    }
+
+    if (mode === "all") {
+      items.forEach(addItem);
+    } else if (mode === "random") {
+      var remainingRandom = items.filter(function (item) { return !isSelected(item); });
+      shuffleCopy(remainingRandom, random)
+        .slice(0, count - selectedIds.length)
+        .forEach(addItem);
+    } else if (mode === "balanced") {
+      while (selectedIds.length < count) {
+        var available = items.filter(function (item) { return !isSelected(item); });
+        if (!available.length) break;
+
+        var eligibleGroups = linkedGroupIds.filter(function (groupId) {
+          return available.some(function (item) {
+            return (item.correctGroupIds || []).indexOf(groupId) !== -1;
+          });
+        });
+        if (!eligibleGroups.length) {
+          shuffleCopy(available, random)
+            .slice(0, count - selectedIds.length)
+            .forEach(addItem);
+          break;
+        }
+
+        var lowestCount = Math.min.apply(null, eligibleGroups.map(function (groupId) {
+          return selectedCountByGroup["$" + groupId] || 0;
+        }));
+        var leastRepresented = eligibleGroups.filter(function (groupId) {
+          return (selectedCountByGroup["$" + groupId] || 0) === lowestCount;
+        });
+        var chosenGroup = leastRepresented[Math.floor(random() * leastRepresented.length)];
+        var candidatesForGroup = available.filter(function (item) {
+          return (item.correctGroupIds || []).indexOf(chosenGroup) !== -1;
+        });
+        var lowestCandidateLoad = Math.min.apply(null, candidatesForGroup.map(function (item) {
+          return (item.correctGroupIds || []).reduce(function (total, groupId) {
+            return total + (selectedCountByGroup["$" + groupId] || 0);
+          }, 0);
+        }));
+        var leastLoaded = candidatesForGroup.filter(function (item) {
+          return (item.correctGroupIds || []).reduce(function (total, groupId) {
+            return total + (selectedCountByGroup["$" + groupId] || 0);
+          }, 0) === lowestCandidateLoad;
+        });
+        addItem(leastLoaded[Math.floor(random() * leastLoaded.length)]);
+      }
+    }
+
+    var selectedItems = items.filter(isSelected);
+    var representedGroupIds = Object.create(null);
+    selectedItems.forEach(function (item) {
+      (item.correctGroupIds || []).forEach(function (groupId) {
+        representedGroupIds["$" + groupId] = true;
+      });
+    });
+    var selectedGroups = directionModel.groups.filter(function (group) {
+      return group.isDistractor === true ||
+        Object.prototype.hasOwnProperty.call(representedGroupIds, "$" + group.id);
+    });
+
+    if (shuffleItems) selectedItems = shuffleCopy(selectedItems, random);
+    if (shuffleGroups) selectedGroups = shuffleCopy(selectedGroups, random);
+
+    var groupCounts = snapshotGroupCounts();
+
+    return {
+      valid: true,
+      errors: [],
+      mode: mode,
+      direction: directionModel.direction,
+      itemSide: directionModel.itemSide,
+      groupSide: directionModel.groupSide,
+      count: selectedItems.length,
+      items: selectedItems,
+      groups: selectedGroups,
+      selectedIds: selectedItems.map(function (item) { return item.id; }),
+      groupCounts: groupCounts
+    };
+  }
+
   root.AnkiTemplateActivity = root.AnkiTemplateActivity || {};
   root.AnkiTemplateActivity.parse = parseActivityData;
   root.AnkiTemplateActivity.buildDirectionModel = buildDirectionModel;
+  root.AnkiTemplateActivity.select = selectActivity;
   root.AnkiTemplateActivity.splitTable = splitTable;
 }(typeof window !== "undefined" ? window : globalThis));
