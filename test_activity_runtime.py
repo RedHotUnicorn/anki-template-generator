@@ -8,6 +8,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+TOKENIZER = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "table_tokenizer.js"
+
 RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity.js"
 
 
@@ -18,11 +20,12 @@ class ActivityParserTests(unittest.TestCase):
 const fs = require("fs");
 global.window = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
+eval(fs.readFileSync(process.argv[2], "utf8"));
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 process.stdout.write(JSON.stringify(window.AnkiTemplateActivity.parse(input)));
 """
         result = subprocess.run(
-            [shutil.which("node"), "-e", script, str(RUNTIME)],
+            [shutil.which("node"), "-e", script, str(TOKENIZER), str(RUNTIME)],
             input=json.dumps(payload),
             capture_output=True,
             text=True,
@@ -35,6 +38,7 @@ process.stdout.write(JSON.stringify(window.AnkiTemplateActivity.parse(input)));
 const fs = require("fs");
 global.window = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
+eval(fs.readFileSync(process.argv[2], "utf8"));
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 const parsed = window.AnkiTemplateActivity.parse(input.data);
 process.stdout.write(JSON.stringify(
@@ -42,7 +46,7 @@ process.stdout.write(JSON.stringify(
 ));
 """
         result = subprocess.run(
-            [shutil.which("node"), "-e", script, str(RUNTIME)],
+            [shutil.which("node"), "-e", script, str(TOKENIZER), str(RUNTIME)],
             input=json.dumps(payload),
             capture_output=True,
             text=True,
@@ -56,6 +60,7 @@ process.stdout.write(JSON.stringify(
 const fs = require("fs");
 global.window = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
+eval(fs.readFileSync(process.argv[2], "utf8"));
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 const parsed = window.AnkiTemplateActivity.parse(input.data);
 const model = window.AnkiTemplateActivity.buildDirectionModel(parsed, input.direction);
@@ -67,7 +72,7 @@ process.stdout.write(JSON.stringify(
 ));
 """
         result = subprocess.run(
-            [shutil.which("node"), "-e", script, str(RUNTIME)],
+            [shutil.which("node"), "-e", script, str(TOKENIZER), str(RUNTIME)],
             input=json.dumps(payload),
             capture_output=True,
             text=True,
