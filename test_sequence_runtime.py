@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-TOKENIZER = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "table_tokenizer.js"
+TOKENIZER = (\n    ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "table_tokenizer.js"\n)
 
 RUNTIME = (
     ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "sequence.js"
