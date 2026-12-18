@@ -116,7 +116,7 @@ process.stdout.write(JSON.stringify(trace));
         )
         return json.loads(result.stdout)
 
-    def run_drag_interaction(self, finish_event):
+    def run_drag_interaction(self, finish_event, pointer_y=60, auto_scroll_frames=0, initial_scroll_y=0):
         script = r"""
 const fs = require("fs");
 class FakeClassList {
@@ -181,7 +181,7 @@ class FakeElement {
     }, event || {})));
   }
   setPointerCapture() {}
-  getBoundingClientRect() { return { top: this._top, height: 20 }; }
+  getBoundingClientRect() { return { top: this._top - (globalThis.pageYOffset || 0), height: 20 }; }
   querySelectorAll(selector) {
     const matches = [];
     const predicate = selector === "[data-atg-sequence-item]"
@@ -203,6 +203,28 @@ class FakeElement {
 const document = {
   createElement: tagName => new FakeElement(tagName, document),
   querySelectorAll: () => []
+};
+globalThis.innerHeight = 100;
+globalThis.pageYOffset = __INITIAL_SCROLL_Y__;
+globalThis.__atgRafQueue = [];
+globalThis.__atgRafId = 0;
+globalThis.requestAnimationFrame = callback => {
+  const id = ++globalThis.__atgRafId;
+  globalThis.__atgRafQueue.push({ id, callback });
+  return id;
+};
+globalThis.cancelAnimationFrame = id => {
+  globalThis.__atgRafQueue = globalThis.__atgRafQueue.filter(frame => frame.id !== id);
+};
+globalThis.scrollBy = (x, y) => {
+  globalThis.pageYOffset = Math.max(0, globalThis.pageYOffset + y);
+};
+globalThis.runAutoScrollFrames = count => {
+  for (let index = 0; index < count; index += 1) {
+    const frame = globalThis.__atgRafQueue.shift();
+    if (!frame) break;
+    frame.callback();
+  }
 };
 const mount = new FakeElement("div", document);
 const fieldNode = { value: "| 1 ~ First\n| 2 ~ Second" };
@@ -262,7 +284,8 @@ const handle = rowA.querySelector(".atg-sequence__handle");
 handle.dispatch("pointerdown", {
   isPrimary: true, button: 0, cancelable: true, pointerId: 7, clientY: 10
 });
-handle.dispatch("pointermove", { pointerId: 7, clientY: 60 });
+handle.dispatch("pointermove", { pointerId: 7, clientY: __POINTER_Y__ });
+globalThis.runAutoScrollFrames(__AUTO_SCROLL_FRAMES__);
 const beforeFinish = {
   dragging: rowA.classList.contains("is-dragging"),
   dropTarget: targetRow.classList.contains("is-drop-target")
@@ -280,9 +303,14 @@ process.stdout.write(JSON.stringify({
   renderedOrder: currentOrder,
   renderedHasDragMarkers: currentRows.some(row =>
     row.classList.contains("is-dragging") || row.classList.contains("is-drop-target")
-  )
+  ),
+  scrollY: globalThis.pageYOffset,
+  pendingFrames: globalThis.__atgRafQueue.length
 }));
 """.replace("__FINISH_EVENT__", json.dumps(finish_event))
+        .replace("__POINTER_Y__", str(pointer_y))
+        .replace("__AUTO_SCROLL_FRAMES__", str(auto_scroll_frames))
+        .replace("__INITIAL_SCROLL_Y__", str(initial_scroll_y))
         result = subprocess.run(
             [shutil.which("node"), "-e", script, str(UI_RUNTIME)],
             capture_output=True,
@@ -318,6 +346,22 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(result["orderIds"], ["b", "a", "c"])
         self.assertEqual(result["renderedOrder"], ["b", "a", "c"])
         self.assertFalse(result["renderedHasDragMarkers"])
+
+    def test_drag_auto_scrolls_down_near_viewport_bottom(self):
+        result = self.run_drag_interaction(
+            "pointerup", pointer_y=65, auto_scroll_frames=8
+        )
+        self.assertGreater(result["scrollY"], 0)
+        self.assertEqual(result["orderIds"], ["b", "c", "a"])
+        self.assertEqual(result["pendingFrames"], 0)
+
+    def test_drag_auto_scrolls_up_near_viewport_top(self):
+        result = self.run_drag_interaction(
+            "pointerup", pointer_y=5, auto_scroll_frames=4, initial_scroll_y=80
+        )
+        self.assertLess(result["scrollY"], 80)
+        self.assertGreaterEqual(result["scrollY"], 0)
+        self.assertEqual(result["pendingFrames"], 0)
 
     def test_controller_focuses_and_moves_selected_item_independently(self):
         result = self.run_controller()
