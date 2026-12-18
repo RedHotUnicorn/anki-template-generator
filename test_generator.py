@@ -1189,7 +1189,8 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_registry_drives_validation_and_renderers(self):
         expected_types = {
-            "term", "hint", "cloze", "regex_input", "answer_reveal", "definition_list",
+            "term", "hint", "cloze", "regex_input", "answer_reveal",
+            "categorize", "categorize_reveal", "definition_list",
             "example_list", "mnemonic", "collection", "rich_content"
         }
         expected_repeatable_types = {
@@ -1252,6 +1253,18 @@ class GeneratorTests(unittest.TestCase):
                     }]
                     config["back"][0]["for"] = "registry_qa"
                     config["back"].insert(0, {"type": "term", "field": "Term"})
+                elif component_type in ("categorize", "categorize_reveal"):
+                    config["front"] = [{
+                        "type": "categorize",
+                        "id": "registry_activity",
+                        "facts_field": "Facts",
+                        "source": {},
+                        "target": {},
+                    }]
+                    config["back"] = [{
+                        "type": "categorize_reveal",
+                        "for": "registry_activity",
+                    }]
                 _, _, back, _, _ = generator.validate_component_config(config)
                 self.assertEqual(
                     definition.repeatable,
