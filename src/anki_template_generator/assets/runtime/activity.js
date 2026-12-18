@@ -505,7 +505,7 @@
           return selectionError(
             "SELECTION_MIN_PER_GROUP_UNSATISFIED",
             "Could not satisfy min_per_group with the available relationships.",
-            { min_per_group: minPerGroup, group_counts: selectedCountByGroup }
+            { min_per_group: minPerGroup, group_counts: snapshotGroupCounts() }
           );
         }
         addItem(coverageCandidate);
