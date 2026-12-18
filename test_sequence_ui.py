@@ -225,8 +225,7 @@ global.window = globalThis;
 global.document = document;
 global.AnkiTemplate = { registerGlobalAction: () => true };
 const initialState = {
-  items: [{ id: "a", position: 1, display: "First" }, { id: "b", position: 2, display: "Second" }],
-  orderIds: ["a", "b"],
+  items: [\n    { id: "a", position: 1, display: "First" },\n    { id: "b", position: 2, display: "Second" },\n    { id: "c", position: 3, display: "Third" }\n  ],\n  orderIds: ["a", "b", "c"],
   selectedId: "a"
 };
 global.AnkiTemplateSequence = {
@@ -253,24 +252,24 @@ global.AnkiTemplateSequenceState = {
 eval(fs.readFileSync(process.argv[1], "utf8"));
 const initialRows = mount.querySelectorAll("[data-atg-sequence-item]");
 const rowA = initialRows.find(row => row.getAttribute("data-atg-sequence-item") === "a");
-const rowB = initialRows.find(row => row.getAttribute("data-atg-sequence-item") === "b");
+const targetRow = initialRows.find(row => row.getAttribute("data-atg-sequence-item") === "c");
 const handle = rowA.querySelector(".atg-sequence__handle");
 handle.dispatch("pointerdown", {
   isPrimary: true, button: 0, cancelable: true, pointerId: 7, clientY: 10
 });
-handle.dispatch("pointermove", { pointerId: 7, clientY: 80 });
+handle.dispatch("pointermove", { pointerId: 7, clientY: 60 });
 const beforeFinish = {
   dragging: rowA.classList.contains("is-dragging"),
-  dropTarget: rowB.classList.contains("is-drop-target")
+  dropTarget: targetRow.classList.contains("is-drop-target")
 };
-handle.dispatch(__FINISH_EVENT__, { pointerId: 7, clientY: 80 });
+handle.dispatch(__FINISH_EVENT__, { pointerId: 7, clientY: 60 });
 const currentRows = mount.querySelectorAll("[data-atg-sequence-item]");
 const currentOrder = currentRows.map(row => row.getAttribute("data-atg-sequence-item"));
 process.stdout.write(JSON.stringify({
   beforeFinish,
   originalRowClasses: {
     dragging: rowA.classList.contains("is-dragging"),
-    dropTarget: rowB.classList.contains("is-drop-target")
+    dropTarget: targetRow.classList.contains("is-drop-target")
   },
   orderIds: host._atgSequenceController.getState().orderIds,
   renderedOrder: currentOrder,
@@ -299,7 +298,7 @@ process.stdout.write(JSON.stringify({
                     "dragging": False,
                     "dropTarget": False,
                 })
-                self.assertEqual(result["orderIds"], ["a", "b"])
+                self.assertEqual(result["orderIds"], ["a", "b", "c"])
 
     def test_successful_drag_reorders_and_clears_transient_visual_state(self):
         result = self.run_drag_interaction("pointerup")
@@ -311,8 +310,8 @@ process.stdout.write(JSON.stringify({
             "dragging": False,
             "dropTarget": False,
         })
-        self.assertEqual(result["orderIds"], ["b", "a"])
-        self.assertEqual(result["renderedOrder"], ["b", "a"])
+        self.assertEqual(result["orderIds"], ["b", "a", "c"])
+        self.assertEqual(result["renderedOrder"], ["b", "a", "c"])
         self.assertFalse(result["renderedHasDragMarkers"])
 
     def test_controller_focuses_and_moves_selected_item_independently(self):
