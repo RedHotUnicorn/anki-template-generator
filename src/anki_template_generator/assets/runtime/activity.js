@@ -156,7 +156,7 @@
       targetObjects[targetId] = targetMap ? targetMap[targetId] : targetId;
     });
 
-    function resolveDistractors(ids, map, field, objects) {
+    function resolveDistractors(ids, map, field) {
       return ids.reduce(function (result, id, index) {
         if (map && !Object.prototype.hasOwnProperty.call(map, id)) {
           fail(errors, field, index + 1, "DISTRACTOR_ID_UNRESOLVED",
@@ -164,17 +164,16 @@
           return result;
         }
         var display = map ? map[id] : id;
-        objects[id] = display;
         result.push({ id: id, display: display });
         return result;
       }, []);
     }
 
     var sourceDistractors = resolveDistractors(
-      sourceDistractorIds, sourceMap, sourceDistractorsField, sourceObjects
+      sourceDistractorIds, sourceMap, sourceDistractorsField
     );
     var targetDistractors = resolveDistractors(
-      targetDistractorIds, targetMap, targetDistractorsField, targetObjects
+      targetDistractorIds, targetMap, targetDistractorsField
     );
 
     function toObjects(values) {
@@ -194,7 +193,111 @@
     };
   }
 
+
+  function buildDirectionModel(data, direction) {
+    var errors = [];
+    if (!data || data.valid !== true || !Array.isArray(data.relations)) {
+      return {
+        valid: false,
+        errors: [{
+          code: "ACTIVITY_DATA_INVALID",
+          message: "Direction model requires successfully parsed Activity data."
+        }]
+      };
+    }
+    if (direction !== "source_to_target" && direction !== "target_to_source") {
+      return {
+        valid: false,
+        errors: [{
+          code: "ACTIVITY_DIRECTION_INVALID",
+          message: "Direction must be 'source_to_target' or 'target_to_source'."
+        }]
+      };
+    }
+
+    var reverse = direction === "target_to_source";
+    var itemSide = reverse ? "target" : "source";
+    var groupSide = reverse ? "source" : "target";
+    var itemIdKey = reverse ? "targetId" : "sourceId";
+    var groupIdKey = reverse ? "sourceId" : "targetId";
+    var itemObjects = reverse ? (data.targets || []) : (data.sources || []);
+    var groupObjects = reverse ? (data.sources || []) : (data.targets || []);
+    var additionalGroups = reverse
+      ? (data.sourceDistractors || [])
+      : (data.targetDistractors || []);
+    var itemLookup = Object.create(null);
+    var groupLookup = Object.create(null);
+    var itemIds = [];
+    var groupIds = [];
+    var itemSeen = Object.create(null);
+    var groupSeen = Object.create(null);
+    var correctGroupsByItem = Object.create(null);
+
+    itemObjects.forEach(function (item) {
+      itemLookup["$" + item.id] = item.display;
+    });
+    groupObjects.forEach(function (group) {
+      groupLookup["$" + group.id] = group.display;
+    });
+    data.relations.forEach(function (relation) {
+      var itemId = relation[itemIdKey];
+      var groupId = relation[groupIdKey];
+      var itemKey = "$" + itemId;
+      var groupKey = "$" + groupId;
+      if (!Object.prototype.hasOwnProperty.call(itemSeen, itemKey)) {
+        itemSeen[itemKey] = true;
+        itemIds.push(itemId);
+        correctGroupsByItem[itemKey] = [];
+      }
+      if (!Object.prototype.hasOwnProperty.call(groupSeen, groupKey)) {
+        groupSeen[groupKey] = true;
+        groupIds.push(groupId);
+      }
+      var linked = correctGroupsByItem[itemKey];
+      if (linked.indexOf(groupId) === -1) linked.push(groupId);
+    });
+
+    var items = itemIds.map(function (id) {
+      var key = "$" + id;
+      return {
+        id: id,
+        display: Object.prototype.hasOwnProperty.call(itemLookup, key) ? itemLookup[key] : id,
+        correctGroupIds: correctGroupsByItem[key].slice()
+      };
+    });
+    var groups = groupIds.map(function (id) {
+      var key = "$" + id;
+      return {
+        id: id,
+        display: Object.prototype.hasOwnProperty.call(groupLookup, key) ? groupLookup[key] : id,
+        isDistractor: false
+      };
+    });
+
+    additionalGroups.forEach(function (group) {
+      var key = "$" + group.id;
+      if (Object.prototype.hasOwnProperty.call(groupSeen, key)) return;
+      groupSeen[key] = true;
+      groups.push({
+        id: group.id,
+        display: group.display,
+        isDistractor: true
+      });
+    });
+
+    return {
+      valid: errors.length === 0,
+      errors: errors,
+      direction: direction,
+      itemSide: itemSide,
+      groupSide: groupSide,
+      items: items,
+      groups: groups
+    };
+  }
+
   root.AnkiTemplateActivity = root.AnkiTemplateActivity || {};
   root.AnkiTemplateActivity.parse = parseActivityData;
+  root.AnkiTemplateActivity.buildDirectionModel = buildDirectionModel;
   root.AnkiTemplateActivity.splitTable = splitTable;
 }(typeof window !== "undefined" ? window : globalThis));
