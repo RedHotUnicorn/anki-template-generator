@@ -1187,6 +1187,25 @@ class GeneratorTests(unittest.TestCase):
                 '<p class="anki-component__eyebrow">DEFINITION</p>', back
             )
 
+    def test_inline_javascript_includes_activity_and_sequence_runtime_without_other_flags(self):
+        from anki_template_generator.rendering.scripts import _inline_javascript
+
+        cases = (
+            ("include_activity_runtime", "root.AnkiTemplateActivity"),
+            ("include_sequence_runtime", "root.AnkiTemplateSequence"),
+        )
+        for flag, runtime_api in cases:
+            with self.subTest(runtime=flag):
+                result = _inline_javascript(
+                    "<main>card</main>",
+                    None,
+                    **{flag: True},
+                )
+                self.assertIn("<script>", result)
+                self.assertIn(runtime_api, result)
+                self.assertIn("AnkiTemplateAttemptPersistence", result)
+                self.assertIn("AnkiTemplateTableTokenizer", result)
+
     def test_component_mode_term_only_does_not_emit_javascript(self):
         config = {
             "schema_version": 3,

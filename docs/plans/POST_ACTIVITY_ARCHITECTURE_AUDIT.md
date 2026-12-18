@@ -95,11 +95,13 @@ Keep component-specific structure and behavior. Components should look related, 
 ### P1.6 Runtime and release verification
 
 **Findings:**
-- `rendering/scripts.py::_inline_javascript()` has an early-return condition that accounts for `include_sequence_runtime` but omits `include_activity_runtime`. The current Component Mode orchestrator also enables the Interaction Runtime for Activities, so this is not a known generated-template failure, but the helper contract is incomplete.
+- `rendering/scripts.py::_inline_javascript()` has an early-return condition that accounted for `include_sequence_runtime` but omitted `include_activity_runtime`. The current Component Mode orchestrator also enables the Interaction Runtime for Activities, so normal generated Activity templates were not known to fail; the helper's direct contract was incomplete.
 - CI unit tests and current baseline snapshots do not replace a fresh post-Sequence wheel installation check.
 - The four output baselines cover existing Component Mode and Custom HTML scenarios, but do not snapshot complete Categorize or Sequence generated bundles.
 
-**Target:** Correct the helper condition with a direct regression test; run a fresh wheel build/install smoke check; retain focused generator tests for the Activity bundles. Consider dedicated full-bundle snapshots only if they add meaningful coverage beyond the component and runtime tests.
+**Implementation:** Added `include_activity_runtime` to the inline-runtime early-return guard and a direct unit regression that exercises Activity-only and Sequence-only inclusion with all other runtime flags disabled. Added a dedicated GitHub Actions wheel-smoke job: it builds a wheel, installs it into a clean virtual environment, changes to a directory outside the checkout, and uses the installed CLI to generate the Vocabulary Starter, Categorize, and Sequence examples. The smoke check verifies that the package is loaded from the virtual environment, the required runtime assets are present in the wheel, and Activity/Sequence bundles contain their respective UI runtime plus the shared table tokenizer. The generated-output baselines remain unchanged because normal orchestrated output was already activating the runtime through other flags. Full Activity/Sequence bundle snapshots were not added; the focused parser/runtime tests, generated-bundle assertions, and fresh wheel smoke provide more direct coverage without duplicating large output snapshots.
+
+**Status:** Implemented in PR #56. CI run 727 passed the generated-output baseline and all 164 tests on Python 3.11 and 3.12; the independent wheel build/install/generation smoke job also passed. Ready for merge.
 
 ## P2 — Follow-up quality and product backlog
 
