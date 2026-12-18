@@ -32,7 +32,8 @@ const selection = {
   ],
   groups: [
     { id: "de", display: "Germany", isDistractor: false },
-    { id: "bavaria", display: "Bavaria", isDistractor: true }
+    { id: "bavaria", display: "Bavaria", isDistractor: false },
+    { id: "es", display: "Spain", isDistractor: true }
   ]
 };
 const metadata = {
@@ -69,6 +70,28 @@ switch (input.action) {
     break;
   }
   case "missing": result = api.load("attempt", metadata, storage); break;
+  case "evaluate_partial": {
+    const answered = api.setAnswer(created.state, "munich", ["de"]);
+    result = api.evaluate(answered.state);
+    break;
+  }
+  case "evaluate_complete": {
+    const first = api.setAnswer(created.state, "berlin", ["de"]);
+    const second = api.setAnswer(first.state, "munich", ["de", "bavaria"]);
+    result = api.evaluate(second.state);
+    break;
+  }
+  case "evaluate_incorrect": {
+    const answered = api.setAnswer(created.state, "munich", ["de", "es"]);
+    result = api.evaluate(answered.state);
+    break;
+  }
+  case "evaluate_invalid": {
+    const invalid = JSON.parse(JSON.stringify(created.state));
+    invalid.items[0].correctGroupIds = ["unknown"];
+    result = api.evaluate(invalid);
+    break;
+  }
   case "signature": result = [api.signature({ b: 2, a: 1 }), api.signature({ a: 1, b: 2 })]; break;
   case "remove": {
     api.save("attempt", created.state, storage);
@@ -112,7 +135,7 @@ process.stdout.write(JSON.stringify(result));
         result = self.run_state({"action": "round_trip"})
         self.assertTrue(result["ok"])
         self.assertEqual(result["state"]["answers"]["munich"], ["bavaria", "de"])
-        self.assertEqual([group["id"] for group in result["state"]["groups"]], ["de", "bavaria"])
+        self.assertEqual([group["id"] for group in result["state"]["groups"]], ["de", "bavaria", "es"])
 
     def test_context_signature_mismatch_does_not_restore_stale_attempt(self):
         result = self.run_state({"action": "context_mismatch"})
@@ -122,6 +145,44 @@ process.stdout.write(JSON.stringify(result));
     def test_corrupt_json_and_missing_state_are_distinguished(self):
         self.assertEqual(self.run_state({"action": "corrupt"})["reason"], "invalid_json")
         self.assertEqual(self.run_state({"action": "missing"})["reason"], "missing")
+
+    def test_evaluation_distinguishes_partial_and_unanswered_items(self):
+        result = self.run_state({"action": "evaluate_partial"})
+        self.assertTrue(result["valid"], result.get("errors"))
+        self.assertFalse(result["allCorrect"])
+        self.assertEqual(
+            [item["status"] for item in result["items"]],
+            ["unanswered", "partial"],
+        )
+        self.assertEqual(result["items"][1]["matchedGroupIds"], ["de"])
+        self.assertEqual(result["items"][1]["missingGroupIds"], ["bavaria"])
+        self.assertEqual(result["summary"]["matchedCorrectLinks"], 1)
+        self.assertEqual(result["summary"]["missingCorrectLinks"], 2)
+
+    def test_evaluation_requires_every_many_to_many_link_and_no_extras(self):
+        result = self.run_state({"action": "evaluate_complete"})
+        self.assertTrue(result["valid"], result.get("errors"))
+        self.assertTrue(result["allCorrect"])
+        self.assertEqual([item["status"] for item in result["items"]], ["correct", "correct"])
+        self.assertEqual(result["summary"]["totalCorrectLinks"], 3)
+        self.assertEqual(result["summary"]["matchedCorrectLinks"], 3)
+        self.assertEqual(result["summary"]["missingCorrectLinks"], 0)
+        self.assertEqual(result["summary"]["incorrectLinks"], 0)
+
+    def test_evaluation_marks_extra_or_wrong_group_as_incorrect(self):
+        result = self.run_state({"action": "evaluate_incorrect"})
+        self.assertTrue(result["valid"], result.get("errors"))
+        self.assertFalse(result["allCorrect"])
+        self.assertEqual(result["items"][1]["status"], "incorrect")
+        self.assertEqual(result["items"][1]["matchedGroupIds"], ["de"])
+        self.assertEqual(result["items"][1]["missingGroupIds"], ["bavaria"])
+        self.assertEqual(result["items"][1]["incorrectGroupIds"], ["es"])
+        self.assertEqual(result["summary"]["incorrectLinks"], 1)
+
+    def test_evaluation_rejects_an_invalid_attempt_state(self):
+        result = self.run_state({"action": "evaluate_invalid"})
+        self.assertFalse(result["valid"])
+        self.assertEqual(result["errors"][0]["code"], "ACTIVITY_STATE_RELATION_INVALID")
 
     def test_signature_is_independent_of_object_key_order(self):
         first, second = self.run_state({"action": "signature"})

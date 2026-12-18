@@ -18,7 +18,7 @@ The root `generator.py` is a source-checkout and legacy-import compatibility wra
 - `custom_html/validation.py` checks user-authored Anki template syntax. `custom_html/resources.py` reads resources declared by the user, and `custom_html/generator.py` validates, embeds applicable scripts, and packages Custom HTML output.
 - `rendering/html.py`, `rendering/scripts.py`, and `rendering/source_config.py` provide shared HTML helpers, inline JavaScript insertion, embedded source preservation, and generated-code annotations.
 - `runtime/resources.py` loads the package's CSS/JS assets; `runtime/bundle.py` assembles JavaScript sources in their declared order.
-- `assets/runtime/activity.js` contains an isolated Activity data parser, Direction Model, and Selection Engine (`all`, `random`, `balanced`, group minimums, and independent item/group shuffling). It is not included in generated bundles and is not connected to Component Mode yet; its Node-backed tests live in `test_activity_runtime.py`.
+- `assets/runtime/activity.js` contains an isolated Activity data parser, Direction Model, and Selection Engine (`all`, `random`, `balanced`, group minimums, and independent item/group shuffling). `assets/runtime/activity_state.js` snapshots attempts, stores many-to-many answers, validates restored state, evaluates each item as correct/partial/incorrect/unanswered, and provides guarded persistence. Neither module is included in generated bundles or connected to Component Mode yet; Node-backed tests live in `test_activity_runtime.py` and `test_activity_state.py`.
 - `packaging.py` writes the final files without owning template semantics.
 
 The static Component Registry keeps validation metadata and render dispatch aligned. The dependency direction is from orchestration to validation/rendering/runtime/writing; component validation reads registry metadata, while registered renderers have no dependency on validation.
@@ -105,7 +105,7 @@ The embedded JSON preserves the configuration file itself, not files referenced 
 The package-owned assets are stored under `src/anki_template_generator/assets/`:
 
 - `themes/editorial/` contains the base Editorial CSS files; `hint.css` and `regex-input.css` are appended only when their respective components are configured.
-- `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, `hint.js`, and `regex_input.js`. The standalone `activity.js` and `activity_state.js` modules are intentionally not bundled yet. The latter is a UI-independent attempt-state contract with validation, answer assignment, deterministic context signatures, and guarded storage operations.
+- `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, `hint.js`, and `regex_input.js`. The standalone `activity.js` and `activity_state.js` modules are intentionally not bundled yet. The latter is a UI-independent attempt-state and evaluation contract with validation, many-to-many answer assignment, per-item correctness results, deterministic context signatures, and guarded storage operations.
 
 Setuptools explicitly includes `assets/themes/editorial/*.css` and `assets/runtime/*.js` in the wheel. Python reads these package resources using `importlib.resources.files("anki_template_generator")`; resource lookup is independent of `Path.cwd()` and the repository checkout.
 
