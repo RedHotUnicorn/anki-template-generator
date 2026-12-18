@@ -35,7 +35,7 @@ def _field_carriers(component):
                 fields.append(field_name)
 
     carriers = [
-        '<textarea hidden data-atg-activity-field="{}">{{text:{}}}</textarea>'.format(
+        '<textarea hidden data-atg-activity-field="{}">{{{{text:{}}}}}</textarea>'.format(
             html.escape(field_name, quote=True), field_name
         )
         for field_name in fields
