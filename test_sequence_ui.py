@@ -7,6 +7,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+INTERACTION_RUNTIME = (
+    ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "interactions.js"
+)
 SEQUENCE_RUNTIME = (
     ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "sequence.js"
 )
@@ -23,11 +26,24 @@ class SequenceUiControllerTests(unittest.TestCase):
     def run_controller(self):
         script = r"""
 const fs = require("fs");
+const sequenceHost = {};
+const frontRoot = {
+  className: "anki-component-card--front",
+  querySelector: selector =>
+    selector === "[data-atg-sequence]" ? sequenceHost : null,
+  querySelectorAll: () => []
+};
+global.document = {
+  querySelectorAll: () => [],
+  querySelector: selector =>
+    selector === ".anki-component-card--front" ? frontRoot : null
+};
 global.window = globalThis;
-global.AnkiTemplate = { _globalActions: Object.create(null) };
+global.AnkiTemplate = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
 eval(fs.readFileSync(process.argv[3], "utf8"));
+eval(fs.readFileSync(process.argv[4], "utf8"));
 const sequenceApi = globalThis.AnkiTemplateSequence;
 const stateApi = globalThis.AnkiTemplateSequenceState;
 const uiApi = globalThis.AnkiTemplateSequenceUi;
@@ -53,6 +69,7 @@ const storage = {
 };
 const controller = uiApi.createController(created.state, "ui-attempt", storage);
 if (!controller.valid) throw new Error(controller.error);
+sequenceHost._atgSequenceController = controller;
 const trace = {
   startOrder: controller.getState().orderIds,
   startSelected: controller.getState().selectedId,
@@ -72,18 +89,22 @@ trace.focusNextAtBoundary = controller.focus(1);
 trace.selectDifferent = controller.select("row-1");
 trace.afterSelect = [controller.getIndex(), controller.getState().selectedId];
 trace.persisted = JSON.parse(stored["ui-attempt"]);
+const interactions = globalThis.AnkiTemplate;
+const availableActions = interactions.getAvailableActions();
 trace.registeredActions = [
   "sequence.item_focus_previous",
   "sequence.item_focus_next",
   "sequence.item_move_up",
   "sequence.item_move_down"
-].map(name => typeof globalThis.AnkiTemplate._globalActions[name] === "function");
+].map(name => availableActions.includes(name));
+trace.publicFocusPrevious = interactions.dispatchAction("sequence.item_focus_previous");
+trace.selectedAfterPublicFocus = controller.getState().selectedId;
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
             [
                 shutil.which("node"), "-e", script,
-                str(SEQUENCE_RUNTIME), str(STATE_RUNTIME), str(UI_RUNTIME),
+                str(INTERACTION_RUNTIME), str(SEQUENCE_RUNTIME), str(STATE_RUNTIME), str(UI_RUNTIME),
             ],
             capture_output=True,
             text=True,
@@ -121,6 +142,8 @@ process.stdout.write(JSON.stringify(trace));
     def test_sequence_user_action_names_are_registered(self):
         result = self.run_controller()
         self.assertEqual(result["registeredActions"], [True, True, True, True])
+        self.assertTrue(result["publicFocusPrevious"])
+        self.assertEqual(result["selectedAfterPublicFocus"], "row-2")
 
 
 if __name__ == "__main__":
