@@ -1,0 +1,141 @@
+# Post-Activity Architecture Audit
+
+**Audit date:** 2026-12-18  
+**Reviewed baseline:** `dev` at `0aa6d3917ccdbedbad4f1c6b968d188e1869ee00` (Sequence Activity, PR #47)  
+**Purpose:** Record the architecture and product-quality findings after the first two Activity types.
+
+## Executive summary
+
+The current architecture does not need a rewrite. Categorize and Sequence should remain separate Activity implementations:
+
+- Categorize answers are many-to-many relations between item IDs and group IDs.
+- Sequence answers are ordered arrays of item IDs.
+
+A shared Activity Engine would blur those different answer models and add abstraction without a demonstrated benefit. The useful shared layer is smaller: stable attempt identity/persistence utilities, a public global-action API, a common visual contract, and carefully selected parsing helpers.
+
+The next development phase should stabilize these foundations before adding more Activity types.
+
+## Confirmed implementation and QA
+
+- Component Mode and Custom HTML Mode remain separate generation paths.
+- The Component Registry is static metadata plus renderer dispatch; it is not a dynamic plugin system.
+- Categorize and Sequence have separate parser, state, evaluator, UI, and conditional asset modules.
+- CI on the reviewed baseline passed the Python 3.11 and 3.12 jobs. The repository reported 153 automated tests: 75 general generator tests, 47 Categorize tests, and 31 Sequence tests.
+- Sequence's basic user-tested scenario was manually verified by the project owner in both Anki Desktop and AnkiMobile. Client versions and a complete client test matrix are not recorded; this is not a claim that every drag, accessibility, Night Mode, and persistence edge case has passed.
+- A fresh wheel/package smoke check is still required after the Sequence renderer and CSS/JS assets were added. Earlier packaging checks predate those assets.
+
+## P1 — Stabilization work, in recommended order
+
+### P1.1 Public global-action registration API
+
+**Finding:** `interactions.js` owns the global action registry, but Categorize and Sequence each contain a local registration wrapper that falls back to mutating `AnkiTemplate._globalActions`. That makes an internal property part of the Activity-to-Interaction contract.
+
+**Target:** Expose `AnkiTemplate.registerGlobalAction(name, handler)`; route built-in global actions and Activity actions through it; reject invalid registrations and avoid silently replacing an existing action. Keep dispatch and registry storage internal.
+
+**Acceptance:** Tests load the real Interaction Runtime, verify registration and dispatch through public APIs, verify collisions do not replace the original handler, and confirm neither Activity UI accesses `_globalActions`.
+
+**Status:** Implemented in PR #50; Python 3.11 and 3.12 CI checks pass.
+
+### P1.2 Stronger context signatures
+
+**Finding:** Categorize and Sequence duplicate a stable JSON serializer and a 32-bit FNV-1a context signature in their state modules. The signature participates in restored-attempt identity. A 32-bit digest is unnecessarily collision-prone for this purpose, and the duplicate implementations can drift.
+
+**Target:** Use a stronger deterministic digest while keeping Front/Back calculation synchronous and consistent across supported Anki WebViews. Do not rely on asynchronous Web Crypto APIs. Preserve the canonical serialization contract and explicitly decide whether the persisted state schema or storage-key prefix must change.
+
+**Acceptance:** Identical context produces an identical signature in both Activity paths; changes to relevant context change it; known cross-Activity fixtures are covered; Front/Back restoration remains stable. Migration behavior for already-saved attempts is documented.
+
+### P1.3 One visual system for every Component Mode component
+
+**Finding:** The style mismatch is broader than Categorize and Sequence. Editorial currently has 11 CSS files and roughly 31k characters of CSS. A static scan found 103 distinct hex color literals, 17 distinct font-size values, 11 border-radius values, and 45 distinct margin/padding/gap values. There are no CSS custom-property declarations or `var()` references. Several component styles independently define surfaces, controls, selected/focus states, and Night Mode colors.
+
+**Target:** Establish one scoped design contract for all built-in components, not just Activities:
+- typography scale and text hierarchy;
+- semantic colors for text, muted text, accent, borders, surfaces, success, warning, and error;
+- spacing and radius scales;
+- shared surface, button, input, and focus/selected/disabled state rules;
+- responsive sizing and touch-target minimums;
+- consistent Night Mode token overrides.
+
+Keep component-specific structure and behavior. Components should look related, not identical. Retain the current Editorial visual direction unless a later design review chooses otherwise. Define tokens inside the existing card-scope placeholder so styles cannot leak outside the generated card. Migrate incrementally; do not replace all CSS in one risky rewrite.
+
+**Acceptance:** Every built-in Component Mode component uses the same semantic tokens for shared visual concepts. Activity-specific CSS describes layout and unique states rather than redefining the theme palette. Front, Back, mobile widths, and Night Mode receive a consistent review.
+
+### P1.4 Consolidate only the common attempt/persistence envelope
+
+**Finding:** `activity_state.js` and `sequence_state.js` independently implement stable serialization, context hashing, storage resolution, save/load/remove guards, attempt identifiers, and Front/Back begin/restore lifecycle. Their answer validation and evaluation models are correctly different.
+
+**Target:** After P1.2 settles the identity format, extract only genuinely shared envelope and storage mechanics. Keep Categorize relation validation/evaluation and Sequence order validation/evaluation in their own modules. Avoid a generic Activity base class or plugin/engine abstraction.
+
+**Acceptance:** Shared behavior has one implementation and focused tests; the two Activity state APIs retain domain-specific state shape and validation.
+
+### P1.5 Compare and share table tokenization carefully
+
+**Finding:** `activity.js` and `sequence.js` contain near-identical `splitTable` implementations. `repeatable.js` has another structured-table parser with a different DOM/data contract.
+
+**Target:** Compare escaping, whitespace normalization, blank-row handling, row separators, column limits, and error behavior. Extract a small tokenizer only if these contracts genuinely match. Keep each Activity's schema validation and diagnostics separate; do not force Collection to share behavior just to reduce line count.
+
+**Acceptance:** Shared tokenizer tests capture delimiter escaping, custom separators, blank rows, and max-column splits; Activity-specific parser tests preserve their current results.
+
+### P1.6 Runtime and release verification
+
+**Findings:**
+- `rendering/scripts.py::_inline_javascript()` has an early-return condition that accounts for `include_sequence_runtime` but omits `include_activity_runtime`. The current Component Mode orchestrator also enables the Interaction Runtime for Activities, so this is not a known generated-template failure, but the helper contract is incomplete.
+- CI unit tests and current baseline snapshots do not replace a fresh post-Sequence wheel installation check.
+- The four output baselines cover existing Component Mode and Custom HTML scenarios, but do not snapshot complete Categorize or Sequence generated bundles.
+
+**Target:** Correct the helper condition with a direct regression test; run a fresh wheel build/install smoke check; retain focused generator tests for the Activity bundles. Consider dedicated full-bundle snapshots only if they add meaningful coverage beyond the component and runtime tests.
+
+## P2 — Follow-up quality and product backlog
+
+### Runtime and maintainability
+
+- `activity_ui.js` and `sequence_ui.js` duplicate small DOM helpers such as element/button creation, clearing, and error rendering. Extract only after a third concrete caller or a clear maintenance benefit appears.
+- `sequence_ui.js` contains duplicate `readConfig()` definitions.
+- Sequence CSS defines an `.is-dragging` style, but the current drag path does not appear to apply that class.
+- Sequence cancellation paths (`pointercancel` / `lostpointercapture`) should be checked for stale drop-target indicators.
+- Dragging a long list has no edge auto-scroll; the dedicated handle uses `touch-action: none`, so long-list movement on a small viewport deserves a manual check.
+- Categorize keeps host/controller references in a module-level array. Sequence instead stores its controller on the host. Review repeated initialization/card lifecycle before deciding whether this is a real leak; do not assume one without reproducing it.
+- Large modules (`repeatable.js`, `interactions.js`, and `config/component.py`) have multiple responsibilities. Split at demonstrated seams, not by line count alone.
+
+### Automated and client testing
+
+- Existing UI tests exercise controller logic but do not provide full DOM/Pointer Events coverage for the drag gesture.
+- `test_activity_ui.py` is one broad controller test; Sequence has a small set of controller tests. Consider smaller behavior-focused tests as they evolve.
+- Manual verification remains necessary for drag cancellation, long-list scrolling, User Actions, exact Front/Back restore, Night Mode, narrow screens, and WebView-specific behavior.
+- Collection parsing/appearance, diagnostics overlay, and Hint behavior retain their own manual QA items. Do not infer their acceptance from Sequence testing.
+
+### Visual and interaction polish
+
+- The Sequence text size has been reported as small in the first manual test. Revisit it as part of the shared typography scale, not with a one-off font-size patch.
+- Component labels and diagnostics are currently English-only. Localization should be considered only when it becomes a product requirement.
+- Preserve the subtle active-section marker and the green Back result-focus marker; these communicate navigation state and should not be removed as generic decoration.
+- The Back result views show correctness per item/position; score/scheduler integration is outside the present product boundary.
+- Sequence currently represents one ordered list of text labels. Multiple sequences, ties/equivalent answers, rich media rows, and per-note CardConfig overrides remain optional future capabilities, not blockers for the first implementation.
+
+### Documentation
+
+- Add Sequence to the top-level README example index and product scenarios.
+- Mark pre-implementation Activity/Sequence proposals as historical proposals or superseded; update stale status wording that still describes Sequence as under review.
+- Keep the earlier Activity architecture audit as a historical snapshot and link this post-implementation audit from it or from the current architecture docs.
+- The SQL example describes logical query processing order (`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY`), not the textual order in which SQL clauses are written. Make that distinction explicit in the example title/description.
+- Keep `UNIVERSAL_CONTENT_MODEL.md` clearly labeled as research/proposal rather than current implemented behavior.
+
+## Product boundaries to preserve
+
+- Do not merge Categorize and Sequence into a universal Activity Engine.
+- Do not introduce a plugin framework, dynamic UI, server, or runtime dependency for these fixes.
+- Keep Component Mode and Custom HTML Mode intact.
+- Keep note-content authoring/import, APKG/TSV generation, GUID/note identity processing, and media packaging outside scope unless the product owner explicitly changes that scope.
+- Do not add a new Activity type until the P1 foundations and client QA are in a stable state.
+
+## Suggested delivery order
+
+1. P1.1 — public global-action API (small isolated change).
+2. P1.2 — stronger synchronous context signature.
+3. P1.3 — design-system proposal, then a token migration in small component groups.
+4. P1.4 — shared attempt/persistence envelope.
+5. P1.5 — tokenizer comparison and selective extraction.
+6. P1.6 — helper regression test and fresh wheel/package verification.
+7. P2 — remaining runtime polish, tests, documentation, and deferred capabilities.
+
+This order is a proposal for incremental PRs. Each stage should be independently reviewable and tested before the next stage builds on it.
