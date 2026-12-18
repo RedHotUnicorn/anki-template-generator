@@ -48,7 +48,7 @@ process.stdout.write(JSON.stringify(result));
             "field_content": {
                 "format": "delimited",
                 "shape": "table",
-                "row_separator": "\\n|",
+                "row_separator": "\n|",
                 "column_separator": "~",
                 "columns": [
                     {"name": "position", "type": "number"},
