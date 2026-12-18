@@ -129,6 +129,35 @@
 
   // Back-side counterpart to the Front answer-pool focus. It highlights one
   // result card and keeps the selected card visible while moving with Up/Down.
+  // Use the legacy boolean form for broad WebView compatibility. Some
+  // embedded browsers treat the options object as the old alignToTop=true
+  // argument, which can leave the lower edge of a focused option clipped.
+  function scrollFocusedElementIntoView(element) {
+    if (!element || typeof element.scrollIntoView !== "function") return;
+
+    if (typeof element.getBoundingClientRect !== "function") {
+      element.scrollIntoView(false);
+      return;
+    }
+
+    var rect = element.getBoundingClientRect();
+    var top = Number(rect.top) || 0;
+    var bottom = typeof rect.bottom === "number"
+      ? rect.bottom
+      : top + (Number(rect.height) || 0);
+    var doc = element.ownerDocument || root.document;
+    var viewportHeight = Number(root.innerHeight) ||
+      (doc && doc.documentElement && Number(doc.documentElement.clientHeight)) || 0;
+
+    if (!viewportHeight) {
+      element.scrollIntoView(false);
+    } else if (top < 0) {
+      element.scrollIntoView(true);
+    } else if (bottom > viewportHeight) {
+      element.scrollIntoView(false);
+    }
+  }
+
   function createResultController(panels) {
     var resultPanels = Array.isArray(panels) ? panels.slice() : [];
     var resultIndex = -1;
@@ -144,10 +173,7 @@
           panel.setAttribute("aria-current", index === resultIndex ? "true" : "false");
         }
       });
-      var active = resultPanels[resultIndex];
-      if (active && typeof active.scrollIntoView === "function") {
-        active.scrollIntoView({ block: "nearest" });
-      }
+      scrollFocusedElementIntoView(resultPanels[resultIndex]);
     }
 
     function moveResult(delta) {
@@ -353,9 +379,7 @@
     });
     pool.appendChild(poolList);
     mount.appendChild(pool);
-    if (focusedOption && typeof focusedOption.scrollIntoView === "function") {
-      focusedOption.scrollIntoView({ block: "nearest" });
-    }
+    scrollFocusedElementIntoView(focusedOption);
 
     var controls = makeElement(doc, "nav", "atg-activity__controls");
     controls.appendChild(makeButton(
