@@ -6,11 +6,14 @@ Notable changes to the project are recorded here. Entries under Unreleased descr
 
 ### Added
 
+- A paired Component Mode Categorize Activity with a one-question answer pool, many-to-many selection, controller User Actions, Overview, and Back-side evaluation.
+- A generated Activity example plus automated controller/component tests and manual Anki QA instructions.
 - Shared agent guidance and product, architecture, status, and testing documentation.
 - ADRs for the accepted Component Mode, Custom HTML Mode, Repeatable Field Renderer, and separation of template generation from note content.
 
 ### Changed
 
+- Component Mode now accepts `categorize` / `categorize_reveal` under the existing schema version 3 contract; non-Activity templates retain their previous runtime assets and output behavior.
 - Repeatable step controls and `N / Total` now appear in the Component Mode title row; compact CORE and IN CONTEXT sections reduce vertical framing.
 - README is a concise project entry point linking to detailed documentation.
 
