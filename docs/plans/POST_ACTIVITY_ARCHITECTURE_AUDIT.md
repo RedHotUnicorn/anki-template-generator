@@ -107,10 +107,12 @@ Keep component-specific structure and behavior. Components should look related, 
 
 ### Runtime and maintainability
 
+**P2.1 implementation:** A focused Node-backed DOM/pointer harness now verifies the dragged-row state, cancellation via both supported events, and successful reorder cleanup. These tests exercise the runtime's DOM contract but do not replace manual Anki/WebView checks.
+
 - `activity_ui.js` and `sequence_ui.js` duplicate small DOM helpers such as element/button creation, clearing, and error rendering. Extract only after a third concrete caller or a clear maintenance benefit appears.
-- `sequence_ui.js` contains duplicate `readConfig()` definitions.
-- Sequence CSS defines an `.is-dragging` style, but the current drag path does not appear to apply that class.
-- Sequence cancellation paths (`pointercancel` / `lostpointercapture`) should be checked for stale drop-target indicators.
+- **Resolved in P2.1:** removed the duplicate `readConfig()` definition from `sequence_ui.js`.
+- **Resolved in P2.1:** the dragged Sequence row now receives `.is-dragging` after the movement threshold is crossed, and drag indicators are cleared on completion.
+- **Resolved in P2.1:** `pointercancel` and `lostpointercapture` clear both `.is-dragging` and `.is-drop-target` without committing the reorder; successful pointer-up also clears transient indicators.
 - Dragging a long list has no edge auto-scroll; the dedicated handle uses `touch-action: none`, so long-list movement on a small viewport deserves a manual check.
 - Categorize keeps host/controller references in a module-level array. Sequence instead stores its controller on the host. Review repeated initialization/card lifecycle before deciding whether this is a real leak; do not assume one without reproducing it.
 - Large modules (`repeatable.js`, `interactions.js`, and `config/component.py`) have multiple responsibilities. Split at demonstrated seams, not by line count alone.
