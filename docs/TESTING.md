@@ -31,6 +31,10 @@ The baseline test invokes `generator.py` with config and output paths outside it
 
 These checks do not run Anki's template engine and do not count as visual QA. The batch-generation test checks that `combined.css` contains each successful bundle's stylesheet in deterministic order and that `--no-combined-css` preserves the per-template files without writing the combined file.
 
+## Repeatable step-navigation visibility
+
+The `step` display mode adds Previous/Next controls to the component heading. When `show_label` is false, the heading text remains hidden but the navigation controls must still be visible and keyboard/User Action navigation must continue to work. Verify this on Definition List and Example List with labels both enabled and disabled.
+
 ## Component Mode CSS isolation QA
 
 To verify that independently generated Component Mode card templates coexist in one Anki note type, create at least two configurations with different content and generate both bundles. Install each bundle's `front.html` and `back.html` into its own Anki Card Type. For a batch generated with the default settings, paste the output-root `combined.css` into the note type's shared Styling field once. Alternatively, append each bundle's individual `styling.css`. Confirm each card retains its own appearance on Front and Back. Repeat in Night Mode and on a narrow/mobile screen, and include a card with Hint and another with Regex Input so their optional CSS is checked too. The scope class should be identical between the Front and Back generated from one configuration, but different across different configurations. This automatic isolation applies to Component Mode's bundled CSS. Custom HTML Mode styling remains user-authored and must be namespaced by its author when several Custom HTML card templates share one note type.

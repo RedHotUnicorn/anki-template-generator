@@ -827,6 +827,16 @@ class GeneratorTests(unittest.TestCase):
             )
             self.assertIn("min-height: 28px", css)
             self.assertIn("min-height: 44px", css)
+            self.assertIn(
+                scope_selector + ' .anki-component[data-atg-show-label="false"] '
+                '.anki-component__heading:not([data-atg-list-navigation])',
+                css,
+            )
+            self.assertIn(
+                scope_selector + ' .anki-component__heading[data-atg-list-navigation] '
+                '.anki-field-list__step-navigation',
+                css,
+            )
             heading_css = css.split(scope_selector + " .anki-component__heading {", 1)[1].split("}", 1)[0]
             self.assertNotIn("min-height", heading_css)
             self.assertIn("position: absolute", css.split(
@@ -1586,8 +1596,8 @@ const titleRowA = new FakeElement("div");
 titleRowA.className = "anki-component__heading";
 const titleRowB = new FakeElement("div");
 titleRowB.className = "anki-component__heading";
-const componentA = new FakeElement("section");
-const componentB = new FakeElement("section");
+const componentA = new FakeElement("section", {"data-atg-show-label": "false"});
+const componentB = new FakeElement("section", {"data-atg-show-label": "false"});
 componentA.appendChild(titleRowA);
 componentB.appendChild(titleRowB);
 stepA.parentNode = componentA;
@@ -1656,6 +1666,11 @@ assert.deepEqual(
   )
 );
 const navA = titleRowA.children[0];
+assert.equal(
+  titleRowA.getAttribute("data-atg-list-navigation"),
+  "",
+  "step navigation marks its heading so a label-hidden component can keep the controls visible"
+);
 const previousA = navA.querySelector("[data-anki-list-step-previous]");
 const nextA = navA.querySelector("[data-anki-list-step-next]");
 const positionA = navA.querySelector("[data-anki-list-step-position]");

@@ -1231,8 +1231,12 @@
             ? component.querySelector(".anki-component__heading") ||
               component.querySelector(".anki-component__title-row")
             : null;
-          if (titleRow) titleRow.appendChild(navigation);
-          else container.appendChild(navigation);
+          if (titleRow) {
+            titleRow.setAttribute("data-atg-list-navigation", "");
+            titleRow.appendChild(navigation);
+          } else {
+            container.appendChild(navigation);
+          }
         }
         container.setAttribute("data-anki-list-processed", "true");
       }
