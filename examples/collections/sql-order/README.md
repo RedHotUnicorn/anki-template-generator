@@ -4,6 +4,7 @@ Create these Anki fields:
 
 - `Question`
 - `Clauses`
+- `CardConfig` (leave empty to use the template defaults)
 
 Set `Question` to `In which order are these SQL clauses logically processed?`
 
