@@ -88,6 +88,10 @@ Keep component-specific structure and behavior. Components should look related, 
 
 **Acceptance:** Shared tokenizer tests capture delimiter escaping, custom separators, blank rows, and max-column splits; Activity-specific parser tests preserve their current results.
 
+**Implementation:** Added table_tokenizer.js as the shared low-level scanner used by activity.js and sequence.js. It preserves escaped row/column separators and backslashes, normalizes CRLF/CR line endings and blank lines, skips empty rows, and supports each caller's maximum column split. Activity- and Sequence-specific parsing, validation, diagnostics, and output models remain separate. Collection's repeatable.js parser is unchanged because it has a different HTML/DOM contract. The helper is conditionally bundled once whenever either Activity pair is present.
+
+**Status:** Implemented in the shared table-tokenizer refactor; focused Node-backed tokenizer tests and existing Activity/Sequence parser tests cover the behavior, while component tests check conditional inclusion and load order.
+
 ### P1.6 Runtime and release verification
 
 **Findings:**
@@ -146,7 +150,7 @@ Keep component-specific structure and behavior. Components should look related, 
 2. P1.2 — stronger synchronous context signature.
 3. P1.3 — design-system proposal, then a token migration in small component groups.
 4. P1.4 — shared attempt/persistence envelope.
-5. P1.5 — tokenizer comparison and selective extraction.
+5. P1.5 — shared Activity/Sequence table tokenizer; keep Collection parsing separate.
 6. P1.6 — helper regression test and fresh wheel/package verification.
 7. P2 — remaining runtime polish, tests, documentation, and deferred capabilities.
 
