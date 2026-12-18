@@ -60,7 +60,7 @@ def _component_javascript_source(
         )
     if include_activity_runtime or include_sequence_runtime:
         script_source += (
-            "\\n// ATG RUNTIME: shared Activity attempt identity and persistence.\\n"
+            "\n// ATG RUNTIME: shared Activity attempt identity and persistence.\n"
             + ATTEMPT_PERSISTENCE_RUNTIME_JS
         )
     if include_activity_runtime:
