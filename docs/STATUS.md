@@ -27,7 +27,7 @@ No manual Anki-client QA is recorded as complete. The new Categorize UI still ne
 ## Remaining product gaps
 
 - **Activity client QA:** Categorize integration and automated tests are present, but manual Anki Desktop/AnkiMobile acceptance remains outstanding. The separate Sequence exercise type is future work.
-- **Image/Audio Components:** absent. Rich Content displays a complete field, while Anki remains responsible for processing its HTML and native media references. The generator does not add dedicated media components or manage media files.
+- **Image/Audio Components:** Dedicated components remain absent. Activity Dimensions may display optional user-authored rich HTML per ID; the generator does not provide dedicated audio playback controls or package media files. Rich Content continues to display a complete Anki field.
 - **Theme System:** Component Mode supports only the `editorial` theme.
 - **Preview Engine:** no renderer emulates Anki conditions, filters, special fields, and `FrontSide` before installation.
 - **Visual verification:** perform and record the manual Anki checks before claiming client-side acceptance.
