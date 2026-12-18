@@ -23,21 +23,21 @@ __ATG_CARD_SCOPE__ .anki-field-list__item video {
 }
 __ATG_CARD_SCOPE__ .anki-field-list__item--definition {
   padding: 0.55rem 0.75rem;
-  border-left: 3px solid #587b70;
-  border-radius: 0.25rem 0.65rem 0.65rem 0.25rem;
-  background: #f2f6f3;
+  border-left: 3px solid var(--atg-color-accent);
+  border-radius: 0.25rem var(--atg-radius-control) var(--atg-radius-control) 0.25rem;
+  background: var(--atg-color-surface-soft);
 }
 __ATG_CARD_SCOPE__ .anki-field-list__item--example {
   padding: 0.4rem 0;
-  color: #46575c;
+  color: var(--atg-color-text-secondary);
 }
 __ATG_CARD_SCOPE__ .anki-field-list__item--mnemonic,
 __ATG_CARD_SCOPE__ .anki-field-list__item--callout {
   padding: 0.8rem 1rem;
-  border: 1px dashed #b5a16e;
-  border-radius: 0.65rem;
-  background: #fbf8ef;
-  color: #574d35;
+  border: 1px dashed var(--atg-color-highlight-border);
+  border-radius: var(--atg-radius-control);
+  background: var(--atg-color-highlight-bg);
+  color: var(--atg-color-highlight-text);
 }
 __ATG_CARD_SCOPE__ .anki-collection .anki-field-list__items {
   gap: 0.45rem;
@@ -47,9 +47,9 @@ __ATG_CARD_SCOPE__ .anki-collection .anki-field-list__item--collection {
   align-items: center;
   gap: 0.65rem;
   padding: 0.65rem 0.75rem;
-  border: 1px solid #e1e8e4;
-  border-radius: 0.55rem;
-  background: #f7faf8;
+  border: 1px solid var(--atg-color-text);
+  border-radius: var(--atg-radius-control);
+  background: var(--atg-color-surface-subtle);
 }
 __ATG_CARD_SCOPE__ .anki-collection__cell {
   flex: 1 1 0;
@@ -78,30 +78,30 @@ __ATG_CARD_SCOPE__ .anki-collection__cell--number {
   text-align: right;
 }
 __ATG_CARD_SCOPE__ .anki-collection__cell--true {
-  background: #e8f3ec;
-  color: #26734d;
+  background: var(--atg-color-success-bg);
+  color: var(--atg-color-success-text);
 }
 __ATG_CARD_SCOPE__ .anki-collection__cell--false {
-  background: #f7eae8;
-  color: #a64b45;
+  background: var(--atg-color-error-bg);
+  color: var(--atg-color-error-text);
 }
 
 __ATG_CARD_SCOPE__ .anki-field-list__toggle {
-  min-height: 40px;
+  min-height: var(--atg-control-min-height);
   margin-top: 0.5rem;
   padding: 0.25rem 0;
   border: 0;
   background: transparent;
-  color: #728087;
+  color: var(--atg-color-text-muted);
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
 }
-__ATG_CARD_SCOPE__ .anki-field-list__toggle:hover { color: #304941; }
+__ATG_CARD_SCOPE__ .anki-field-list__toggle:hover { color: var(--atg-color-accent-strong); }
 __ATG_CARD_SCOPE__ .anki-field-list__toggle:focus-visible,
 __ATG_CARD_SCOPE__ .anki-field-list__step-button:focus-visible {
-  outline: 2px solid #587b70;
-  outline-offset: 3px;
+  outline: 2px solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
 }
 __ATG_CARD_SCOPE__ .anki-field-list__step-navigation {
   position: absolute;
@@ -131,19 +131,19 @@ __ATG_CARD_SCOPE__ .anki-field-list__step-button {
   border: 0;
   border-radius: 0.5rem;
   background: transparent;
-  color: #899391;
+  color: var(--atg-color-control-muted);
   font: inherit;
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
 }
-__ATG_CARD_SCOPE__ .anki-field-list__step-button:hover:not(:disabled) { color: #344a43; }
+__ATG_CARD_SCOPE__ .anki-field-list__step-button:hover:not(:disabled) { color: var(--atg-color-accent-deep); }
 __ATG_CARD_SCOPE__ .anki-field-list__step-button:disabled {
-  color: #bdc4c1;
+  color: var(--atg-color-disabled);
   cursor: default;
 }
 __ATG_CARD_SCOPE__ .anki-field-list__step-position {
-  color: #899391;
+  color: var(--atg-color-control-muted);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }

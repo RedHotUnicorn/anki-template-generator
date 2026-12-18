@@ -64,6 +64,10 @@ Keep component-specific structure and behavior. Components should look related, 
 
 **Acceptance:** Every built-in Component Mode component uses the same semantic tokens for shared visual concepts. Activity-specific CSS describes layout and unique states rather than redefining the theme palette. Front, Back, mobile widths, and Night Mode receive a consistent review.
 
+**Pilot:** PR #52 introduces scoped semantic tokens and migrates core content/header styles, repeatable lists and Collection, Hint, Regex Input, Categorize, Sequence, and Rich Content. It centralizes Night Mode palette overrides and increases Sequence's primary text to the shared larger body size. The existing Editorial palette and component-specific layouts are retained. The next step is an owner visual checkpoint before any further normalization or visual redesign.
+
+**Status:** Pilot implemented in PR #52; Python 3.11 and 3.12 CI checks pass, owner visual review outstanding.
+
 ### P1.4 Consolidate only the common attempt/persistence envelope
 
 **Finding:** `activity_state.js` and `sequence_state.js` independently implement stable serialization, context hashing, storage resolution, save/load/remove guards, attempt identifiers, and Front/Back begin/restore lifecycle. Their answer validation and evaluation models are correctly different.
