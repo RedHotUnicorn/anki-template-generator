@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 INTERACTION_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "interactions.js"
+ATTEMPT_PERSISTENCE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "attempt_persistence.js"
 STATE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_state.js"
 UI_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_ui.js"
 
@@ -32,6 +33,7 @@ global.window = globalThis;
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
 eval(fs.readFileSync(process.argv[3], "utf8"));
+eval(fs.readFileSync(process.argv[4], "utf8"));
 const stateApi = globalThis.AnkiTemplateActivityState;
 const uiApi = globalThis.AnkiTemplateActivityUi;
 const selection = {
@@ -142,7 +144,7 @@ trace.backScrollCount = resultPanels.map(panel => panel.scrollCount);
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
-            [shutil.which("node"), "-e", script, str(INTERACTION_RUNTIME), str(STATE_RUNTIME), str(UI_RUNTIME)],
+            [shutil.which("node"), "-e", script, str(INTERACTION_RUNTIME), str(ATTEMPT_PERSISTENCE_RUNTIME), str(STATE_RUNTIME), str(UI_RUNTIME)],
             capture_output=True,
             text=True,
             check=True,
