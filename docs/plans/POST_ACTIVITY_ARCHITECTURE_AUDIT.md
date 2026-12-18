@@ -66,7 +66,7 @@ Keep component-specific structure and behavior. Components should look related, 
 
 **Pilot:** PR #52 introduces scoped semantic tokens and migrates core content/header styles, repeatable lists and Collection, Hint, Regex Input, Categorize, Sequence, and Rich Content. It centralizes Night Mode palette overrides and increases Sequence's primary text to the shared larger body size. The existing Editorial palette and component-specific layouts are retained. The next step is an owner visual checkpoint before any further normalization or visual redesign.
 
-**Status:** Pilot implemented in PR #52; CI verification pending, owner visual review outstanding.
+**Status:** Pilot implemented in PR #52; Python 3.11 and 3.12 CI checks pass, owner visual review outstanding.
 
 ### P1.4 Consolidate only the common attempt/persistence envelope
 
