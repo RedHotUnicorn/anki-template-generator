@@ -3,7 +3,7 @@
   "use strict";
 
   function splitTable(input, rowSeparator, columnSeparator, expectedColumns) {
-    var source = String(input == null ? "" : input).replace(/\r\n?/g, "\n");
+    var source = String(input == null ? "" : input).replace(/\r\n?/g, "\n").replace(/\n[ \t]*\n+/g, "\n");
     var marker = rowSeparator.slice(rowSeparator.lastIndexOf("\n") + 1);
     var rows = [];
     var row = [];
