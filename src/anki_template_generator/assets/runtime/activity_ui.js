@@ -65,8 +65,10 @@
       if (view !== "edit") return false;
       var item = currentItem();
       if (!item || typeof groupId !== "string") return false;
-      var groupExists = state.groups.some(function (group) { return group.id === groupId; });
-      if (!groupExists) return false;
+      var groupPosition = state.groups.findIndex(function (group) { return group.id === groupId; });
+      if (groupPosition < 0) return false;
+      // A touch selection also becomes the controller's current focus.
+      groupIndex = groupPosition;
       var selected = state.answers[item.id] || [];
       var nextIds = selected.indexOf(groupId) === -1
         ? selected.concat([groupId])
@@ -266,6 +268,7 @@
     var pool = makeElement(doc, "section", "atg-activity__pool");
     pool.appendChild(makeElement(doc, "h3", "", config.group_label));
     var poolList = makeElement(doc, "div", "atg-activity__options");
+    var focusedOption = null;
     state.groups.forEach(function (group, index) {
       var isSelected = selectedIds.indexOf(group.id) !== -1;
       var isFocused = index === groupIndex;
@@ -281,10 +284,14 @@
       );
       button.setAttribute("aria-pressed", isSelected ? "true" : "false");
       button.setAttribute("aria-current", isFocused ? "true" : "false");
+      if (isFocused) focusedOption = button;
       poolList.appendChild(button);
     });
     pool.appendChild(poolList);
     mount.appendChild(pool);
+    if (focusedOption && typeof focusedOption.scrollIntoView === "function") {
+      focusedOption.scrollIntoView({ block: "nearest" });
+    }
 
     var controls = makeElement(doc, "nav", "atg-activity__controls");
     controls.appendChild(makeButton(
