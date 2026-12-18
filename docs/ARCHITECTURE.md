@@ -105,7 +105,7 @@ The embedded JSON preserves the configuration file itself, not files referenced 
 The package-owned assets are stored under `src/anki_template_generator/assets/`:
 
 - `themes/editorial/` contains the base Editorial CSS files; `hint.css` and `regex-input.css` are appended only when their respective components are configured.
-- `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, `hint.js`, and `regex_input.js`. The standalone `activity.js` module is intentionally not bundled yet.
+- `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, `hint.js`, and `regex_input.js`. The standalone `activity.js` and `activity_state.js` modules are intentionally not bundled yet. The latter is a UI-independent attempt-state contract with validation, answer assignment, deterministic context signatures, and guarded storage operations.
 
 Setuptools explicitly includes `assets/themes/editorial/*.css` and `assets/runtime/*.js` in the wheel. Python reads these package resources using `importlib.resources.files("anki_template_generator")`; resource lookup is independent of `Path.cwd()` and the repository checkout.
 
