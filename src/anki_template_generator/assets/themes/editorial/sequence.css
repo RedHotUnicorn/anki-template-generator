@@ -4,9 +4,9 @@ __ATG_CARD_SCOPE__ .anki-component--sequence-reveal {
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence {
-  color: #202b27;
-  font-size: 1rem;
-  line-height: 1.45;
+  color: var(--atg-color-text);
+  font-size: var(--atg-font-size-body-large);
+  line-height: var(--atg-line-height-compact);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__header {
@@ -15,8 +15,8 @@ __ATG_CARD_SCOPE__ .atg-sequence__header {
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 0.45rem;
-  color: #68746e;
-  font-size: 0.85rem;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-caption);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__title {
@@ -31,14 +31,14 @@ __ATG_CARD_SCOPE__ .atg-sequence__counter {
 
 __ATG_CARD_SCOPE__ .atg-sequence__instruction {
   margin: 0 0 0.8rem;
-  color: #68746e;
-  font-size: 0.9rem;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-small);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__list,
 __ATG_CARD_SCOPE__ .atg-sequence__results {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--atg-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -49,16 +49,16 @@ __ATG_CARD_SCOPE__ .atg-sequence__row {
   min-width: 0;
   align-items: stretch;
   gap: 0.45rem;
-  border: 1px solid #d8e0db;
-  border-radius: 0.75rem;
-  background: #fff;
+  border: 1px solid var(--atg-color-border-strong);
+  border-radius: var(--atg-radius-card);
+  background: var(--atg-color-surface-button);
   transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__row.is-selected {
-  border-color: #779b84;
-  background: #edf5ef;
-  box-shadow: inset 3px 0 0 #779b84;
+  border-color: var(--atg-color-border-selected);
+  background: var(--atg-color-surface-selected);
+  box-shadow: inset 3px 0 0 var(--atg-color-border-selected);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__row.is-dragging {
@@ -66,7 +66,7 @@ __ATG_CARD_SCOPE__ .atg-sequence__row.is-dragging {
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__row.is-drop-target {
-  border-top: 3px solid #6c9079;
+  border-top: 3px solid var(--atg-color-focus);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__handle,
@@ -74,7 +74,7 @@ __ATG_CARD_SCOPE__ .atg-sequence__value {
   appearance: none;
   border: 0;
   background: transparent;
-  color: #26332d;
+  color: var(--atg-color-text);
   font: inherit;
   -webkit-tap-highlight-color: transparent;
 }
@@ -85,8 +85,8 @@ __ATG_CARD_SCOPE__ .atg-sequence__handle {
   align-items: center;
   justify-content: center;
   min-height: 3.2rem;
-  border-radius: 0.65rem 0 0 0.65rem;
-  color: #718078;
+  border-radius: var(--atg-radius-control) 0 0 var(--atg-radius-control);
+  color: var(--atg-color-text-muted);
   font-size: 1.35rem;
   cursor: grab;
   touch-action: none;
@@ -96,7 +96,7 @@ __ATG_CARD_SCOPE__ .atg-sequence__handle {
 
 __ATG_CARD_SCOPE__ .atg-sequence__handle:active {
   cursor: grabbing;
-  background: rgba(108, 144, 121, 0.12);
+  background: var(--atg-color-accent-overlay);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__value {
@@ -110,16 +110,16 @@ __ATG_CARD_SCOPE__ .atg-sequence__value {
 
 __ATG_CARD_SCOPE__ .atg-sequence__handle:focus-visible,
 __ATG_CARD_SCOPE__ .atg-sequence__value:focus-visible {
-  outline: 2px solid #6c9079;
+  outline: 2px solid var(--atg-color-focus);
   outline-offset: -2px;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__summary {
   margin: 0 0 0.8rem;
   padding: 0.85rem 1rem;
-  border: 1px solid #d8e0db;
-  border-radius: 0.8rem;
-  background: #fff;
+  border: 1px solid var(--atg-color-border-strong);
+  border-radius: var(--atg-radius-panel);
+  background: var(--atg-color-surface-card);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__summary h2 {
@@ -129,7 +129,7 @@ __ATG_CARD_SCOPE__ .atg-sequence__summary h2 {
 
 __ATG_CARD_SCOPE__ .atg-sequence__summary p {
   margin: 0;
-  color: #68746e;
+  color: var(--atg-color-text-muted-strong);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__result {
@@ -138,21 +138,21 @@ __ATG_CARD_SCOPE__ .atg-sequence__result {
   align-items: center;
   gap: 0.65rem;
   padding: 0.75rem;
-  border: 1px solid #d8e0db;
-  border-radius: 0.75rem;
-  background: #fff;
+  border: 1px solid var(--atg-color-border-strong);
+  border-radius: var(--atg-radius-card);
+  background: var(--atg-color-surface-card);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__result.is-correct {
-  border-left: 3px solid #6c9a75;
+  border-left: 3px solid var(--atg-color-success-border);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__result.is-incorrect {
-  border-left: 3px solid #c17a51;
+  border-left: 3px solid var(--atg-color-error-border);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__position {
-  color: #68746e;
+  color: var(--atg-color-text-muted-strong);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -171,33 +171,33 @@ __ATG_CARD_SCOPE__ .atg-sequence__answer {
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__answer strong {
-  color: #68746e;
-  font-size: 0.72rem;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-meta);
   font-weight: 650;
   letter-spacing: 0.025em;
   text-transform: uppercase;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__status {
-  color: #64736b;
+  color: var(--atg-color-text-secondary);
   font-size: 1.1rem;
   font-weight: 700;
   text-align: center;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__result.is-correct .atg-sequence__status {
-  color: #357347;
+  color: var(--atg-color-success-text);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__result.is-incorrect .atg-sequence__status {
-  color: #a45b35;
+  color: var(--atg-color-error-text);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__message {
   padding: 0.8rem;
-  border-left: 3px solid #b67a46;
-  background: #fff7ef;
-  color: #5c4030;
+  border-left: 3px solid var(--atg-color-warning-border);
+  background: var(--atg-color-warning-bg);
+  color: var(--atg-color-warning-text);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -209,62 +209,7 @@ __ATG_CARD_SCOPE__ .atg-sequence__message h3 {
 
 __ATG_CARD_SCOPE__ .atg-sequence__message p {
   margin: 0;
-  font-size: 0.9rem;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence {
-  color: #e1e8e4;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__row,
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__summary,
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__result,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__row,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__summary,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__result {
-  border-color: #56645c;
-  background: #303b34;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__row.is-selected,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__row.is-selected {
-  border-color: #84aa90;
-  background: #31483a;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__handle,
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__value,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__handle,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__value {
-  color: #e1e8e4;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__instruction,
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__summary p,
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__position,
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__answer strong,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__instruction,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__summary p,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__position,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__answer strong {
-  color: #aebbb3;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__result.is-correct .atg-sequence__status,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__result.is-correct .atg-sequence__status {
-  color: #a7d8b2;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__result.is-incorrect .atg-sequence__status,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__result.is-incorrect .atg-sequence__status {
-  color: #f0c2a9;
-}
-
-.night_mode __ATG_CARD_SCOPE__ .atg-sequence__message,
-.nightMode __ATG_CARD_SCOPE__ .atg-sequence__message {
-  background: #3c3028;
-  color: #f0d7c6;
+  font-size: var(--atg-font-size-small);
 }
 
 @media (max-width: 420px) {
