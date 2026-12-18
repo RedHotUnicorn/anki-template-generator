@@ -813,7 +813,8 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("anki-component--term", css)
             self.assertIn("anki-component-header", css)
             self.assertIn(scope_selector + " .anki-component--term-compact h1", css)
-            self.assertIn(".nightMode " + scope_selector + " .anki-component-header", css)
+            self.assertIn(".nightMode " + scope_selector + ",\n.night_mode " + scope_selector + " {", css)
+            self.assertIn("--atg-color-text: #e7ecec;", css)
             self.assertIn("@media (max-width: 480px)", css)
             self.assertNotIn("min-height: 68vh", css)
             self.assertNotIn("min-height: 72vh", css)
@@ -842,19 +843,13 @@ class GeneratorTests(unittest.TestCase):
                 + scope_selector + ".anki-component-card--back .anki-component--example-list,\n"
                 + scope_selector + ".anki-component-card--back .anki-component--mnemonic {\n"
                 "  padding: clamp(0.75rem, 2.5vw, 1.1rem);\n"
-                "  border: 1px solid #e1e5e2;\n"
-                "  border-radius: 0.75rem;\n"
-                "  background: #fff;"
+                "  border: 1px solid var(--atg-color-border);\n"
+                "  border-radius: var(--atg-radius-card);\n"
+                "  background: var(--atg-color-surface);"
             )
             self.assertIn(back_surface, css)
-            night_surface = (
-                ".nightMode " + scope_selector + ".anki-component-card--back .anki-component--definition-list,\n"
-                + ".nightMode " + scope_selector + ".anki-component-card--back .anki-component--example-list,\n"
-                + ".nightMode " + scope_selector + ".anki-component-card--back .anki-component--mnemonic {\n"
-                "  border-color: #354146;\n"
-                "  background: #263237;"
-            )
-            self.assertIn(night_surface, css)
+            self.assertIn("--atg-color-surface: #263237;", css)
+            self.assertIn("background: var(--atg-color-surface);", css)
             self.assertNotIn(
                 scope_selector + ".anki-component-card--front .anki-component--definition-list", css
             )
@@ -1008,7 +1003,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn(second_scope, first_css)
             self.assertNotIn(first_scope, second_css)
             self.assertIn(first_scope + " .anki-hint__button", first_css)
-            self.assertIn(".nightMode " + first_scope + " .anki-hint__button", first_css)
+            self.assertIn(".nightMode " + first_scope + ",\n.night_mode " + first_scope + " {", first_css)
             self.assertNotIn("__ATG_CARD_SCOPE__", first_css)
             for stylesheet, scope_selector in (
                 (first_css, first_scope), (second_css, second_scope)
@@ -1034,6 +1029,32 @@ class GeneratorTests(unittest.TestCase):
                 "append its styling.css to the existing shared Styling field",
                 install_text,
             )
+
+    def test_editorial_design_tokens_are_scoped_and_shared_across_components(self):
+        theme = ROOT / "src/anki_template_generator/assets/themes/editorial"
+        base_css = (theme / "base.css").read_text(encoding="utf-8")
+        night_css = (theme / "night-mode.css").read_text(encoding="utf-8")
+
+        self.assertIn("--atg-color-text: #202b33;", base_css)
+        self.assertIn("--atg-font-size-body-large: 1.1rem;", base_css)
+        self.assertIn("--atg-radius-card:", base_css)
+        self.assertIn("--atg-control-min-height: 44px;", base_css)
+        self.assertIn(
+            ".nightMode __ATG_CARD_SCOPE__,\n.night_mode __ATG_CARD_SCOPE__ {",
+            night_css,
+        )
+        self.assertIn("--atg-color-text: #e7ecec;", night_css)
+
+        for filename in (
+            "components.css", "components-metadata.css", "repeatable.css",
+            "hint.css", "regex-input.css", "activity.css", "sequence.css",
+            "rich-content.css",
+        ):
+            stylesheet = (theme / filename).read_text(encoding="utf-8")
+            self.assertIn("var(--atg-color-", stylesheet, filename)
+
+        sequence_css = (theme / "sequence.css").read_text(encoding="utf-8")
+        self.assertIn("font-size: var(--atg-font-size-body-large);", sequence_css)
 
     def test_term_appearance_is_instance_scoped_and_validated(self):
         renderer = generator.COMPONENT_REGISTRY["term"].renderer
@@ -1379,7 +1400,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("max-width: 100%;", stylesheet)
             self.assertIn("height: auto;", stylesheet)
             self.assertNotIn("\nimg {", stylesheet)
-            self.assertIn(".nightMode " + scope_selector + ".anki-component-card--back .anki-component--rich-content", stylesheet)
+            self.assertIn(".nightMode " + scope_selector + ",\n.night_mode " + scope_selector + " {", stylesheet)
 
     def test_rich_content_rejects_repeatable_options_with_parameter_path(self):
         repeatable_options = (
@@ -2132,7 +2153,7 @@ assert.equal(document.listeners.keydown.length, 1);
             self.assertNotIn("data-anki-hint", back_html)
             self.assertIn(".anki-hint__button", stylesheet)
             scope_selector = _card_scope_selector(self, front_html)
-            self.assertIn(".nightMode " + scope_selector + " .anki-hint__button", stylesheet)
+            self.assertIn(".nightMode " + scope_selector + ",\n.night_mode " + scope_selector + " {", stylesheet)
             self.assertIn("Hints", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
         invalid_behavior = dict(config)
@@ -2346,7 +2367,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             self.assertIn("function matchesEntireInput", javascript)
             self.assertIn(scope_selector + " .anki-component--regex-input", stylesheet)
             self.assertIn(
-                ".nightMode " + scope_selector + " .anki-regex-input__answer",
+                ".nightMode " + scope_selector + ",\n.night_mode " + scope_selector + " {",
                 stylesheet,
             )
             self.assertIn("- AnswerRegex", (output / "INSTALL.txt").read_text(encoding="utf-8"))
@@ -3606,12 +3627,15 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
             '.anki-component--term[data-answer-state="error"] h1 {',
             css,
         )
-        self.assertIn('text-decoration-color: #2e7d32;', css)
-        self.assertIn('text-decoration-color: #bf7200;', css)
-        self.assertIn('text-decoration-color: #718096;', css)
-        self.assertIn('text-decoration-color: #8ed1a9;', css)
-        self.assertIn('text-decoration-color: #ffb74d;', css)
-        self.assertIn('text-decoration-color: #aab4ba;', css)
+        self.assertIn('text-decoration-color: var(--atg-color-answer-correct);', css)
+        self.assertIn('text-decoration-color: var(--atg-color-answer-incorrect);', css)
+        self.assertIn('text-decoration-color: var(--atg-color-answer-error);', css)
+        night_mode_css = (
+            ROOT / "src/anki_template_generator/assets/themes/editorial/night-mode.css"
+        ).read_text(encoding="utf-8")
+        self.assertIn('--atg-color-answer-correct: #8ed1a9;', night_mode_css)
+        self.assertIn('--atg-color-answer-incorrect: #ffb74d;', night_mode_css)
+        self.assertIn('--atg-color-answer-error: #aab4ba;', night_mode_css)
         self.assertNotIn('.anki-answer-reveal__result::before', css)
         self.assertNotIn('border-left-width: 3px;', css)
 
@@ -3746,8 +3770,8 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
         night_mode = (
             ROOT / "src/anki_template_generator/assets/themes/editorial/night-mode.css"
         ).read_text(encoding="utf-8")
-        self.assertIn(".anki-collection__cell--true {\n  background:", night_mode)
-        self.assertIn(".anki-collection__cell--false {\n  background:", night_mode)
+        self.assertIn("--atg-color-success-bg: #254637;", night_mode)
+        self.assertIn("--atg-color-error-bg: #4b302e;", night_mode)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
 
