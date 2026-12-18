@@ -1190,8 +1190,8 @@ class GeneratorTests(unittest.TestCase):
     def test_component_registry_drives_validation_and_renderers(self):
         expected_types = {
             "term", "hint", "cloze", "regex_input", "answer_reveal",
-            "categorize", "categorize_reveal", "definition_list",
-            "example_list", "mnemonic", "collection", "rich_content"
+            "categorize", "categorize_reveal", "sequence", "sequence_reveal",
+            "definition_list", "example_list", "mnemonic", "collection", "rich_content"
         }
         expected_repeatable_types = {
             "definition_list", "example_list", "mnemonic", "collection"
@@ -1264,6 +1264,30 @@ class GeneratorTests(unittest.TestCase):
                     config["back"] = [{
                         "type": "categorize_reveal",
                         "for": "registry_activity",
+                    }]
+                elif component_type in ("sequence", "sequence_reveal"):
+                    config["field_content"] = {
+                        "Value": {
+                            "format": "delimited",
+                            "shape": "table",
+                            "row_separator": "\n|",
+                            "column_separator": "~",
+                            "columns": [
+                                {"name": "position", "type": "number"},
+                                {"name": "value", "type": "text"},
+                            ],
+                        }
+                    }
+                    config["front"] = [{
+                        "type": "sequence",
+                        "id": "registry_sequence",
+                        "field": "Value",
+                        "position_column": "position",
+                        "value_column": "value",
+                    }]
+                    config["back"] = [{
+                        "type": "sequence_reveal",
+                        "for": "registry_sequence",
                     }]
                 _, _, back, _, _ = generator.validate_component_config(config)
                 self.assertEqual(

@@ -19,6 +19,10 @@ from anki_template_generator.components.activity import (
     render_categorize_component,
     render_categorize_reveal_component,
 )
+from anki_template_generator.components.sequence import (
+    render_sequence_component,
+    render_sequence_reveal_component,
+)
 
 
 @dataclass(frozen=True)
@@ -100,6 +104,20 @@ COMPONENT_REGISTRY = {
         allowed_options=frozenset({"for"}),
         default_item_style=None,
         renderer=render_categorize_reveal_component,
+    ),
+    "sequence": ComponentDefinition(
+        identifier="sequence",
+        repeatable=False,
+        allowed_options=frozenset({"id", "position_column", "value_column"}),
+        default_item_style=None,
+        renderer=render_sequence_component,
+    ),
+    "sequence_reveal": ComponentDefinition(
+        identifier="sequence_reveal",
+        repeatable=False,
+        allowed_options=frozenset({"for"}),
+        default_item_style=None,
+        renderer=render_sequence_reveal_component,
     ),
     "definition_list": ComponentDefinition(
         identifier="definition_list",
