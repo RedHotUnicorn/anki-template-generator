@@ -41,7 +41,7 @@ The template declares the default row separator as a newline followed by `|`, an
 
 ### `CardConfig`
 
-Paste this JSON into the field. The values override matching separators and visual settings for this note. Labels are normally hidden; the example turns them on for selected components and makes the Term smaller.
+Paste this JSON into the field. The `fields` block overrides settings by Anki field name; the `components` block overrides behavior by stable component ID. Component selection settings are shared by all sides that use the same component ID, while Collection ordering can be overridden separately for Front and Back.
 
 ```json
 {
