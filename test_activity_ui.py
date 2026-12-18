@@ -76,6 +76,10 @@ controller.selectQuestion(0);
 const evaluation = stateApi.evaluate(controller.getState());
 trace.statuses = evaluation.items.map(item => item.status);
 trace.persistedAnswers = JSON.parse(stored["test-key"]).answers;
+const touchController = uiApi.createController(created.state, null, null);
+touchController.toggleGroup("spain");
+trace.touchFocusIndex = touchController.getGroupIndex();
+trace.touchSelection = touchController.getSelectedGroupIds();
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
@@ -99,6 +103,8 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["statuses"], ["incorrect", "partial"])
         self.assertEqual(result["persistedAnswers"]["berlin"], ["europe", "france"])
         self.assertEqual(result["persistedAnswers"]["paris"], ["europe"])
+        self.assertEqual(result["touchFocusIndex"], 3)
+        self.assertEqual(result["touchSelection"], ["spain"])
 
 
 if __name__ == "__main__":
