@@ -1075,6 +1075,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("var(--atg-color-", stylesheet, filename)
 
         metadata_css = (theme / "components-metadata.css").read_text(encoding="utf-8")
+        sequence_css = (theme / "sequence.css").read_text(encoding="utf-8")
         repeatable_css = (theme / "repeatable.css").read_text(encoding="utf-8")
         activity_css = (theme / "activity.css").read_text(encoding="utf-8")
         responsive_css = (theme / "responsive.css").read_text(encoding="utf-8")
