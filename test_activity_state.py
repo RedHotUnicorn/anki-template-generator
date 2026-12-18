@@ -141,6 +141,21 @@ switch (input.action) {
       { facts: "new" }, storage);
     break;
   }
+  case "lifecycle_write_failure_clears_old": {
+    const identity = { cardId: "12345", activityId: "cities-countries" };
+    const context = { facts: "same" };
+    const old = api.begin(selection, identity, context, storage,
+      { now: 100, random: () => 0.1 });
+    const failingStorage = {
+      setItem() { throw new Error("quota exceeded"); },
+      getItem(key) { return storage.getItem(key); },
+      removeItem(key) { return storage.removeItem(key); }
+    };
+    const failed = api.begin(selection, identity, context, failingStorage,
+      { now: 200, random: () => 0.2 });
+    result = { old, failed, restored: api.restore(identity, context, storage) };
+    break;
+  }
   case "lifecycle_invalid_identity": {
     result = api.begin(selection, { activityId: "cities-countries" },
       { facts: "x" }, storage);
@@ -268,6 +283,14 @@ process.stdout.write(JSON.stringify(result));
         self.assertEqual(mismatch["reason"], "context_mismatch")
         self.assertFalse(missing["ok"])
         self.assertEqual(missing["reason"], "missing")
+
+    def test_failed_front_write_does_not_leave_previous_review_attempt(self):
+        result = self.run_state({"action": "lifecycle_write_failure_clears_old"})
+        self.assertTrue(result["old"]["ok"])
+        self.assertFalse(result["failed"]["ok"])
+        self.assertEqual(result["failed"]["reason"], "write_failed")
+        self.assertFalse(result["restored"]["ok"])
+        self.assertEqual(result["restored"]["reason"], "missing")
 
     def test_attempt_lifecycle_rejects_missing_card_identity(self):
         result = self.run_state({"action": "lifecycle_invalid_identity"})
