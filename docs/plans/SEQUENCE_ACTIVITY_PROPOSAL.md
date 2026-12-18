@@ -1,6 +1,6 @@
 # Sequence Activity — proposal
 
-> **Status:** proposal only. No component, schema option, runtime, or accepted architectural decision is implemented by this document.
+> **Status:** this document records the initial contract. A first implementation is now under review on the separate `feat/sequence-activity-drag-reorder` branch; Anki Desktop/AnkiMobile acceptance remains pending.
 
 ## Goal and boundary
 
@@ -77,9 +77,9 @@ This format reuses the existing Anki-friendly table authoring pattern and the SQ
 
 ## Interaction and answer contract
 
-On Front, show all sequence items in a shuffled vertical list. The learner selects a row and moves it one place up or down. Provide visible touch-friendly controls; drag-and-drop is not required for v1.
+On Front, show all sequence items in a shuffled vertical list. Tapping the row's text selects it and shows the persistent active-row marker. A dedicated handle lets the learner drag that row to any insertion position. Keep the drag gesture on the handle only (with touch handling disabled there during the gesture) so tapping the text selects the row and dragging/scrolling elsewhere on the card remains ordinary page interaction.
 
-For a controller, keep focus distinct from movement: one action pair moves focus between rows, and another action pair moves the focused row up/down. The concrete User Action slot numbers remain a template-level mapping, not a hard-coded Sequence requirement. Keyboard bindings should invoke the same semantic actions.
+For a controller, keep focus distinct from movement: `sequence.item_focus_previous` / `sequence.item_focus_next` move focus between rows, and `sequence.item_move_up` / `sequence.item_move_down` move the focused row one position. The concrete User Action slot numbers remain a template-level mapping, not a hard-coded Sequence requirement. Keyboard bindings invoke the same semantic actions.
 
 Persist the current ordered list of item IDs after every successful move. Anki's normal Show Answer action remains the hand-off from Front to Back; Sequence does not add its own submit button.
 
@@ -98,7 +98,6 @@ Reuse the existing Activity concepts of a Front/Back pair, stable component ID, 
 
 ## Explicitly out of scope for v1
 
-- Drag-and-drop as a required interaction.
 - Partial/random subsets, multiple sequences, parallel tracks, and nested ordering.
 - Rich HTML or audio playback inside sequence items.
 - Pair matching, categorization, automatic note creation, or Anki scheduler/grade integration.
@@ -108,4 +107,4 @@ Reuse the existing Activity concepts of a Front/Back pair, stable component ID, 
 
 Automated tests should cover numeric sorting (including values such as 2 and 10), rejection of duplicate positions, shuffled initial order, move-up/move-down boundaries, persistence after every move, Front-to-Back restoration, data-change invalidation, exact and partially correct orders, duplicate visible labels, and generated pair/field validation.
 
-Manual Anki Desktop and AnkiMobile checks must verify touch controls, controller focus and movement, Show Answer restoration, Night Mode, narrow screens, and WebView storage behavior. Node tests alone cannot establish those client behaviors.
+Manual Anki Desktop and AnkiMobile checks must verify row selection, drag-handle movement, ordinary text-area/page scrolling, controller focus and movement, Show Answer restoration, Night Mode, narrow screens, and WebView storage behavior. Node tests alone cannot establish those client behaviors.
