@@ -11,6 +11,9 @@ INTERACTION_RUNTIME_JS = _RUNTIME_ASSETS["INTERACTION_RUNTIME_JS"]
 FIELD_LIST_RENDERER_JS = _RUNTIME_ASSETS["FIELD_LIST_RENDERER_JS"]
 HINT_COMPONENT_RUNTIME_JS = _RUNTIME_ASSETS["HINT_COMPONENT_RUNTIME_JS"]
 REGEX_INPUT_RUNTIME_JS = _RUNTIME_ASSETS["REGEX_INPUT_RUNTIME_JS"]
+ACTIVITY_RUNTIME_JS = _RUNTIME_ASSETS["ACTIVITY_RUNTIME_JS"]
+ACTIVITY_STATE_RUNTIME_JS = _RUNTIME_ASSETS["ACTIVITY_STATE_RUNTIME_JS"]
+ACTIVITY_UI_RUNTIME_JS = _RUNTIME_ASSETS["ACTIVITY_UI_RUNTIME_JS"]
 
 
 def _component_javascript_source(
@@ -20,6 +23,7 @@ def _component_javascript_source(
     interaction_config,
     include_hint_runtime=False,
     include_regex_input_runtime=False,
+    include_activity_runtime=False,
 ):
     user_javascript = javascript if javascript and javascript.strip() else ""
     safe_javascript = re.sub(
@@ -48,6 +52,15 @@ def _component_javascript_source(
         script_source += (
             "\n// ATG COMPONENT: Regex Input and Answer Reveal behavior.\n"
             + REGEX_INPUT_RUNTIME_JS
+        )
+    if include_activity_runtime:
+        script_source += (
+            "\n// ATG ACTIVITY: parser, attempt state, and Categorize UI.\n"
+            + ACTIVITY_RUNTIME_JS
+            + "\n"
+            + ACTIVITY_STATE_RUNTIME_JS
+            + "\n"
+            + ACTIVITY_UI_RUNTIME_JS
         )
     if safe_javascript:
         script_source += (
