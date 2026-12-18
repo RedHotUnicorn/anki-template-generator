@@ -40,7 +40,7 @@
 - Custom HTML Mode читает шаблоны, CSS и optional JS относительно JSON-конфига; проверяет ссылки на поля и известные конструкции Anki; встраивает renderer, когда найден `data-anki-list`.
 - JavaScript объединяется в `bootstrap → Interaction Layer → Repeatable Renderer → пользовательский JS → сериализованная конфигурация Interaction Layer`. Для Custom HTML путь короче: renderer добавляется при opt-in списком, пользовательский JS остаётся авторским исходником.
 - Общая структура результата: `front.html`, `back.html`, `styling.css`, `INSTALL.txt`; `javascript.js` создаётся по необходимости и также встраивается в HTML. Custom HTML сохраняет `javascript.js` как редактируемый источник.
-- Пример источника находится в `examples/component_mode/`, сгенерированный снимок — в `examples/generated/Vocabulary Starter/`.
+- Исходный пример находится в `examples/component_mode/`; сгенерированные bundles создаются во временном/игнорируемом каталоге и не хранятся в Git.
 
 Сверять поведение нужно с кодом и тестами: документация описывает ожидаемые режимы, но не заменяет проверку сгенерированных байтов и Anki-клиента.
 
@@ -335,7 +335,7 @@ flowchart TD
 - Для package data проверять именно wheel, не ограничиваться editable install. Проверять запуск из CWD, не содержащего repository.
 - Синтаксис JS проверять Node при наличии; тесты взаимодействий не заменяют Anki WebView QA.
 - Клиентская проверка в Anki отдельно подтверждает Front/Back, Custom HTML `FrontSide`, Night Mode, узкие экраны, шаги списка, keyboard actions и AnkiMobile actions. Записывать версию Anki и ОС. Визуальный baseline не объявлять принятым до проверки в клиенте.
-- Во время миграции не перегенерировать `examples/generated/` поверх пользовательских файлов без отдельной задачи. Сначала сравнить в `/tmp`, потом обновлять пример намеренно и review’ить diff.
+- Сгенерированные bundles не коммитить: для проверки генерировать их в `/tmp` или `.generated/`, а baseline проверять через `tests/fixtures/baseline/`.
 
 ## 11. Риски и общие критерии завершения
 
