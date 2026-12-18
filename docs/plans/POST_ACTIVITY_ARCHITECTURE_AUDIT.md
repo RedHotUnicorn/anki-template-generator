@@ -76,6 +76,10 @@ Keep component-specific structure and behavior. Components should look related, 
 
 **Acceptance:** Shared behavior has one implementation and focused tests; the two Activity state APIs retain domain-specific state shape and validation.
 
+**Implementation:** `attempt_persistence.js` now owns stable serialization/signatures, context-signature handling, prefixed storage-key construction, attempt-ID generation, and guarded JSON save/load/remove operations. `activity_state.js` and `sequence_state.js` delegate to it while retaining their own validators, answer models, evaluation, and lifecycle orchestration. The helper is bundled once whenever either Activity type is present.
+
+**Status:** Implemented in the shared-attempt-persistence refactor; existing Activity and Sequence state tests exercise the adapters, and bundle tests cover conditional inclusion and one-time loading.
+
 ### P1.5 Compare and share table tokenization carefully
 
 **Finding:** `activity.js` and `sequence.js` contain near-identical `splitTable` implementations. `repeatable.js` has another structured-table parser with a different DOM/data contract.
