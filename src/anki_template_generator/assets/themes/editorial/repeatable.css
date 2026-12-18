@@ -25,7 +25,7 @@ __ATG_CARD_SCOPE__ .anki-field-list__item--definition {
   padding: 0.55rem 0.75rem;
   border-left: 3px solid var(--atg-color-accent);
   border-radius: 0.25rem var(--atg-radius-control) var(--atg-radius-control) 0.25rem;
-  background: var(--atg-color-definition-bg);
+  background: var(--atg-color-surface-soft);
 }
 __ATG_CARD_SCOPE__ .anki-field-list__item--example {
   padding: 0.4rem 0;
