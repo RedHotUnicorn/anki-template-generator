@@ -59,6 +59,20 @@ Paste this JSON into the field. The `fields` block overrides settings by Anki fi
       "column_separator": "::",
       "show_label": true
     }
+  },
+  "components": {
+    "choices": {
+      "selection": {
+        "mode": "random",
+        "count": 4
+      },
+      "front": {
+        "order": "original"
+      },
+      "back": {
+        "order": "random"
+      }
+    }
   }
 }
 ```
