@@ -208,8 +208,13 @@ process.stdout.write(JSON.stringify(trace));
         )
         return json.loads(result.stdout)
 
-    def test_controller_preserves_multi_match_answers_and_overview_position(self):
-        result = self.run_controller()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.trace = cls().run_controller()
+
+    def test_state_preserves_multi_match_answers_and_overview_position(self):
+        result = self.trace
         self.assertEqual(result["start"], [0, 0, "edit"])
         self.assertFalse(result["firstQuestionPreviousAtBoundary"])
         self.assertFalse(result["groupPreviousAtBoundary"])
@@ -221,13 +226,18 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["statuses"], ["incorrect", "partial"])
         self.assertEqual(result["persistedAnswers"]["berlin"], ["europe", "france"])
         self.assertEqual(result["persistedAnswers"]["paris"], ["europe"])
+
+    def test_front_actions_move_focus_and_touch_selection(self):
+        result = self.trace
         self.assertEqual(result["touchFocusIndex"], 3)
         self.assertEqual(result["touchSelection"], ["spain"])
         self.assertTrue(result["frontGroupNext"])
         self.assertEqual(result["frontGroupIndexAfterNext"], 2)
         self.assertTrue(result["frontGroupPrevious"])
         self.assertEqual(result["frontGroupIndexAfterPrevious"], 1)
-        self.assertEqual(result["backInitialFocus"], [0, "true", True])
+
+    def test_global_action_registration_and_activity_actions(self):
+        result = self.trace
         self.assertTrue(result["globalActionApiAvailable"])
         self.assertTrue(result["publicActionRegistered"])
         self.assertTrue(result["publicActionDispatched"])
@@ -235,6 +245,10 @@ process.stdout.write(JSON.stringify(trace));
         self.assertTrue(result["invalidActionRejected"])
         self.assertTrue(result["duplicateDiagnostic"])
         self.assertEqual(result["registeredActions"], [True] * 6)
+
+    def test_back_result_navigation_updates_focus_marker_and_scroll(self):
+        result = self.trace
+        self.assertEqual(result["backInitialFocus"], [0, "true", True])
         self.assertFalse(result["backPreviousAtBoundary"])
         self.assertTrue(result["backNext"])
         self.assertEqual(result["backIndexAfterNext"], 1)
@@ -245,8 +259,10 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["backFocusedClasses"], [False, True, False])
         self.assertEqual(result["backCurrentAttributes"], ["false", "true", "false"])
         self.assertEqual(result["backScrollCalls"], [[True], [False, False], []])
+
+    def test_back_result_scroll_reserves_mobile_bottom_bar_clearance(self):
         self.assertEqual(
-            result["mobileBottomBarScroll"],
+            self.trace["mobileBottomBarScroll"],
             {
                 "deltas": [36, 90],
                 "total": 126,
