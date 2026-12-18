@@ -3,8 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from anki_template_generator.component_mode.generator import generate_component_template
-from anki_template_generator.config.component import validate_component_config
+import generator
+
+generate_component_template = generator.generate_component_template
+validate_component_config = generator.validate_component_config
 
 
 def valid_config():
