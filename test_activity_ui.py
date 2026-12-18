@@ -115,12 +115,19 @@ touchController.toggleGroup("spain");
 trace.touchFocusIndex = touchController.getGroupIndex();
 trace.touchSelection = touchController.getSelectedGroupIds();
 
-const resultPanels = Array.from({ length: 3 }, () => ({
+global.innerHeight = 100;
+const resultBounds = [
+  { top: -5, bottom: 45 },
+  { top: 80, bottom: 125 },
+  { top: 30, bottom: 75 }
+];
+const resultPanels = Array.from({ length: 3 }, (_, index) => ({
   className: "atg-activity__result-item",
   attributes: {},
-  scrollCount: 0,
+  scrollCalls: [],
   setAttribute: function (name, value) { this.attributes[name] = value; },
-  scrollIntoView: function () { this.scrollCount += 1; }
+  getBoundingClientRect: function () { return resultBounds[index]; },
+  scrollIntoView: function (alignToTop) { this.scrollCalls.push(alignToTop); }
 }));
 const resultsController = uiApi.createResultController(resultPanels);
 backHost._atgActivityResultsController = resultsController;
@@ -158,7 +165,7 @@ trace.backPrevious = interactions.dispatchAction("activity.group_previous");
 trace.backFinalIndex = resultsController.getIndex();
 trace.backFocusedClasses = resultPanels.map(panel => panel.className.includes("is-focused"));
 trace.backCurrentAttributes = resultPanels.map(panel => panel.attributes["aria-current"]);
-trace.backScrollCount = resultPanels.map(panel => panel.scrollCount);
+trace.backScrollCalls = resultPanels.map(panel => panel.scrollCalls);
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
@@ -205,7 +212,7 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["backFinalIndex"], 1)
         self.assertEqual(result["backFocusedClasses"], [False, True, False])
         self.assertEqual(result["backCurrentAttributes"], ["false", "true", "false"])
-        self.assertEqual(result["backScrollCount"], [1, 2, 1])
+        self.assertEqual(result["backScrollCalls"], [[True], [False, False], []])
 
 
 if __name__ == "__main__":
