@@ -146,14 +146,12 @@ Keep component-specific structure and behavior. Components should look related, 
 - Keep note-content authoring/import, APKG/TSV generation, GUID/note identity processing, and media packaging outside scope unless the product owner explicitly changes that scope.
 - Do not add a new Activity type until the P1 foundations and client QA are in a stable state.
 
-## Suggested delivery order
+## Current audit disposition
 
-1. P1.1 — public global-action API (small isolated change).
-2. P1.2 — stronger synchronous context signature.
-3. P1.3 — design-system proposal, then a token migration in small component groups.
-4. P1.4 — shared attempt/persistence envelope.
-5. P1.5 — shared Activity/Sequence table tokenizer; keep Collection parsing separate.
-6. P1.6 — helper regression test and fresh wheel/package verification.
-7. P2 — remaining runtime polish, tests, documentation, and deferred capabilities.
+- **P1 stabilization:** complete. PRs #50–#56 delivered the public action API, stronger synchronous signatures, scoped design tokens, shared attempt persistence, shared table tokenization, and wheel/package verification.
+- **P2 Activity stabilization:** complete for the identified drag lifecycle, navigation, persistence, scroll, and UI-test issues. PRs #57–#66 delivered the targeted fixes and tests.
+- **Field-content validation:** this PR adds a consumer capability check and a regression for descriptors attached only to raw fields such as a Regex Input pattern. The architecture reference now documents which component fields accept the contract.
+- **Hint default:** the product decision is accepted; progressive Hint levels preserve source order by default, with explicit random order available (implementation in PR #72).
+- **Deferred work:** Sequence handle proportions and the remaining Editorial token review belong in one later styling pass. Collection, Diagnostics, Hint, and deeper WebView checks are targeted to active feature changes or reported defects, not open-ended completion criteria.
 
-This order is a proposal for incremental PRs. Each stage should be independently reviewable and tested before the next stage builds on it.
+**Audit conclusion:** no architecture rewrite is warranted. After the field-content validation fix is merged, the post-Activity stabilization audit can be considered closed; visual polish and optional targeted QA remain separate follow-up work.
