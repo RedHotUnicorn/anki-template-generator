@@ -14,6 +14,9 @@ REGEX_INPUT_RUNTIME_JS = _RUNTIME_ASSETS["REGEX_INPUT_RUNTIME_JS"]
 ACTIVITY_RUNTIME_JS = _RUNTIME_ASSETS["ACTIVITY_RUNTIME_JS"]
 ACTIVITY_STATE_RUNTIME_JS = _RUNTIME_ASSETS["ACTIVITY_STATE_RUNTIME_JS"]
 ACTIVITY_UI_RUNTIME_JS = _RUNTIME_ASSETS["ACTIVITY_UI_RUNTIME_JS"]
+SEQUENCE_PARSER_RUNTIME_JS = _RUNTIME_ASSETS["SEQUENCE_PARSER_RUNTIME_JS"]
+SEQUENCE_STATE_RUNTIME_JS = _RUNTIME_ASSETS["SEQUENCE_STATE_RUNTIME_JS"]
+SEQUENCE_UI_RUNTIME_JS = _RUNTIME_ASSETS["SEQUENCE_UI_RUNTIME_JS"]
 
 
 def _component_javascript_source(
@@ -24,6 +27,7 @@ def _component_javascript_source(
     include_hint_runtime=False,
     include_regex_input_runtime=False,
     include_activity_runtime=False,
+    include_sequence_runtime=False,
 ):
     user_javascript = javascript if javascript and javascript.strip() else ""
     safe_javascript = re.sub(
@@ -61,6 +65,15 @@ def _component_javascript_source(
             + ACTIVITY_STATE_RUNTIME_JS
             + "\n"
             + ACTIVITY_UI_RUNTIME_JS
+        )
+    if include_sequence_runtime:
+        script_source += (
+            "\n// ATG ACTIVITY: Sequence parser, ordered-list attempt state, and drag-reorder UI.\n"
+            + SEQUENCE_PARSER_RUNTIME_JS
+            + "\n"
+            + SEQUENCE_STATE_RUNTIME_JS
+            + "\n"
+            + SEQUENCE_UI_RUNTIME_JS
         )
     if safe_javascript:
         script_source += (
