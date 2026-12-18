@@ -1,6 +1,7 @@
 # Post-Activity Architecture Audit
 
-**Audit date:** 2026-12-18  
+**Initial audit date:** 2026-12-18  
+**Closure date:** 2026-12-19  
 **Reviewed baseline:** `dev` at `0aa6d3917ccdbedbad4f1c6b968d188e1869ee00` (Sequence Activity, PR #47)  
 **Purpose:** Record the architecture and product-quality findings after the first two Activity types.
 
@@ -13,7 +14,7 @@ The current architecture does not need a rewrite. Categorize and Sequence should
 
 A shared Activity Engine would blur those different answer models and add abstraction without a demonstrated benefit. The useful shared layer is smaller: stable attempt identity/persistence utilities, a public global-action API, a common visual contract, and carefully selected parsing helpers.
 
-The next development phase should stabilize these foundations before adding more Activity types.
+These foundations have since been stabilized. The next development phase is a focused Visual Polish pass over the shared Editorial system and remaining component-specific inconsistencies. No generic Activity Engine or architecture rewrite is planned.
 
 ## Confirmed implementation and QA
 
@@ -22,7 +23,7 @@ The next development phase should stabilize these foundations before adding more
 - Categorize and Sequence have separate parser, state, evaluator, UI, and conditional asset modules.
 - CI on the reviewed baseline passed the Python 3.11 and 3.12 jobs. The repository reported 153 automated tests: 75 general generator tests, 47 Categorize tests, and 31 Sequence tests.
 - Sequence's basic user-tested scenario was manually verified by the project owner in both Anki Desktop and AnkiMobile. Client versions and a complete client test matrix are not recorded; this is not a claim that every drag, accessibility, Night Mode, and persistence edge case has passed.
-- A fresh wheel/package smoke check is still required after the Sequence renderer and CSS/JS assets were added. Earlier packaging checks predate those assets.
+- The post-Sequence wheel/package smoke check was completed in PR #56. CI built and installed a fresh wheel, generated the Vocabulary Starter, Categorize, and Sequence examples outside the checkout, and verified the packaged runtime assets.
 
 ## P1 — Stabilization work, in recommended order
 
@@ -64,9 +65,9 @@ Keep component-specific structure and behavior. Components should look related, 
 
 **Acceptance:** Every built-in Component Mode component uses the same semantic tokens for shared visual concepts. Activity-specific CSS describes layout and unique states rather than redefining the theme palette. Front, Back, mobile widths, and Night Mode receive a consistent review.
 
-**Pilot:** PR #52 introduces scoped semantic tokens and migrates core content/header styles, repeatable lists and Collection, Hint, Regex Input, Categorize, Sequence, and Rich Content. It centralizes Night Mode palette overrides and increases Sequence's primary text to the shared larger body size. The existing Editorial palette and component-specific layouts are retained. The next step is an owner visual checkpoint before any further normalization or visual redesign.
+**Pilot:** PR #52 introduces scoped semantic tokens and migrates core content/header styles, repeatable lists and Collection, Hint, Regex Input, Categorize, Sequence, and Rich Content. It centralizes Night Mode palette overrides and increases Sequence's primary text to the shared larger body size. The existing Editorial palette and component-specific layouts are retained. The remaining owner visual checkpoint is part of the next Visual Polish phase; it is not an outstanding technical-stabilization blocker.
 
-**Status:** Pilot implemented in PR #52; Python 3.11 and 3.12 CI checks pass, owner visual review outstanding.
+**Status:** Token pilot implemented in PR #52; Python 3.11 and 3.12 CI checks pass. Broader owner visual review remains deferred to Visual Polish; the pilot is not claimed as a final visual acceptance.
 
 ### P1.4 Consolidate only the common attempt/persistence envelope
 
@@ -144,14 +145,14 @@ Keep component-specific structure and behavior. Components should look related, 
 - Do not introduce a plugin framework, dynamic UI, server, or runtime dependency for these fixes.
 - Keep Component Mode and Custom HTML Mode intact.
 - Keep note-content authoring/import, APKG/TSV generation, GUID/note identity processing, and media packaging outside scope unless the product owner explicitly changes that scope.
-- Do not add a new Activity type until the P1 foundations and client QA are in a stable state.
+- Any future Activity type should preserve the separate domain models and receive targeted validation of its own changed paths. An exhaustive cross-client matrix for existing components is not a prerequisite for unrelated work.
 
 ## Current audit disposition
 
 - **P1 stabilization:** complete. PRs #50–#56 delivered the public action API, stronger synchronous signatures, scoped design tokens, shared attempt persistence, shared table tokenization, and wheel/package verification.
 - **P2 Activity stabilization:** complete for the identified drag lifecycle, navigation, persistence, scroll, and UI-test issues. PRs #57–#66 delivered the targeted fixes and tests.
-- **Field-content validation:** this PR adds a consumer capability check and a regression for descriptors attached only to raw fields such as a Regex Input pattern. The architecture reference now documents which component fields accept the contract.
-- **Hint default:** the product decision is accepted; progressive Hint levels preserve source order by default, with explicit random order available (implementation in PR #72).
+- **Field-content validation:** completed and merged in PR #73. Consumer capability validation rejects descriptors on unsupported raw fields (such as a Regex Input pattern), with a regression test and an updated architecture reference.
+- **Hint default:** completed and merged in PR #72. Progressive Hint levels preserve source order by default, with explicit `order: "random"` still available.
 - **Deferred work:** Sequence handle proportions and the remaining Editorial token review belong in one later styling pass. Collection, Diagnostics, Hint, and deeper WebView checks are targeted to active feature changes or reported defects, not open-ended completion criteria.
 
-**Audit conclusion:** no architecture rewrite is warranted. After the field-content validation fix is merged, the post-Activity stabilization audit can be considered closed; visual polish and optional targeted QA remain separate follow-up work.
+**Audit conclusion — CLOSED 2026-12-19:** no architecture rewrite is warranted. The remaining field-content validation fix (#73) and Hint default change (#72) are both merged into `dev`, with CI passing. P1/P2 technical stabilization is complete. Sequence handle proportions and the broader Editorial visual review move to the separate Visual Polish phase; Collection, Diagnostics, Hint, and deeper WebView checks remain targeted QA, not open audit gates.

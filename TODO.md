@@ -1,12 +1,22 @@
-# TODO
+# Follow-up register
 
-## P1 — follow-up improvements
+The post-Activity technical stabilization audit was closed on 2026-12-19. This file tracks the work that remains; completed stabilization items are recorded in [the audit](docs/plans/POST_ACTIVITY_ARCHITECTURE_AUDIT.md).
 
-- [ ] Generalize preservation of Anki-generated HTML wrappers to every HTML-mode repeatable list, not only the current special cases. Verify against markup produced by Anki's editor.
-- [ ] Move responsive image sizing into shared repeatable-list CSS so images inside definition, example, and mnemonic items also fit narrow/mobile screens.
-- [x] Progressive Hint levels now default to `order: "original"`; explicit `order: "random"` remains available. Validation, examples, documentation, and tests are aligned.
-- [ ] Define and document the `field_content` capability matrix consistently across components (including Regex Input question items); reject descriptors that a component does not actually use.
-- [ ] Clarify whether `item_style` is a supported CSS extension hook. Either document available styles/custom CSS behavior or validate values against supported styles.
-- [ ] Decide what `content_hint` means in Custom HTML Mode: make it affect validation, or document/remove it as informational metadata.
-- [ ] Refresh the status/architecture docs and record actual Anki Desktop/mobile manual QA results after the pending examples and PRs are checked.
+## Next phase — Visual Polish
 
+- [ ] Align the Sequence handle's highlighted/active area with the row height; review the selected and active treatment without changing drag behavior.
+- [ ] Review the shared Editorial design tokens across built-in components. Focus on consistent typography, colors, spacing, radii, controls, focus/selected states, responsive sizing, and Night Mode.
+- [ ] Preserve the active-section indicator and the green Back result-focus marker during visual changes.
+
+Treat this as one coherent styling pass, not a component-by-component QA cycle. The token pilot is already implemented; this pass is the owner visual review and remaining polish, not a new architecture project.
+
+## Targeted QA — only when relevant
+
+Collection parsing/appearance, the Diagnostics overlay, and Hint behavior retain manual procedures in [Testing](docs/TESTING.md). Run the relevant procedure when changing that feature or investigating a reported defect. Deeper WebView/client-specific checks are likewise targeted; the full client matrix is not a prerequisite for unrelated visual polish.
+
+## Deliberately deferred
+
+- Extract duplicated Activity/Sequence DOM helpers only when a third concrete caller or a clear maintenance benefit appears.
+- Split large modules only at demonstrated responsibility seams, not by line count.
+- Keep Categorize and Sequence as distinct Activity implementations; do not introduce a generic Activity Engine.
+- Multiple Sequence lists, richer Sequence rows, localization, additional Activity types, and a Preview Engine remain product decisions for a later prioritization pass.
