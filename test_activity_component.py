@@ -125,6 +125,7 @@ class CategorizeComponentTests(unittest.TestCase):
         self.assertIn("data-atg-activity-field=\"ExtraCategories\"", back)
         self.assertIn("AnkiTemplateAttemptPersistence", front)
         self.assertIn("AnkiTemplateAttemptPersistence", back)
+        self.assertIn("AnkiTemplateTableTokenizer", javascript)
         self.assertIn("AnkiTemplateActivityUi", front)
         self.assertIn("AnkiTemplateActivityUi", back)
         self.assertIn("activity.overview_toggle", javascript)
@@ -141,10 +142,13 @@ class CategorizeComponentTests(unittest.TestCase):
             include_sequence_runtime=True,
         )
         shared = source.index("var api = root.AnkiTemplateAttemptPersistence")
+        tokenizer = source.index("var api = root.AnkiTemplateTableTokenizer")
         activity = source.index("var api = root.AnkiTemplateActivityState")
         sequence = source.index("var api = root.AnkiTemplateSequenceState")
         self.assertEqual(source.count("var api = root.AnkiTemplateAttemptPersistence"), 1)
-        self.assertLess(shared, activity)
+        self.assertEqual(source.count("var api = root.AnkiTemplateTableTokenizer"), 1)
+        self.assertLess(shared, tokenizer)
+        self.assertLess(tokenizer, activity)
         self.assertLess(shared, sequence)
 
 
