@@ -15,9 +15,10 @@ def _inline_javascript(
     include_hint_runtime=False,
     include_regex_input_runtime=False,
     include_activity_runtime=False,
+    include_sequence_runtime=False,
 ):
     user_javascript = javascript if javascript and javascript.strip() else ""
-    if not include_field_list_renderer and not include_interaction_runtime and not include_hint_runtime and not include_regex_input_runtime and not user_javascript and interaction_config is None:
+    if not include_field_list_renderer and not include_interaction_runtime and not include_hint_runtime and not include_regex_input_runtime and not include_sequence_runtime and not user_javascript and interaction_config is None:
         return template
 
     script_source = _component_javascript_source(
@@ -28,6 +29,7 @@ def _inline_javascript(
         include_hint_runtime,
         include_regex_input_runtime,
         include_activity_runtime,
+        include_sequence_runtime,
     )
     runtime_details = ["Bundled runtime code runs once for this card template."]
     if include_interaction_runtime:
@@ -40,6 +42,8 @@ def _inline_javascript(
         runtime_details.append("Regex Input and Answer Reveal components.")
     if include_activity_runtime:
         runtime_details.append("Activity parser, attempt state, and Categorize UI.")
+    if include_sequence_runtime:
+        runtime_details.append("Sequence parser, ordered-list attempt state, and drag-reorder UI.")
     if user_javascript:
         runtime_details.append("User-authored JavaScript runs after built-in APIs.")
     script_comment = render_html_comment("JAVASCRIPT RUNTIME", runtime_details)
