@@ -120,8 +120,8 @@ Keep component-specific structure and behavior. Components should look related, 
 ### Automated and client testing
 
 - Sequence now has a Node-backed fake-DOM/Pointer Events harness for drag start, successful reorder, cancellation, and top/bottom edge auto-scroll. It does not emulate the actual Anki WebView.
-- `test_activity_ui.py` is one broad controller test; Sequence has a small set of controller tests. Consider smaller behavior-focused tests as they evolve.
-- Manual verification remains necessary for drag cancellation, User Actions, exact Front/Back restore, Night Mode, narrow screens, and WebView-specific behavior. Long-list edge auto-scroll has been manually confirmed by the owner; the exact client and version were not recorded.
+- **Resolved in PR #64:** split the broad `test_activity_ui.py` controller test into focused checks for state/persistence/Overview, Front focus actions and touch selection, global action registration, Back result navigation/focus, and mobile Bottom Bar scroll clearance. The Node scenario is initialized once per test class.
+- Manual verification remains necessary for Sequence drag cancellation, User Actions, exact Front/Back restore, Night Mode, narrow screens, and WebView-specific behavior. For Categorize, the owner has verified AnkiMobile Back result navigation through the final result with the card fully visible above the native Bottom Bar after PR #63; Front User Actions and the wider Desktop/AnkiMobile matrix remain open. Long-list edge auto-scroll has also been manually confirmed; exact client versions are not recorded.
 - Collection parsing/appearance, diagnostics overlay, and Hint behavior retain their own manual QA items. Do not infer their acceptance from Sequence testing.
 
 ### Visual and interaction polish
