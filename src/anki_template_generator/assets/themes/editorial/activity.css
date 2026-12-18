@@ -1,12 +1,12 @@
 __ATG_CARD_SCOPE__ .anki-component--categorize,
 __ATG_CARD_SCOPE__ .anki-component--categorize-reveal {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--atg-space-4);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity {
   color: var(--atg-color-text);
   font-size: 1rem;
-  line-height: 1.45;
+  line-height: var(--atg-line-height-body);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__header {
