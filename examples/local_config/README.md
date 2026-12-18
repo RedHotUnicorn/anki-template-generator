@@ -84,7 +84,9 @@ Paste this JSON into the field. The `fields` block overrides settings by Anki fi
 - `Term` uses `medium` font size and shows its label on both sides.
 - The `LocalExamples` and `LocalChoices` component headings are visible on both sides.
 - Front hides the correctness column; Back shows `+` / `−`.
-- Clearing `CardConfig` restores the separators declared by `template.json`.
+- The Collection with ID `choices` selects four random rows on both sides.
+- Front displays the selected rows in their original order; Back displays the same selected subset in random order.
+- Clearing `CardConfig` restores the separators, selection, and ordering declared by `template.json`.
 - Invalid JSON or unsupported per-field options are ignored; the template defaults remain active and the Diagnostics overlay records a warning when available.
 - Supported visual overrides are `show_label` for label-capable components and `font_size` for `term` (`small`, `medium`, `large`, or `xlarge`).
 
