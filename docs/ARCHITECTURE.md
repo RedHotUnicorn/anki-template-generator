@@ -142,6 +142,8 @@ Both modes write the bundle into `<output>/<template name>/`: `front.html`, `bac
 
 ## Interaction action resolution
 
+The Interaction Runtime exposes `window.AnkiTemplate.registerGlobalAction(name, handler)` for registering global actions. The registry remains an internal implementation detail; components must not mutate `_globalActions` directly. A duplicate name does not replace the existing handler and produces a warning diagnostic. `dispatchAction(name)` and `getAvailableActions()` are the public dispatch/introspection methods.
+
 Repeatable components register scoped handlers (`<scope>.next`, `<scope>.previous`, and `<scope>.expand`). Their own on-card controls use these handlers, and the universal active-list actions dispatch to the appropriate handler. The example does not require separate keyboard or User Action bindings for individual lists.
 
 The Interaction Layer provides four universal navigation actions:
