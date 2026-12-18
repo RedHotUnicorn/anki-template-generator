@@ -50,6 +50,31 @@ process.stdout.write(JSON.stringify(
         )
         return json.loads(result.stdout)
 
+
+    def select(self, payload):
+        script = r"""
+const fs = require("fs");
+global.window = {};
+eval(fs.readFileSync(process.argv[1], "utf8"));
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const parsed = window.AnkiTemplateActivity.parse(input.data);
+const model = window.AnkiTemplateActivity.buildDirectionModel(parsed, input.direction);
+const values = input.random_values || [0.25];
+let index = 0;
+const random = () => values[index++ % values.length];
+process.stdout.write(JSON.stringify(
+  window.AnkiTemplateActivity.select(model, input.selection, random)
+));
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(RUNTIME)],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(result.stdout)
+
     def test_simple_facts_use_values_as_ids_and_display_text(self):
         result = self.parse({
             "facts": "| true ~ first\n| false ~ second",
@@ -229,6 +254,153 @@ process.stdout.write(JSON.stringify(
         self.assertEqual(invalid_direction["errors"][0]["code"], "ACTIVITY_DIRECTION_INVALID")
         self.assertFalse(invalid_input["valid"])
         self.assertEqual(invalid_input["errors"][0]["code"], "ACTIVITY_DATA_INVALID")
+
+
+    def test_selection_all_keeps_every_item_and_only_relevant_groups_plus_distractors(self):
+        result = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "all"},
+            "data": {
+                "facts": "| a ~ x\\n| b ~ y",
+                "factsField": "Facts",
+                "targetDistractorsField": "Extra",
+                "targetDistractors": "| z"
+            }
+        })
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["selectedIds"], ["a", "b"])
+        self.assertEqual([group["id"] for group in result["groups"]], ["x", "y", "z"])
+        self.assertEqual(result["groupCounts"], {"x": 1, "y": 1})
+
+    def test_random_selection_uses_count_and_preserves_input_order_without_shuffle(self):
+        result = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "random", "count": 3},
+            "random_values": [0.1, 0.8, 0.3, 0.6],
+            "data": {
+                "facts": "| a ~ x\\n| b ~ x\\n| c ~ y\\n| d ~ y\\n| e ~ z",
+                "factsField": "Facts"
+            }
+        })
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["count"], 3)
+        order = ["a", "b", "c", "d", "e"]
+        indexes = [order.index(item_id) for item_id in result["selectedIds"]]
+        self.assertEqual(indexes, sorted(indexes))
+
+    def test_balanced_selection_distributes_items_across_groups(self):
+        result = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "balanced", "count": 6},
+            "random_values": [0.5],
+            "data": {
+                "facts": (
+                    "| a ~ A\\n| b ~ A\\n| c ~ A\\n"
+                    "| d ~ B\\n| e ~ B\\n| f ~ B\\n"
+                    "| g ~ C\\n| h ~ C\\n| i ~ C"
+                ),
+                "factsField": "Facts"
+            }
+        })
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["count"], 6)
+        self.assertEqual(set(result["groupCounts"].values()), {2})
+
+    def test_random_selection_honors_min_per_group_with_many_to_many_links(self):
+        result = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "random", "count": 3, "min_per_group": 1},
+            "random_values": [0.4, 0.6, 0.2],
+            "data": {
+                "facts": "| a ~ A\\n| b ~ A\\n| b ~ B\\n| c ~ B\\n| d ~ C",
+                "factsField": "Facts"
+            }
+        })
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["count"], 3)
+        self.assertTrue(all(value >= 1 for value in result["groupCounts"].values()))
+
+    def test_balanced_selection_can_satisfy_min_per_group(self):
+        result = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "balanced", "count": 3, "min_per_group": 1},
+            "random_values": [0.25],
+            "data": {
+                "facts": "| a ~ A\\n| b ~ B\\n| c ~ C\\n| d ~ A",
+                "factsField": "Facts"
+            }
+        })
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(set(result["groupCounts"].values()), {1})
+
+    def test_selection_reports_impossible_min_per_group_constraints(self):
+        too_small = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "random", "count": 2, "min_per_group": 1},
+            "data": {
+                "facts": "| a ~ A\\n| b ~ B\\n| c ~ C",
+                "factsField": "Facts"
+            }
+        })
+        unavailable = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "all", "min_per_group": 2},
+            "data": {
+                "facts": "| a ~ A\\n| b ~ B\\n| c ~ B",
+                "factsField": "Facts"
+            }
+        })
+        self.assertFalse(too_small["valid"])
+        self.assertEqual(too_small["errors"][0]["code"], "SELECTION_MIN_PER_GROUP_COUNT")
+        self.assertFalse(unavailable["valid"])
+        self.assertEqual(
+            unavailable["errors"][0]["code"],
+            "SELECTION_MIN_PER_GROUP_UNAVAILABLE",
+        )
+
+    def test_item_and_group_shuffle_are_independent(self):
+        result = self.select({
+            "direction": "source_to_target",
+            "selection": {
+                "mode": "all",
+                "shuffle_items": True,
+                "shuffle_groups": False
+            },
+            "random_values": [0.0],
+            "data": {
+                "facts": "| a ~ X\\n| b ~ Y\\n| c ~ Z",
+                "factsField": "Facts"
+            }
+        })
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual([group["id"] for group in result["groups"]], ["X", "Y", "Z"])
+        self.assertCountEqual(result["selectedIds"], ["a", "b", "c"])
+
+    def test_selection_validates_mode_count_and_shuffle_options(self):
+        invalid_mode = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "weighted"},
+            "data": {"facts": "| a ~ A", "factsField": "Facts"}
+        })
+        missing_count = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "random"},
+            "data": {"facts": "| a ~ A", "factsField": "Facts"}
+        })
+        excess_count = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "random", "count": 2},
+            "data": {"facts": "| a ~ A", "factsField": "Facts"}
+        })
+        invalid_shuffle = self.select({
+            "direction": "source_to_target",
+            "selection": {"mode": "all", "shuffle_items": "yes"},
+            "data": {"facts": "| a ~ A", "factsField": "Facts"}
+        })
+        self.assertEqual(invalid_mode["errors"][0]["code"], "SELECTION_MODE_INVALID")
+        self.assertEqual(missing_count["errors"][0]["code"], "SELECTION_COUNT_INVALID")
+        self.assertEqual(excess_count["errors"][0]["code"], "SELECTION_COUNT_EXCEEDS_ITEMS")
+        self.assertEqual(invalid_shuffle["errors"][0]["code"], "SELECTION_SHUFFLE_INVALID")
 
     def test_malformed_fact_and_empty_required_input_are_reported(self):
         result = self.parse({
