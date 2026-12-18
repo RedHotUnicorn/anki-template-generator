@@ -44,6 +44,10 @@ The next development phase should stabilize these foundations before adding more
 
 **Acceptance:** Identical context produces an identical signature in both Activity paths; changes to relevant context change it; known cross-Activity fixtures are covered; Front/Back restoration remains stable. Migration behavior for already-saved attempts is documented.
 
+**Decision:** Use the same synchronous `fnv1a64-u16:` 64-bit FNV-1a-style digest in both paths. Keep the existing `schemaVersion: 1` state shape and `atg:activity:v1:` / `atg:sequence:v1:` storage-key prefixes. Old eight-hex-digit attempts are intentionally not migrated; Back rejects them as a context mismatch, and the next Front overwrites the stale entry with a fresh attempt.
+
+**Status:** Implemented in PR #51; Python 3.11 and 3.12 CI checks pass.
+
 ### P1.3 One visual system for every Component Mode component
 
 **Finding:** The style mismatch is broader than Categorize and Sequence. Editorial currently has 11 CSS files and roughly 31k characters of CSS. A static scan found 103 distinct hex color literals, 17 distinct font-size values, 11 border-radius values, and 45 distinct margin/padding/gap values. There are no CSS custom-property declarations or `var()` references. Several component styles independently define surfaces, controls, selected/focus states, and Night Mode colors.

@@ -140,6 +140,12 @@ Component Mode's stylesheet is assembled from the Editorial CSS assets in this o
 
 Both modes write the bundle into `<output>/<template name>/`: `front.html`, `back.html`, `styling.css`, optional `javascript.js`, and `INSTALL.txt`. `packaging.py` preserves this write sequence and UTF-8 output. The separate JavaScript file is for inspection or editing according to the mode's installation instructions; it is not installed as another Anki template.
 
+## Activity attempt context signatures
+
+Categorize and Sequence use the same deterministic context-signature algorithm: stable JSON serialization followed by a synchronous 64-bit FNV-1a-style digest over UTF-16 code units. The returned value is prefixed with `fnv1a64-u16:` so the algorithm version is explicit. The implementation uses two 32-bit words and ordinary integer arithmetic; it does not depend on BigInt, Web Crypto, or asynchronous work, and both Front and Back calculate the same value in supported Anki WebViews. This is a non-cryptographic identity digest, not a security or integrity mechanism.
+
+The persisted attempt shape remains at `schemaVersion: 1`, and the existing storage-key prefixes remain `atg:activity:v1:` and `atg:sequence:v1:`; neither the state schema nor key format needed to change. Attempts written by the previous 32-bit implementation have an unprefixed eight-hex-digit signature. They are intentionally not migrated: Back reports a context mismatch rather than restoring an attempt whose identity was established with the weaker digest. The next Front starts and saves a fresh attempt, replacing the stale entry for that card/activity pair.
+
 ## Interaction action resolution
 
 The Interaction Runtime exposes `window.AnkiTemplate.registerGlobalAction(name, handler)` for registering global actions. The registry remains an internal implementation detail; components must not mutate `_globalActions` directly. A duplicate name does not replace the existing handler and produces a warning diagnostic. `dispatchAction(name)` and `getAvailableActions()` are the public dispatch/introspection methods.
