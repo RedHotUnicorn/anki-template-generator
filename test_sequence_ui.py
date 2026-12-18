@@ -282,7 +282,7 @@ process.stdout.write(JSON.stringify({
     row.classList.contains("is-dragging") || row.classList.contains("is-drop-target")
   )
 }));
-""".replace("__FINISH_EVENT__", JSON.stringify(finish_event))
+""".replace("__FINISH_EVENT__", json.dumps(finish_event))
         result = subprocess.run(
             [shutil.which("node"), "-e", script, str(UI_RUNTIME)],
             capture_output=True,
