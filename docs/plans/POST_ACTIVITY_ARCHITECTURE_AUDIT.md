@@ -107,7 +107,7 @@ Keep component-specific structure and behavior. Components should look related, 
 
 ### Runtime and maintainability
 
-**P2.1 implementation:** A focused Node-backed DOM/pointer harness now verifies the dragged-row state, cancellation via both supported events, and successful reorder cleanup. These tests exercise the runtime's DOM contract but do not replace manual Anki/WebView checks.
+**P2.1 implementation:** A focused Node-backed DOM/pointer harness verifies the dragged-row state, cancellation via both supported events, and successful reorder cleanup. These tests exercise the runtime's DOM contract but do not replace manual Anki/WebView checks.
 
 - `activity_ui.js` and `sequence_ui.js` duplicate small DOM helpers such as element/button creation, clearing, and error rendering. Extract only after a third concrete caller or a clear maintenance benefit appears.
 - **Resolved in P2.1:** removed the duplicate `readConfig()` definition from `sequence_ui.js`.
@@ -123,7 +123,7 @@ Keep component-specific structure and behavior. Components should look related, 
 - **Resolved in PR #64:** split the broad `test_activity_ui.py` controller test into focused checks for state/persistence/Overview, Front focus actions and touch selection, global action registration, Back result navigation/focus, and mobile Bottom Bar scroll clearance. The Node scenario is initialized once per test class.
 - **Resolved in PR #65:** exercise the real Interaction Runtime User Action bridge using the Categorize example's configured slots. Tests call `window.userJs2`–`window.userJs8` and verify Front group/question focus, answer toggle, Overview blocking, and action-slot readiness.
 - **Manually verified by the owner on AnkiMobile:** Categorize Back result navigation reaches the final result above the native Bottom Bar; Front User Actions 2/3 move answer focus, 4/5 move between questions, 7 toggles the focused choice, and 8 opens/closes Overview. These specific mobile paths are confirmed; broader Desktop QA and visual checks remain open.
-- Manual verification remains necessary for Sequence drag cancellation, User Actions, exact Front/Back restore, Night Mode, narrow screens, and WebView-specific behavior. Long-list edge auto-scroll has also been manually confirmed; exact client versions are not recorded.
+- **Manually confirmed by the owner:** Sequence User Actions 2–5 work, long-list edge auto-scroll works, exact Front-to-Back restoration preserves the submitted order and evaluates positions against canonical numeric order, and drag cancellation clears transient indicators without committing an unfinished reorder. The client/version for these checks was not recorded. Manual verification remains open for Night Mode, narrow screens, and broader WebView-specific behavior.
 - Collection parsing/appearance, diagnostics overlay, and Hint behavior retain their own manual QA items. Do not infer their acceptance from Sequence testing.
 
 ### Visual and interaction polish
