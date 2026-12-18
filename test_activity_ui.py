@@ -23,10 +23,15 @@ const backRoot = {
   querySelectorAll: (selector) =>
     selector === "[data-atg-categorize-reveal]" ? [backHost] : []
 };
+let frontRoot = null;
+let backRootActive = true;
 global.document = {
   querySelectorAll: () => [],
-  querySelector: (selector) =>
-    selector === ".anki-component-card--back" ? backRoot : null
+  querySelector: selector => {
+    if (selector === ".anki-component-card--front") return frontRoot;
+    if (selector === ".anki-component-card--back") return backRootActive ? backRoot : null;
+    return null;
+  }
 };
 global.AnkiTemplate = {};
 global.window = globalThis;
@@ -36,6 +41,7 @@ eval(fs.readFileSync(process.argv[3], "utf8"));
 eval(fs.readFileSync(process.argv[4], "utf8"));
 const stateApi = globalThis.AnkiTemplateActivityState;
 const uiApi = globalThis.AnkiTemplateActivityUi;
+const interactions = globalThis.AnkiTemplate;
 const selection = {
   valid: true,
   direction: "source_to_target",
@@ -91,6 +97,19 @@ controller.selectQuestion(0);
 const evaluation = stateApi.evaluate(controller.getState());
 trace.statuses = evaluation.items.map(item => item.status);
 trace.persistedAnswers = JSON.parse(stored["test-key"]).answers;
+
+const frontHost = { _atgActivityController: controller };
+frontRoot = {
+  querySelector: selector =>
+    selector === "[data-atg-categorize]" ? frontHost : null
+};
+backRootActive = false;
+trace.frontGroupNext = interactions.dispatchAction("activity.group_next");
+trace.frontGroupIndexAfterNext = controller.getGroupIndex();
+trace.frontGroupPrevious = interactions.dispatchAction("activity.group_previous");
+trace.frontGroupIndexAfterPrevious = controller.getGroupIndex();
+frontRoot = null;
+backRootActive = true;
 const touchController = uiApi.createController(created.state, null, null);
 touchController.toggleGroup("spain");
 trace.touchFocusIndex = touchController.getGroupIndex();
@@ -110,7 +129,6 @@ trace.backInitialFocus = [
   resultPanels[0].attributes["aria-current"],
   resultPanels[0].className.includes("is-focused")
 ];
-const interactions = globalThis.AnkiTemplate;
 const availableActions = interactions.getAvailableActions();
 trace.registeredActions = [
   "activity.group_previous",
@@ -166,6 +184,10 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["persistedAnswers"]["paris"], ["europe"])
         self.assertEqual(result["touchFocusIndex"], 3)
         self.assertEqual(result["touchSelection"], ["spain"])
+        self.assertTrue(result["frontGroupNext"])
+        self.assertEqual(result["frontGroupIndexAfterNext"], 2)
+        self.assertTrue(result["frontGroupPrevious"])
+        self.assertEqual(result["frontGroupIndexAfterPrevious"], 1)
         self.assertEqual(result["backInitialFocus"], [0, "true", True])
         self.assertTrue(result["globalActionApiAvailable"])
         self.assertTrue(result["publicActionRegistered"])
