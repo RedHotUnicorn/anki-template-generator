@@ -123,11 +123,29 @@ class CategorizeComponentTests(unittest.TestCase):
             self.assertNotIn("{{text:" + field_name + "}}", front)
         self.assertIn("data-atg-activity-card-type>{{Card}}", front)
         self.assertIn("data-atg-activity-field=\"ExtraCategories\"", back)
+        self.assertIn("AnkiTemplateAttemptPersistence", front)
+        self.assertIn("AnkiTemplateAttemptPersistence", back)
         self.assertIn("AnkiTemplateActivityUi", front)
         self.assertIn("AnkiTemplateActivityUi", back)
         self.assertIn("activity.overview_toggle", javascript)
         self.assertIn(".atg-activity__option", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+
+    def test_both_activity_types_bundle_one_shared_attempt_runtime(self):
+        from anki_template_generator.runtime.bundle import _component_javascript_source
+
+        source = _component_javascript_source(
+            None, False, False, None,
+            include_activity_runtime=True,
+            include_sequence_runtime=True,
+        )
+        shared = source.index("var api = root.AnkiTemplateAttemptPersistence")
+        activity = source.index("var api = root.AnkiTemplateActivityState")
+        sequence = source.index("var api = root.AnkiTemplateSequenceState")
+        self.assertEqual(source.count("var api = root.AnkiTemplateAttemptPersistence"), 1)
+        self.assertLess(shared, activity)
+        self.assertLess(shared, sequence)
 
 
 if __name__ == "__main__":
