@@ -1,6 +1,9 @@
 {
   "schema_version": 3,
   "name": "SQL Clause Order",
+  "local_config": {
+    "field": "CardConfig"
+  },
   "field_content": {
     "Clauses": {
       "format": "delimited",
