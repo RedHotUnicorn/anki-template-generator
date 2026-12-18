@@ -27,4 +27,4 @@
 - `item_style` is a validated CSS modifier-class extension hook; its contract is documented in `docs/ARCHITECTURE.md`.
 - `content_hint` in Custom HTML Mode is informational metadata only; this behavior is documented in `docs/ARCHITECTURE.md`.
 - The `field_content` consumer check and capability matrix are being completed in PR for `fix/field-content-consumer-validation`.
-- Recent owner-reported Sequence and Categorize client checks are being recorded in PR #70.
+- Categorize's recent owner-reported client checks are recorded in PR #70; Sequence's corresponding records are in merged PRs #67 and #68.
