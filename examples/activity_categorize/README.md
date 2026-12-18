@@ -47,7 +47,7 @@ The Front shows one question, the selected choices for that question, and the co
 
 The Overview button shows all current assignments. Tap a question row to return to editing that question, or use the Overview button again to return to the previously active question. Switching views does not discard answers.
 
-The Back restores the same attempt and displays all assignments with correctness, missing choices, and extra choices.
+The Back restores the same attempt and displays all assignments with correctness, missing choices, and extra choices. The first result card is focused initially; the same Up/Down actions move that focus through the result cards, and the subtle green marker follows the focused card rather than highlighting the whole Activity component.
 
 ## 8BitDo Micro / Anki User Actions
 
@@ -55,8 +55,8 @@ The example uses these User Action slots:
 
 | Slot | Action |
 | --- | --- |
-| 2 | Focus previous answer choice (Up) |
-| 3 | Focus next answer choice (Down) |
+| 2 | Previous answer choice on Front; previous result card on Back (Up) |
+| 3 | Next answer choice on Front; next result card on Back (Down) |
 | 4 | Previous question (Left) |
 | 5 | Next question (Right) |
 | 6 | Toggle ATG diagnostics |
