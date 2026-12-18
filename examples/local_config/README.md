@@ -90,4 +90,33 @@ Paste this JSON into the field. The `fields` block overrides settings by Anki fi
 - Invalid JSON or unsupported per-field options are ignored; the template defaults remain active and the Diagnostics overlay records a warning when available.
 - Supported visual overrides are `show_label` for label-capable components and `font_size` for `term` (`small`, `medium`, `large`, or `xlarge`).
 
+A Collection or Activity can also be overridden by component ID. For example, this is a valid standalone value for the SQL Clause Order card's `CardConfig` field; it changes only the Front order and leaves the Back's numeric sort untouched:
+
+```json
+{
+  "components": {
+    "sql-clauses": {
+      "front": {
+        "order": "original"
+      }
+    }
+  }
+}
+```
+
+For Categorize Activity, the same structure can override its selection:
+
+```json
+{
+  "components": {
+    "city_categories": {
+      "selection": {
+        "mode": "random",
+        "count": 2
+      }
+    }
+  }
+}
+```
+
 The `CardConfig` field is plain JSON text. Keep it as text rather than HTML. To represent HTML-sensitive characters in a JSON string, use JSON Unicode escapes (for example `\\u0026` for `&`) so HTML textarea parsing does not alter the value.
