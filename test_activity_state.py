@@ -92,6 +92,75 @@ switch (input.action) {
     result = api.evaluate(invalid);
     break;
   }
+  case "lifecycle_round_trip": {
+    const identity = { cardId: "12345", activityId: "cities-countries" };
+    const context = { facts: "berlin~de|munich~de", direction: "source_to_target",
+      selection: { mode: "random", count: 2 } };
+    const started = api.begin(selection, identity, context, storage,
+      { now: 1700000000000, random: () => 0.25 });
+    const answered = api.setAnswer(started.state, "munich", ["de"]);
+    api.save(started.key, answered.state, storage);
+    result = { started, restored: api.restore(identity, context, storage) };
+    break;
+  }
+  case "lifecycle_starts_fresh_attempt": {
+    const identity = { cardId: "12345", activityId: "cities-countries" };
+    const context = { facts: "same", selection: { mode: "all" } };
+    const first = api.begin(selection, identity, context, storage,
+      { now: 100, random: () => 0.1 });
+    const answered = api.setAnswer(first.state, "munich", ["de"]);
+    api.save(first.key, answered.state, storage);
+    const second = api.begin(selection, identity, context, storage,
+      { now: 200, random: () => 0.2 });
+    const restored = api.restore(identity, context, storage);
+    result = { firstId: first.state.attemptId, secondId: second.state.attemptId,
+      answers: restored.state.answers, sameKey: first.key === second.key };
+    break;
+  }
+  case "lifecycle_isolates_card_and_activity": {
+    const context = { facts: "same" };
+    const a = api.begin(selection, { cardId: "1", activityId: "activity-a" },
+      context, storage, { now: 100, random: () => 0.1 });
+    const b = api.begin(selection, { cardId: "2", activityId: "activity-a" },
+      context, storage, { now: 100, random: () => 0.2 });
+    const c = api.begin(selection, { cardId: "1", activityId: "activity-b" },
+      context, storage, { now: 100, random: () => 0.3 });
+    result = { keys: [a.key, b.key, c.key],
+      allDistinct: new Set([a.key, b.key, c.key]).size === 3 };
+    break;
+  }
+  case "lifecycle_context_mismatch": {
+    const identity = { cardId: "12345", activityId: "cities-countries" };
+    api.begin(selection, identity, { facts: "old" }, storage,
+      { now: 100, random: () => 0.1 });
+    result = api.restore(identity, { facts: "changed" }, storage);
+    break;
+  }
+  case "lifecycle_missing": {
+    result = api.restore({ cardId: "missing", activityId: "cities-countries" },
+      { facts: "new" }, storage);
+    break;
+  }
+  case "lifecycle_write_failure_clears_old": {
+    const identity = { cardId: "12345", activityId: "cities-countries" };
+    const context = { facts: "same" };
+    const old = api.begin(selection, identity, context, storage,
+      { now: 100, random: () => 0.1 });
+    const failingStorage = {
+      setItem() { throw new Error("quota exceeded"); },
+      getItem(key) { return storage.getItem(key); },
+      removeItem(key) { return storage.removeItem(key); }
+    };
+    const failed = api.begin(selection, identity, context, failingStorage,
+      { now: 200, random: () => 0.2 });
+    result = { old, failed, restored: api.restore(identity, context, storage) };
+    break;
+  }
+  case "lifecycle_invalid_identity": {
+    result = api.begin(selection, { activityId: "cities-countries" },
+      { facts: "x" }, storage);
+    break;
+  }
   case "signature": result = [api.signature({ b: 2, a: 1 }), api.signature({ a: 1, b: 2 })]; break;
   case "remove": {
     api.save("attempt", created.state, storage);
@@ -183,6 +252,50 @@ process.stdout.write(JSON.stringify(result));
         result = self.run_state({"action": "evaluate_invalid"})
         self.assertFalse(result["valid"])
         self.assertEqual(result["errors"][0]["code"], "ACTIVITY_STATE_RELATION_INVALID")
+
+    def test_attempt_lifecycle_restores_same_attempt_and_answers_on_back(self):
+        result = self.run_state({"action": "lifecycle_round_trip"})
+        self.assertTrue(result["started"]["ok"])
+        self.assertTrue(result["started"]["persisted"])
+        self.assertEqual(result["started"]["key"], result["restored"]["key"])
+        self.assertTrue(result["restored"]["ok"])
+        self.assertEqual(
+            result["restored"]["state"]["attemptId"],
+            result["started"]["state"]["attemptId"],
+        )
+        self.assertEqual(result["restored"]["state"]["answers"]["munich"], ["de"])
+
+    def test_front_begin_always_replaces_previous_attempt_for_same_card(self):
+        result = self.run_state({"action": "lifecycle_starts_fresh_attempt"})
+        self.assertNotEqual(result["firstId"], result["secondId"])
+        self.assertTrue(result["sameKey"])
+        self.assertEqual(result["answers"], {"berlin": [], "munich": []})
+
+    def test_attempt_storage_key_is_scoped_by_card_and_activity(self):
+        result = self.run_state({"action": "lifecycle_isolates_card_and_activity"})
+        self.assertTrue(result["allDistinct"])
+        self.assertTrue(all(key.startswith("atg:activity:v1:") for key in result["keys"]))
+
+    def test_back_restore_rejects_changed_context_and_missing_attempt(self):
+        mismatch = self.run_state({"action": "lifecycle_context_mismatch"})
+        missing = self.run_state({"action": "lifecycle_missing"})
+        self.assertFalse(mismatch["ok"])
+        self.assertEqual(mismatch["reason"], "context_mismatch")
+        self.assertFalse(missing["ok"])
+        self.assertEqual(missing["reason"], "missing")
+
+    def test_failed_front_write_does_not_leave_previous_review_attempt(self):
+        result = self.run_state({"action": "lifecycle_write_failure_clears_old"})
+        self.assertTrue(result["old"]["ok"])
+        self.assertFalse(result["failed"]["ok"])
+        self.assertEqual(result["failed"]["reason"], "write_failed")
+        self.assertFalse(result["restored"]["ok"])
+        self.assertEqual(result["restored"]["reason"], "missing")
+
+    def test_attempt_lifecycle_rejects_missing_card_identity(self):
+        result = self.run_state({"action": "lifecycle_invalid_identity"})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["reason"], "invalid_identity")
 
     def test_signature_is_independent_of_object_key_order(self):
         first, second = self.run_state({"action": "signature"})
