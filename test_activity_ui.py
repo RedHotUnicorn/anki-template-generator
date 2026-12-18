@@ -166,6 +166,38 @@ trace.backFinalIndex = resultsController.getIndex();
 trace.backFocusedClasses = resultPanels.map(panel => panel.className.includes("is-focused"));
 trace.backCurrentAttributes = resultPanels.map(panel => panel.attributes["aria-current"]);
 trace.backScrollCalls = resultPanels.map(panel => panel.scrollCalls);
+
+global.innerHeight = 200;
+let mobileScrollY = 0;
+const mobileScrollDeltas = [];
+const mobileBounds = [
+  { top: 10, bottom: 60 },
+  { top: 70, bottom: 140 },
+  { top: 120, bottom: 230 }
+];
+global.scrollBy = function (x, y) {
+  mobileScrollY += y;
+  mobileScrollDeltas.push(y);
+  mobileBounds.forEach(bounds => {
+    bounds.top -= y;
+    bounds.bottom -= y;
+  });
+};
+const mobilePanels = mobileBounds.map((bounds, index) => ({
+  className: "atg-activity__result-item",
+  setAttribute: function () {},
+  getBoundingClientRect: function () { return bounds; },
+  scrollIntoView: function () { throw new Error("bottom overlay should use window.scrollBy"); }
+}));
+const mobileResults = uiApi.createResultController(mobilePanels, { bottomInset: 96 });
+mobileResults.moveResult(1);
+mobileResults.moveResult(1);
+trace.mobileBottomBarScroll = {
+  deltas: mobileScrollDeltas,
+  total: mobileScrollY,
+  lastPanelTop: mobileBounds[2].top,
+  lastPanelBottom: mobileBounds[2].bottom
+};
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
@@ -213,6 +245,15 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["backFocusedClasses"], [False, True, False])
         self.assertEqual(result["backCurrentAttributes"], ["false", "true", "false"])
         self.assertEqual(result["backScrollCalls"], [[True], [False, False], []])
+        self.assertEqual(
+            result["mobileBottomBarScroll"],
+            {
+                "deltas": [36, 90],
+                "total": 126,
+                "lastPanelTop": -6,
+                "lastPanelBottom": 104,
+            },
+        )
 
 
 if __name__ == "__main__":
