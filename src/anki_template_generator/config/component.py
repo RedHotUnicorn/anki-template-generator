@@ -428,25 +428,24 @@ def validate_component_config(config):
                             label, position_column
                         )
                     )
-                if schema_columns[position_column] != "number":
-                    raise ValueError(
-                        "'{}.position_column' must reference a numeric column".format(label)
-                    )
                 if value_column not in schema_columns:
                     raise ValueError(
                         "'{}.value_column' references unknown column {!r}".format(
                             label, value_column
                         )
                     )
-                if schema_columns[value_column] != "text":
-                    raise ValueError(
-                        "'{}.value_column' must reference a text column".format(label)
-                    )
                 if position_column == value_column:
                     raise ValueError(
                         "'{}.position_column' and 'value_column' must be different".format(label)
                     )
-
+                if schema_columns[position_column] != "number":
+                    raise ValueError(
+                        "'{}.position_column' must reference a numeric column".format(label)
+                    )
+                if schema_columns[value_column] != "text":
+                    raise ValueError(
+                        "'{}.value_column' must reference a text column".format(label)
+                    )
                 normalized_component.update({
                     "id": component_id,
                     "position_column": position_column,
