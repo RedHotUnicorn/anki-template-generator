@@ -7,6 +7,7 @@
       input, rowSeparator, columnSeparator, maxColumnSplits
     );
   }
+
   function fail(errors, field, row, code, message) {
     errors.push({ field: field, row: row, code: code, message: message });
   }
