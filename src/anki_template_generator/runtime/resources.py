@@ -31,6 +31,9 @@ JAVASCRIPT_ASSETS = (
     ("ACTIVITY_RUNTIME_JS", ("assets", "runtime", "activity.js")),
     ("ACTIVITY_STATE_RUNTIME_JS", ("assets", "runtime", "activity_state.js")),
     ("ACTIVITY_UI_RUNTIME_JS", ("assets", "runtime", "activity_ui.js")),
+    ("SEQUENCE_PARSER_RUNTIME_JS", ("assets", "runtime", "sequence.js")),
+    ("SEQUENCE_STATE_RUNTIME_JS", ("assets", "runtime", "sequence_state.js")),
+    ("SEQUENCE_UI_RUNTIME_JS", ("assets", "runtime", "sequence_ui.js")),
 )
 
 EDITORIAL_CSS_ASSETS = (
@@ -79,4 +82,10 @@ def load_editorial_css(scope_class=None):
 def load_activity_css(scope_class=None):
     """Return card-scoped styles used only by Categorize Activity."""
     css = _read_asset(("assets", "themes", "editorial", "activity.css"))
+    return _scoped_css(css, scope_class)
+
+
+def load_sequence_css(scope_class=None):
+    """Return card-scoped styles used only by Sequence Activity."""
+    css = _read_asset(("assets", "themes", "editorial", "sequence.css"))
     return _scoped_css(css, scope_class)
