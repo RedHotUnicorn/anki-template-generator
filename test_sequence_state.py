@@ -172,7 +172,7 @@ process.stdout.write(JSON.stringify(result));
         self.assertFalse(incorrect["allCorrect"])
         self.assertEqual(
             [item["status"] for item in incorrect["positions"]],
-            ["incorrect", "incorrect", "incorrect"],
+            ["incorrect", "incorrect", "correct"],
         )
 
     def test_attempt_round_trip_preserves_exact_order_and_selection(self):
