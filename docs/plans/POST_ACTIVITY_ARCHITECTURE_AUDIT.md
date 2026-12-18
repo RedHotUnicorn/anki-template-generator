@@ -101,7 +101,7 @@ Keep component-specific structure and behavior. Components should look related, 
 
 **Implementation:** Added `include_activity_runtime` to the inline-runtime early-return guard and a direct unit regression that exercises Activity-only and Sequence-only inclusion with all other runtime flags disabled. Added a dedicated GitHub Actions wheel-smoke job: it builds a wheel, installs it into a clean virtual environment, changes to a directory outside the checkout, and uses the installed CLI to generate the Vocabulary Starter, Categorize, and Sequence examples. The smoke check verifies that the package is loaded from the virtual environment, the required runtime assets are present in the wheel, and Activity/Sequence bundles contain their respective UI runtime plus the shared table tokenizer. The generated-output baselines remain unchanged because normal orchestrated output was already activating the runtime through other flags. Full Activity/Sequence bundle snapshots were not added; the focused parser/runtime tests, generated-bundle assertions, and fresh wheel smoke provide more direct coverage without duplicating large output snapshots.
 
-**Status:** Implemented in PR #56. CI run 727 passed the generated-output baseline and all 164 tests on Python 3.11 and 3.12; the independent wheel build/install/generation smoke job also passed. Ready for merge.
+**Status:** Merged in PR #56. CI passed the generated-output baseline, all 164 tests on Python 3.11 and 3.12, and the independent wheel build/install/generation smoke job.
 
 ## P2 — Follow-up quality and product backlog
 
@@ -113,7 +113,7 @@ Keep component-specific structure and behavior. Components should look related, 
 - **Resolved in P2.1:** removed the duplicate `readConfig()` definition from `sequence_ui.js`.
 - **Resolved in P2.1:** the dragged Sequence row now receives `.is-dragging` after the movement threshold is crossed, and drag indicators are cleared on completion.
 - **Resolved in P2.1:** `pointercancel` and `lostpointercapture` clear both `.is-dragging` and `.is-drop-target` without committing the reorder; successful pointer-up also clears transient indicators.
-- **Implemented in P2.4:** while a Sequence handle is being dragged near the top or bottom edge, the runtime auto-scrolls the nearest scrollable ancestor or the page and recalculates the drop target as rows move. Actual Anki/WebView behavior still requires manual long-list testing.
+- **P2.4 implemented and manually verified:** while a Sequence handle is dragged near the top or bottom edge, the runtime auto-scrolls the nearest scrollable ancestor or the page and recalculates the drop target as rows move. The owner reports that long-list auto-scroll works; the exact client and version were not recorded.
 - **Resolved in PR #59:** Categorize resolves the current Front controller through its card-local host instead of keeping a module-level array of host/controller pairs. This aligns lookup with Sequence and avoids retaining a global list of detached hosts; it is a lifecycle simplification, not a claim that a memory leak was reproduced.
 - Large modules (`repeatable.js`, `interactions.js`, and `config/component.py`) have multiple responsibilities. Split at demonstrated seams, not by line count alone.
 
@@ -121,24 +121,16 @@ Keep component-specific structure and behavior. Components should look related, 
 
 - Sequence now has a Node-backed fake-DOM/Pointer Events harness for drag start, successful reorder, cancellation, and top/bottom edge auto-scroll. It does not emulate the actual Anki WebView.
 - `test_activity_ui.py` is one broad controller test; Sequence has a small set of controller tests. Consider smaller behavior-focused tests as they evolve.
-- Manual verification remains necessary for drag cancellation, edge auto-scroll with long lists, User Actions, exact Front/Back restore, Night Mode, narrow screens, and WebView-specific behavior.
+- Manual verification remains necessary for drag cancellation, User Actions, exact Front/Back restore, Night Mode, narrow screens, and WebView-specific behavior. Long-list edge auto-scroll has been manually confirmed by the owner; the exact client and version were not recorded.
 - Collection parsing/appearance, diagnostics overlay, and Hint behavior retain their own manual QA items. Do not infer their acceptance from Sequence testing.
 
 ### Visual and interaction polish
 
-- The Sequence text size has been reported as small in the first manual test. Revisit it as part of the shared typography scale, not with a one-off font-size patch.
+- At the later shared visual pass, revisit Sequence row/handle proportions and the active handle treatment. The owner noted that the handle's highlighted area looks too tall relative to the row; keep this as styling polish rather than mixing it into the drag-runtime fix.
 - Component labels and diagnostics are currently English-only. Localization should be considered only when it becomes a product requirement.
 - Preserve the subtle active-section marker and the green Back result-focus marker; these communicate navigation state and should not be removed as generic decoration.
 - The Back result views show correctness per item/position; score/scheduler integration is outside the present product boundary.
 - Sequence currently represents one ordered list of text labels. Multiple sequences, ties/equivalent answers, rich media rows, and per-note CardConfig overrides remain optional future capabilities, not blockers for the first implementation.
-
-### Documentation
-
-- Add Sequence to the top-level README example index and product scenarios.
-- Mark pre-implementation Activity/Sequence proposals as historical proposals or superseded; update stale status wording that still describes Sequence as under review.
-- Keep the earlier Activity architecture audit as a historical snapshot and link this post-implementation audit from it or from the current architecture docs.
-- The SQL example describes logical query processing order (`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY`), not the textual order in which SQL clauses are written. Make that distinction explicit in the example title/description.
-- Keep `UNIVERSAL_CONTENT_MODEL.md` clearly labeled as research/proposal rather than current implemented behavior.
 
 ### Documentation
 
