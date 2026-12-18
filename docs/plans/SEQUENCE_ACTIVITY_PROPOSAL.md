@@ -31,7 +31,7 @@ The table has a numeric order column and a text value column:
     "Clauses": {
       "format": "delimited",
       "shape": "table",
-      "row_separator": "\\n|",
+      "row_separator": "\n|",
       "column_separator": "~",
       "columns": [
         {"name": "position", "type": "number"},
