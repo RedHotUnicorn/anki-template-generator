@@ -106,6 +106,7 @@ trace.publicFocusPrevious = interactions.dispatchAction("sequence.item_focus_pre
 trace.selectedAfterPublicFocus = controller.getState().selectedId;
 process.stdout.write(JSON.stringify(trace));
 """
+        )
         result = subprocess.run(
             [
                 shutil.which("node"), "-e", script,
@@ -118,7 +119,8 @@ process.stdout.write(JSON.stringify(trace));
         return json.loads(result.stdout)
 
     def run_drag_interaction(self, finish_event, pointer_y=60, auto_scroll_frames=0, initial_scroll_y=0):
-        script = r"""
+        script = (
+            r"""
 const fs = require("fs");
 class FakeClassList {
   constructor(node) { this.node = node; }
@@ -309,8 +311,8 @@ process.stdout.write(JSON.stringify({
   pendingFrames: globalThis.__atgRafQueue.length
 }));
 """.replace("__FINISH_EVENT__", json.dumps(finish_event))
-        .replace("__POINTER_Y__", str(pointer_y))
-        .replace("__AUTO_SCROLL_FRAMES__", str(auto_scroll_frames))
+            .replace("__POINTER_Y__", str(pointer_y))
+            .replace("__AUTO_SCROLL_FRAMES__", str(auto_scroll_frames))
             .replace("__INITIAL_SCROLL_Y__", str(initial_scroll_y))
         )
         result = subprocess.run(
