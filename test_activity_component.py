@@ -133,7 +133,7 @@ class CategorizeComponentTests(unittest.TestCase):
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
 
-    def test_both_activity_types_bundle_one_shared_attempt_runtime(self):
+    def test_both_activity_types_bundle_one_shared_attempt_runtime_and_tokenizer(self):
         from anki_template_generator.runtime.bundle import _component_javascript_source
 
         source = _component_javascript_source(
