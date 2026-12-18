@@ -129,6 +129,47 @@
     return controller;
   }
 
+  // Back-side counterpart to the Front answer-pool focus. It highlights one
+  // result card and keeps the selected card visible while moving with Up/Down.
+  function createResultController(panels) {
+    var resultPanels = Array.isArray(panels) ? panels.slice() : [];
+    var resultIndex = -1;
+
+    function setFocus(nextIndex) {
+      resultIndex = nextIndex;
+      resultPanels.forEach(function (panel, index) {
+        var classes = String(panel.className || "").split(/\s+/).filter(Boolean)
+          .filter(function (name) { return name !== "is-focused"; });
+        if (index === resultIndex) classes.push("is-focused");
+        panel.className = classes.join(" ");
+        if (typeof panel.setAttribute === "function") {
+          panel.setAttribute("aria-current", index === resultIndex ? "true" : "false");
+        }
+      });
+      var active = resultPanels[resultIndex];
+      if (active && typeof active.scrollIntoView === "function") {
+        active.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function moveResult(delta) {
+      if ((delta !== -1 && delta !== 1) || !resultPanels.length) return false;
+      var next = resultIndex < 0
+        ? (delta > 0 ? 0 : resultPanels.length - 1)
+        : resultIndex + delta;
+      if (next < 0 || next >= resultPanels.length) return false;
+      setFocus(next);
+      return true;
+    }
+
+    if (resultPanels.length) setFocus(0);
+    return {
+      valid: resultPanels.length > 0,
+      moveResult: moveResult,
+      getIndex: function () { return resultIndex; }
+    };
+  }
+
   function makeElement(doc, tag, className, text) {
     var node = doc.createElement(tag);
     if (className) node.className = className;
@@ -375,17 +416,37 @@
     return null;
   }
 
+  function currentBackResultController() {
+    if (!root.document) return null;
+    var cardRoot = root.document.querySelector(".anki-component-card--back");
+    if (!cardRoot || typeof cardRoot.querySelectorAll !== "function") return null;
+    var hosts = cardRoot.querySelectorAll("[data-atg-categorize-reveal]");
+    for (var index = 0; index < hosts.length; index += 1) {
+      if (hosts[index]._atgActivityResultsController) {
+        return hosts[index]._atgActivityResultsController;
+      }
+    }
+    return null;
+  }
+
   function activeAction(method, argument) {
     var controller = currentFrontController();
     if (!controller || controller.getView() !== "edit") return false;
     return controller[method](argument);
   }
 
+  // The same Up/Down slots focus answer choices on Front and result cards on Back.
+  function activeGroupAction(delta) {
+    var backController = currentBackResultController();
+    if (backController) return backController.moveResult(delta);
+    return activeAction("moveGroup", delta);
+  }
+
   registerGlobalAction("activity.group_previous", function () {
-    return activeAction("moveGroup", -1);
+    return activeGroupAction(-1);
   });
   registerGlobalAction("activity.group_next", function () {
-    return activeAction("moveGroup", 1);
+    return activeGroupAction(1);
   });
   registerGlobalAction("activity.question_previous", function () {
     return activeAction("moveQuestion", -1);
@@ -503,6 +564,7 @@
 
     var groupMap = Object.create(null);
     restored.state.groups.forEach(function (group) { groupMap[group.id] = group.display; });
+    var resultPanels = [];
     evaluated.items.forEach(function (itemResult, index) {
       var item = restored.state.items[index];
       var panel = makeElement(doc, "section", "atg-activity__result-item status-" + itemResult.status);
@@ -548,7 +610,10 @@
       correctAnswer.appendChild(correctList);
       panel.appendChild(correctAnswer);
       mount.appendChild(panel);
+      resultPanels.push(panel);
     });
+    var resultsController = createResultController(resultPanels);
+    if (resultsController.valid) host._atgActivityResultsController = resultsController;
     mount.setAttribute("data-atg-activity-view", "results");
   }
 
@@ -559,6 +624,7 @@
   }
 
   api.createController = createController;
+  api.createResultController = createResultController;
   api.initialize = initialize;
   api.resultLabel = resultLabel;
   initialize();

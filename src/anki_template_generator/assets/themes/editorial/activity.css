@@ -273,3 +273,13 @@ __ATG_CARD_SCOPE__ .atg-activity__message p {
     flex-basis: 100%;
   }
 }
+
+
+/* The Back Activity focuses individual result cards, not the outer component. */
+__ATG_CARD_SCOPE__ .anki-component--categorize-reveal[data-atg-active-section="true"] {
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__result-item.is-focused {
+  box-shadow: inset 3px 0 0 rgba(88, 123, 112, 0.82);
+}
