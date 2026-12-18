@@ -1,6 +1,6 @@
 __ATG_CARD_SCOPE__ .anki-component--sequence,
 __ATG_CARD_SCOPE__ .anki-component--sequence-reveal {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--atg-space-4);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence {
@@ -137,7 +137,7 @@ __ATG_CARD_SCOPE__ .atg-sequence__result {
   grid-template-columns: 2rem minmax(0, 1fr) 1.5rem;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.75rem;
+  padding: var(--atg-space-3);
   border: 1px solid var(--atg-color-border-strong);
   border-radius: var(--atg-radius-card);
   background: var(--atg-color-surface-card);
