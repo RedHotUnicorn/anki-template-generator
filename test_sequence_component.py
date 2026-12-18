@@ -37,8 +37,8 @@ def valid_config():
         "back": [{"type": "sequence_reveal", "for": "sql-clause-order"}],
         "interaction": {
             "keyboard": [
-                {"key": "ArrowUp", "action": "sequence.item_focus_previous"},
-                {"key": "ArrowDown", "action": "sequence.item_focus_next"},
+                {"key": "ArrowUp", "action": "sequence.item_focus_previous", "prevent_default": True},
+                {"key": "ArrowDown", "action": "sequence.item_focus_next", "prevent_default": True},
                 {"key": "ArrowUp", "shift": True, "action": "sequence.item_move_up", "prevent_default": True},
                 {"key": "ArrowDown", "shift": True, "action": "sequence.item_move_down", "prevent_default": True},
             ],
@@ -97,7 +97,9 @@ class SequenceComponentTests(unittest.TestCase):
 
     def test_sequence_requires_a_typed_delimited_table(self):
         config = valid_config()
-        config["field_content"]["Clauses"]["shape"] = "list"
+        config["field_content"]["Clauses"] = {
+            "format": "delimited", "shape": "list", "separator": "|"
+        }
         with self.assertRaisesRegex(ValueError, "shape 'table'"):
             validate_component_config(config)
 
