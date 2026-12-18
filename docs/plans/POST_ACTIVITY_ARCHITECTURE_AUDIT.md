@@ -113,15 +113,15 @@ Keep component-specific structure and behavior. Components should look related, 
 - **Resolved in P2.1:** removed the duplicate `readConfig()` definition from `sequence_ui.js`.
 - **Resolved in P2.1:** the dragged Sequence row now receives `.is-dragging` after the movement threshold is crossed, and drag indicators are cleared on completion.
 - **Resolved in P2.1:** `pointercancel` and `lostpointercapture` clear both `.is-dragging` and `.is-drop-target` without committing the reorder; successful pointer-up also clears transient indicators.
-- Dragging a long list has no edge auto-scroll; the dedicated handle uses `touch-action: none`, so long-list movement on a small viewport deserves a manual check.
-- Categorize keeps host/controller references in a module-level array. Sequence instead stores its controller on the host. Review repeated initialization/card lifecycle before deciding whether this is a real leak; do not assume one without reproducing it.
+- **Implemented in P2.4:** while a Sequence handle is being dragged near the top or bottom edge, the runtime auto-scrolls the nearest scrollable ancestor or the page and recalculates the drop target as rows move. Actual Anki/WebView behavior still requires manual long-list testing.
+- **Resolved in PR #59:** Categorize resolves the current Front controller through its card-local host instead of keeping a module-level array of host/controller pairs. This aligns lookup with Sequence and avoids retaining a global list of detached hosts; it is a lifecycle simplification, not a claim that a memory leak was reproduced.
 - Large modules (`repeatable.js`, `interactions.js`, and `config/component.py`) have multiple responsibilities. Split at demonstrated seams, not by line count alone.
 
 ### Automated and client testing
 
-- Existing UI tests exercise controller logic but do not provide full DOM/Pointer Events coverage for the drag gesture.
+- Sequence now has a Node-backed fake-DOM/Pointer Events harness for drag start, successful reorder, cancellation, and top/bottom edge auto-scroll. It does not emulate the actual Anki WebView.
 - `test_activity_ui.py` is one broad controller test; Sequence has a small set of controller tests. Consider smaller behavior-focused tests as they evolve.
-- Manual verification remains necessary for drag cancellation, long-list scrolling, User Actions, exact Front/Back restore, Night Mode, narrow screens, and WebView-specific behavior.
+- Manual verification remains necessary for drag cancellation, edge auto-scroll with long lists, User Actions, exact Front/Back restore, Night Mode, narrow screens, and WebView-specific behavior.
 - Collection parsing/appearance, diagnostics overlay, and Hint behavior retain their own manual QA items. Do not infer their acceptance from Sequence testing.
 
 ### Visual and interaction polish
@@ -139,6 +139,10 @@ Keep component-specific structure and behavior. Components should look related, 
 - Keep the earlier Activity architecture audit as a historical snapshot and link this post-implementation audit from it or from the current architecture docs.
 - The SQL example describes logical query processing order (`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY`), not the textual order in which SQL clauses are written. Make that distinction explicit in the example title/description.
 - Keep `UNIVERSAL_CONTENT_MODEL.md` clearly labeled as research/proposal rather than current implemented behavior.
+
+### Documentation
+
+**Resolved in PR #58:** Sequence was added to the top-level README example index; pre-implementation Activity/Sequence documents were labeled as historical; the SQL example now distinguishes logical clause-processing order from statement syntax; and the Universal Content Model is labeled as research rather than an accepted schema/runtime contract.
 
 ## Product boundaries to preserve
 
