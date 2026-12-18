@@ -11,6 +11,7 @@ INTERACTION_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "run
 ATTEMPT_PERSISTENCE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "attempt_persistence.js"
 STATE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_state.js"
 UI_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_ui.js"
+ACTIVITY_EXAMPLE_CONFIG = ROOT / "examples" / "activity_categorize" / "template.json"
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is required for Activity UI tests")
@@ -198,10 +199,47 @@ trace.mobileBottomBarScroll = {
   lastPanelTop: mobileBounds[2].top,
   lastPanelBottom: mobileBounds[2].bottom
 };
+
+// Exercise the real Anki User Action bridge, not only direct dispatchAction calls.
+const frontActionController = uiApi.createController(created.state, null, null);
+frontRoot = {
+  querySelector: selector =>
+    selector === "[data-atg-categorize]"
+      ? { _atgActivityController: frontActionController }
+      : null
+};
+backRootActive = false;
+const exampleConfig = JSON.parse(fs.readFileSync(process.argv[5], "utf8"));
+interactions.configureInteractions(exampleConfig.interaction);
+const actionSlots = Object.keys(exampleConfig.interaction.user_actions)
+  .sort((left, right) => Number(left) - Number(right));
+trace.frontUserActionMappings = actionSlots.map(
+  slot => exampleConfig.interaction.user_actions[slot]
+);
+trace.frontUserActionBridgeReady = actionSlots.map(
+  slot => typeof global["userJs" + slot] === "function"
+);
+trace.frontBridgeGroupNext = global.userJs3();
+trace.frontBridgeGroupIndexAfterNext = frontActionController.getGroupIndex();
+trace.frontBridgeGroupPrevious = global.userJs2();
+trace.frontBridgeGroupIndexAfterPrevious = frontActionController.getGroupIndex();
+trace.frontBridgeGroupPreviousAtBoundary = global.userJs2();
+trace.frontBridgeQuestionNext = global.userJs5();
+trace.frontBridgeQuestionIndexAfterNext = frontActionController.getQuestionIndex();
+trace.frontBridgeQuestionPrevious = global.userJs4();
+trace.frontBridgeQuestionIndexAfterPrevious = frontActionController.getQuestionIndex();
+trace.frontBridgeQuestionPreviousAtBoundary = global.userJs4();
+trace.frontBridgeAnswerToggle = global.userJs7();
+trace.frontBridgeSelectedGroupIds = frontActionController.getSelectedGroupIds();
+trace.frontBridgeOverviewOpen = global.userJs8();
+trace.frontBridgeViewDuringOverview = frontActionController.getView();
+trace.frontBridgeAnswerBlockedInOverview = global.userJs7();
+trace.frontBridgeOverviewClose = global.userJs8();
+trace.frontBridgeViewAfterOverview = frontActionController.getView();
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
-            [shutil.which("node"), "-e", script, str(INTERACTION_RUNTIME), str(ATTEMPT_PERSISTENCE_RUNTIME), str(STATE_RUNTIME), str(UI_RUNTIME)],
+            [shutil.which("node"), "-e", script, str(INTERACTION_RUNTIME), str(ATTEMPT_PERSISTENCE_RUNTIME), str(STATE_RUNTIME), str(UI_RUNTIME), str(ACTIVITY_EXAMPLE_CONFIG)],
             capture_output=True,
             text=True,
             check=True,
@@ -235,6 +273,40 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["frontGroupIndexAfterNext"], 2)
         self.assertTrue(result["frontGroupPrevious"])
         self.assertEqual(result["frontGroupIndexAfterPrevious"], 1)
+
+    def test_front_user_action_bridges_install_the_configured_example_slots(self):
+        self.assertEqual(
+            self.trace["frontUserActionMappings"],
+            [
+                "activity.group_previous",
+                "activity.group_next",
+                "activity.question_previous",
+                "activity.question_next",
+                "diagnostics.toggle",
+                "activity.answer_toggle",
+                "activity.overview_toggle",
+            ],
+        )
+        self.assertEqual(self.trace["frontUserActionBridgeReady"], [True] * 7)
+
+    def test_front_user_action_bridges_dispatch_to_the_front_controller(self):
+        self.assertTrue(self.trace["frontBridgeGroupNext"])
+        self.assertEqual(self.trace["frontBridgeGroupIndexAfterNext"], 1)
+        self.assertTrue(self.trace["frontBridgeGroupPrevious"])
+        self.assertEqual(self.trace["frontBridgeGroupIndexAfterPrevious"], 0)
+        self.assertFalse(self.trace["frontBridgeGroupPreviousAtBoundary"])
+        self.assertTrue(self.trace["frontBridgeQuestionNext"])
+        self.assertEqual(self.trace["frontBridgeQuestionIndexAfterNext"], 1)
+        self.assertTrue(self.trace["frontBridgeQuestionPrevious"])
+        self.assertEqual(self.trace["frontBridgeQuestionIndexAfterPrevious"], 0)
+        self.assertFalse(self.trace["frontBridgeQuestionPreviousAtBoundary"])
+        self.assertTrue(self.trace["frontBridgeAnswerToggle"])
+        self.assertEqual(self.trace["frontBridgeSelectedGroupIds"], ["germany"])
+        self.assertTrue(self.trace["frontBridgeOverviewOpen"])
+        self.assertEqual(self.trace["frontBridgeViewDuringOverview"], "overview")
+        self.assertFalse(self.trace["frontBridgeAnswerBlockedInOverview"])
+        self.assertTrue(self.trace["frontBridgeOverviewClose"])
+        self.assertEqual(self.trace["frontBridgeViewAfterOverview"], "edit")
 
     def test_global_action_registration_and_activity_actions(self):
         result = self.trace
