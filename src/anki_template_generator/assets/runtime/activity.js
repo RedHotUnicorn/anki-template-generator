@@ -393,13 +393,11 @@
 
     var groupOrder = [];
     var groupSeen = Object.create(null);
-    var groupObjects = Object.create(null);
     directionModel.groups.forEach(function (group) {
       var key = "$" + group.id;
       if (!Object.prototype.hasOwnProperty.call(groupSeen, key)) {
         groupSeen[key] = true;
         groupOrder.push(group.id);
-        groupObjects[key] = group;
       }
     });
 
@@ -569,7 +567,7 @@
     if (shuffleItems) selectedItems = shuffleCopy(selectedItems, random);
     if (shuffleGroups) selectedGroups = shuffleCopy(selectedGroups, random);
 
-    var groupCounts = {};
+    var groupCounts = Object.create(null);
     linkedGroupIds.forEach(function (id) {
       groupCounts[id] = selectedCountByGroup["$" + id] || 0;
     });
