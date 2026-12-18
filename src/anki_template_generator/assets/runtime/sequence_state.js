@@ -205,14 +205,25 @@
     return JSON.stringify(value);
   }
 
+  // Synchronous 64-bit FNV-1a-style digest over UTF-16 code units.
+  // Two 32-bit words avoid BigInt and Web Crypto in older Anki WebViews.
   function signature(value) {
     var source = stableStringify(value);
-    var hash = 2166136261;
+    var high = 0xcbf29ce4;
+    var low = 0x84222325;
     for (var i = 0; i < source.length; i += 1) {
-      hash ^= source.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
+      low = (low ^ source.charCodeAt(i)) >>> 0;
+      // 0x100000001b3 = 0x1b3 + 2^40; all intermediate products stay exact.
+      var product = low * 435;
+      var nextLow = product >>> 0;
+      var carry = Math.floor(product / 4294967296);
+      high = (high * 435 + low * 256 + carry) >>> 0;
+      low = nextLow;
     }
-    return (hash >>> 0).toString(16).padStart(8, "0");
+    function hex32(word) {
+      return ("00000000" + (word >>> 0).toString(16)).slice(-8);
+    }
+    return "fnv1a64-u16:" + hex32(high) + hex32(low);
   }
 
   function resolveStorage(storage) {
