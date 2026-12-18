@@ -16,6 +16,18 @@ class ActivityUiControllerTests(unittest.TestCase):
     def run_controller(self):
         script = r"""
 const fs = require("fs");
+const actionHandlers = Object.create(null);
+const backHost = {};
+const backRoot = {
+  querySelectorAll: (selector) =>
+    selector === "[data-atg-categorize-reveal]" ? [backHost] : []
+};
+global.document = {
+  querySelectorAll: () => [],
+  querySelector: (selector) =>
+    selector === ".anki-component-card--back" ? backRoot : null
+};
+global.AnkiTemplate = { _globalActions: actionHandlers };
 global.window = globalThis;
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
@@ -80,6 +92,31 @@ const touchController = uiApi.createController(created.state, null, null);
 touchController.toggleGroup("spain");
 trace.touchFocusIndex = touchController.getGroupIndex();
 trace.touchSelection = touchController.getSelectedGroupIds();
+
+const resultPanels = Array.from({ length: 3 }, () => ({
+  className: "atg-activity__result-item",
+  attributes: {},
+  scrollCount: 0,
+  setAttribute: function (name, value) { this.attributes[name] = value; },
+  scrollIntoView: function () { this.scrollCount += 1; }
+}));
+const resultsController = uiApi.createResultController(resultPanels);
+backHost._atgActivityResultsController = resultsController;
+trace.backInitialFocus = [
+  resultsController.getIndex(),
+  resultPanels[0].attributes["aria-current"],
+  resultPanels[0].className.includes("is-focused")
+];
+trace.backPreviousAtBoundary = actionHandlers["activity.group_previous"]();
+trace.backNext = actionHandlers["activity.group_next"]();
+trace.backIndexAfterNext = resultsController.getIndex();
+trace.backNextAgain = actionHandlers["activity.group_next"]();
+trace.backNextAtBoundary = actionHandlers["activity.group_next"]();
+trace.backPrevious = actionHandlers["activity.group_previous"]();
+trace.backFinalIndex = resultsController.getIndex();
+trace.backFocusedClasses = resultPanels.map(panel => panel.className.includes("is-focused"));
+trace.backCurrentAttributes = resultPanels.map(panel => panel.attributes["aria-current"]);
+trace.backScrollCount = resultPanels.map(panel => panel.scrollCount);
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
@@ -105,6 +142,17 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["persistedAnswers"]["paris"], ["europe"])
         self.assertEqual(result["touchFocusIndex"], 3)
         self.assertEqual(result["touchSelection"], ["spain"])
+        self.assertEqual(result["backInitialFocus"], [0, "true", True])
+        self.assertFalse(result["backPreviousAtBoundary"])
+        self.assertTrue(result["backNext"])
+        self.assertEqual(result["backIndexAfterNext"], 1)
+        self.assertTrue(result["backNextAgain"])
+        self.assertFalse(result["backNextAtBoundary"])
+        self.assertTrue(result["backPrevious"])
+        self.assertEqual(result["backFinalIndex"], 1)
+        self.assertEqual(result["backFocusedClasses"], [False, True, False])
+        self.assertEqual(result["backCurrentAttributes"], ["false", "true", "false"])
+        self.assertEqual(result["backScrollCount"], [1, 2, 1])
 
 
 if __name__ == "__main__":
