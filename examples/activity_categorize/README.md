@@ -50,6 +50,23 @@ The Overview button shows all current assignments. Tap a question row to return 
 
 The Back restores the same attempt and displays all assignments with correctness, missing choices, and extra choices. The first result card is focused initially; the same Up/Down actions move that focus through the result cards, and the subtle green marker follows the focused card rather than highlighting the whole Activity component.
 
+The template's selection algorithm can be overridden for an individual note through `CardConfig`, using the Activity ID `city_categories`:
+
+```json
+{
+  "components": {
+    "city_categories": {
+      "selection": {
+        "mode": "random",
+        "count": 2
+      }
+    }
+  }
+}
+```
+
+Leave `CardConfig` empty for the default (all questions). Activity supports `all`, `random`, and `balanced`; its local `selection` object can also override `count`, `min_per_group`, `shuffle_items`, and `shuffle_groups`. Unspecified options inherit the template values.
+
 ## 8BitDo Micro / Anki User Actions
 
 The example uses these User Action slots:
