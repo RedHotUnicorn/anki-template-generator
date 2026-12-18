@@ -128,12 +128,12 @@ process.stdout.write(JSON.stringify(
 
     def test_dimensions_support_optional_rich_html_and_literal_column_separators(self):
         result = self.parse({
-            "facts": "| berlin ~ de\\n| munich ~ de\\n| london ~ de",
+            "facts": "| berlin ~ de\n| munich ~ de\n| london ~ de",
             "factsField": "Facts",
             "sourceDimensionField": "Cities",
             "sourceDimension": (
-                '| berlin ~ Berlin\\n'
-                '| munich ~ Munich ~ <img src="munich.png" alt="Munich ~ Bavaria">\\n'
+                '| berlin ~ Berlin\n'
+                '| munich ~ Munich ~ <img src="munich.png" alt="Munich ~ Bavaria">\n'
                 '| london ~ London ~ '
             ),
         })
