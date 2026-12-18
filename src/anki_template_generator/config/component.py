@@ -853,7 +853,7 @@ def validate_component_config(config):
                         "for {}".format(field_name, component_type)
                     )
                 normalized_component["field_content"] = content_config
-                order = component.get("order", "random")
+                order = component.get("order", "original")
                 if order not in ("random", "original"):
                     raise ValueError(
                         "'{}.order' must be 'random' or 'original'".format(label)

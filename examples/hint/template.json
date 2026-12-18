@@ -17,8 +17,7 @@
       "type": "hint",
       "field": "Hints",
       "placeholder": "?",
-      "behavior": "stop",
-      "order": "original"
+      "behavior": "stop"
     }
   ],
   "back": [
