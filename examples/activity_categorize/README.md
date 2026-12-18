@@ -10,7 +10,7 @@ Create these fields:
 - `Cities`: optional Source dimension mapping IDs to display values.
 - `Categories`: optional Target dimension mapping IDs to display values.
 - `CategoryDistractors`: optional extra Target choices, one ID per row.
-- `CardConfig`: optional per-note overrides; leave empty to use the template defaults.
+- `CardConfig`: per-note override JSON; leave empty to use the template defaults.
 
 Example values:
 
