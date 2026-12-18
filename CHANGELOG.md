@@ -6,6 +6,7 @@ Notable changes to the project are recorded here. Entries under Unreleased descr
 
 ### Added
 
+- Per-note CardConfig overrides for Collection and Categorize selection settings, plus side-specific Collection ordering.
 - A paired Component Mode Categorize Activity with a one-question answer pool, many-to-many selection, controller User Actions, Overview, and Back-side evaluation.
 - A generated Activity example plus automated controller/component tests and manual Anki QA instructions.
 - Shared agent guidance and product, architecture, status, and testing documentation.
