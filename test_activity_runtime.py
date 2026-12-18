@@ -376,6 +376,28 @@ process.stdout.write(JSON.stringify(
         self.assertEqual([group["id"] for group in result["groups"]], ["X", "Y", "Z"])
         self.assertCountEqual(result["selectedIds"], ["a", "b", "c"])
 
+
+    def test_group_shuffle_does_not_change_item_order(self):
+        result = self.select({
+            "direction": "source_to_target",
+            "selection": {
+                "mode": "all",
+                "shuffle_items": False,
+                "shuffle_groups": True
+            },
+            "random_values": [0.0],
+            "data": {
+                "facts": "| a ~ X\\n| b ~ Y\\n| c ~ Z",
+                "factsField": "Facts"
+            }
+        })
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["selectedIds"], ["a", "b", "c"])
+        self.assertCountEqual(
+            [group["id"] for group in result["groups"]],
+            ["X", "Y", "Z"],
+        )
+
     def test_selection_validates_mode_count_and_shuffle_options(self):
         invalid_mode = self.select({
             "direction": "source_to_target",
