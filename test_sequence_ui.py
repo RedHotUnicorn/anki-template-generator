@@ -357,6 +357,14 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(result["orderIds"], ["b", "c", "a"])
         self.assertEqual(result["pendingFrames"], 0)
 
+    def test_drag_cancellation_stops_active_auto_scroll(self):
+        result = self.run_drag_interaction(
+            "pointercancel", pointer_y=65, auto_scroll_frames=1
+        )
+        self.assertGreater(result["scrollY"], 0)
+        self.assertEqual(result["orderIds"], ["a", "b", "c"])
+        self.assertEqual(result["pendingFrames"], 0)
+
     def test_drag_auto_scrolls_up_near_viewport_top(self):
         result = self.run_drag_interaction(
             "pointerup", pointer_y=5, auto_scroll_frames=4, initial_scroll_y=80
