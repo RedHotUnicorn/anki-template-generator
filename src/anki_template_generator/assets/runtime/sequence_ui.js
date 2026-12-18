@@ -5,8 +5,6 @@
   var api = root.AnkiTemplateSequenceUi = root.AnkiTemplateSequenceUi || {};
   var sequenceApi = root.AnkiTemplateSequence;
   var stateApi = root.AnkiTemplateSequenceState;
-  var controllers = [];
-
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
   }
@@ -345,14 +343,9 @@
   function currentFrontController() {
     if (!root.document) return null;
     var cardRoot = root.document.querySelector(".anki-component-card--front");
-    if (!cardRoot) return null;
-    for (var index = controllers.length - 1; index >= 0; index -= 1) {
-      var entry = controllers[index];
-      if (entry.host.closest(".anki-component-card") === cardRoot) {
-        return entry.controller;
-      }
-    }
-    return null;
+    if (!cardRoot || typeof cardRoot.querySelector !== "function") return null;
+    var host = cardRoot.querySelector("[data-atg-sequence]");
+    return host && host._atgSequenceController || null;
   }
 
   function focusAction(delta) {
@@ -420,7 +413,6 @@
       return;
     }
     host._atgSequenceController = controller;
-    controllers.push({ host: host, controller: controller });
     renderFrontController(controller, mount);
   }
 
