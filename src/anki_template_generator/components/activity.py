@@ -41,7 +41,7 @@ def _field_carriers(component):
         for field_name in fields
     ]
     carriers.append(
-        '<textarea hidden data-atg-activity-card-type>{{text:Card}}</textarea>'
+        '<textarea hidden data-atg-activity-card-type>{{Card}}</textarea>'
     )
     return "\n".join(carriers)
 
