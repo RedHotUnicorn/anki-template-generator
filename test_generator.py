@@ -825,8 +825,9 @@ class GeneratorTests(unittest.TestCase):
                 scope_selector + " .anki-field-list__item--mnemonic,\n" + scope_selector + " .anki-field-list__item--callout",
                 css,
             )
-            self.assertIn("min-height: 28px", css)
-            self.assertIn("min-height: 44px", css)
+            self.assertNotIn("min-height: 28px", css)
+            self.assertIn("min-width: var(--atg-control-min-height)", css)
+            self.assertIn("min-height: var(--atg-control-min-height)", css)
             self.assertIn(
                 scope_selector + ' .anki-component[data-atg-show-label="false"] '
                 '.anki-component__heading:not([data-atg-list-navigation])',
