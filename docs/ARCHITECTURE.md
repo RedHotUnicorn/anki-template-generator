@@ -63,6 +63,25 @@ The repeatable `definition_list`, `example_list`, and `mnemonic` components spli
 
 The non-repeatable `regex_input` component renders only a text input; there is no submit button or Front-side result. It reads a JavaScript regular expression from its referenced Anki field and accepts a raw pattern or `/pattern/flags`; supported flags are `i`, `m`, `s`, and `u`. Matching requires the entire entered string to match. An optional `questions_field` references a delimited list in `field_content`; its items are always rendered as Anki HTML, so plain text and trusted formatting both work without a mode setting. One question is randomly selected on Front and shown above the input. A stable `id` links the component to `answer_reveal` on Back, which restores the same HTML question. The selected question index and typed input are saved automatically through guarded `localStorage` access. If storage is unavailable, the first question is selected; answer feedback cannot be preserved. The field-list and Regex Input runtimes are included only on sides that need them.
 
+### `field_content` capability matrix
+
+`field_content` is an explicit format contract for fields that a Component Mode consumer parses or renders in a specific way. It is not a generic annotation for every Anki field. The supported consumers are:
+
+| Consumer / field role | Descriptor |
+| --- | --- |
+| `term.field` | Optional `anki_html` / `single` |
+| `rich_content.field` | Optional `anki_html` / `document` |
+| `definition_list`, `example_list`, `mnemonic` fields | Required `delimited` / `list` with `separator` |
+| `hint.field` | Required `delimited` / `list` with `separator` |
+| `regex_input.questions_field` | Required `delimited` / `list` with `separator`; question items are rendered as Anki HTML |
+| `collection.field` | Required `delimited` / `table` with column definitions and row/column separators |
+| `sequence.field` | Required `delimited` / `table` with position/value columns |
+| `header.items[].field` | Optional `anki_html` / `single` |
+
+`cloze.field`, `regex_input.field` (the regex pattern), and Categorize's `facts_field`, `dimension_field`, and `distractors_field` do not consume `field_content`; their parsing or display rules are defined by Anki or by the corresponding Activity contract. A descriptor attached only to one of these fields is rejected. When one field is shared by multiple consumers, its descriptor must satisfy each consumer's requirements.
+
+The repeatable list renderer emits `item_style` as the CSS modifier suffix `anki-field-list__item--<value>`. The built-in styles are `definition`, `example`, `mnemonic`, `callout`, and the Collection-specific `collection` style. Other valid class tokens are an extension hook: add the corresponding CSS rule to the note type's Styling field. They do not create a new component or runtime behavior.
+
 The non-repeatable `answer_reveal` component is Back-only. Its `for` option references the `id` of a Regex Input on Front. It restores the same question and checks the silently saved input against the linked Regex Input pattern, then marks the single Term component on Back with a colored underline: green for a match, orange for a non-match or empty answer, and muted gray when the regular expression is invalid. No status text is displayed. The current implementation supports one connected Regex Input / Answer Reveal pair per template; when Answer Reveal is used, Front must contain exactly one Regex Input and Back exactly one Term component. The correct answer is shown by that Back-side Term, optionally with `appearance: "compact"`.
 
 The non-repeatable `categorize` component is Front-only and is paired with exactly one Back-side `categorize_reveal` component through `for`. It references `facts_field` plus optional Source/Target `dimension_field` and `distractors_field` names; all referenced fields are inferred for `INSTALL.txt`. Its `direction` is `source_to_target` or `target_to_source`; `selection` uses the Activity Selection Engine's `all`, `random`, and `balanced` modes with optional `min_per_group` and independent item/group shuffle flags. The pair is available in Component Mode schema v3 and does not change Collection, Regex Input, or existing component configuration.
@@ -81,7 +100,7 @@ Sequence is a separate Activity type, not a Categorize setting or a Collection m
 
 The renderer wraps the direct Anki substitution `{{Explanation}}` in a field guard, so Anki hides the component for an empty field. The inserted field value is not parsed or escaped by Python. Anki handles its own field and media processing; the generator does not recognize image, audio, or other content formats and does not manage media files. The component adds no JavaScript and is not repeatable.
 
-Custom HTML Mode accepts user-authored Front, Back, CSS, and optional JavaScript. It checks declared fields, known Anki template constructs, conditional blocks, and `FrontSide`; unfamiliar syntax can be reported as a warning because this validator is not Anki's template engine. Custom HTML can opt into the shared repeatable renderer with `data-anki-list`; the shared renderer now treats list items as HTML and no longer exposes a text/HTML mode.
+Custom HTML Mode accepts user-authored Front, Back, CSS, and optional JavaScript. It checks declared fields, known Anki template constructs, conditional blocks, and `FrontSide`; unfamiliar syntax can be reported as a warning because this validator is not Anki's template engine. Custom HTML can opt into the shared repeatable renderer with `data-anki-list`; the shared renderer now treats list items as HTML and no longer exposes a text/HTML mode. The optional `fields[].content_hint` value is validated as `text`, `audio_markup`, `image_markup`, or `html`, but is informational metadata only: it does not change field validation, template rendering, or the install guide. The original value remains in the preserved source configuration.
 
 
 ## Editorial design tokens
