@@ -6,14 +6,14 @@ This Component Mode example demonstrates a many-to-many categorization exercise 
 
 Create these fields:
 
-- \`CityCategories\`: required facts table with Source ID and Target ID.
-- \`Cities\`: optional Source dimension mapping IDs to display values.
-- \`Categories\`: optional Target dimension mapping IDs to display values.
-- \`CategoryDistractors\`: optional extra Target choices, one ID per row.
+- `CityCategories`: required facts table with Source ID and Target ID.
+- `Cities`: optional Source dimension mapping IDs to display values.
+- `Categories`: optional Target dimension mapping IDs to display values.
+- `CategoryDistractors`: optional extra Target choices, one ID per row.
 
 Example values:
 
-\`\`\`text
+```text
 CityCategories:
 | berlin ~ germany
 | berlin ~ europe
@@ -37,7 +37,7 @@ Categories:
 
 CategoryDistractors:
 | spain
-\`\`\`
+```
 
 Berlin belongs to Germany and Europe; Munich belongs to Germany, Bavaria, and Europe; Paris belongs to France and Europe. The Europe choice is reusable across questions. Selecting a choice does not remove it from the pool.
 
@@ -77,8 +77,8 @@ Sequence exercises, such as arranging SQL clauses into a valid order without ask
 
 From the repository root:
 
-\`\`\`bash
+```bash
 python3 generator.py generate examples/activity_categorize/template.json --output /tmp/anki-template-activity
-\`\`\`
+```
 
-Install the generated Front, Back, and Styling in a test note type. JavaScript is embedded automatically; do not install \`javascript.js\` separately. The test note type must include all fields listed in \`INSTALL.txt\`.
+Install the generated Front, Back, and Styling in a test note type. JavaScript is embedded automatically; do not install `javascript.js` separately. The test note type must include all fields listed in `INSTALL.txt`.
