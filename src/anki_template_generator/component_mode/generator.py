@@ -19,6 +19,7 @@ from anki_template_generator.runtime.resources import (
     load_hint_css,
     load_regex_input_css,
     load_activity_css,
+    load_sequence_css,
 )
 from anki_template_generator.rendering.source_config import (
     annotate_generated_template,
@@ -149,9 +150,13 @@ def generate_component_template(config, output_root, config_path=None):
         component["type"] in ("categorize", "categorize_reveal")
         for component in front_components + back_components
     )
+    include_sequence_runtime = any(
+        component["type"] in ("sequence", "sequence_reveal")
+        for component in front_components + back_components
+    )
     include_interaction_runtime = bool(
         front_has_lists or back_has_lists or interaction is not None
-        or user_javascript or include_activity_runtime
+        or user_javascript or include_activity_runtime or include_sequence_runtime
     )
     front_output = _inline_javascript(
         front_template,
@@ -162,6 +167,7 @@ def generate_component_template(config, output_root, config_path=None):
         include_hint_runtime=front_has_hints,
         include_regex_input_runtime=front_has_regex_inputs,
         include_activity_runtime=include_activity_runtime,
+        include_sequence_runtime=include_sequence_runtime,
     )
     back_output = _inline_javascript(
         back_template,
@@ -193,7 +199,7 @@ def generate_component_template(config, output_root, config_path=None):
     if (
         include_interaction_runtime or user_javascript or front_has_hints or back_has_hints
         or front_has_regex_inputs or back_has_regex_inputs or local_config_enabled
-        or include_activity_runtime
+        or include_activity_runtime or include_sequence_runtime
     ):
         javascript = _component_javascript_source(
             user_javascript,
@@ -203,6 +209,7 @@ def generate_component_template(config, output_root, config_path=None):
             front_has_hints or back_has_hints,
             front_has_regex_inputs or back_has_regex_inputs,
             include_activity_runtime,
+            include_sequence_runtime,
         )
 
     stylesheet = (
@@ -215,6 +222,8 @@ def generate_component_template(config, output_root, config_path=None):
         stylesheet += load_regex_input_css(scope_class)
     if include_activity_runtime:
         stylesheet += load_activity_css(scope_class)
+    if include_sequence_runtime:
+        stylesheet += load_sequence_css(scope_class)
 
     lines = [
         "Anki Template: {}".format(config["name"]),
