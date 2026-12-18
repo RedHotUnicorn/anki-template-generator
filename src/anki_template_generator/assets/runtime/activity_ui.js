@@ -127,12 +127,15 @@
     return controller;
   }
 
-  // Back-side counterpart to the Front answer-pool focus. It highlights one
-  // result card and keeps the selected card visible while moving with Up/Down.
-  // Use the legacy boolean form for broad WebView compatibility. Some
-  // embedded browsers treat the options object as the old alignToTop=true
-  // argument, which can leave the lower edge of a focused option clipped.
-  function scrollFocusedElementIntoView(element) {
+  // AnkiMobile's native Bottom Bar overlays the bottom of its full-screen
+  // WebView. The layout viewport therefore includes an area the learner cannot
+  // see. Back results reserve this much space above the answer buttons.
+  var RESULT_SCROLL_BOTTOM_INSET = 96;
+
+  // Keep the focused panel inside the usable viewport. On AnkiMobile the
+  // bottom inset compensates for the native answer bar; scrollBy is used
+  // instead of scrollIntoView(false), which would align under that bar.
+  function scrollFocusedElementIntoView(element, bottomInset) {
     if (!element || typeof element.scrollIntoView !== "function") return;
 
     if (typeof element.getBoundingClientRect !== "function") {
@@ -148,18 +151,28 @@
     var doc = element.ownerDocument || root.document;
     var viewportHeight = Number(root.innerHeight) ||
       (doc && doc.documentElement && Number(doc.documentElement.clientHeight)) || 0;
+    var inset = Math.max(0, Number(bottomInset) || 0);
 
     if (!viewportHeight) {
       element.scrollIntoView(false);
     } else if (top < 0) {
       element.scrollIntoView(true);
-    } else if (bottom > viewportHeight) {
-      element.scrollIntoView(false);
+    } else {
+      var usableBottom = Math.max(0, viewportHeight - inset);
+      if (bottom > usableBottom) {
+        var offset = bottom - usableBottom;
+        if (inset > 0 && typeof root.scrollBy === "function") {
+          root.scrollBy(0, offset);
+        } else {
+          element.scrollIntoView(false);
+        }
+      }
     }
   }
 
-  function createResultController(panels) {
+  function createResultController(panels, options) {
     var resultPanels = Array.isArray(panels) ? panels.slice() : [];
+    var bottomInset = options && Number(options.bottomInset) || 0;
     var resultIndex = -1;
 
     function setFocus(nextIndex) {
@@ -173,7 +186,7 @@
           panel.setAttribute("aria-current", index === resultIndex ? "true" : "false");
         }
       });
-      scrollFocusedElementIntoView(resultPanels[resultIndex]);
+      scrollFocusedElementIntoView(resultPanels[resultIndex], bottomInset);
     }
 
     function moveResult(delta) {
@@ -677,7 +690,15 @@
       mount.appendChild(panel);
       resultPanels.push(panel);
     });
-    var resultsController = createResultController(resultPanels);
+    // Add real document height so the final panel can be lifted above
+    // AnkiMobile's overlaid Bottom Bar even when it is the last card on the page.
+    var scrollClearance = makeElement(doc, "div", "atg-activity__result-scroll-clearance");
+    scrollClearance.setAttribute("aria-hidden", "true");
+    mount.appendChild(scrollClearance);
+
+    var resultsController = createResultController(resultPanels, {
+      bottomInset: RESULT_SCROLL_BOTTOM_INSET
+    });
     if (resultsController.valid) host._atgActivityResultsController = resultsController;
     mount.setAttribute("data-atg-activity-view", "results");
   }
