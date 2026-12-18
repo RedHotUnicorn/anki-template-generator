@@ -284,6 +284,9 @@ process.stdout.write(JSON.stringify(
         })
         self.assertTrue(result["valid"], result["errors"])
         self.assertEqual(result["count"], 3)
+        self.assertEqual(result["direction"], "source_to_target")
+        self.assertEqual(result["itemSide"], "source")
+        self.assertEqual(result["groupSide"], "target")
         order = ["a", "b", "c", "d", "e"]
         indexes = [order.index(item_id) for item_id in result["selectedIds"]]
         self.assertEqual(indexes, sorted(indexes))
@@ -373,8 +376,8 @@ process.stdout.write(JSON.stringify(
             }
         })
         self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["selectedIds"], ["b", "c", "a"])
         self.assertEqual([group["id"] for group in result["groups"]], ["X", "Y", "Z"])
-        self.assertCountEqual(result["selectedIds"], ["a", "b", "c"])
 
 
     def test_group_shuffle_does_not_change_item_order(self):
@@ -393,9 +396,9 @@ process.stdout.write(JSON.stringify(
         })
         self.assertTrue(result["valid"], result["errors"])
         self.assertEqual(result["selectedIds"], ["a", "b", "c"])
-        self.assertCountEqual(
+        self.assertEqual(
             [group["id"] for group in result["groups"]],
-            ["X", "Y", "Z"],
+            ["Y", "Z", "X"],
         )
 
     def test_selection_validates_mode_count_and_shuffle_options(self):
