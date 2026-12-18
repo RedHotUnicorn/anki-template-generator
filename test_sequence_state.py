@@ -112,6 +112,44 @@ switch (input.action) {
     result = api.validate(invalid);
     break;
   }
+  case "signature": {
+    const context = {
+      facts: "berlin~de|münchen~de",
+      direction: "source_to_target",
+      selection: { mode: "random", count: 2 }
+    };
+    const reordered = {
+      selection: { count: 2, mode: "random" },
+      facts: "berlin~de|münchen~de",
+      direction: "source_to_target"
+    };
+    const changed = {
+      facts: "berlin~de|münchen~de|hamburg~de",
+      direction: "source_to_target",
+      selection: { mode: "random", count: 2 }
+    };
+    result = {
+      first: api.signature(context),
+      reordered: api.signature(reordered),
+      changed: api.signature(changed)
+    };
+    break;
+  }
+  case "legacy_signature_rejected": {
+    const identity = { cardId: "legacy", activityId: "sql-clause-order" };
+    const context = {
+      facts: "berlin~de|münchen~de",
+      direction: "source_to_target",
+      selection: { mode: "random", count: 2 }
+    };
+    const legacy = JSON.parse(JSON.stringify(created.state));
+    legacy.attemptId = "legacy-attempt";
+    legacy.contextSignature = "92c9bebc";
+    const key = api.storageKey(identity);
+    api.save(key, legacy, storage);
+    result = api.restore(identity, context, storage);
+    break;
+  }
   case "remove": {
     api.save("attempt", created.state, storage);
     result = { removed: api.remove("attempt", storage), loaded: api.load("attempt", metadata, storage) };
@@ -185,6 +223,17 @@ process.stdout.write(JSON.stringify(result));
 
     def test_changed_context_cannot_restore_an_old_attempt(self):
         result = self.run_state({"action": "context_mismatch"})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["reason"], "context_mismatch")
+
+    def test_signature_matches_shared_activity_fixture(self):
+        result = self.run_state({"action": "signature"})
+        self.assertEqual(result["first"], "fnv1a64-u16:27a47681021b163c")
+        self.assertEqual(result["first"], result["reordered"])
+        self.assertNotEqual(result["first"], result["changed"])
+
+    def test_legacy_32_bit_attempt_signature_is_not_restored(self):
+        result = self.run_state({"action": "legacy_signature_rejected"})
         self.assertFalse(result["ok"])
         self.assertEqual(result["reason"], "context_mismatch")
 
