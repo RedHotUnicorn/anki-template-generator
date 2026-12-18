@@ -107,8 +107,18 @@ __ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="large"] h1 {
 __ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="xlarge"] h1 {
   font-size: clamp(3.2rem, 9vw, 6rem);
 }
-__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading,
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading:not([data-atg-list-navigation]),
 __ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] > .anki-component__eyebrow {
+  display: none;
+}
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 2rem;
+}
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] > .anki-component__eyebrow,
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] > .anki-component__title {
   display: none;
 }
 __ATG_CARD_SCOPE__ .anki-component__heading {
