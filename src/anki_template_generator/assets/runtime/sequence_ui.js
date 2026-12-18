@@ -360,12 +360,10 @@
 
   function registerGlobalAction(name, handler) {
     var interactions = root.AnkiTemplate;
-    if (!interactions) return;
-    if (typeof interactions.registerGlobalAction === "function") {
-      interactions.registerGlobalAction(name, handler);
-    } else if (interactions._globalActions) {
-      interactions._globalActions[name] = handler;
+    if (!interactions || typeof interactions.registerGlobalAction !== "function") {
+      return false;
     }
+    return interactions.registerGlobalAction(name, handler);
   }
 
   registerGlobalAction("sequence.item_focus_previous", function () {
