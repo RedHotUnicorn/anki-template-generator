@@ -1,0 +1,106 @@
+"""Tests for the paired Categorize Activity Component Mode components."""
+import tempfile
+import unittest
+from pathlib import Path
+
+from anki_template_generator.component_mode.generator import generate_component_template
+from anki_template_generator.config.component import validate_component_config
+
+
+def valid_config():
+    return {
+        "schema_version": 3,
+        "name": "Categorize Test",
+        "front": [{
+            "type": "categorize",
+            "id": "places",
+            "facts_field": "Facts",
+            "source": {"label": "Places", "dimension_field": "PlaceNames"},
+            "target": {
+                "label": "Categories",
+                "dimension_field": "CategoryNames",
+                "distractors_field": "ExtraCategories",
+            },
+            "direction": "source_to_target",
+            "selection": {"mode": "all"},
+        }],
+        "back": [{"type": "categorize_reveal", "for": "places"}],
+        "interaction": {
+            "user_actions": {
+                "2": "activity.group_previous",
+                "3": "activity.group_next",
+                "4": "activity.question_previous",
+                "5": "activity.question_next",
+                "6": "diagnostics.toggle",
+                "7": "activity.answer_toggle",
+                "8": "activity.overview_toggle",
+            }
+        },
+    }
+
+
+class CategorizeComponentTests(unittest.TestCase):
+    def test_component_pair_infers_all_referenced_fields_without_schema_upgrade(self):
+        fields, front, back, _header, interaction = validate_component_config(valid_config())
+        self.assertEqual(
+            fields,
+            ["Facts", "PlaceNames", "CategoryNames", "ExtraCategories"],
+        )
+        self.assertEqual(front[0]["type"], "categorize")
+        self.assertEqual(back[0]["type"], "categorize_reveal")
+        self.assertEqual(back[0]["activity_config"]["id"], "places")
+        self.assertEqual(interaction["user_actions"]["7"], "activity.answer_toggle")
+        self.assertEqual(valid_config()["schema_version"], 3)
+
+    def test_categorize_requires_paired_back_reveal(self):
+        config = valid_config()
+        config["back"] = []
+        with self.assertRaisesRegex(ValueError, "exactly one categorize_reveal"):
+            validate_component_config(config)
+
+    def test_reveal_must_reference_the_front_activity(self):
+        config = valid_config()
+        config["back"][0]["for"] = "missing"
+        with self.assertRaisesRegex(ValueError, "must reference a Categorize component"):
+            validate_component_config(config)
+
+    def test_direction_and_selection_options_are_validated(self):
+        config = valid_config()
+        config["front"][0]["direction"] = "sideways"
+        with self.assertRaisesRegex(ValueError, "direction"):
+            validate_component_config(config)
+
+        config = valid_config()
+        config["front"][0]["selection"] = {"mode": "random"}
+        with self.assertRaisesRegex(ValueError, "selection.count"):
+            validate_component_config(config)
+
+    def test_activity_user_actions_are_rejected_without_categorize(self):
+        config = valid_config()
+        config["front"] = [{"type": "term", "field": "Term"}]
+        config["back"] = [{"type": "term", "field": "Term"}]
+        config["interaction"]["user_actions"]["7"] = "activity.answer_toggle"
+        with self.assertRaisesRegex(ValueError, "unavailable action"):
+            validate_component_config(config)
+
+    def test_generation_includes_runtime_and_scoped_styles_on_both_sides(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = generate_component_template(valid_config(), Path(directory))
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            css = (output / "styling.css").read_text(encoding="utf-8")
+            javascript = (output / "javascript.js").read_text(encoding="utf-8")
+
+        self.assertIn("data-atg-categorize", front)
+        self.assertIn("data-atg-categorize-reveal", back)
+        self.assertIn("data-atg-activity-field=\"Facts\"", front)
+        self.assertIn("data-atg-activity-field=\"ExtraCategories\"", back)
+        self.assertIn("AnkiTemplateActivityUi", front)
+        self.assertIn("AnkiTemplateActivityUi", back)
+        self.assertIn("activity.overview_toggle", javascript)
+        self.assertIn(".atg-activity__option", css)
+        self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+
+if __name__ == "__main__":
+    unittest.main()
