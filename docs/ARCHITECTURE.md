@@ -18,6 +18,7 @@ The root `generator.py` is a source-checkout and legacy-import compatibility wra
 - `custom_html/validation.py` checks user-authored Anki template syntax. `custom_html/resources.py` reads resources declared by the user, and `custom_html/generator.py` validates, embeds applicable scripts, and packages Custom HTML output.
 - `rendering/html.py`, `rendering/scripts.py`, and `rendering/source_config.py` provide shared HTML helpers, inline JavaScript insertion, embedded source preservation, and generated-code annotations.
 - `runtime/resources.py` loads the package's CSS/JS assets; `runtime/bundle.py` assembles JavaScript sources in their declared order.
+- `assets/runtime/activity.js` contains an isolated Activity data parser and Direction Model. It is not included in generated bundles and is not connected to Component Mode yet; its Node-backed tests live in `test_activity_runtime.py`.
 - `packaging.py` writes the final files without owning template semantics.
 
 The static Component Registry keeps validation metadata and render dispatch aligned. The dependency direction is from orchestration to validation/rendering/runtime/writing; component validation reads registry metadata, while registered renderers have no dependency on validation.
@@ -104,7 +105,7 @@ The embedded JSON preserves the configuration file itself, not files referenced 
 The package-owned assets are stored under `src/anki_template_generator/assets/`:
 
 - `themes/editorial/` contains the base Editorial CSS files; `hint.css` and `regex-input.css` are appended only when their respective components are configured.
-- `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, `hint.js`, and `regex_input.js`.
+- `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, `hint.js`, and `regex_input.js`. The standalone `activity.js` module is intentionally not bundled yet.
 
 Setuptools explicitly includes `assets/themes/editorial/*.css` and `assets/runtime/*.js` in the wheel. Python reads these package resources using `importlib.resources.files("anki_template_generator")`; resource lookup is independent of `Path.cwd()` and the repository checkout.
 
