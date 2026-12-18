@@ -364,7 +364,9 @@
   }
 
   // Call on Front to create a fresh attempt and overwrite any older attempt
-  // for this card/activity pair. The returned key is used for later answer saves.
+  // for this card/activity pair. Context must contain stable source/config inputs
+  // (facts, dimensions, distractors, direction, selection options), not random output.
+  // The returned key is used for later answer saves.
   function beginAttemptLifecycle(selection, identity, context, storage, idOptions) {
     var key = activityStorageKey(identity);
     var contextHash = contextSignature(context);
