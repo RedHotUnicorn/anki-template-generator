@@ -65,6 +65,39 @@ __ATG_CARD_SCOPE__ .atg-activity__options {
   gap: 0.5rem;
 }
 
+__ATG_CARD_SCOPE__ .atg-activity__presentation {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  vertical-align: middle;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__presentation--rich img {
+  display: block;
+  max-width: 100%;
+  max-height: 4rem;
+  height: auto;
+  object-fit: contain;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__question-text .atg-activity__presentation--rich img {
+  max-height: 12rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__option .atg-activity__presentation--rich img {
+  max-height: 3rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__chip .atg-activity__presentation--rich img,
+__ATG_CARD_SCOPE__ .atg-activity__result-chip .atg-activity__presentation--rich img {
+  max-height: 2rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__option-marker,
+__ATG_CARD_SCOPE__ .atg-activity__result-chip-marker {
+  flex: 0 0 auto;
+}
+
 __ATG_CARD_SCOPE__ .atg-activity__chip,
 __ATG_CARD_SCOPE__ .atg-activity__result-chip {
   display: inline-flex;
@@ -149,10 +182,19 @@ __ATG_CARD_SCOPE__ .atg-activity__overview-list {
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__overview-row {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
   padding: 0.75rem;
-  white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__overview-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__result-summary p {
