@@ -15,6 +15,10 @@ from anki_template_generator.components.cloze import render_cloze_component
 from anki_template_generator.components.regex_input import render_regex_input_component
 from anki_template_generator.components.hint import render_hint_component
 from anki_template_generator.components.term import render_term_component
+from anki_template_generator.components.activity import (
+    render_categorize_component,
+    render_categorize_reveal_component,
+)
 
 
 @dataclass(frozen=True)
@@ -80,6 +84,22 @@ COMPONENT_REGISTRY = {
         allowed_options=frozenset({"for"}),
         default_item_style=None,
         renderer=render_answer_reveal_component,
+    ),
+    "categorize": ComponentDefinition(
+        identifier="categorize",
+        repeatable=False,
+        allowed_options=frozenset({
+            "id", "facts_field", "source", "target", "direction", "selection"
+        }),
+        default_item_style=None,
+        renderer=render_categorize_component,
+    ),
+    "categorize_reveal": ComponentDefinition(
+        identifier="categorize_reveal",
+        repeatable=False,
+        allowed_options=frozenset({"for"}),
+        default_item_style=None,
+        renderer=render_categorize_reveal_component,
     ),
     "definition_list": ComponentDefinition(
         identifier="definition_list",
