@@ -65,6 +65,8 @@ trace.afterMoveUp = controller.getState().orderIds;
 trace.selectedAfterMove = controller.getState().selectedId;
 trace.moveDown = controller.move(1);
 trace.afterMoveDown = controller.getState().orderIds;
+trace.moveDownToLast = controller.move(1);
+trace.afterMoveDownToLast = controller.getState().orderIds;
 trace.moveDownAtBoundary = controller.move(1);
 trace.focusNextAtBoundary = controller.focus(1);
 trace.selectDifferent = controller.select("row-1");
@@ -101,16 +103,18 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["selectedAfterMove"], "row-3")
         self.assertTrue(result["moveDown"])
         self.assertEqual(result["afterMoveDown"], ["row-2", "row-3", "row-1"])
+        self.assertTrue(result["moveDownToLast"])
+        self.assertEqual(result["afterMoveDownToLast"], ["row-2", "row-1", "row-3"])
         self.assertFalse(result["moveDownAtBoundary"])
         self.assertFalse(result["focusNextAtBoundary"])
 
     def test_selection_and_every_successful_move_are_persisted(self):
         result = self.run_controller()
         self.assertTrue(result["selectDifferent"])
-        self.assertEqual(result["afterSelect"], [2, "row-1"])
+        self.assertEqual(result["afterSelect"], [1, "row-1"])
         self.assertEqual(
             result["persisted"]["orderIds"],
-            ["row-2", "row-3", "row-1"],
+            ["row-2", "row-1", "row-3"],
         )
         self.assertEqual(result["persisted"]["selectedId"], "row-1")
 
