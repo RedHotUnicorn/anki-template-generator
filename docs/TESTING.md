@@ -47,6 +47,12 @@ Generate `examples/local_config/template.json` and create the four fields named 
 
 Generate the SQL Clause Order and Categorize examples. Confirm their generated `INSTALL.txt` includes `CardConfig`. Leave it blank and verify unchanged default behavior. Then test the documented per-note examples: the SQL override selects a subset that Back restores and sorts by numeric position; the Activity override uses the requested selection mode/count while Back restores the same attempt. Test an invalid Activity count and an invalid Collection order to verify each falls back to the template setting and reports a warning.
 
+## Editorial design-token pilot visual checkpoint
+
+This is a focused visual review of the first shared-token migration, not the final functional QA matrix. Generate the Component Mode examples for the basic content card, Hint, Regex Input, Categorize, and Sequence. Inspect Front and Back in light and Night Mode at desktop width and a narrow phone width.
+
+Compare the hierarchy of Term, component headings, list content, and Activity text. In particular, check that Sequence's row labels are comfortably readable; shared cards, controls, borders, focus states, and selected states feel like one Editorial system; success/error colors remain distinguishable in both modes; and the active-section and Back result-focus markers remain visible. Note any component that still feels visually out of family or any spacing/type scale that should change before extending the design system. This checkpoint does not replace the complete interaction and persistence checks below.
+
 ## Categorize Activity checks
 
 Generate the dedicated example:
