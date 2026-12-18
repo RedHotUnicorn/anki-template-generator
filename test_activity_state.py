@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+ATTEMPT_PERSISTENCE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "attempt_persistence.js"
 RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_state.js"
 
 
@@ -18,6 +19,7 @@ class ActivityStateTests(unittest.TestCase):
 const fs = require("fs");
 global.window = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
+eval(fs.readFileSync(process.argv[2], "utf8"));
 const api = window.AnkiTemplateActivityState;
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 const selection = {
@@ -219,7 +221,7 @@ switch (input.action) {
 process.stdout.write(JSON.stringify(result));
 """
         result = subprocess.run(
-            [shutil.which("node"), "-e", script, str(RUNTIME)],
+            [shutil.which("node"), "-e", script, str(ATTEMPT_PERSISTENCE_RUNTIME), str(RUNTIME)],
             input=json.dumps(payload),
             capture_output=True,
             text=True,

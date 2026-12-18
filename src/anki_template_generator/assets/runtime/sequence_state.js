@@ -3,6 +3,8 @@
   "use strict";
 
   var api = root.AnkiTemplateSequenceState = root.AnkiTemplateSequenceState || {};
+  var persistence = root.AnkiTemplateAttemptPersistence;
+  if (!persistence) throw new Error("Shared attempt persistence runtime is required.");
 
   function hasOwn(value, key) {
     return Object.prototype.hasOwnProperty.call(value, key);
@@ -193,128 +195,31 @@
     };
   }
 
-  function stableStringify(value) {
-    if (Array.isArray(value)) {
-      return "[" + value.map(stableStringify).join(",") + "]";
-    }
-    if (isObject(value)) {
-      return "{" + Object.keys(value).sort().map(function (key) {
-        return JSON.stringify(key) + ":" + stableStringify(value[key]);
-      }).join(",") + "}";
-    }
-    return JSON.stringify(value);
-  }
-
-  // Synchronous 64-bit FNV-1a-style digest over UTF-16 code units.
-  // Two 32-bit words avoid BigInt and Web Crypto in older Anki WebViews.
-  function signature(value) {
-    var source = stableStringify(value);
-    var high = 0xcbf29ce4;
-    var low = 0x84222325;
-    for (var i = 0; i < source.length; i += 1) {
-      low = (low ^ source.charCodeAt(i)) >>> 0;
-      // 0x100000001b3 = 0x1b3 + 2^40; all intermediate products stay exact.
-      var product = low * 435;
-      var nextLow = product >>> 0;
-      var carry = Math.floor(product / 4294967296);
-      high = (high * 435 + low * 256 + carry) >>> 0;
-      low = nextLow;
-    }
-    function hex32(word) {
-      return ("00000000" + (word >>> 0).toString(16)).slice(-8);
-    }
-    return "fnv1a64-u16:" + hex32(high) + hex32(low);
-  }
-
-  function resolveStorage(storage) {
-    if (storage) return storage;
-    try { return root.localStorage || null; } catch (error) { return null; }
-  }
-
   function storageKey(identity) {
-    if (!isObject(identity) ||
-        (typeof identity.cardId !== "string" && typeof identity.cardId !== "number") ||
-        String(identity.cardId) === "" ||
-        typeof identity.activityId !== "string" || !identity.activityId) {
-      return null;
-    }
-    return "atg:sequence:v1:" +
-      encodeURIComponent(String(identity.cardId)) + ":" +
-      encodeURIComponent(identity.activityId);
+    return persistence.storageKey("atg:sequence:v1:", identity);
   }
 
   function save(key, state, storage) {
-    if (typeof key !== "string" || !key) return { ok: false, reason: "invalid_key" };
-    var checked = validate(state);
-    if (!checked.valid) return { ok: false, reason: "invalid_state", errors: checked.errors };
-    var target = resolveStorage(storage);
-    if (!target || typeof target.setItem !== "function") return { ok: false, reason: "unavailable" };
-    try {
-      target.setItem(key, JSON.stringify(state));
-      return { ok: true };
-    } catch (error) {
-      return { ok: false, reason: "write_failed" };
-    }
+    return persistence.save(key, state, validate, storage);
   }
 
   function load(key, expected, storage) {
-    if (typeof key !== "string" || !key) return { ok: false, reason: "invalid_key" };
-    var target = resolveStorage(storage);
-    if (!target || typeof target.getItem !== "function") return { ok: false, reason: "unavailable" };
-    var raw;
-    try { raw = target.getItem(key); } catch (error) {
-      return { ok: false, reason: "read_failed" };
-    }
-    if (raw === null || raw === undefined) return { ok: false, reason: "missing" };
-    var state;
-    try { state = JSON.parse(raw); } catch (error) {
-      return { ok: false, reason: "invalid_json" };
-    }
-    var checked = validate(state, expected);
-    if (!checked.valid) {
-      var code = checked.errors[0].code;
-      return {
-        ok: false,
-        reason: code === "SEQUENCE_STATE_CONTEXT_MISMATCH" ||
-          code === "SEQUENCE_STATE_ACTIVITY_MISMATCH" ? "context_mismatch" : "invalid_state",
-        errors: checked.errors
-      };
-    }
-    return { ok: true, state: state };
+    return persistence.load(key, expected, validate, [
+      "SEQUENCE_STATE_CONTEXT_MISMATCH",
+      "SEQUENCE_STATE_ACTIVITY_MISMATCH"
+    ], storage);
   }
 
   function remove(key, storage) {
-    if (typeof key !== "string" || !key) return { ok: false, reason: "invalid_key" };
-    var target = resolveStorage(storage);
-    if (!target || typeof target.removeItem !== "function") return { ok: false, reason: "unavailable" };
-    try {
-      target.removeItem(key);
-      return { ok: true };
-    } catch (error) {
-      return { ok: false, reason: "remove_failed" };
-    }
-  }
-
-  function createAttemptId(options) {
-    options = options || {};
-    var timestamp = hasOwn(options, "now") ? options.now : Date.now();
-    var randomValue = typeof options.random === "function" ? options.random() : Math.random();
-    if (typeof timestamp !== "number" || !isFinite(timestamp) ||
-        typeof randomValue !== "number" || !isFinite(randomValue) ||
-        randomValue < 0 || randomValue >= 1) return null;
-    return "attempt-" + Math.floor(timestamp).toString(36) + "-" +
-      Math.floor(randomValue * 4294967296).toString(36);
+    return persistence.remove(key, storage);
   }
 
   function begin(parsed, identity, context, storage, options) {
     var key = storageKey(identity);
     if (!key) return { ok: false, reason: "invalid_identity" };
-    var contextHash;
-    try { contextHash = signature(context); } catch (error) {
-      return { ok: false, reason: "invalid_context" };
-    }
+    var contextHash = persistence.contextSignature(context);
     if (!contextHash) return { ok: false, reason: "invalid_context" };
-    var attemptId = createAttemptId(options);
+    var attemptId = persistence.createAttemptId(options);
     if (!attemptId) return { ok: false, reason: "attempt_id_failed" };
     var created = create(parsed, {
       activityId: identity.activityId,
@@ -338,10 +243,8 @@
   function restore(identity, context, storage) {
     var key = storageKey(identity);
     if (!key) return { ok: false, reason: "invalid_identity" };
-    var contextHash;
-    try { contextHash = signature(context); } catch (error) {
-      return { ok: false, reason: "invalid_context" };
-    }
+    var contextHash = persistence.contextSignature(context);
+    if (!contextHash) return { ok: false, reason: "invalid_context" };
     var restored = load(key, {
       activityId: identity.activityId,
       contextSignature: contextHash
@@ -357,7 +260,7 @@
   api.select = select;
   api.moveTo = moveTo;
   api.evaluate = evaluate;
-  api.signature = signature;
+  api.signature = persistence.signature;
   api.storageKey = storageKey;
   api.save = save;
   api.load = load;

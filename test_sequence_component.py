@@ -151,6 +151,8 @@ class SequenceComponentTests(unittest.TestCase):
         self.assertIn("data-atg-sequence-field=\"Clauses\"", front)
         self.assertIn("{{text:Clauses}}", front)
         self.assertIn("{{text:Clauses}}", back)
+        self.assertIn("AnkiTemplateAttemptPersistence", front)
+        self.assertIn("AnkiTemplateAttemptPersistence", back)
         self.assertIn("AnkiTemplateSequenceUi", front)
         self.assertIn("AnkiTemplateSequenceUi", back)
         self.assertNotIn("AnkiTemplateActivityUi", front)

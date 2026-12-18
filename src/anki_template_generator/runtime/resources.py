@@ -28,6 +28,7 @@ JAVASCRIPT_ASSETS = (
     ("FIELD_LIST_RENDERER_JS", ("assets", "runtime", "repeatable.js")),
     ("HINT_COMPONENT_RUNTIME_JS", ("assets", "runtime", "hint.js")),
     ("REGEX_INPUT_RUNTIME_JS", ("assets", "runtime", "regex_input.js")),
+    ("ATTEMPT_PERSISTENCE_RUNTIME_JS", ("assets", "runtime", "attempt_persistence.js")),
     ("ACTIVITY_RUNTIME_JS", ("assets", "runtime", "activity.js")),
     ("ACTIVITY_STATE_RUNTIME_JS", ("assets", "runtime", "activity_state.js")),
     ("ACTIVITY_UI_RUNTIME_JS", ("assets", "runtime", "activity_ui.js")),
