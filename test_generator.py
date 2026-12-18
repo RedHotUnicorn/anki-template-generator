@@ -3740,7 +3740,10 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
                 )
                 self.assertIn("collection", {item["type"] for item in front_components})
                 self.assertIn("collection", {item["type"] for item in back_components})
-                self.assertEqual(field_names, ["Question", "Choices"] if "choices" in relative_path else ["Question", "Clauses"])
+                self.assertEqual(
+                    field_names,
+                    ["Question", "Choices"] if "choices" in relative_path else ["Question", "Clauses", "CardConfig"],
+                )
                 with tempfile.TemporaryDirectory() as directory:
                     output = generator.generate_component_template(
                         config, directory, config_path
@@ -3753,6 +3756,9 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
                     self.assertIn('data-column-separator="~"', front)
                     self.assertIn('data-collection-id=', front)
                     self.assertIn('data-column-schema=', back)
+                    if "sql-order" in relative_path:
+                        self.assertIn("{{text:CardConfig}}", front)
+                        self.assertIn("{{text:CardConfig}}", back)
 
     def test_collection_runtime_parses_rows_selects_balanced_and_restores_front_selection(self):
         runtime = ROOT / "src/anki_template_generator/assets/runtime/repeatable.js"
