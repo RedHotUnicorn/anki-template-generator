@@ -7,7 +7,7 @@ __ATG_CARD_SCOPE__ .anki-component-header {
   padding: 0.2rem 0 0.75rem;
   border-bottom: 1px solid var(--atg-color-border);
   color: var(--atg-color-text-subtle);
-  font-size: 0.72rem;
+  font-size: var(--atg-font-size-meta);
   font-weight: 560;
   letter-spacing: 0.045em;
 }

@@ -4,7 +4,7 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 
 ## Next phase — Visual Polish
 
-- [ ] Align the Sequence handle's highlighted/active area with the row height; review the selected and active treatment without changing drag behavior.
+- [x] Align Sequence row/handle proportions and unify selected/focus treatment (PRs #75 and #76).
 - [ ] Review the shared Editorial design tokens across built-in components. Focus on consistent typography, colors, spacing, radii, controls, focus/selected states, responsive sizing, and Night Mode.
 - [ ] Preserve the active-section indicator and the green Back result-focus marker during visual changes.
 

@@ -94,15 +94,10 @@ __ATG_CARD_SCOPE__ .anki-field-list__toggle {
   background: transparent;
   color: var(--atg-color-text-muted);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--atg-font-size-caption);
   cursor: pointer;
 }
 __ATG_CARD_SCOPE__ .anki-field-list__toggle:hover { color: var(--atg-color-accent-strong); }
-__ATG_CARD_SCOPE__ .anki-field-list__toggle:focus-visible,
-__ATG_CARD_SCOPE__ .anki-field-list__step-button:focus-visible {
-  outline: 2px solid var(--atg-color-focus);
-  outline-offset: var(--atg-focus-offset);
-}
 __ATG_CARD_SCOPE__ .anki-field-list__step-navigation {
   position: absolute;
   top: 50%;
@@ -126,11 +121,11 @@ __ATG_CARD_SCOPE__ .anki-component__heading[data-atg-list-navigation] .anki-fiel
 }
 __ATG_CARD_SCOPE__ .anki-field-list__step-button {
   box-sizing: border-box;
-  min-width: 32px;
-  min-height: 28px;
+  min-width: var(--atg-control-min-height);
+  min-height: var(--atg-control-min-height);
   padding: 0.25rem 0.65rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--atg-radius-control);
   background: transparent;
   color: var(--atg-color-control-muted);
   font: inherit;
@@ -145,7 +140,7 @@ __ATG_CARD_SCOPE__ .anki-field-list__step-button:disabled {
 }
 __ATG_CARD_SCOPE__ .anki-field-list__step-position {
   color: var(--atg-color-control-muted);
-  font-size: 0.78rem;
+  font-size: var(--atg-font-size-label);
   font-variant-numeric: tabular-nums;
 }
 

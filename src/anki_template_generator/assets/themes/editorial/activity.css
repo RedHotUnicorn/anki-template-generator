@@ -5,7 +5,7 @@ __ATG_CARD_SCOPE__ .anki-component--categorize-reveal {
 
 __ATG_CARD_SCOPE__ .atg-activity {
   color: var(--atg-color-text);
-  font-size: 1rem;
+  font-size: var(--atg-font-size-body);
   line-height: var(--atg-line-height-body);
 }
 
@@ -145,17 +145,6 @@ __ATG_CARD_SCOPE__ .atg-activity__option {
   gap: 0.4rem;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__option.is-selected {
-  border-color: var(--atg-color-border-selected);
-  background: var(--atg-color-surface-selected);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__option.is-focused,
-__ATG_CARD_SCOPE__ .atg-activity__overview-row.is-current {
-  outline: 2px solid var(--atg-color-focus);
-  outline-offset: var(--atg-focus-offset);
-}
-
 __ATG_CARD_SCOPE__ .atg-activity__controls {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -209,13 +198,13 @@ __ATG_CARD_SCOPE__ .atg-activity__result-summary p {
 
 __ATG_CARD_SCOPE__ .atg-activity__result-item h3 {
   margin: 0 0 0.35rem;
-  font-size: 1.1rem;
+  font-size: var(--atg-font-size-body-large);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__result-status {
   margin-bottom: 0.75rem;
   color: var(--atg-color-text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--atg-font-size-caption);
   font-weight: 650;
 }
 
@@ -253,7 +242,7 @@ __ATG_CARD_SCOPE__ .atg-activity__message {
 
 __ATG_CARD_SCOPE__ .atg-activity__message h3 {
   margin: 0 0 0.3rem;
-  font-size: 1rem;
+  font-size: var(--atg-font-size-body);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__message p {

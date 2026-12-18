@@ -61,6 +61,7 @@ __ATG_CARD_SCOPE__ {
   --atg-font-size-caption: 0.85rem;
   --atg-font-size-label: 0.78rem;
   --atg-font-size-meta: 0.72rem;
+  --atg-font-size-eyebrow: 0.66rem;
   --atg-line-height-body: 1.5;
   --atg-line-height-compact: 1.45;
   --atg-space-2: 0.5rem;
@@ -71,6 +72,7 @@ __ATG_CARD_SCOPE__ {
   --atg-radius-panel: 0.8rem;
   --atg-radius-pill: 999px;
   --atg-control-min-height: 44px;
+  --atg-focus-ring-width: 2px;
   --atg-focus-offset: 2px;
   box-sizing: border-box;
   width: min(100%, 54rem);
@@ -135,7 +137,7 @@ __ATG_CARD_SCOPE__ .anki-component__heading {
 __ATG_CARD_SCOPE__ .anki-component__eyebrow {
   margin: 0 0 0.25rem;
   color: var(--atg-color-text-muted);
-  font-size: 0.66rem;
+  font-size: var(--atg-font-size-eyebrow);
   font-weight: 700;
   letter-spacing: 0.13em;
   line-height: 1.4;
@@ -160,7 +162,7 @@ __ATG_CARD_SCOPE__ .anki-component__heading .anki-component__title {
   grid-row: 1;
   min-width: 0;
   color: var(--atg-color-accent);
-  font-size: 0.78rem;
+  font-size: var(--atg-font-size-label);
   letter-spacing: 0.06em;
   line-height: 1.35;
   text-align: right;
@@ -174,4 +176,27 @@ __ATG_CARD_SCOPE__ .anki-component__title-row {
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   margin-bottom: 0.25rem;
+}
+
+/* Shared selected and keyboard-focus treatment for interactive components. */
+__ATG_CARD_SCOPE__ .atg-activity__option.is-selected,
+__ATG_CARD_SCOPE__ .atg-sequence__row.is-selected {
+  border-color: var(--atg-color-border-selected);
+  background: var(--atg-color-surface-selected);
+}
+
+__ATG_CARD_SCOPE__ .anki-field-list__toggle:focus-visible,
+__ATG_CARD_SCOPE__ .anki-field-list__step-button:focus-visible,
+__ATG_CARD_SCOPE__ .anki-hint__button:focus-visible,
+__ATG_CARD_SCOPE__ .anki-regex-input__answer:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__option:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__nav-button:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__overview-button:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__overview-row:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__option.is-focused,
+__ATG_CARD_SCOPE__ .atg-activity__overview-row.is-current,
+__ATG_CARD_SCOPE__ .atg-sequence__handle:focus-visible,
+__ATG_CARD_SCOPE__ .atg-sequence__value:focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
 }
