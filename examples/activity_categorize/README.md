@@ -65,7 +65,7 @@ The example uses these User Action slots:
 
 Slots 7 and 8 are deliberately separate from Anki's A button, which remains Show Answer. Assign the slots to the corresponding controls in AnkiMobile. On the touchscreen, answer choices and navigation controls are tappable.
 
-At the current stage, the six Activity actions have fixed meanings; they do not change behavior between the editing and overview views. Context-sensitive dispatch for User Actions is recorded as a possible future improvement, not implemented.
+Only slots 2/3 are view-aware: they focus answer choices on Front and result cards on Back. The broader idea of a general context-sensitive router for arbitrary User Actions remains future work; the other Activity actions keep their documented behavior, and Overview remains read-only except for returning to editing.
 
 ## Scope
 
