@@ -200,6 +200,7 @@ def validate_component_config(config):
         raise ValueError("'theme' must be 'editorial'")
 
     field_names = []
+    field_content_consumers = set()
     normalized_sides = {}
     regex_input_ids = {}
     collection_id_configs = {}
@@ -403,6 +404,8 @@ def validate_component_config(config):
                     raise ValueError("Duplicate Sequence id {!r}; ids must be unique".format(component_id))
 
                 content_config = normalized_field_content.get(field_name)
+                if content_config is not None:
+                    field_content_consumers.add(field_name)
                 if content_config is None:
                     raise ValueError(
                         "'{}.field' must be declared in field_content for sequence".format(label)
@@ -518,6 +521,8 @@ def validate_component_config(config):
                     if questions_field not in field_names:
                         field_names.append(questions_field)
                     questions_content = normalized_field_content.get(questions_field)
+                    if questions_content is not None:
+                        field_content_consumers.add(questions_field)
                     if questions_content is None:
                         raise ValueError(
                             "'{}.questions_field' must be declared in field_content".format(label)
@@ -543,6 +548,8 @@ def validate_component_config(config):
                 normalized_component["for"] = target_id
             if component_definition.repeatable:
                 content_config = normalized_field_content.get(field_name)
+                if content_config is not None:
+                    field_content_consumers.add(field_name)
                 if content_config is None:
                     raise ValueError(
                         "'{}.field' must be declared in field_content for repeatable components".format(
@@ -829,6 +836,8 @@ def validate_component_config(config):
 
             elif component_definition.requires_list_content:
                 content_config = normalized_field_content.get(field_name)
+                if content_config is not None:
+                    field_content_consumers.add(field_name)
                 if content_config is None:
                     raise ValueError(
                         "'{}.field' must be declared in field_content for {}".format(
@@ -864,6 +873,7 @@ def validate_component_config(config):
 
             elif field_name in normalized_field_content and component_type in ("term", "rich_content"):
                 content_config = normalized_field_content[field_name]
+                field_content_consumers.add(field_name)
                 expected_shape = "single" if component_type == "term" else "document"
                 if (
                     content_config["format"] != "anki_html"
@@ -1083,6 +1093,12 @@ def validate_component_config(config):
         if field_name not in field_names:
             raise ValueError(
                 "'field_content.{}' refers to an unused field".format(field_name)
+            )
+        if field_name not in field_content_consumers and field_name not in header_field_names:
+            raise ValueError(
+                "'field_content.{}' is not used by a component that supports field_content".format(
+                    field_name
+                )
             )
         if field_name in header_field_names and (
             content_config["format"] != "anki_html"
