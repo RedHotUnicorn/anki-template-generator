@@ -34,7 +34,7 @@ The next development phase should stabilize these foundations before adding more
 
 **Acceptance:** Tests load the real Interaction Runtime, verify registration and dispatch through public APIs, verify collisions do not replace the original handler, and confirm neither Activity UI accesses `_globalActions`.
 
-**Status:** Implemented in the accompanying stabilization PR; CI verification pending.
+**Status:** Implemented in PR #50; Python 3.11 and 3.12 CI checks pass.
 
 ### P1.2 Stronger context signatures
 
