@@ -138,7 +138,7 @@
     function setFocus(nextIndex) {
       resultIndex = nextIndex;
       resultPanels.forEach(function (panel, index) {
-        var classes = String(panel.className || "").split(/\\s+/).filter(Boolean)
+        var classes = String(panel.className || "").split(/\s+/).filter(Boolean)
           .filter(function (name) { return name !== "is-focused"; });
         if (index === resultIndex) classes.push("is-focused");
         panel.className = classes.join(" ");
