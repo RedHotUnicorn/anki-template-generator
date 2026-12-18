@@ -129,12 +129,12 @@ process.stdout.write(JSON.stringify(
         result = self.build({
             "direction": "source_to_target",
             "data": {
-                "facts": "| berlin ~ de\\n| munich ~ de\\n| paris ~ fr",
+                "facts": "| berlin ~ de\n| munich ~ de\n| paris ~ fr",
                 "factsField": "Facts",
                 "sourceDimensionField": "Cities",
-                "sourceDimension": "| berlin ~ Berlin\\n| munich ~ Munich\\n| paris ~ Paris\\n| hamburg ~ Hamburg",
+                "sourceDimension": "| berlin ~ Berlin\n| munich ~ Munich\n| paris ~ Paris\n| hamburg ~ Hamburg",
                 "targetDimensionField": "Countries",
-                "targetDimension": "| de ~ Germany\\n| fr ~ France\\n| es ~ Spain",
+                "targetDimension": "| de ~ Germany\n| fr ~ France\n| es ~ Spain",
                 "sourceDistractorsField": "CityDistractors",
                 "sourceDistractors": "| hamburg",
                 "targetDistractorsField": "CountryDistractors",
@@ -166,12 +166,12 @@ process.stdout.write(JSON.stringify(
         result = self.build({
             "direction": "target_to_source",
             "data": {
-                "facts": "| berlin ~ de\\n| munich ~ de\\n| paris ~ fr",
+                "facts": "| berlin ~ de\n| munich ~ de\n| paris ~ fr",
                 "factsField": "Facts",
                 "sourceDimensionField": "Cities",
-                "sourceDimension": "| berlin ~ Berlin\\n| munich ~ Munich\\n| paris ~ Paris\\n| hamburg ~ Hamburg",
+                "sourceDimension": "| berlin ~ Berlin\n| munich ~ Munich\n| paris ~ Paris\n| hamburg ~ Hamburg",
                 "targetDimensionField": "Countries",
-                "targetDimension": "| de ~ Germany\\n| fr ~ France\\n| es ~ Spain",
+                "targetDimension": "| de ~ Germany\n| fr ~ France\n| es ~ Spain",
                 "sourceDistractorsField": "CityDistractors",
                 "sourceDistractors": "| hamburg",
                 "targetDistractorsField": "CountryDistractors",
@@ -203,10 +203,10 @@ process.stdout.write(JSON.stringify(
         result = self.build({
             "direction": "source_to_target",
             "data": {
-                "facts": "| a ~ x\\n| b ~ y",
+                "facts": "| a ~ x\n| b ~ y",
                 "factsField": "Facts",
                 "targetDistractorsField": "MoreTargets",
-                "targetDistractors": "| x\\n| z"
+                "targetDistractors": "| x\n| z"
             }
         })
         self.assertTrue(result["valid"], result["errors"])
