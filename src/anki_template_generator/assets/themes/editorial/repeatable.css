@@ -47,7 +47,7 @@ __ATG_CARD_SCOPE__ .anki-collection .anki-field-list__item--collection {
   align-items: center;
   gap: 0.65rem;
   padding: 0.65rem 0.75rem;
-  border: 1px solid var(--atg-color-text);
+  border: 1px solid var(--atg-color-border-collection);
   border-radius: var(--atg-radius-control);
   background: var(--atg-color-surface-subtle);
 }
@@ -115,7 +115,8 @@ __ATG_CARD_SCOPE__ .anki-field-list__step-navigation {
   margin: 0;
   flex: 0 0 auto;
 }
-__ATG_CARD_SCOPE__ .anki-component__title-row .anki-field-list__step-navigation {
+__ATG_CARD_SCOPE__ .anki-component__title-row .anki-field-list__step-navigation,
+__ATG_CARD_SCOPE__ .anki-component__heading[data-atg-list-navigation] .anki-field-list__step-navigation {
   position: static;
   transform: none;
   grid-column: auto;
