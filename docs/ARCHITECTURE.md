@@ -18,8 +18,8 @@ The root `generator.py` is a source-checkout and legacy-import compatibility wra
 - `custom_html/validation.py` checks user-authored Anki template syntax. `custom_html/resources.py` reads resources declared by the user, and `custom_html/generator.py` validates, embeds applicable scripts, and packages Custom HTML output.
 - `rendering/html.py`, `rendering/scripts.py`, and `rendering/source_config.py` provide shared HTML helpers, inline JavaScript insertion, embedded source preservation, and generated-code annotations.
 - `runtime/resources.py` loads the package's CSS/JS assets; `runtime/bundle.py` assembles JavaScript sources in their declared order.
-- `assets/runtime/activity.js` contains the Activity parser, Direction Model, and Selection Engine (`all`, `random`, `balanced`, group minimums, and independent item/group shuffling). `activity_state.js` snapshots Categorize attempts and many-to-many answers, validates restored state, evaluates correct/partial/incorrect/unanswered links, and provides guarded persistence plus Front/Back lifecycle. `activity_ui.js` implements Categorize question navigation, answer toggling, Overview, and Back results. These modules are conditionally bundled for the paired `categorize` / `categorize_reveal` components; Node-backed tests live in `test_activity_runtime.py`, `test_activity_state.py`, and `test_activity_ui.py`.
-- `assets/runtime/sequence.js` parses the typed Sequence table and sorts canonical rows numerically. `sequence_state.js` keeps a separate ordered-ID attempt, validates moves, persists/reloads it through guarded storage, and evaluates each submitted position. `sequence_ui.js` implements row selection, dedicated-handle drag reordering, semantic focus/move actions, and Back results. These modules are conditionally bundled for the paired `sequence` / `sequence_reveal` components; Node-backed tests live in `test_sequence_runtime.py`, `test_sequence_state.py`, and `test_sequence_ui.py`.
+- `assets/runtime/activity.js` contains the Activity parser, Direction Model, and Selection Engine (`all`, `random`, `balanced`, group minimums, and independent item/group shuffling). `activity_state.js` owns Categorize's many-to-many answer schema, domain validation, answer updates, and evaluation. Shared attempt identity and guarded JSON persistence are implemented once in `attempt_persistence.js`; `activity_state.js` adapts those primitives to its own state validator and Front/Back lifecycle. `activity_ui.js` implements Categorize question navigation, answer toggling, Overview, and Back results. The shared persistence runtime and Categorize modules are conditionally bundled for the paired `categorize` / `categorize_reveal` components; Node-backed tests live in `test_activity_runtime.py`, `test_activity_state.py`, and `test_activity_ui.py`.
+- `assets/runtime/sequence.js` parses the typed Sequence table and sorts canonical rows numerically. `sequence_state.js` keeps its separate ordered-ID schema, validates selections and moves, and evaluates each submitted position; it delegates identity, storage-key, and guarded JSON persistence mechanics to `attempt_persistence.js`. `sequence_ui.js` implements row selection, dedicated-handle drag reordering, semantic focus/move actions, and Back results. The shared persistence runtime and Sequence modules are conditionally bundled for the paired `sequence` / `sequence_reveal` components; Node-backed tests live in `test_sequence_runtime.py`, `test_sequence_state.py`, and `test_sequence_ui.py`.
 - `packaging.py` writes the final files without owning template semantics.
 
 The static Component Registry keeps validation metadata and render dispatch aligned. The dependency direction is from orchestration to validation/rendering/runtime/writing; component validation reads registry metadata, while registered renderers have no dependency on validation.
@@ -118,7 +118,7 @@ The embedded JSON preserves the configuration file itself, not files referenced 
 The package-owned assets are stored under `src/anki_template_generator/assets/`:
 
 - `themes/editorial/` contains the base Editorial CSS files; `hint.css`, `regex-input.css`, `activity.css`, and `sequence.css` are appended only when their respective components are configured.
-- `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, `hint.js`, `regex_input.js`, the Categorize modules `activity.js`, `activity_state.js`, and `activity_ui.js`, and the separate Sequence modules `sequence.js`, `sequence_state.js`, and `sequence_ui.js`. Each Activity runtime group is bundled only when its matching Front/Back pair is configured.
+- `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, `hint.js`, `regex_input.js`, the shared `attempt_persistence.js` helper, the Categorize modules `activity.js`, `activity_state.js`, and `activity_ui.js`, and the separate Sequence modules `sequence.js`, `sequence_state.js`, and `sequence_ui.js`. The helper is included once whenever either Activity type is configured; each domain-specific parser/state/UI group remains conditional on its own Front/Back pair.
 
 Setuptools explicitly includes `assets/themes/editorial/*.css` and `assets/runtime/*.js` in the wheel. Python reads these package resources using `importlib.resources.files("anki_template_generator")`; resource lookup is independent of `Path.cwd()` and the repository checkout.
 
@@ -133,10 +133,11 @@ JavaScript assembly uses one builder. Its order is:
 3. `repeatable.js` when a side (or a Custom HTML template) opts into repeatable lists.
 4. `hint.js` when a side contains a Hint component.
 5. `regex_input.js` when a side contains a Regex Input component.
-6. `activity.js`, `activity_state.js`, and `activity_ui.js` when a Categorize pair is configured.
-7. `sequence.js`, `sequence_state.js`, and `sequence_ui.js` when a Sequence pair is configured.
-8. User JavaScript, when configured and non-empty.
-9. Serialized Interaction Layer configuration, when present.
+6. `attempt_persistence.js` when either a Categorize or Sequence pair is configured; it provides shared synchronous context signatures, attempt IDs, storage keys, and guarded JSON storage operations.
+7. `activity.js`, `activity_state.js`, and `activity_ui.js` when a Categorize pair is configured. The state module retains Categorize-specific validation and many-to-many answer semantics.
+8. `sequence.js`, `sequence_state.js`, and `sequence_ui.js` when a Sequence pair is configured. The state module retains Sequence-specific ordered-ID validation and evaluation.
+9. User JavaScript, when configured and non-empty.
+10. Serialized Interaction Layer configuration, when present.
 
 The selected runtime is embedded in generated HTML. Component Mode also writes `javascript.js` when its interaction/runtime features or user JavaScript require it. Custom HTML keeps the configured user JavaScript source in `javascript.js` when that resource is supplied; its required shared runtime is embedded in the HTML. A term-only Component Mode configuration has no `javascript.js`.
 
