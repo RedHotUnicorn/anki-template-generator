@@ -150,6 +150,13 @@
     }
   }
 
+  function clearDragIndicators(list) {
+    var rows = list.querySelectorAll("[data-atg-sequence-item]");
+    for (var index = 0; index < rows.length; index += 1) {
+      rows[index].classList.remove("is-dragging", "is-drop-target");
+    }
+  }
+
   function bindDrag(handle, list, controller, itemId) {
     var drag = null;
 
@@ -162,6 +169,7 @@
         pointerId: event.pointerId,
         startY: event.clientY,
         targetIndex: controller.getIndex(),
+        row: handle.parentNode,
         moved: false
       };
       if (typeof handle.setPointerCapture === "function" &&
@@ -175,6 +183,7 @@
           event.pointerId !== undefined && drag.pointerId !== event.pointerId)) return;
       if (!drag.moved && Math.abs(event.clientY - drag.startY) < 5) return;
       drag.moved = true;
+      if (drag.row) drag.row.classList.add("is-dragging");
 
       var rows = list.querySelectorAll("[data-atg-sequence-item]");
       var targetIndex = 0;
@@ -197,12 +206,14 @@
 
     function finish(event, cancelled) {
       if (!drag) return;
-      if (!cancelled && drag.moved) {
-        controller.moveTo(itemId, drag.targetIndex);
+      var completedDrag = drag;
+      drag = null;
+      clearDragIndicators(list);
+      if (!cancelled && completedDrag.moved) {
+        controller.moveTo(itemId, completedDrag.targetIndex);
       } else {
         controller.select(itemId);
       }
-      drag = null;
     }
 
     handle.addEventListener("pointerup", function (event) {
@@ -412,14 +423,6 @@
     }
     host._atgSequenceController = controller;
     renderFrontController(controller, mount);
-  }
-
-  function readConfig(host) {
-    try {
-      return JSON.parse(host.getAttribute("data-atg-sequence-config") || "{}");
-    } catch (error) {
-      return null;
-    }
   }
 
   function initialize() {

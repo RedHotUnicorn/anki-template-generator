@@ -116,6 +116,209 @@ process.stdout.write(JSON.stringify(trace));
         )
         return json.loads(result.stdout)
 
+    def run_drag_interaction(self, finish_event):
+        script = r"""
+const fs = require("fs");
+class FakeClassList {
+  constructor(node) { this.node = node; }
+  tokens() { return this.node.className.split(/\s+/).filter(Boolean); }
+  contains(token) { return this.tokens().includes(token); }
+  add(...tokens) {
+    const current = this.tokens();
+    tokens.forEach(token => { if (!current.includes(token)) current.push(token); });
+    this.node.className = current.join(" ");
+  }
+  remove(...tokens) {
+    this.node.className = this.tokens().filter(token => !tokens.includes(token)).join(" ");
+  }
+  toggle(token, force) {
+    const shouldAdd = force === undefined ? !this.contains(token) : Boolean(force);
+    if (shouldAdd) this.add(token); else this.remove(token);
+    return shouldAdd;
+  }
+}
+class FakeElement {
+  constructor(tagName, ownerDocument) {
+    this.tagName = tagName;
+    this.ownerDocument = ownerDocument;
+    this.attributes = {};
+    this.children = [];
+    this.parentNode = null;
+    this.className = "";
+    this.classList = new FakeClassList(this);
+    this.listeners = {};
+    this.textContent = "";
+    this.value = "";
+    this._top = 0;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) {
+    return Object.prototype.hasOwnProperty.call(this.attributes, name)
+      ? this.attributes[name] : null;
+  }
+  appendChild(child) {
+    child.parentNode = this;
+    if (this.tagName === "ol" && child.getAttribute("data-atg-sequence-item") !== null) {
+      child._top = this.children.length * 40;
+    }
+    this.children.push(child);
+    return child;
+  }
+  removeChild(child) {
+    const index = this.children.indexOf(child);
+    if (index >= 0) this.children.splice(index, 1);
+    child.parentNode = null;
+    return child;
+  }
+  get firstChild() { return this.children[0] || null; }
+  addEventListener(name, callback) {
+    (this.listeners[name] || (this.listeners[name] = [])).push(callback);
+  }
+  dispatch(name, event) {
+    (this.listeners[name] || []).forEach(callback => callback(Object.assign({
+      type: name,
+      preventDefault() {}
+    }, event || {})));
+  }
+  setPointerCapture() {}
+  getBoundingClientRect() { return { top: this._top, height: 20 }; }
+  querySelectorAll(selector) {
+    const matches = [];
+    const predicate = selector === "[data-atg-sequence-item]"
+      ? node => node.getAttribute("data-atg-sequence-item") !== null
+      : selector.charAt(0) === "."
+        ? node => node.classList.contains(selector.slice(1))
+        : () => false;
+    function visit(node) {
+      node.children.forEach(child => {
+        if (predicate(child)) matches.push(child);
+        visit(child);
+      });
+    }
+    visit(this);
+    return matches;
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+}
+const document = {
+  createElement: tagName => new FakeElement(tagName, document),
+  querySelectorAll: () => []
+};
+const mount = new FakeElement("div", document);
+const fieldNode = { value: "| 1 ~ First\n| 2 ~ Second" };
+const cardTypeNode = { value: "Basic" };
+const cardRoot = { className: "anki-component-card--front atg-scope-0123456789abcdef" };
+const config = { id: "drag-test" };
+const host = {
+  getAttribute: name => name === "data-atg-sequence-config" ? JSON.stringify(config) : null,
+  querySelector: selector => {
+    if (selector === "[data-atg-sequence-field]") return fieldNode;
+    if (selector === "[data-atg-sequence-card-type]") return cardTypeNode;
+    if (selector === "[data-atg-sequence-mount]") return mount;
+    return null;
+  },
+  closest: () => cardRoot
+};
+document.querySelectorAll = selector =>
+  selector === "[data-atg-sequence]" ? [host] : [];
+global.window = globalThis;
+global.document = document;
+global.AnkiTemplate = { registerGlobalAction: () => true };
+const initialState = {
+  items: [
+    { id: "a", position: 1, display: "First" },
+    { id: "b", position: 2, display: "Second" },
+    { id: "c", position: 3, display: "Third" }
+  ],
+  orderIds: ["a", "b", "c"],
+  selectedId: "a"
+};
+global.AnkiTemplateSequence = {
+  parse: () => ({ valid: true, items: initialState.items })
+};
+global.AnkiTemplateSequenceState = {
+  validate: () => ({ valid: true, errors: [] }),
+  signature: () => "signature",
+  begin: () => ({ ok: true, persisted: true, key: "attempt", state: initialState }),
+  save: () => ({ ok: true }),
+  select: (state, itemId) => ({
+    valid: state.orderIds.includes(itemId),
+    state: Object.assign({}, state, { selectedId: itemId })
+  }),
+  moveTo: (state, itemId, targetIndex) => {
+    const orderIds = state.orderIds.filter(id => id !== itemId);
+    orderIds.splice(Math.max(0, Math.min(targetIndex, orderIds.length)), 0, itemId);
+    return {
+      valid: true,
+      state: Object.assign({}, state, { orderIds, selectedId: itemId })
+    };
+  }
+};
+eval(fs.readFileSync(process.argv[1], "utf8"));
+const initialRows = mount.querySelectorAll("[data-atg-sequence-item]");
+const rowA = initialRows.find(row => row.getAttribute("data-atg-sequence-item") === "a");
+const targetRow = initialRows.find(row => row.getAttribute("data-atg-sequence-item") === "c");
+const handle = rowA.querySelector(".atg-sequence__handle");
+handle.dispatch("pointerdown", {
+  isPrimary: true, button: 0, cancelable: true, pointerId: 7, clientY: 10
+});
+handle.dispatch("pointermove", { pointerId: 7, clientY: 60 });
+const beforeFinish = {
+  dragging: rowA.classList.contains("is-dragging"),
+  dropTarget: targetRow.classList.contains("is-drop-target")
+};
+handle.dispatch(__FINISH_EVENT__, { pointerId: 7, clientY: 60 });
+const currentRows = mount.querySelectorAll("[data-atg-sequence-item]");
+const currentOrder = currentRows.map(row => row.getAttribute("data-atg-sequence-item"));
+process.stdout.write(JSON.stringify({
+  beforeFinish,
+  originalRowClasses: {
+    dragging: rowA.classList.contains("is-dragging"),
+    dropTarget: targetRow.classList.contains("is-drop-target")
+  },
+  orderIds: host._atgSequenceController.getState().orderIds,
+  renderedOrder: currentOrder,
+  renderedHasDragMarkers: currentRows.some(row =>
+    row.classList.contains("is-dragging") || row.classList.contains("is-drop-target")
+  )
+}));
+""".replace("__FINISH_EVENT__", json.dumps(finish_event))
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(UI_RUNTIME)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(result.stdout)
+
+    def test_drag_cancellation_clears_transient_visual_state(self):
+        for finish_event in ("pointercancel", "lostpointercapture"):
+            with self.subTest(event=finish_event):
+                result = self.run_drag_interaction(finish_event)
+                self.assertEqual(result["beforeFinish"], {
+                    "dragging": True,
+                    "dropTarget": True,
+                })
+                self.assertEqual(result["originalRowClasses"], {
+                    "dragging": False,
+                    "dropTarget": False,
+                })
+                self.assertEqual(result["orderIds"], ["a", "b", "c"])
+
+    def test_successful_drag_reorders_and_clears_transient_visual_state(self):
+        result = self.run_drag_interaction("pointerup")
+        self.assertEqual(result["beforeFinish"], {
+            "dragging": True,
+            "dropTarget": True,
+        })
+        self.assertEqual(result["originalRowClasses"], {
+            "dragging": False,
+            "dropTarget": False,
+        })
+        self.assertEqual(result["orderIds"], ["b", "a", "c"])
+        self.assertEqual(result["renderedOrder"], ["b", "a", "c"])
+        self.assertFalse(result["renderedHasDragMarkers"])
+
     def test_controller_focuses_and_moves_selected_item_independently(self):
         result = self.run_controller()
         self.assertEqual(result["startOrder"], ["row-2", "row-3", "row-1"])
