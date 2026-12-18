@@ -35,7 +35,7 @@ def _render_sequence(component, reveal=False):
         '<section class="{}" {} data-atg-sequence-config="{}">'.format(
             section_class, marker, config_attribute
         )
-        + '<textarea hidden data-atg-sequence-field="{}">{{text:{}}}</textarea>'.format(
+        + '<textarea hidden data-atg-sequence-field="{}">{{{{text:{}}}}}</textarea>'.format(
             html.escape(field_name, quote=True), field_name
         )
         + '<textarea hidden data-atg-sequence-card-type>{{Card}}</textarea>'
