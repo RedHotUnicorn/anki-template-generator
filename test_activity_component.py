@@ -1,4 +1,5 @@
 """Tests for the paired Categorize Activity Component Mode components."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -53,6 +54,21 @@ class CategorizeComponentTests(unittest.TestCase):
         self.assertEqual(back[0]["activity_config"]["id"], "places")
         self.assertEqual(interaction["user_actions"]["7"], "activity.answer_toggle")
         self.assertEqual(valid_config()["schema_version"], 3)
+
+    def test_activity_example_enables_per_note_selection_overrides(self):
+        config_path = Path(__file__).parent / "examples" / "activity_categorize" / "template.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        fields, _front, _back, _header, _interaction = validate_component_config(config)
+        self.assertIn("CardConfig", fields)
+        with tempfile.TemporaryDirectory() as directory:
+            output = generate_component_template(config, Path(directory))
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+            javascript = (output / "javascript.js").read_text(encoding="utf-8")
+        self.assertIn("data-atg-local-config", front)
+        self.assertIn("data-atg-local-config", back)
+        self.assertIn("function applyLocalCardConfig", javascript)
+        self.assertIn("AnkiTemplateActivityUi", javascript)
 
     def test_categorize_requires_paired_back_reveal(self):
         config = valid_config()

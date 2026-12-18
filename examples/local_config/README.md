@@ -41,7 +41,7 @@ The template declares the default row separator as a newline followed by `|`, an
 
 ### `CardConfig`
 
-Paste this JSON into the field. The values override matching separators and visual settings for this note. Labels are normally hidden; the example turns them on for selected components and makes the Term smaller.
+Paste this JSON into the field. The `fields` block overrides settings by Anki field name; the `components` block overrides behavior by stable component ID. Component selection settings are shared by all sides that use the same component ID, while Collection ordering can be overridden separately for Front and Back.
 
 ```json
 {
@@ -59,6 +59,20 @@ Paste this JSON into the field. The values override matching separators and visu
       "column_separator": "::",
       "show_label": true
     }
+  },
+  "components": {
+    "choices": {
+      "selection": {
+        "mode": "random",
+        "count": 4
+      },
+      "front": {
+        "order": "original"
+      },
+      "back": {
+        "order": "random"
+      }
+    }
   }
 }
 ```
@@ -70,8 +84,39 @@ Paste this JSON into the field. The values override matching separators and visu
 - `Term` uses `medium` font size and shows its label on both sides.
 - The `LocalExamples` and `LocalChoices` component headings are visible on both sides.
 - Front hides the correctness column; Back shows `+` / `−`.
-- Clearing `CardConfig` restores the separators declared by `template.json`.
+- The Collection with ID `choices` selects four random rows on both sides.
+- Front displays the selected rows in their original order; Back displays the same selected subset in random order.
+- Clearing `CardConfig` restores the separators, selection, and ordering declared by `template.json`.
 - Invalid JSON or unsupported per-field options are ignored; the template defaults remain active and the Diagnostics overlay records a warning when available.
 - Supported visual overrides are `show_label` for label-capable components and `font_size` for `term` (`small`, `medium`, `large`, or `xlarge`).
+
+A Collection or Activity can also be overridden by component ID. For example, this is a valid standalone value for the SQL Clause Order card's `CardConfig` field; it changes only the Front order and leaves the Back's numeric sort untouched:
+
+```json
+{
+  "components": {
+    "sql-clauses": {
+      "front": {
+        "order": "original"
+      }
+    }
+  }
+}
+```
+
+For Categorize Activity, the same structure can override its selection:
+
+```json
+{
+  "components": {
+    "city_categories": {
+      "selection": {
+        "mode": "random",
+        "count": 2
+      }
+    }
+  }
+}
+```
 
 The `CardConfig` field is plain JSON text. Keep it as text rather than HTML. To represent HTML-sensitive characters in a JSON string, use JSON Unicode escapes (for example `\\u0026` for `&`) so HTML textarea parsing does not alter the value.

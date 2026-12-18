@@ -3740,7 +3740,10 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
                 )
                 self.assertIn("collection", {item["type"] for item in front_components})
                 self.assertIn("collection", {item["type"] for item in back_components})
-                self.assertEqual(field_names, ["Question", "Choices"] if "choices" in relative_path else ["Question", "Clauses"])
+                self.assertEqual(
+                    field_names,
+                    ["Question", "Choices"] if "choices" in relative_path else ["Question", "Clauses", "CardConfig"],
+                )
                 with tempfile.TemporaryDirectory() as directory:
                     output = generator.generate_component_template(
                         config, directory, config_path
@@ -3753,6 +3756,9 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
                     self.assertIn('data-column-separator="~"', front)
                     self.assertIn('data-collection-id=', front)
                     self.assertIn('data-column-schema=', back)
+                    if "sql-order" in relative_path:
+                        self.assertIn("{{text:CardConfig}}", front)
+                        self.assertIn("{{text:CardConfig}}", back)
 
     def test_collection_runtime_parses_rows_selects_balanced_and_restores_front_selection(self):
         runtime = ROOT / "src/anki_template_generator/assets/runtime/repeatable.js"
@@ -4097,6 +4103,117 @@ assert.deepEqual(renderedRows(localTable.container), [
   ["+", "local alpha"],
   ["−", "local beta"]
 ], "CardConfig changes the row and column separators for a collection");
+
+// Component-ID overrides change Collection selection and keep Front/Back in sync.
+// Ordering remains side-specific because a shared collection ID can appear on both sides.
+const localSelectionConfig = {
+  components: {
+    "local-selection": {
+      selection: {mode: "random", count: 2},
+      front: {order: "original"},
+      back: {order: "random"}
+    }
+  }
+};
+const localSelectionFront = makeCollection(
+  "front", source, "local-selection", "random", "balanced", 5, ["value"]
+);
+const localSelectionFrontCardConfig = new Element("textarea", {"data-atg-local-config": ""});
+localSelectionFrontCardConfig.value = JSON.stringify(localSelectionConfig);
+localSelectionFront.root.appendChild(localSelectionFrontCardConfig);
+document.replaceChildren(localSelectionFront.root);
+window.AnkiTemplate.renderFieldLists(localSelectionFront.root);
+assert.equal(localSelectionFront.container.getAttribute("data-selection-mode"), "random");
+assert.equal(localSelectionFront.container.getAttribute("data-selection-count"), "2");
+assert.equal(localSelectionFront.container.getAttribute("data-order-mode"), "original");
+const localSelectionFrontRows = renderedRows(localSelectionFront.container);
+assert.equal(localSelectionFrontRows.length, 2, "component selection override changes the chosen row count");
+
+const localSelectionBack = makeCollection(
+  "back", source, "local-selection", "original", "balanced", 5, ["correct", "value"]
+);
+const localSelectionBackCardConfig = new Element("textarea", {"data-atg-local-config": ""});
+localSelectionBackCardConfig.value = JSON.stringify(localSelectionConfig);
+localSelectionBack.root.appendChild(localSelectionBackCardConfig);
+document.replaceChildren(localSelectionBack.root);
+window.AnkiTemplate.renderFieldLists(localSelectionBack.root);
+assert.equal(localSelectionBack.container.getAttribute("data-selection-mode"), "random");
+assert.equal(localSelectionBack.container.getAttribute("data-selection-count"), "2");
+assert.equal(localSelectionBack.container.getAttribute("data-order-mode"), "random");
+const localSelectionBackRows = renderedRows(localSelectionBack.container);
+assert.equal(localSelectionBackRows.length, 2);
+assert.deepEqual(
+  localSelectionBackRows.map(row => row[1]).sort(),
+  localSelectionFrontRows.map(row => row[0]).sort(),
+  "Back restores the Front-selected subset while applying its own local order override"
+);
+
+// Activity selection uses the same component-ID CardConfig contract.
+const localActivityRoot = new Element("main", {class: "anki-component-card--front"});
+const localActivityHost = new Element("section", {
+  "data-atg-categorize": "",
+  "data-atg-activity-config": JSON.stringify({
+    id: "city_categories",
+    selection: {
+      mode: "all",
+      min_per_group: 0,
+      shuffle_items: false,
+      shuffle_groups: false
+    }
+  })
+});
+const localActivityCardConfig = new Element("textarea", {"data-atg-local-config": ""});
+localActivityCardConfig.value = JSON.stringify({
+  components: {
+    city_categories: {
+      selection: {
+        mode: "random",
+        count: 3,
+        min_per_group: 1,
+        shuffle_items: true
+      }
+    }
+  }
+});
+localActivityRoot.appendChild(localActivityHost);
+localActivityRoot.appendChild(localActivityCardConfig);
+document.replaceChildren(localActivityRoot);
+window.AnkiTemplate.renderFieldLists(localActivityRoot);
+const overriddenActivityConfig = JSON.parse(
+  localActivityHost.getAttribute("data-atg-activity-config")
+);
+assert.deepEqual(overriddenActivityConfig.selection, {
+  mode: "random",
+  count: 3,
+  min_per_group: 1,
+  shuffle_items: true,
+  shuffle_groups: false
+}, "Activity overrides merge with template defaults and preserve unspecified options");
+
+// Invalid component overrides leave the template defaults untouched and are diagnosed.
+const invalidActivityRoot = new Element("main", {class: "anki-component-card--front"});
+const invalidActivityHost = new Element("section", {
+  "data-atg-categorize": "",
+  "data-atg-activity-config": JSON.stringify({
+    id: "invalid_activity",
+    selection: {mode: "all", min_per_group: 0, shuffle_items: false, shuffle_groups: false}
+  })
+});
+const invalidActivityCardConfig = new Element("textarea", {"data-atg-local-config": ""});
+invalidActivityCardConfig.value = JSON.stringify({
+  components: {invalid_activity: {selection: {mode: "random"}}}
+});
+invalidActivityRoot.appendChild(invalidActivityHost);
+invalidActivityRoot.appendChild(invalidActivityCardConfig);
+document.replaceChildren(invalidActivityRoot);
+window.AnkiTemplate.renderFieldLists(invalidActivityRoot);
+assert.equal(
+  JSON.parse(invalidActivityHost.getAttribute("data-atg-activity-config")).selection.mode,
+  "all",
+  "an invalid selection override falls back to the template config"
+);
+assert.ok(diagnostics.some(event => event.code === "LOCAL_CONFIG_SELECTION_INVALID"),
+  "an invalid component selection override is reported through Diagnostics");
 
 // Per-note CardConfig can also override ordinary repeatable list separators.
 const localListRoot = new Element("main");
