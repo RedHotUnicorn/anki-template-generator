@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+INTERACTION_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "interactions.js"
 STATE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_state.js"
 UI_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_ui.js"
 
@@ -16,7 +17,6 @@ class ActivityUiControllerTests(unittest.TestCase):
     def run_controller(self):
         script = r"""
 const fs = require("fs");
-const actionHandlers = Object.create(null);
 const backHost = {};
 const backRoot = {
   querySelectorAll: (selector) =>
@@ -27,10 +27,11 @@ global.document = {
   querySelector: (selector) =>
     selector === ".anki-component-card--back" ? backRoot : null
 };
-global.AnkiTemplate = { _globalActions: actionHandlers };
+global.AnkiTemplate = {};
 global.window = globalThis;
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
+eval(fs.readFileSync(process.argv[3], "utf8"));
 const stateApi = globalThis.AnkiTemplateActivityState;
 const uiApi = globalThis.AnkiTemplateActivityUi;
 const selection = {
@@ -107,12 +108,33 @@ trace.backInitialFocus = [
   resultPanels[0].attributes["aria-current"],
   resultPanels[0].className.includes("is-focused")
 ];
-trace.backPreviousAtBoundary = actionHandlers["activity.group_previous"]();
-trace.backNext = actionHandlers["activity.group_next"]();
+const interactions = globalThis.AnkiTemplate;
+const availableActions = interactions.getAvailableActions();
+trace.registeredActions = [
+  "activity.group_previous",
+  "activity.group_next",
+  "activity.question_previous",
+  "activity.question_next",
+  "activity.answer_toggle",
+  "activity.overview_toggle"
+].map(name => availableActions.includes(name));
+const publicHandler = function () { return true; };
+trace.globalActionApiAvailable = typeof interactions.registerGlobalAction === "function";
+trace.publicActionRegistered = interactions.registerGlobalAction("test.public", publicHandler);
+trace.publicActionDispatched = interactions.dispatchAction("test.public");
+trace.duplicateActionRejected =
+  !interactions.registerGlobalAction("test.public", function () { return false; });
+trace.invalidActionRejected =
+  !interactions.registerGlobalAction(" ", publicHandler);
+trace.duplicateDiagnostic = interactions.getDiagnostics().some(
+  event => event.code === "GLOBAL_ACTION_ALREADY_REGISTERED"
+);
+trace.backPreviousAtBoundary = interactions.dispatchAction("activity.group_previous");
+trace.backNext = interactions.dispatchAction("activity.group_next");
 trace.backIndexAfterNext = resultsController.getIndex();
-trace.backNextAgain = actionHandlers["activity.group_next"]();
-trace.backNextAtBoundary = actionHandlers["activity.group_next"]();
-trace.backPrevious = actionHandlers["activity.group_previous"]();
+trace.backNextAgain = interactions.dispatchAction("activity.group_next");
+trace.backNextAtBoundary = interactions.dispatchAction("activity.group_next");
+trace.backPrevious = interactions.dispatchAction("activity.group_previous");
 trace.backFinalIndex = resultsController.getIndex();
 trace.backFocusedClasses = resultPanels.map(panel => panel.className.includes("is-focused"));
 trace.backCurrentAttributes = resultPanels.map(panel => panel.attributes["aria-current"]);
@@ -120,7 +142,7 @@ trace.backScrollCount = resultPanels.map(panel => panel.scrollCount);
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
-            [shutil.which("node"), "-e", script, str(STATE_RUNTIME), str(UI_RUNTIME)],
+            [shutil.which("node"), "-e", script, str(INTERACTION_RUNTIME), str(STATE_RUNTIME), str(UI_RUNTIME)],
             capture_output=True,
             text=True,
             check=True,
@@ -143,6 +165,13 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["touchFocusIndex"], 3)
         self.assertEqual(result["touchSelection"], ["spain"])
         self.assertEqual(result["backInitialFocus"], [0, "true", True])
+        self.assertTrue(result["globalActionApiAvailable"])
+        self.assertTrue(result["publicActionRegistered"])
+        self.assertTrue(result["publicActionDispatched"])
+        self.assertTrue(result["duplicateActionRejected"])
+        self.assertTrue(result["invalidActionRejected"])
+        self.assertTrue(result["duplicateDiagnostic"])
+        self.assertEqual(result["registeredActions"], [True] * 6)
         self.assertFalse(result["backPreviousAtBoundary"])
         self.assertTrue(result["backNext"])
         self.assertEqual(result["backIndexAfterNext"], 1)
