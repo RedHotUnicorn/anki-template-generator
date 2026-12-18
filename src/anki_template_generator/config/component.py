@@ -205,6 +205,8 @@ def validate_component_config(config):
     collection_id_configs = {}
     categorize_ids = {}
     categorize_components = []
+    sequence_ids = {}
+    sequence_components = []
     for side in ("front", "back"):
         components = config.get(side)
         if not isinstance(components, list):
@@ -227,7 +229,9 @@ def validate_component_config(config):
                     )
                 )
             field_name = component.get("field")
-            if component_type in ("answer_reveal", "categorize", "categorize_reveal"):
+            if component_type in (
+                "answer_reveal", "categorize", "categorize_reveal", "sequence_reveal"
+            ):
                 if field_name is not None:
                     raise ValueError("'{}.field' is not used by {}".format(label, component_type))
             else:
@@ -382,6 +386,83 @@ def validate_component_config(config):
                 if not re.fullmatch(r"[a-z][a-z0-9_-]*", target_id):
                     raise ValueError(
                         "'{}.for' must reference a Categorize component id".format(label)
+                    )
+                normalized_component["for"] = target_id
+
+            elif component_type == "sequence":
+                if side != "front":
+                    raise ValueError("'sequence' is only valid on the Front side")
+                component_id = component.get("id")
+                if not isinstance(component_id, str) or not re.fullmatch(
+                    r"[a-z][a-z0-9_-]*", component_id
+                ):
+                    raise ValueError(
+                        "'{}.id' is required and must use lowercase letters, digits, '_' or '-' and start with a letter".format(label)
+                    )
+                if component_id in sequence_ids:
+                    raise ValueError("Duplicate Sequence id {!r}; ids must be unique".format(component_id))
+
+                content_config = normalized_field_content.get(field_name)
+                if content_config is None:
+                    raise ValueError(
+                        "'{}.field' must be declared in field_content for sequence".format(label)
+                    )
+                if content_config["format"] != "delimited" or content_config["shape"] != "table":
+                    raise ValueError(
+                        "'field_content.{}' must use format 'delimited' and shape 'table' for sequence".format(
+                            field_name
+                        )
+                    )
+
+                schema_columns = {
+                    column["name"]: column["type"]
+                    for column in content_config["columns"]
+                }
+                position_column = component.get("position_column")
+                value_column = component.get("value_column")
+                must_string(position_column, label + ".position_column")
+                must_string(value_column, label + ".value_column")
+                if position_column not in schema_columns:
+                    raise ValueError(
+                        "'{}.position_column' references unknown column {!r}".format(
+                            label, position_column
+                        )
+                    )
+                if value_column not in schema_columns:
+                    raise ValueError(
+                        "'{}.value_column' references unknown column {!r}".format(
+                            label, value_column
+                        )
+                    )
+                if position_column == value_column:
+                    raise ValueError(
+                        "'{}.position_column' and 'value_column' must be different".format(label)
+                    )
+                if schema_columns[position_column] != "number":
+                    raise ValueError(
+                        "'{}.position_column' must reference a numeric column".format(label)
+                    )
+                if schema_columns[value_column] != "text":
+                    raise ValueError(
+                        "'{}.value_column' must reference a text column".format(label)
+                    )
+                normalized_component.update({
+                    "id": component_id,
+                    "position_column": position_column,
+                    "value_column": value_column,
+                    "field_content": content_config,
+                })
+                sequence_ids[component_id] = (side, normalized_component)
+                sequence_components.append(normalized_component)
+
+            elif component_type == "sequence_reveal":
+                if side != "back":
+                    raise ValueError("'sequence_reveal' is only valid on the Back side")
+                target_id = component.get("for")
+                must_string(target_id, label + ".for")
+                if not re.fullmatch(r"[a-z][a-z0-9_-]*", target_id):
+                    raise ValueError(
+                        "'{}.for' must reference a Sequence component id".format(label)
                     )
                 normalized_component["for"] = target_id
 
@@ -835,6 +916,24 @@ def validate_component_config(config):
             )
         reveal["activity_config"] = target[1]
 
+    sequence_reveals = [
+        component
+        for component in normalized_sides["back"]
+        if component["type"] == "sequence_reveal"
+    ]
+    if sequence_components or sequence_reveals:
+        if len(sequence_components) != 1:
+            raise ValueError("Sequence currently supports exactly one component on Front")
+        if len(sequence_reveals) != 1:
+            raise ValueError("Sequence requires exactly one sequence_reveal component on Back")
+        reveal = sequence_reveals[0]
+        target = sequence_ids.get(reveal["for"])
+        if target is None or target[0] != "front":
+            raise ValueError(
+                "'sequence_reveal.for' must reference a Sequence component with the same id on Front"
+            )
+        reveal["sequence_config"] = target[1]
+
     answer_reveals = [
         component
         for component in normalized_sides["back"]
@@ -1058,6 +1157,14 @@ def validate_component_config(config):
                 "activity.overview_toggle",
             }
             if categorize_components and action in activity_actions:
+                return
+            sequence_actions = {
+                "sequence.item_focus_previous",
+                "sequence.item_focus_next",
+                "sequence.item_move_up",
+                "sequence.item_move_down",
+            }
+            if sequence_components and action in sequence_actions:
                 return
             if action in ("list.active.next", "list.active.previous") and has_active_navigation_components:
                 return
