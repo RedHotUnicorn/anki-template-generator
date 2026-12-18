@@ -59,7 +59,7 @@ process.stdout.write(JSON.stringify(result));
 
     def test_numeric_positions_define_canonical_order_not_lexical_order(self):
         result = self.run_runtime({
-            "raw": "| 10 ~ SELECT\\n| 2 ~ WHERE\\n| 1 ~ FROM",
+            "raw": "| 10 ~ SELECT\n| 2 ~ WHERE\n| 1 ~ FROM",
             "config": self.config(),
         })
         self.assertTrue(result["valid"], result["errors"])
@@ -71,7 +71,7 @@ process.stdout.write(JSON.stringify(result));
 
     def test_duplicate_numeric_positions_are_rejected_after_number_normalization(self):
         result = self.run_runtime({
-            "raw": "| 01 ~ First\\n| 1 ~ Second",
+            "raw": "| 01 ~ First\n| 1 ~ Second",
             "config": self.config(),
         })
         self.assertFalse(result["valid"])
@@ -82,7 +82,7 @@ process.stdout.write(JSON.stringify(result));
 
     def test_duplicate_display_labels_are_allowed_because_rows_have_distinct_ids(self):
         result = self.run_runtime({
-            "raw": "| 1 ~ SELECT\\n| 2 ~ SELECT",
+            "raw": "| 1 ~ SELECT\n| 2 ~ SELECT",
             "config": self.config(),
         })
         self.assertTrue(result["valid"], result["errors"])
@@ -91,7 +91,7 @@ process.stdout.write(JSON.stringify(result));
 
     def test_invalid_rows_and_non_finite_positions_are_reported(self):
         result = self.run_runtime({
-            "raw": "| NaN ~ SELECT\\n| only-one-cell",
+            "raw": "| NaN ~ SELECT\n| only-one-cell",
             "config": self.config(),
         })
         self.assertFalse(result["valid"])
@@ -102,7 +102,7 @@ process.stdout.write(JSON.stringify(result));
 
     def test_empty_position_or_display_value_is_rejected(self):
         result = self.run_runtime({
-            "raw": "| 1 ~ FROM\\n|  ~ WHERE\\n| 3 ~ ",
+            "raw": "| 1 ~ FROM\n|  ~ WHERE\n| 3 ~ ",
             "config": self.config(),
         })
         self.assertFalse(result["valid"])
