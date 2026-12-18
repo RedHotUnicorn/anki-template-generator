@@ -18,7 +18,7 @@ The root `generator.py` is a source-checkout and legacy-import compatibility wra
 - `custom_html/validation.py` checks user-authored Anki template syntax. `custom_html/resources.py` reads resources declared by the user, and `custom_html/generator.py` validates, embeds applicable scripts, and packages Custom HTML output.
 - `rendering/html.py`, `rendering/scripts.py`, and `rendering/source_config.py` provide shared HTML helpers, inline JavaScript insertion, embedded source preservation, and generated-code annotations.
 - `runtime/resources.py` loads the package's CSS/JS assets; `runtime/bundle.py` assembles JavaScript sources in their declared order.
-- `assets/runtime/activity.js` contains an isolated Activity data parser and Direction Model. It is not included in generated bundles and is not connected to Component Mode yet; its Node-backed tests live in `test_activity_runtime.py`.
+- `assets/runtime/activity.js` contains an isolated Activity data parser, Direction Model, and Selection Engine (`all`, `random`, `balanced`, group minimums, and independent item/group shuffling). It is not included in generated bundles and is not connected to Component Mode yet; its Node-backed tests live in `test_activity_runtime.py`.
 - `packaging.py` writes the final files without owning template semantics.
 
 The static Component Registry keeps validation metadata and render dispatch aligned. The dependency direction is from orchestration to validation/rendering/runtime/writing; component validation reads registry metadata, while registered renderers have no dependency on validation.
