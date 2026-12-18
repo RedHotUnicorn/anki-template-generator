@@ -387,7 +387,7 @@ process.stdout.write(JSON.stringify(
             },
             "random_values": [0.0],
             "data": {
-                "facts": "| a ~ X\\n| b ~ Y\\n| c ~ Z",
+                "facts": "| a ~ X\n| b ~ Y\n| c ~ Z",
                 "factsField": "Facts"
             }
         })
