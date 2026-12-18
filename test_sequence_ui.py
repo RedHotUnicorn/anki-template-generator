@@ -225,7 +225,12 @@ global.window = globalThis;
 global.document = document;
 global.AnkiTemplate = { registerGlobalAction: () => true };
 const initialState = {
-  items: [\n    { id: "a", position: 1, display: "First" },\n    { id: "b", position: 2, display: "Second" },\n    { id: "c", position: 3, display: "Third" }\n  ],\n  orderIds: ["a", "b", "c"],
+  items: [
+    { id: "a", position: 1, display: "First" },
+    { id: "b", position: 2, display: "Second" },
+    { id: "c", position: 3, display: "Third" }
+  ],
+  orderIds: ["a", "b", "c"],
   selectedId: "a"
 };
 global.AnkiTemplateSequence = {
