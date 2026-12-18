@@ -2745,7 +2745,7 @@ Math.random = originalRandom;
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_hint_order_defaults_to_random_and_original_can_be_selected(self):
+    def test_hint_order_defaults_to_original_and_random_can_be_selected(self):
         config = {
             "schema_version": 3,
             "name": "Hint Order",
@@ -2760,19 +2760,19 @@ Math.random = originalRandom;
             "back": [{"type": "term", "field": "Term"}],
         }
         _, front, _, _, _ = generator.validate_component_config(config)
-        self.assertEqual(front[0]["order"], "random")
-        with tempfile.TemporaryDirectory() as directory:
-            output = self._generate(config, directory)
-            markup = (output / "front.html").read_text(encoding="utf-8")
-            self.assertIn('data-order="random"', markup)
-
-        config["front"][0]["order"] = "original"
-        _, front, _, _, _ = generator.validate_component_config(config)
         self.assertEqual(front[0]["order"], "original")
         with tempfile.TemporaryDirectory() as directory:
             output = self._generate(config, directory)
             markup = (output / "front.html").read_text(encoding="utf-8")
             self.assertIn('data-order="original"', markup)
+
+        config["front"][0]["order"] = "random"
+        _, front, _, _, _ = generator.validate_component_config(config)
+        self.assertEqual(front[0]["order"], "random")
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            markup = (output / "front.html").read_text(encoding="utf-8")
+            self.assertIn('data-order="random"', markup)
 
         config["front"][0]["order"] = "reverse"
         with self.assertRaisesRegex(ValueError, r"order"):
