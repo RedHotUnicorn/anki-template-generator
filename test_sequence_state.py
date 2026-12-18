@@ -20,6 +20,7 @@ class SequenceStateTests(unittest.TestCase):
     def run_state(self, payload):
         script = r"""
 const fs = require("fs");
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
 global.window = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
