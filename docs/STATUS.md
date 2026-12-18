@@ -2,6 +2,12 @@
 
 Status reflects the current package source, automated test suite, baseline, and recorded Stage A–D verification. Passing Python or Node checks does not establish client-side rendering acceptance.
 
+## Current phase
+
+The post-Activity technical stabilization audit closed on **2026-12-19**. The identified P1/P2 stabilization work is complete, including the field-content consumer validation in PR #73 and the source-order Hint default in PR #72. The fresh wheel/package verification was completed in PR #56.
+
+The next development phase is **Visual Polish**: review the shared Editorial token pilot and correct remaining visual inconsistencies, beginning with the Sequence handle proportions. This does not claim that every built-in component has completed visual review or that the full Anki client matrix has passed. Remaining client checks are targeted to relevant feature changes and reported defects, not blockers to starting this phase.
+
 ## Implemented
 
 - The modular Python Core migration (Stages A–D) is complete. The implementation uses the `src/anki_template_generator/` package; the root `generator.py` remains a compatibility wrapper. The CLI also supports recursive `generate-all`, preserving source subdirectories under the output root and continuing after per-file errors.
