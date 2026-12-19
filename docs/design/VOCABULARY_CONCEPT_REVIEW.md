@@ -53,6 +53,12 @@ The Back is organised as a compact reference record: stable left-side labels, ri
 - Mnemonic and Rich Content are supporting information, but they are not automatically discarded or hidden.
 - These mockups are not final responsive proofs. Narrow-screen and Night Mode stress cases follow after a direction is selected.
 
+## Configuration note
+
+The text shown in the identity line (for example, `Substantiv · feminin` and `B1`) is example data, not a hardcoded part of Concept A. The composition reserves a generic metadata region. The note type's `template.json` maps whichever Anki fields the user has to that region using the existing Header field references. A different note type can put other metadata there or omit it without changing the renderer.
+
+The theme owns the treatment of the metadata region. `CardConfig` remains a narrow, optional per-note override mechanism; it is not used to restate the layout or repeat the same metadata mapping on every note.
+
 ## The actual decision
 
 Do not choose the most visually unusual option. Choose the one that best answers these questions:
