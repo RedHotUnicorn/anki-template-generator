@@ -1,6 +1,6 @@
 # Editorial Visual Redesign
 
-**Status:** Target-design definition  
+**Status:** Target direction documented; representative visual concepts pending owner review  
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
 **First implementation experiment:** PR #86 (merged 2026-12-19)
@@ -281,6 +281,8 @@ The audit should record:
 ## Work sequence
 
 ### Phase 0 — Visual audit and target concept
+
+The text specification and research review were completed in PR #88. The next deliverable is visual: create representative target layouts and obtain owner approval before changing shared CSS.
 
 - Map one representative Front and Back for each component family.
 - Capture the current appearance and identify repeated patterns and exceptions.
