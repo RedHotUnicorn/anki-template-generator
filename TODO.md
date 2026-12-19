@@ -13,15 +13,22 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 The code review found all 55 semantic color tokens have Night Mode overrides, component styles contain no standalone palette literals, and responsive overrides are limited to the card shell, Activity, and Sequence. Visual Polish was closed after the owner's confirmation of Component Mode, Night Mode, and narrow-screen appearance. This was a focused visual review, not a claim that the full Anki client matrix has passed.
 
 
-## Next phase — Visual Redesign
+## Active phase — Visual Redesign
 
-The Visual Redesign phase is now active. This is a broader rethink of the Editorial card design, not another round of isolated CSS fixes: revisit the overall visual language, card composition and hierarchy, component surfaces, typography scale, spacing/layout, and how controls belong to their content.
+The Visual Redesign target brief and research-backed principles were documented and merged in PR #88. The agreed direction is **Editorial / Reading Interface with selective soft surfaces**: open reading sections by default, stronger surfaces only for meaningful groups and interactions, and one shared hierarchy across Front and Back.
 
-The repeatable-list controls from the owner's Vocabulary Starter screenshot are an explicit input: step navigation (`‹ / ›`) and `Show more` should become a coherent, well-integrated control pattern. Include `show_label: false`, placement/alignment on narrow phones, existing navigation and expand behavior, and 44px touch targets. Review all built-in components together, with desktop and narrow-phone layouts and both light and Night Mode in scope.
+PR #86's shared repeatable-list control rail is already merged. Treat it as the first implementation experiment, not as the final approved design. Its proportions, heading placement, hidden-label behavior, and mobile reflow must be evaluated as part of the complete card composition.
 
-- [ ] First visual slice: place step navigation and expand/collapse in one shared component-heading control rail; retain 44px targets and support `show_label: false`.
+**Current milestone: create and approve representative target visual concepts before more broad CSS changes.**
 
-Preserve established component behavior, schema, User Action mappings, focus/selected semantics, and touch-target usability unless a separate product decision explicitly changes them. Start with the design audit and target concept; agree on the visual direction before broad CSS implementation. The detailed phase brief is in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
+- [x] Record whole-card design principles, component-family treatments, Anki constraints, accessibility requirements, and implementation guardrails (PR #88).
+- [x] Record findings from the Vocabulary Starter screenshot, including nested surfaces, oversized controls, hidden heading space, and accumulated spacing (PR #88).
+- [ ] Create target layouts for the representative scenarios: Vocabulary Starter (Front/Back), Rich Content/media, Collection, and Categorize/Sequence.
+- [ ] Review the layouts at desktop and narrow-phone widths, in Light and Night Mode; agree the visual direction before coding.
+- [ ] Translate the approved layouts into shared design tokens and component patterns.
+- [ ] Implement the approved design in small, reviewable component-family slices.
+
+Preserve established component behavior, schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them. The detailed specification and references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
 
 ## Targeted QA — only when relevant
 Collection parsing/appearance, the Diagnostics overlay, and Hint behavior retain manual procedures in [Testing](docs/TESTING.md). Run the relevant procedure when changing that feature or investigating a reported defect. Deeper WebView/client-specific checks are likewise targeted; the full client matrix is not a prerequisite for unrelated visual polish.
