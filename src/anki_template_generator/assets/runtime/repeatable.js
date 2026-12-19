@@ -1106,7 +1106,7 @@
       else container.appendChild(controls);
     }
     if (controls && heading && controls.parentNode === heading) {
-      heading.setAttribute("data-atg-list-navigation", "true");
+      heading.setAttribute("data-atg-list-navigation", "");
     }
     return controls;
   }
