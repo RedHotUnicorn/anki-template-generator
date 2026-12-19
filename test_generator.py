@@ -1858,7 +1858,10 @@ nextA.click();
 assert.equal(positionA.textContent, "4 / 4");
 previousA.click();
 assert.equal(positionA.textContent, "3 / 4");
-const toggle = expanded.children[1];
+const expandControls = expanded.children[1];
+const toggle = expandControls.children[0];
+assert.equal(toggle.className, "anki-field-list__toggle",
+  "expand control lives in the shared control slot");
 toggle.click();
 assert.equal(renderedItems(expanded)[1].hidden, false);
 assert.equal(toggle.getAttribute("aria-expanded"), "true");
@@ -3542,7 +3545,7 @@ const mnemonicToggle = mnemonics.section.querySelector("[data-anki-list-toggle]"
 assert.ok(mnemonicToggle, "expand-mode list should have a Show more toggle");
 assert.equal(mnemonicToggle.parentNode, mnemonics.controls,
   "Show more should share the component heading control slot");
-assert.equal(mnemonics.heading.getAttribute("data-atg-list-navigation"), "true",
+assert.equal(mnemonics.heading.getAttribute("data-atg-list-navigation"), "",
   "a heading with controls stays visible when its label is hidden");
 const examplesNavigation = examples.section.querySelector("[data-anki-list-step-navigation]");
 assert.ok(examplesNavigation, "step navigation should render");
