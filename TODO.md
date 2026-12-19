@@ -26,13 +26,14 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - [x] Create three materially different static Front/Back concepts using the same sample values (Lexicographic Entry, Context in Use, Lexical Study Record).
 - [x] Owner selected **A — Lexicographic Entry** as the preferred visual direction, conditional on generic data mapping and extensible composition; this is not approval of a hardcoded renderer.
 - [x] Document the configuration boundary: Anki fields provide values; template JSON maps generic components and metadata positions; the theme owns presentation defaults; optional CardConfig remains a narrow per-note override.
-- [ ] Refine Concept A with configurable metadata slots (e.g. POS, gender, CEFR) and content-dependent optional values; no field names or sample values hardcoded in renderers.
-- [ ] Map Concept A to existing Header and component arrays. Identify only the real structural gaps (if any), especially semantic grouping of answer/context/supporting material.
-- [ ] Keep flat ordered composition unless a concrete reusable grouping requirement proves a minimal generic structural extension is necessary.
-- [ ] Explore role-based visual prominence defaults (prominent / normal / subtle / quiet) independently of component order; do not add a numeric scale or schema option before validating theme-level defaults.
-- [ ] Decide whether a small generic grouping/region primitive is genuinely needed. Do not introduce a dictionary-specific component or a nested layout DSL without proof.
+- [x] Draft Concept A with configurable metadata slots and representative flat Front/Back component arrays (PR #98).
+- [x] Map the initial composition to existing Header and component arrays; record the remaining proof points: metadata empty states and theme-level grouping of adjacent Definition/Example components (PR #98).
+- [x] Record role-based prominence defaults as a design hypothesis, independent of component order and without a new schema option (PR #98).
+- [ ] Owner review of Concept A composition, metadata behavior, and prominence defaults before modifying production CSS, schema or runtime.
+- [ ] Verify missing metadata behavior and whether adjacent Definition/Example components can form a coherent lexical core through theme-level styling alone.
 - [ ] Stress-test the composition with alternative metadata fields, missing metadata, short/long terms, independent Definition/Example lists, optional Rich Content, and narrow-screen layout.
-- [ ] Present the refined visual composition and proposed JSON mapping for owner review before modifying production CSS, schema or runtime.
+- [ ] Decide whether any concrete reusable grouping requirement justifies a minimal generic structural extension. Do not introduce a dictionary-specific component or nested layout DSL without proof.
+- [ ] Build one contained Anki test beside the existing test type only after the owner accepts the composition and configuration model.
 - [ ] Build one contained Anki test beside the existing test type only after the owner accepts the composition and configuration model.
 - [ ] Translate approved rules into shared tokens and reusable component patterns, then implement in small production PRs.
 
@@ -44,6 +45,8 @@ Preserve established component behavior, schema, field parsing, Front/Back order
 Collection parsing/appearance, the Diagnostics overlay, and Hint behavior retain manual procedures in [Testing](docs/TESTING.md). Run the relevant procedure when changing that feature or investigating a reported defect. Deeper WebView/client-specific checks are likewise targeted; the full client matrix is not a prerequisite for unrelated visual slices.
 
 ## Deliberately deferred
+
+- Audit and simplify the configuration surface after the visual composition is established. Look for redundant or derivable options (for example, whether `show_label` can be inferred from the presence of `label`). Preserve an option only when it supports a distinct, real use case; do not combine this cleanup with the current design-composition review.
 
 - Extract duplicated Activity/Sequence DOM helpers only when a third concrete caller or a clear maintenance benefit appears.
 - Split large modules only at demonstrated responsibility seams, not by line count.
