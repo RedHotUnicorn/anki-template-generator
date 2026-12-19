@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "name": "Editorial Design Lab",
+  "theme": "editorial",
+  "field_content": {
+    "Definitions": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": "|"
+    },
+    "Examples": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": "|"
+    },
+    "Mnemonics": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": "|"
+    },
+    "Hints": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": "|"
+    }
+  },
+  "header": {
+    "enabled": true,
+    "show_on": ["front", "back"],
+    "items": [
+      { "type": "text", "text": "DEUTSCH", "position": "left" },
+      { "type": "field", "field": "POS", "position": "center" },
+      { "type": "field", "field": "CEFR", "position": "right", "style": "level" }
+    ]
+  },
+  "javascript": "javascript.js",
+  "interaction": {
+    "keyboard": [
+      { "key": "ArrowLeft", "action": "list.active.previous", "prevent_default": true },
+      { "key": "ArrowRight", "action": "list.active.next", "prevent_default": true },
+      { "key": "ArrowUp", "shift": true, "action": "card.section_previous", "prevent_default": true },
+      { "key": "ArrowDown", "shift": true, "action": "card.section_next", "prevent_default": true },
+      { "key": "r", "action": "audio.replay", "prevent_default": true }
+    ],
+    "user_actions": {
+      "1": "audio.replay",
+      "2": "card.section_previous",
+      "3": "card.section_next",
+      "4": "list.active.previous",
+      "5": "list.active.next",
+      "6": "diagnostics.toggle"
+    }
+  },
+  "front": [
+    {
+      "type": "term",
+      "field": "Term",
+      "font_size": "large"
+    },
+    {
+      "type": "hint",
+      "field": "Hints",
+      "placeholder": "?",
+      "behavior": "cycle"
+    }
+  ],
+  "back": [
+    {
+      "type": "term",
+      "field": "Term",
+      "font_size": "medium"
+    },
+    {
+      "type": "definition_list",
+      "field": "Definitions",
+      "display": { "mode": "step" }
+    },
+    {
+      "type": "example_list",
+      "field": "Examples",
+      "show_label": false,
+      "display": { "mode": "step" }
+    },
+    {
+      "type": "mnemonic",
+      "field": "Mnemonics"
+    },
+    {
+      "type": "rich_content",
+      "field": "DecisionMedia",
+      "label": "Media & audio"
+    }
+  ]
+}
