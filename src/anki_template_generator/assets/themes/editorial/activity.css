@@ -127,7 +127,7 @@ __ATG_CARD_SCOPE__ .atg-activity__overview-button,
 __ATG_CARD_SCOPE__ .atg-activity__overview-row {
   appearance: none;
   border: 1px solid var(--atg-color-border-strong);
-  border-radius: 0.7rem;
+  border-radius: var(--atg-radius-control);
   background: var(--atg-color-surface-button);
   color: var(--atg-color-text);
   font: inherit;
