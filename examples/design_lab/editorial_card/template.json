@@ -72,6 +72,8 @@
     {
       "type": "definition_list",
       "field": "Definitions",
+      "label": "Meaning",
+      "show_label": true,
       "display": { "mode": "step" }
     },
     {
@@ -82,12 +84,15 @@
     },
     {
       "type": "mnemonic",
-      "field": "Mnemonics"
+      "field": "Mnemonics",
+      "label": "Memory cue",
+      "show_label": true
     },
     {
       "type": "rich_content",
       "field": "DecisionMedia",
-      "label": "Media & audio"
+      "label": "Media & audio",
+      "show_label": true
     }
   ]
 }
