@@ -1052,6 +1052,54 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("--atg-control-min-height: 44px;", base_css)
         self.assertIn("--atg-font-size-eyebrow: 0.66rem;", base_css)
         self.assertIn("--atg-focus-ring-width: 2px;", base_css)
+        palette = dict(re.findall(
+            r"(--atg-color-[a-z-]+):\s*(#[0-9a-fA-F]{6});",
+            base_css,
+        ))
+
+        def relative_luminance(color):
+            channels = [int(color[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+            linear = [
+                channel / 12.92 if channel <= 0.04045
+                else ((channel + 0.055) / 1.055) ** 2.4
+                for channel in channels
+            ]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+        def contrast_ratio(foreground, background):
+            first = relative_luminance(foreground)
+            second = relative_luminance(background)
+            return (max(first, second) + 0.05) / (min(first, second) + 0.05)
+
+        contrast_pairs = {
+            "--atg-color-text-muted": (
+                "--atg-color-canvas", "--atg-color-surface",
+                "--atg-color-accent-soft", "--atg-color-surface-level",
+            ),
+            "--atg-color-text-subtle": ("--atg-color-canvas",),
+            "--atg-color-text-muted-strong": (
+                "--atg-color-canvas", "--atg-color-surface",
+                "--atg-color-surface-level",
+            ),
+            "--atg-color-accent": (
+                "--atg-color-canvas", "--atg-color-surface",
+                "--atg-color-surface-level",
+            ),
+            "--atg-color-accent-muted": ("--atg-color-surface-level",),
+            "--atg-color-control-muted": (
+                "--atg-color-canvas", "--atg-color-surface",
+                "--atg-color-surface-chip",
+            ),
+        }
+        for foreground_token, background_tokens in contrast_pairs.items():
+            for background_token in background_tokens:
+                with self.subTest(foreground=foreground_token, background=background_token):
+                    self.assertGreaterEqual(
+                        contrast_ratio(palette[foreground_token], palette[background_token]),
+                        4.5,
+                        f"{foreground_token} on {background_token} must meet WCAG AA text contrast",
+                    )
+
         self.assertIn(
             ".atg-activity__option.is-selected,\n"
             "__ATG_CARD_SCOPE__ .atg-sequence__row.is-selected {",
@@ -1083,6 +1131,10 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("font-size: var(--atg-font-size-body-large);", sequence_css)
         self.assertIn("font-size: var(--atg-font-size-body);", activity_css)
         self.assertIn("font-size: var(--atg-font-size-meta);", metadata_css)
+        self.assertIn("border-radius: var(--atg-radius-control);", activity_css)
+        self.assertNotIn("border-radius: 0.7rem;", activity_css)
+        self.assertIn("border-radius: var(--atg-radius-pill);", metadata_css)
+        self.assertNotIn("border-radius: 999px;", metadata_css)
         self.assertIn("min-width: var(--atg-control-min-height);", repeatable_css)
         self.assertIn("min-height: var(--atg-control-min-height);", repeatable_css)
         self.assertNotIn("min-height: 28px;", repeatable_css)

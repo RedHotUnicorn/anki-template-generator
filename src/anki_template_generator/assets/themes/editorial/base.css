@@ -3,14 +3,14 @@ __ATG_CARD_SCOPE__ {
   --atg-color-text: #202b33;
   --atg-color-text-strong: #18272f;
   --atg-color-text-heading: #25353c;
-  --atg-color-text-muted: #728087;
-  --atg-color-text-muted-strong: #68746e;
-  --atg-color-text-subtle: #788580;
+  --atg-color-text-muted: #5f6e75;
+  --atg-color-text-muted-strong: #626f68;
+  --atg-color-text-subtle: #606e68;
   --atg-color-text-secondary: #46575c;
-  --atg-color-accent: #587b70;
+  --atg-color-accent: #527365;
   --atg-color-accent-strong: #304941;
   --atg-color-accent-deep: #344a43;
-  --atg-color-accent-muted: #526a60;
+  --atg-color-accent-muted: #4b6257;
   --atg-color-accent-soft: #eef3ef;
   --atg-color-accent-soft-hover: #e6eee8;
   --atg-color-accent-border: #9fb6aa;
@@ -51,7 +51,7 @@ __ATG_CARD_SCOPE__ {
   --atg-color-answer-incorrect: #bf7200;
   --atg-color-answer-error: #718096;
   --atg-color-disabled: #bdc4c1;
-  --atg-color-control-muted: #899391;
+  --atg-color-control-muted: #606e68;
   --atg-color-active-marker: rgba(88, 123, 112, 0.62);
   --atg-color-active-marker-strong: rgba(88, 123, 112, 0.82);
   --atg-color-accent-overlay: rgba(108, 144, 121, 0.12);
