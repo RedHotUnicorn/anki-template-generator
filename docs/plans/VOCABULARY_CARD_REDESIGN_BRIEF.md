@@ -18,6 +18,45 @@ The result must feel like a mature language-learning/reference product, not a da
 
 ## 2. Current product and implementation context
 
+## 2A. Architectural balance: configurable structure, reusable rendering
+
+A specific visual composition is not permission to hardcode a vocabulary-specific card renderer. Equally, flexibility is not a reason to expose every CSS decision as a JSON option.
+
+Use four distinct responsibilities:
+
+1. **Note data** — the user's Anki fields contain values: headword, part of speech, gender, CEFR level, gloss, definition, examples, mnemonic and media. These are sample values, not constants in the renderer.
+2. **Template composition (`template.json`)** — maps fields to generic components, determines Front/Back order, and places metadata in generic metadata positions. It describes *what information is present and where it belongs*, not pixel values.
+3. **Theme/design system** — supplies the visual defaults for semantic roles: identity/metadata, primary answer, usage context, and supporting material. It owns typography, spacing, surfaces, responsive behaviour, Light/Night Mode and control styling.
+4. **Per-note `local_config` (`CardConfig`)** — provides narrowly scoped overrides for a note when a real exception is needed. It must not become a second full template language or a way to redefine the overall card layout per note.
+
+### Existing architecture that should be reused
+
+- Component Mode already makes Front and Back independent ordered arrays of generic registered components.
+- Header is already a separate configurable structure. Its `items` can reference Anki fields or fixed text and assign a position. Therefore a display such as “noun · feminine · B1” is sample content in a configurable metadata region, not a hardcoded vocabulary-specific heading.
+- If a note has separate fields for part of speech, gender and CEFR, the header can reference those fields independently. If the note stores part of speech and gender together, it can reference that combined field instead.
+- The Editorial theme should style those generic positions and component roles without knowing the Anki field names `POS`, `Gender`, or `CEFR`.
+
+### Scope of local configuration
+
+The current `local_config` / `CardConfig` is an opt-in per-note override mechanism. Today it supports limited field-level settings (such as list separators, label visibility and Term size) and component behaviour (such as collection selection/order). It does not redefine the template's Front/Back composition or move metadata around.
+
+Preserve that distinction:
+- Put stable structure and metadata-to-field mapping in the note type's `template.json`.
+- Put note-specific values in ordinary Anki fields.
+- Use `CardConfig` only for supported per-note exceptions, not routine composition.
+- Do not require every note to repeat the same metadata/layout JSON.
+- Do not expose CSS properties, coordinates, margins, colours or arbitrary typography values in note data.
+
+### Minimum viable flexibility
+
+Start with the capabilities already present: generic Header field references, independently ordered component arrays, reusable component renderers, and theme-level role styling.
+
+Only introduce a generic layout/grouping primitive if the selected concept genuinely requires a relationship that the current arrays and Header cannot express. If needed, prefer a small reusable primitive with a semantic purpose (for example, grouping primary answer content) over a hardcoded `lexicographic_entry` component or a large nested layout DSL. Prove the need in a concept first; do not add schema options speculatively.
+
+**Design acceptance criterion:** replacing the fields `POS`, `Gender`, and `CEFR` with unrelated metadata fields, or omitting any one of them, must not require changing component renderers or production CSS. The template configuration supplies the mapping; the theme supplies the presentation.
+
+
+
 The generator creates Anki templates from user-supplied fields and reusable components. It is not a deck generator and does not analyse a user's vocabulary automatically.
 
 Vocabulary Starter currently uses:
@@ -83,12 +122,14 @@ Use these as constraints, not as claims that a particular UI is scientifically p
 
 Create three materially different concepts. These are starting directions, not final approved solutions.
 
-### Concept A — Lexicographic Entry
+### Concept A — Lexicographic Entry (current preferred direction)
+
+The owner prefers this visual direction, subject to the architecture and configurability requirements in section 2A. This is a preferred design hypothesis, not approval of a hardcoded implementation.
 
 A compressed learner-dictionary entry.
 
 - Meaning/gloss is the primary answer.
-- Headword/POS/CEFR form a compact identity line rather than a second oversized hero title.
+- Headword and metadata form a compact identity region. The visual region is generic; POS, gender, CEFR or other metadata values are supplied through configured Anki field references, never hardcoded into renderers.
 - Definition provides precision.
 - Example sentences follow as evidence of use, with the target word emphasised.
 - Pronunciation/audio stays next to the relevant word or sentence.
