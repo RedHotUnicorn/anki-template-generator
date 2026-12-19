@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1110" viewBox="0 0 1500 1110">
+  <rect width="1500" height="1110" fill="#efeee8"/>
+  <text x="42" y="54" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#202725">Concept C — Lexical Study Record</text>
+  <text x="42" y="82" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#69716d">Structured record. A stable label/value grid organises lexical facts without nested cards.</text>
+  <text x="74" y="112" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#69716d">FRONT · SHARED PROMPT</text>
+  <text x="796" y="112" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#69716d">BACK · CONCEPT</text>
+  
+  <rect x="38" y="126" width="660" height="900" rx="8" fill="#fbfaf6" stroke="#d9ddd6" stroke-width="1.2"/>
+  <text x="74" y="174" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1.8" fill="#69716d">DEUTSCH</text>
+  <text x="370" y="174" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#69716d">Substantiv · feminin</text>
+  <text x="660" y="174" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#69716d">B1</text>
+  <line x1="74" y1="196" x2="662" y2="196" stroke="#d9ddd6" stroke-width="1"/>
+  <text x="74" y="315" font-family="Georgia, 'Times New Roman', serif" font-size="58" fill="#202725" letter-spacing="-1.7">die Entscheidung</text>
+  <text x="74" y="420" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8" fill="#69716d">HINT</text>
+  <rect x="74" y="448" width="520" height="58" rx="7" fill="none" stroke="#bfc9c1" stroke-width="1.3"/>
+  <text x="96" y="484" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#202725">eine Wahl zwischen mehreren Möglichkeiten</text>
+  <text x="568" y="484" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#69716d">2 / 3</text>
+  <text x="74" y="935" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="1.5" fill="#8b948e">RECALL THE MEANING BEFORE REVEALING</text>
+  
+  <rect x="758" y="126" width="704" height="900" rx="8" fill="#fbfaf6" stroke="#d9ddd6" stroke-width="1.2"/>
+  
+ <text x="798" y="174" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1.8" fill="#69716d">DEUTSCH</text>
+ <text x="1110" y="174" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#69716d">Substantiv · feminin</text>
+ <text x="1422" y="174" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#69716d">B1</text>
+ <line x1="798" y1="196" x2="1422" y2="196" stroke="#d9ddd6"/>
+ <text x="798" y="258" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#202725" letter-spacing="-0.9">die Entscheidung</text>
+ <text x="798" y="289" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#69716d">LEXICAL RECORD  /  B1  /  FEMININE NOUN</text>
+ <line x1="798" y1="325" x2="1422" y2="325" stroke="#d9ddd6"/>
+ <text x="798" y="374" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#69716d">MEANING</text>
+ <text x="1008" y="373" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#8b948e">‹  1 / 3  ›</text>
+ <text x="1008" y="414" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#202725">Eine Wahl zwischen zwei oder</text>
+ <text x="1008" y="443" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#202725">mehreren Möglichkeiten.</text>
+ <line x1="798" y1="474" x2="1422" y2="474" stroke="#d9ddd6"/>
+ <line x1="798" y1="500" x2="798" y2="688" stroke="#557166" stroke-width="2.5"/>
+ <text x="798" y="527" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#69716d">IN CONTEXT</text>
+ <text x="1008" y="527" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#8b948e">‹  1 / 3  ›</text>
+ <text x="1008" y="568" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#202725">Nach langem Überlegen und dem</text>
+ <text x="1008" y="596" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#202725">Vergleich aller Möglichkeiten traf sie</text>
+ <text x="1008" y="624" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#202725">schließlich eine <tspan font-weight="700" fill="#557166">Entscheidung.</tspan></text>
+ <circle cx="1020" cy="660" r="11" fill="none" stroke="#69716d" stroke-width="1.1"/>
+ <path d="M1017 654 L1026 660 L1017 666 Z" fill="#69716d"/>
+ <text x="1042" y="665" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#69716d">Example audio</text>
+ <line x1="798" y1="718" x2="1422" y2="718" stroke="#d9ddd6"/>
+ <text x="798" y="765" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#69716d">MEMORY CUE</text>
+ <text x="1422" y="765" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#69716d">Show more</text>
+ <text x="1008" y="804" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#202725">entscheiden → die Entscheidung · -ung</text>
+ <text x="1008" y="831" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#69716d">often forms a feminine noun.</text>
+ <line x1="798" y1="862" x2="1422" y2="862" stroke="#d9ddd6"/>
+ <text x="798" y="906" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#69716d">MEDIA</text>
+ <text x="1008" y="906" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#202725">Eine schwierige Wahl</text>
+ <text x="1008" y="936" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#69716d">Rich content, image or audio, only when supplied.</text>
+ 
+  </svg>
