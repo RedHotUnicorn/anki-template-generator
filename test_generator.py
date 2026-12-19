@@ -825,8 +825,9 @@ class GeneratorTests(unittest.TestCase):
                 scope_selector + " .anki-field-list__item--mnemonic,\n" + scope_selector + " .anki-field-list__item--callout",
                 css,
             )
-            self.assertIn("min-height: 28px", css)
-            self.assertIn("min-height: 44px", css)
+            self.assertNotIn("min-height: 28px", css)
+            self.assertIn("min-width: var(--atg-control-min-height)", css)
+            self.assertIn("min-height: var(--atg-control-min-height)", css)
             self.assertIn(
                 scope_selector + ' .anki-component[data-atg-show-label="false"] '
                 '.anki-component__heading:not([data-atg-list-navigation])',
@@ -1049,6 +1050,17 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("--atg-font-size-body-large: 1.1rem;", base_css)
         self.assertIn("--atg-radius-card:", base_css)
         self.assertIn("--atg-control-min-height: 44px;", base_css)
+        self.assertIn("--atg-font-size-eyebrow: 0.66rem;", base_css)
+        self.assertIn("--atg-focus-ring-width: 2px;", base_css)
+        self.assertIn(
+            ".atg-activity__option.is-selected,\n"
+            "__ATG_CARD_SCOPE__ .atg-sequence__row.is-selected {",
+            base_css,
+        )
+        self.assertIn(
+            "outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);",
+            base_css,
+        )
         self.assertIn(
             ".nightMode __ATG_CARD_SCOPE__,\n.night_mode __ATG_CARD_SCOPE__ {",
             night_css,
@@ -1063,8 +1075,19 @@ class GeneratorTests(unittest.TestCase):
             stylesheet = (theme / filename).read_text(encoding="utf-8")
             self.assertIn("var(--atg-color-", stylesheet, filename)
 
+        metadata_css = (theme / "components-metadata.css").read_text(encoding="utf-8")
         sequence_css = (theme / "sequence.css").read_text(encoding="utf-8")
+        repeatable_css = (theme / "repeatable.css").read_text(encoding="utf-8")
+        activity_css = (theme / "activity.css").read_text(encoding="utf-8")
+        responsive_css = (theme / "responsive.css").read_text(encoding="utf-8")
         self.assertIn("font-size: var(--atg-font-size-body-large);", sequence_css)
+        self.assertIn("font-size: var(--atg-font-size-body);", activity_css)
+        self.assertIn("font-size: var(--atg-font-size-meta);", metadata_css)
+        self.assertIn("min-width: var(--atg-control-min-height);", repeatable_css)
+        self.assertIn("min-height: var(--atg-control-min-height);", repeatable_css)
+        self.assertNotIn("min-height: 28px;", repeatable_css)
+        self.assertNotIn(".atg-sequence__handle:focus-visible", sequence_css)
+        self.assertNotIn(".anki-field-list__step-button { min-width: 44px", responsive_css)
 
     def test_term_appearance_is_instance_scoped_and_validated(self):
         renderer = generator.COMPONENT_REGISTRY["term"].renderer

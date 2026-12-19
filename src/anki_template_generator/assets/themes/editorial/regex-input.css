@@ -16,10 +16,6 @@ __ATG_CARD_SCOPE__ .anki-regex-input__answer {
   color: var(--atg-color-text);
   font: inherit;
 }
-__ATG_CARD_SCOPE__ .anki-regex-input__answer:focus-visible {
-  outline: 2px solid var(--atg-color-focus);
-  outline-offset: var(--atg-focus-offset);
-}
 __ATG_CARD_SCOPE__ .anki-regex-input__questions {
   margin-bottom: 0.65rem;
 }

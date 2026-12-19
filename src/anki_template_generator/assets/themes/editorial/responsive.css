@@ -1,4 +1,3 @@
 @media (max-width: 480px) {
   __ATG_CARD_SCOPE__ { padding: 1rem; }
-  __ATG_CARD_SCOPE__ .anki-field-list__step-button { min-width: 44px; min-height: 44px; }
 }
