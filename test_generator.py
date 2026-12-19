@@ -835,11 +835,8 @@ class GeneratorTests(unittest.TestCase):
                 '.anki-component__heading:not([data-atg-list-navigation])',
                 css,
             )
-            self.assertIn(
-                scope_selector + ' .anki-component__heading[data-atg-list-navigation] '
-                '.anki-field-list__controls',
-                css,
-            )
+            self.assertIn('data-atg-list-navigation', javascript)
+            self.assertIn(scope_selector + " .anki-field-list__controls {", css)
             heading_css = css.split(scope_selector + " .anki-component__heading {", 1)[1].split("}", 1)[0]
             self.assertIn("display: flex;", heading_css)
             controls_css = css.split(
