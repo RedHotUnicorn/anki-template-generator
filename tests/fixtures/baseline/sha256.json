@@ -14,14 +14,14 @@
   },
   "custom_html_repeatable": {
     "INSTALL.txt": "517fdff14ede8441b834ed6b6b682fa6235f8b213b18e0b20c1c9460a722401d",
-    "back.html": "2b527d528f38e212f7925137dd3047d2db2df0e18938d02c17675f7b1d984bf4",
+    "back.html": "4f3e7116a4ed563423fcf66075428f85e0240a85351283718c50a02516c754eb",
     "front.html": "1e89870043d91b6a8a7865609faf53c6c4eebc8554ee9ede9ac07bac1b8c083e",
     "javascript.js": "2162c645cfe3abf45d5cd60ebf7477154a8b4a806ed60f8ee91f9ce114b2d866",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   },
   "custom_html_repeatable_no_source_js": {
     "INSTALL.txt": "1ebe95e96438ede1730912fa8b306196c6abfbfabe98479a9c59573263bb4e83",
-    "back.html": "b6bb7048f2a7fd4a8e54a8c5cba665d472013f241d6967c07dc0a31973c29495",
+    "back.html": "ef4ffeaf6dbd50c496bbe4ccac8e99faae8765fdc0ad731f7c9b6ab63b9e76cf",
     "front.html": "68188f8f81cc3678b38ffcddb80e447725e7643f464b809608854e7407a13f17",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   }
