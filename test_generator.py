@@ -1884,7 +1884,8 @@ assert.equal(navA.listeners.keydown.length, 1);
 """
             node_program = node_program.replace("__RUNTIME__", json.dumps(embedded))
             result = subprocess.run(
-                ["node", "-e", node_program],
+                ["node"],
+                input=node_program,
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
