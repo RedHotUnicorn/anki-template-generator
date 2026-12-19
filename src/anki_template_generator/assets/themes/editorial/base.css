@@ -200,3 +200,11 @@ __ATG_CARD_SCOPE__ .atg-sequence__value:focus-visible {
   outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
   outline-offset: var(--atg-focus-offset);
 }
+
+/* Respect the reviewer's system-level motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ .anki-component[data-atg-active-section="true"],
+  __ATG_CARD_SCOPE__ .atg-sequence__row {
+    transition: none;
+  }
+}

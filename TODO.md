@@ -5,20 +5,13 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 ## Next phase — Visual Polish
 
 - [x] Align Sequence row/handle proportions and unify selected/focus treatment (PRs #75 and #76).
-- [ ] Review the shared Editorial design tokens across built-in components. Focus on consistent typography, colors, spacing, radii, controls, focus/selected states, responsive sizing, and Night Mode.
-- [ ] Preserve the active-section indicator and the green Back result-focus marker during visual changes.
-- [ ] Redesign repeatable-list controls as one coherent visual group: the `‹ / ›` step navigation and `Show more` currently feel detached from the list content and from each other. Revisit their placement, alignment, spacing, and visual hierarchy; make the expand/collapse control feel intentional rather than like a loose text link. Cover `show_label: false` and narrow mobile widths, while preserving the existing navigation/expand behavior and 44px touch targets.
+- [x] Align shared Editorial typography, control states, palette contrast, radii, and built-in component outer spacing (PRs #76, #80, and #83).
+- [x] Preserve the active-section indicator and the green Back result-focus marker during visual changes.
+- [x] Respect the system `prefers-reduced-motion` setting for nonessential Editorial transitions (PR #84).
+- [ ] Owner visual spot-check of the current polish in light mode and Night Mode, at desktop and narrow-phone widths. Keep this finite; it is not a full client/feature QA cycle.
 
-Treat this as one coherent styling pass, not a component-by-component QA cycle. The token pilot is already implemented; this pass is the owner visual review and remaining polish, not a new architecture project.
+The code review found all 55 semantic color tokens have Night Mode overrides, component styles contain no standalone palette literals, and responsive overrides are limited to the card shell, Activity, and Sequence. The remaining review is the owner's visual spot-check, not another CSS architecture pass.
 
-
-## Future phase — Visual Redesign (planned, after Visual Polish)
-
-A dedicated design pass is planned after the current token/consistency polish is closed. This is a broader rethink of the Editorial card design, not another round of isolated CSS fixes: revisit the overall visual language, card composition and hierarchy, component surfaces, typography scale, spacing/layout, and how controls belong to their content.
-
-The repeatable-list controls from the owner's Vocabulary Starter screenshot are an explicit input: step navigation (`‹ / ›`) and `Show more` should become a coherent, well-integrated control pattern. Review all built-in components together, with desktop and narrow-phone layouts and both light and Night Mode in scope.
-
-Preserve established component behavior, schema, User Action mappings, focus/selected semantics, and touch-target usability unless a separate product decision explicitly changes them. Do not start this redesign during the current Visual Polish pass.
 
 ## Targeted QA — only when relevant
 Collection parsing/appearance, the Diagnostics overlay, and Hint behavior retain manual procedures in [Testing](docs/TESTING.md). Run the relevant procedure when changing that feature or investigating a reported defect. Deeper WebView/client-specific checks are likewise targeted; the full client matrix is not a prerequisite for unrelated visual polish.
