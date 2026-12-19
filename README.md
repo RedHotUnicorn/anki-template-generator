@@ -32,7 +32,7 @@ python3 generator.py generate-all path/to/templates --output /tmp/anki-template-
 
 Подробное описание режимов, конфигураций, клиентских ограничений и ручной Anki QA находится в документации ниже.
 
-Примеры: [Editorial Design Lab](examples/design_lab/editorial_card/README.md), [Editorial Back Concepts A/B](examples/design_lab/back_concepts/README.md), [универсальная тестовая заметка](examples/test_bench/README.md), [HTML-список с аудио](examples/audio_list/README.md), [Choices](examples/collections/choices/README.md), [SQL Clause Order](examples/collections/sql-order/README.md), [Categorize Activity](examples/activity_categorize/README.md), [Sequence Activity](examples/activity_sequence/README.md) и [локальные переопределения CardConfig](examples/local_config/README.md).
+Примеры: [Editorial Design Lab](examples/design_lab/editorial_card/README.md), [Vocabulary Card concept previews](docs/design/VOCABULARY_CONCEPT_REVIEW.md), [универсальная тестовая заметка](examples/test_bench/README.md), [HTML-список с аудио](examples/audio_list/README.md), [Choices](examples/collections/choices/README.md), [SQL Clause Order](examples/collections/sql-order/README.md), [Categorize Activity](examples/activity_categorize/README.md), [Sequence Activity](examples/activity_sequence/README.md) и [локальные переопределения CardConfig](examples/local_config/README.md).
 
 Конфигурации Component Mode используют обязательное поле `"schema_version": 3`; массивы `front` и `back` задают независимые композиции.
 
