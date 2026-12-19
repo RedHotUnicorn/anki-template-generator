@@ -42,6 +42,7 @@ python3 generator.py generate-all path/to/templates --output /tmp/anki-template-
 - [Архитектура текущей реализации](docs/ARCHITECTURE.md)
 - [Статус и непроверенные возможности](docs/STATUS.md)
 - [Исследование дизайна Vocabulary Card](docs/research/VOCABULARY_CARD_DESIGN_RESEARCH.md)
+- [Три визуальные концепции Vocabulary Card](docs/design/VOCABULARY_CONCEPT_REVIEW.md)
 - [Новая постановка редизайна Vocabulary Card](docs/plans/VOCABULARY_CARD_REDESIGN_BRIEF.md)
 - [Автоматические тесты и ручная проверка в Anki](docs/TESTING.md)
 - [Принятые архитектурные решения](docs/adr/README.md)
