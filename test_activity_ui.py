@@ -7,8 +7,11 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+INTERACTION_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "interactions.js"
+ATTEMPT_PERSISTENCE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "attempt_persistence.js"
 STATE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_state.js"
 UI_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_ui.js"
+ACTIVITY_EXAMPLE_CONFIG = ROOT / "examples" / "activity_categorize" / "template.json"
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is required for Activity UI tests")
@@ -16,23 +19,30 @@ class ActivityUiControllerTests(unittest.TestCase):
     def run_controller(self):
         script = r"""
 const fs = require("fs");
-const actionHandlers = Object.create(null);
 const backHost = {};
 const backRoot = {
   querySelectorAll: (selector) =>
     selector === "[data-atg-categorize-reveal]" ? [backHost] : []
 };
+let frontRoot = null;
+let backRootActive = true;
 global.document = {
   querySelectorAll: () => [],
-  querySelector: (selector) =>
-    selector === ".anki-component-card--back" ? backRoot : null
+  querySelector: selector => {
+    if (selector === ".anki-component-card--front") return frontRoot;
+    if (selector === ".anki-component-card--back") return backRootActive ? backRoot : null;
+    return null;
+  }
 };
-global.AnkiTemplate = { _globalActions: actionHandlers };
+global.AnkiTemplate = {};
 global.window = globalThis;
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
+eval(fs.readFileSync(process.argv[3], "utf8"));
+eval(fs.readFileSync(process.argv[4], "utf8"));
 const stateApi = globalThis.AnkiTemplateActivityState;
 const uiApi = globalThis.AnkiTemplateActivityUi;
+const interactions = globalThis.AnkiTemplate;
 const selection = {
   valid: true,
   direction: "source_to_target",
@@ -88,17 +98,37 @@ controller.selectQuestion(0);
 const evaluation = stateApi.evaluate(controller.getState());
 trace.statuses = evaluation.items.map(item => item.status);
 trace.persistedAnswers = JSON.parse(stored["test-key"]).answers;
+
+const frontHost = { _atgActivityController: controller };
+frontRoot = {
+  querySelector: selector =>
+    selector === "[data-atg-categorize]" ? frontHost : null
+};
+backRootActive = false;
+trace.frontGroupNext = interactions.dispatchAction("activity.group_next");
+trace.frontGroupIndexAfterNext = controller.getGroupIndex();
+trace.frontGroupPrevious = interactions.dispatchAction("activity.group_previous");
+trace.frontGroupIndexAfterPrevious = controller.getGroupIndex();
+frontRoot = null;
+backRootActive = true;
 const touchController = uiApi.createController(created.state, null, null);
 touchController.toggleGroup("spain");
 trace.touchFocusIndex = touchController.getGroupIndex();
 trace.touchSelection = touchController.getSelectedGroupIds();
 
-const resultPanels = Array.from({ length: 3 }, () => ({
+global.innerHeight = 100;
+const resultBounds = [
+  { top: -5, bottom: 45 },
+  { top: 80, bottom: 125 },
+  { top: 30, bottom: 75 }
+];
+const resultPanels = Array.from({ length: 3 }, (_, index) => ({
   className: "atg-activity__result-item",
   attributes: {},
-  scrollCount: 0,
+  scrollCalls: [],
   setAttribute: function (name, value) { this.attributes[name] = value; },
-  scrollIntoView: function () { this.scrollCount += 1; }
+  getBoundingClientRect: function () { return resultBounds[index]; },
+  scrollIntoView: function (alignToTop) { this.scrollCalls.push(alignToTop); }
 }));
 const resultsController = uiApi.createResultController(resultPanels);
 backHost._atgActivityResultsController = resultsController;
@@ -107,28 +137,122 @@ trace.backInitialFocus = [
   resultPanels[0].attributes["aria-current"],
   resultPanels[0].className.includes("is-focused")
 ];
-trace.backPreviousAtBoundary = actionHandlers["activity.group_previous"]();
-trace.backNext = actionHandlers["activity.group_next"]();
+const availableActions = interactions.getAvailableActions();
+trace.registeredActions = [
+  "activity.group_previous",
+  "activity.group_next",
+  "activity.question_previous",
+  "activity.question_next",
+  "activity.answer_toggle",
+  "activity.overview_toggle"
+].map(name => availableActions.includes(name));
+const publicHandler = function () { return true; };
+trace.globalActionApiAvailable = typeof interactions.registerGlobalAction === "function";
+trace.publicActionRegistered = interactions.registerGlobalAction("test.public", publicHandler);
+trace.publicActionDispatched = interactions.dispatchAction("test.public");
+trace.duplicateActionRejected =
+  !interactions.registerGlobalAction("test.public", function () { return false; });
+trace.invalidActionRejected =
+  !interactions.registerGlobalAction(" ", publicHandler);
+trace.duplicateDiagnostic = interactions.getDiagnostics().some(
+  event => event.code === "GLOBAL_ACTION_ALREADY_REGISTERED"
+);
+trace.backPreviousAtBoundary = interactions.dispatchAction("activity.group_previous");
+trace.backNext = interactions.dispatchAction("activity.group_next");
 trace.backIndexAfterNext = resultsController.getIndex();
-trace.backNextAgain = actionHandlers["activity.group_next"]();
-trace.backNextAtBoundary = actionHandlers["activity.group_next"]();
-trace.backPrevious = actionHandlers["activity.group_previous"]();
+trace.backNextAgain = interactions.dispatchAction("activity.group_next");
+trace.backNextAtBoundary = interactions.dispatchAction("activity.group_next");
+trace.backPrevious = interactions.dispatchAction("activity.group_previous");
 trace.backFinalIndex = resultsController.getIndex();
 trace.backFocusedClasses = resultPanels.map(panel => panel.className.includes("is-focused"));
 trace.backCurrentAttributes = resultPanels.map(panel => panel.attributes["aria-current"]);
-trace.backScrollCount = resultPanels.map(panel => panel.scrollCount);
+trace.backScrollCalls = resultPanels.map(panel => panel.scrollCalls);
+
+global.innerHeight = 200;
+let mobileScrollY = 0;
+const mobileScrollDeltas = [];
+const mobileBounds = [
+  { top: 10, bottom: 60 },
+  { top: 70, bottom: 140 },
+  { top: 120, bottom: 230 }
+];
+global.scrollBy = function (x, y) {
+  mobileScrollY += y;
+  mobileScrollDeltas.push(y);
+  mobileBounds.forEach(bounds => {
+    bounds.top -= y;
+    bounds.bottom -= y;
+  });
+};
+const mobilePanels = mobileBounds.map((bounds, index) => ({
+  className: "atg-activity__result-item",
+  setAttribute: function () {},
+  getBoundingClientRect: function () { return bounds; },
+  scrollIntoView: function () { throw new Error("bottom overlay should use window.scrollBy"); }
+}));
+const mobileResults = uiApi.createResultController(mobilePanels, { bottomInset: 96 });
+mobileResults.moveResult(1);
+mobileResults.moveResult(1);
+trace.mobileBottomBarScroll = {
+  deltas: mobileScrollDeltas,
+  total: mobileScrollY,
+  lastPanelTop: mobileBounds[2].top,
+  lastPanelBottom: mobileBounds[2].bottom
+};
+
+// Exercise the real Anki User Action bridge, not only direct dispatchAction calls.
+const frontActionController = uiApi.createController(created.state, null, null);
+frontRoot = {
+  querySelector: selector =>
+    selector === "[data-atg-categorize]"
+      ? { _atgActivityController: frontActionController }
+      : null
+};
+backRootActive = false;
+const exampleConfig = JSON.parse(fs.readFileSync(process.argv[5], "utf8"));
+interactions.configureInteractions(exampleConfig.interaction);
+const actionSlots = Object.keys(exampleConfig.interaction.user_actions)
+  .sort((left, right) => Number(left) - Number(right));
+trace.frontUserActionMappings = actionSlots.map(
+  slot => exampleConfig.interaction.user_actions[slot]
+);
+trace.frontUserActionBridgeReady = actionSlots.map(
+  slot => typeof global["userJs" + slot] === "function"
+);
+trace.frontBridgeGroupNext = global.userJs3();
+trace.frontBridgeGroupIndexAfterNext = frontActionController.getGroupIndex();
+trace.frontBridgeGroupPrevious = global.userJs2();
+trace.frontBridgeGroupIndexAfterPrevious = frontActionController.getGroupIndex();
+trace.frontBridgeGroupPreviousAtBoundary = global.userJs2();
+trace.frontBridgeQuestionNext = global.userJs5();
+trace.frontBridgeQuestionIndexAfterNext = frontActionController.getQuestionIndex();
+trace.frontBridgeQuestionPrevious = global.userJs4();
+trace.frontBridgeQuestionIndexAfterPrevious = frontActionController.getQuestionIndex();
+trace.frontBridgeQuestionPreviousAtBoundary = global.userJs4();
+trace.frontBridgeAnswerToggle = global.userJs7();
+trace.frontBridgeSelectedGroupIds = frontActionController.getSelectedGroupIds();
+trace.frontBridgeOverviewOpen = global.userJs8();
+trace.frontBridgeViewDuringOverview = frontActionController.getView();
+trace.frontBridgeAnswerBlockedInOverview = global.userJs7();
+trace.frontBridgeOverviewClose = global.userJs8();
+trace.frontBridgeViewAfterOverview = frontActionController.getView();
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
-            [shutil.which("node"), "-e", script, str(STATE_RUNTIME), str(UI_RUNTIME)],
+            [shutil.which("node"), "-e", script, str(INTERACTION_RUNTIME), str(ATTEMPT_PERSISTENCE_RUNTIME), str(STATE_RUNTIME), str(UI_RUNTIME), str(ACTIVITY_EXAMPLE_CONFIG)],
             capture_output=True,
             text=True,
             check=True,
         )
         return json.loads(result.stdout)
 
-    def test_controller_preserves_multi_match_answers_and_overview_position(self):
-        result = self.run_controller()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.trace = cls().run_controller()
+
+    def test_state_preserves_multi_match_answers_and_overview_position(self):
+        result = self.trace
         self.assertEqual(result["start"], [0, 0, "edit"])
         self.assertFalse(result["firstQuestionPreviousAtBoundary"])
         self.assertFalse(result["groupPreviousAtBoundary"])
@@ -140,8 +264,62 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["statuses"], ["incorrect", "partial"])
         self.assertEqual(result["persistedAnswers"]["berlin"], ["europe", "france"])
         self.assertEqual(result["persistedAnswers"]["paris"], ["europe"])
+
+    def test_front_actions_move_focus_and_touch_selection(self):
+        result = self.trace
         self.assertEqual(result["touchFocusIndex"], 3)
         self.assertEqual(result["touchSelection"], ["spain"])
+        self.assertTrue(result["frontGroupNext"])
+        self.assertEqual(result["frontGroupIndexAfterNext"], 2)
+        self.assertTrue(result["frontGroupPrevious"])
+        self.assertEqual(result["frontGroupIndexAfterPrevious"], 1)
+
+    def test_front_user_action_bridges_install_the_configured_example_slots(self):
+        self.assertEqual(
+            self.trace["frontUserActionMappings"],
+            [
+                "activity.group_previous",
+                "activity.group_next",
+                "activity.question_previous",
+                "activity.question_next",
+                "diagnostics.toggle",
+                "activity.answer_toggle",
+                "activity.overview_toggle",
+            ],
+        )
+        self.assertEqual(self.trace["frontUserActionBridgeReady"], [True] * 7)
+
+    def test_front_user_action_bridges_dispatch_to_the_front_controller(self):
+        self.assertTrue(self.trace["frontBridgeGroupNext"])
+        self.assertEqual(self.trace["frontBridgeGroupIndexAfterNext"], 1)
+        self.assertTrue(self.trace["frontBridgeGroupPrevious"])
+        self.assertEqual(self.trace["frontBridgeGroupIndexAfterPrevious"], 0)
+        self.assertFalse(self.trace["frontBridgeGroupPreviousAtBoundary"])
+        self.assertTrue(self.trace["frontBridgeQuestionNext"])
+        self.assertEqual(self.trace["frontBridgeQuestionIndexAfterNext"], 1)
+        self.assertTrue(self.trace["frontBridgeQuestionPrevious"])
+        self.assertEqual(self.trace["frontBridgeQuestionIndexAfterPrevious"], 0)
+        self.assertFalse(self.trace["frontBridgeQuestionPreviousAtBoundary"])
+        self.assertTrue(self.trace["frontBridgeAnswerToggle"])
+        self.assertEqual(self.trace["frontBridgeSelectedGroupIds"], ["germany"])
+        self.assertTrue(self.trace["frontBridgeOverviewOpen"])
+        self.assertEqual(self.trace["frontBridgeViewDuringOverview"], "overview")
+        self.assertFalse(self.trace["frontBridgeAnswerBlockedInOverview"])
+        self.assertTrue(self.trace["frontBridgeOverviewClose"])
+        self.assertEqual(self.trace["frontBridgeViewAfterOverview"], "edit")
+
+    def test_global_action_registration_and_activity_actions(self):
+        result = self.trace
+        self.assertTrue(result["globalActionApiAvailable"])
+        self.assertTrue(result["publicActionRegistered"])
+        self.assertTrue(result["publicActionDispatched"])
+        self.assertTrue(result["duplicateActionRejected"])
+        self.assertTrue(result["invalidActionRejected"])
+        self.assertTrue(result["duplicateDiagnostic"])
+        self.assertEqual(result["registeredActions"], [True] * 6)
+
+    def test_back_result_navigation_updates_focus_marker_and_scroll(self):
+        result = self.trace
         self.assertEqual(result["backInitialFocus"], [0, "true", True])
         self.assertFalse(result["backPreviousAtBoundary"])
         self.assertTrue(result["backNext"])
@@ -152,7 +330,18 @@ process.stdout.write(JSON.stringify(trace));
         self.assertEqual(result["backFinalIndex"], 1)
         self.assertEqual(result["backFocusedClasses"], [False, True, False])
         self.assertEqual(result["backCurrentAttributes"], ["false", "true", "false"])
-        self.assertEqual(result["backScrollCount"], [1, 2, 1])
+        self.assertEqual(result["backScrollCalls"], [[True], [False, False], []])
+
+    def test_back_result_scroll_reserves_mobile_bottom_bar_clearance(self):
+        self.assertEqual(
+            self.trace["mobileBottomBarScroll"],
+            {
+                "deltas": [36, 90],
+                "total": 126,
+                "lastPanelTop": -6,
+                "lastPanelBottom": 104,
+            },
+        )
 
 
 if __name__ == "__main__":

@@ -1,8 +1,10 @@
-/* Activity attempt state and persistence. UI-independent and isolated from other runtimes. */
+/* Categorize-specific attempt schema, validation, and evaluation. */
 (function (root) {
   "use strict";
 
   var api = root.AnkiTemplateActivityState = root.AnkiTemplateActivityState || {};
+  var persistence = root.AnkiTemplateAttemptPersistence;
+  if (!persistence) throw new Error("Shared attempt persistence runtime is required.");
   var DIRECTIONS = ["source_to_target", "target_to_source"];
 
   function error(code, message) {
@@ -252,140 +254,32 @@
     };
   }
 
-  function stableStringify(value) {
-    if (Array.isArray(value)) {
-      return "[" + value.map(stableStringify).join(",") + "]";
-    }
-    if (isObject(value)) {
-      return "{" + Object.keys(value).sort().map(function (key) {
-        return JSON.stringify(key) + ":" + stableStringify(value[key]);
-      }).join(",") + "}";
-    }
-    return JSON.stringify(value);
-  }
-
-  function signature(value) {
-    var source = stableStringify(value);
-    var hash = 2166136261;
-    for (var i = 0; i < source.length; i += 1) {
-      hash ^= source.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-    return (hash >>> 0).toString(16).padStart(8, "0");
-  }
-
-  function resolveStorage(storage) {
-    if (storage) return storage;
-    try { return root.localStorage || null; } catch (error) { return null; }
-  }
-
   function save(key, state, storage) {
-    if (typeof key !== "string" || !key) {
-      return { ok: false, reason: "invalid_key" };
-    }
-    var checked = validateAttempt(state);
-    if (!checked.valid) return { ok: false, reason: "invalid_state", errors: checked.errors };
-    var target = resolveStorage(storage);
-    if (!target || typeof target.setItem !== "function") {
-      return { ok: false, reason: "unavailable" };
-    }
-    try {
-      target.setItem(key, JSON.stringify(state));
-      return { ok: true };
-    } catch (error) {
-      return { ok: false, reason: "write_failed" };
-    }
+    return persistence.save(key, state, validateAttempt, storage);
   }
 
   function load(key, expected, storage) {
-    if (typeof key !== "string" || !key) return { ok: false, reason: "invalid_key" };
-    var target = resolveStorage(storage);
-    if (!target || typeof target.getItem !== "function") {
-      return { ok: false, reason: "unavailable" };
-    }
-    var raw;
-    try { raw = target.getItem(key); } catch (error) {
-      return { ok: false, reason: "read_failed" };
-    }
-    if (raw === null || raw === undefined) return { ok: false, reason: "missing" };
-    var state;
-    try { state = JSON.parse(raw); } catch (error) {
-      return { ok: false, reason: "invalid_json" };
-    }
-    var checked = validateAttempt(state, expected);
-    if (!checked.valid) {
-      var code = checked.errors[0].code;
-      return {
-        ok: false,
-        reason: code === "ACTIVITY_STATE_CONTEXT_MISMATCH" ||
-          code === "ACTIVITY_STATE_ACTIVITY_MISMATCH" ? "context_mismatch" : "invalid_state",
-        errors: checked.errors
-      };
-    }
-    return { ok: true, state: state };
+    return persistence.load(key, expected, validateAttempt, [
+      "ACTIVITY_STATE_CONTEXT_MISMATCH",
+      "ACTIVITY_STATE_ACTIVITY_MISMATCH"
+    ], storage);
   }
 
   function remove(key, storage) {
-    if (typeof key !== "string" || !key) return { ok: false, reason: "invalid_key" };
-    var target = resolveStorage(storage);
-    if (!target || typeof target.removeItem !== "function") {
-      return { ok: false, reason: "unavailable" };
-    }
-    try {
-      target.removeItem(key);
-      return { ok: true };
-    } catch (error) {
-      return { ok: false, reason: "remove_failed" };
-    }
+    return persistence.remove(key, storage);
   }
-
 
   function activityStorageKey(identity) {
-    if (!isObject(identity) ||
-        (typeof identity.cardId !== "string" && typeof identity.cardId !== "number") ||
-        String(identity.cardId) === "" ||
-        typeof identity.activityId !== "string" || !identity.activityId) {
-      return null;
-    }
-    return "atg:activity:v1:" +
-      encodeURIComponent(String(identity.cardId)) + ":" +
-      encodeURIComponent(identity.activityId);
+    return persistence.storageKey("atg:activity:v1:", identity);
   }
 
-  function createLifecycleAttemptId(options) {
-    options = options || {};
-    var timestamp = hasOwn(options, "now") ? options.now : Date.now();
-    var randomValue = typeof options.random === "function"
-      ? options.random() : Math.random();
-    if (typeof timestamp !== "number" || !isFinite(timestamp) ||
-        typeof randomValue !== "number" || !isFinite(randomValue) ||
-        randomValue < 0 || randomValue >= 1) {
-      return null;
-    }
-    return "attempt-" + Math.floor(timestamp).toString(36) + "-" +
-      Math.floor(randomValue * 4294967296).toString(36);
-  }
-
-  function contextSignature(context) {
-    if (context === undefined) return null;
-    try {
-      return signature(context);
-    } catch (error) {
-      return null;
-    }
-  }
-
-  // Call on Front to create a fresh attempt and overwrite any older attempt
-  // for this card/activity pair. Context must contain stable source/config inputs
-  // (facts, dimensions, distractors, direction, selection options), not random output.
-  // The returned key is used for later answer saves.
   function beginAttemptLifecycle(selection, identity, context, storage, idOptions) {
     var key = activityStorageKey(identity);
-    var contextHash = contextSignature(context);
+    var contextHash = persistence.contextSignature(context);
     if (!key) return { ok: false, reason: "invalid_identity" };
     if (!contextHash) return { ok: false, reason: "invalid_context" };
 
-    var attemptId = createLifecycleAttemptId(idOptions);
+    var attemptId = persistence.createAttemptId(idOptions);
     if (!attemptId) return { ok: false, reason: "attempt_id_failed" };
 
     var created = createAttempt(selection, {
@@ -425,7 +319,7 @@
   // selection here: missing or stale state is returned as an explicit failure.
   function restoreAttemptLifecycle(identity, context, storage) {
     var key = activityStorageKey(identity);
-    var contextHash = contextSignature(context);
+    var contextHash = persistence.contextSignature(context);
     if (!key) return { ok: false, reason: "invalid_identity" };
     if (!contextHash) return { ok: false, reason: "invalid_context" };
 
@@ -448,7 +342,7 @@
   api.validate = validateAttempt;
   api.setAnswer = setAnswer;
   api.evaluate = evaluateAttempt;
-  api.signature = signature;
+  api.signature = persistence.signature;
   api.save = save;
   api.load = load;
   api.remove = remove;

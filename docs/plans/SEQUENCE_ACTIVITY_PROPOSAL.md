@@ -1,6 +1,6 @@
-# Sequence Activity — proposal
+# Sequence Activity — original proposal (historical)
 
-> **Status:** this document records the initial contract. A first implementation is now under review on the separate `feat/sequence-activity-drag-reorder` branch; Anki Desktop/AnkiMobile acceptance remains pending.
+> **Historical design snapshot:** this proposal records the initial Sequence contract and implementation boundary. The `sequence` / `sequence_reveal` pair is now implemented in Component Mode `schema_version: 3`. The basic scenario has been manually verified by the project owner in Anki Desktop and AnkiMobile; the remaining client checks are tracked in [STATUS.md](../STATUS.md) and [TESTING.md](../TESTING.md). Use [ARCHITECTURE.md](../ARCHITECTURE.md) for the current technical design. The acceptance checklist at the end remains useful as a reference, but it is no longer a plan to implement Sequence from scratch.
 
 ## Goal and boundary
 
@@ -103,7 +103,7 @@ Reuse the existing Activity concepts of a Front/Back pair, stable component ID, 
 - Pair matching, categorization, automatic note creation, or Anki scheduler/grade integration.
 - A generic visual exercise builder inside Anki.
 
-## Acceptance checks for a future implementation
+## Original acceptance checklist (historical reference)
 
 Automated tests should cover numeric sorting (including values such as 2 and 10), rejection of duplicate positions, shuffled initial order, move-up/move-down boundaries, persistence after every move, Front-to-Back restoration, data-change invalidation, exact and partially correct orders, duplicate visible labels, and generated pair/field validation.
 

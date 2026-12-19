@@ -1,6 +1,6 @@
 __ATG_CARD_SCOPE__ .anki-component--rich-content {
   min-width: 0;
-  margin: 0 0 0.9rem;
+  margin: 0 0 var(--atg-space-4);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -8,9 +8,9 @@ __ATG_CARD_SCOPE__ .anki-component--rich-content {
 }
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content {
   padding: clamp(0.75rem, 2.5vw, 1.1rem);
-  border: 1px solid #e1e5e2;
-  border-radius: 0.75rem;
-  background: #fff;
+  border: 1px solid var(--atg-color-border);
+  border-radius: var(--atg-radius-card);
+  background: var(--atg-color-surface);
   box-shadow: none;
 }
 __ATG_CARD_SCOPE__ .anki-rich-content {
@@ -32,8 +32,4 @@ __ATG_CARD_SCOPE__ .anki-rich-content pre {
 __ATG_CARD_SCOPE__ .anki-rich-content pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.nightMode __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content {
-  border-color: #354146;
-  background: #263237;
 }

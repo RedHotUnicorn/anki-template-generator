@@ -17,6 +17,28 @@
     api._globalActions = globalActions;
   }
 
+  function registerGlobalAction(actionName, handler) {
+    if (typeof actionName !== "string" || !actionName ||
+        actionName.trim() !== actionName || typeof handler !== "function") {
+      return false;
+    }
+    if (Object.prototype.hasOwnProperty.call(globalActions, actionName)) {
+      if (globalActions[actionName] === handler) return true;
+      if (typeof api.reportDiagnostic === "function") {
+        api.reportDiagnostic(
+          "WARNING",
+          "GLOBAL_ACTION_ALREADY_REGISTERED",
+          "Global action '" + actionName + "' is already registered; the existing handler was kept."
+        );
+      }
+      return false;
+    }
+    globalActions[actionName] = handler;
+    return true;
+  }
+
+  api.registerGlobalAction = registerGlobalAction;
+
   api.registerAction = function (element, actionName, handler) {
     if (!element || typeof actionName !== "string" || typeof handler !== "function") return;
     var handlers = handlersByElement.get(element);
@@ -320,18 +342,18 @@
     return target.handler() !== false;
   }
 
-  globalActions["audio.replay"] = replayAudio;
-  globalActions["diagnostics.toggle"] = function () { return api.toggleDiagnostics(); };
-  globalActions["card.scroll_up"] = function () { return scrollCard(-1); };
-  globalActions["card.scroll_down"] = function () { return scrollCard(1); };
-  globalActions["card.section_next"] = function () { return scrollToAdjacentSection(1); };
-  globalActions["card.section_previous"] = function () { return scrollToAdjacentSection(-1); };
-  globalActions["list.active.next"] = function () {
+  registerGlobalAction("audio.replay", replayAudio);
+  registerGlobalAction("diagnostics.toggle", function () { return api.toggleDiagnostics(); });
+  registerGlobalAction("card.scroll_up", function () { return scrollCard(-1); });
+  registerGlobalAction("card.scroll_down", function () { return scrollCard(1); });
+  registerGlobalAction("card.section_next", function () { return scrollToAdjacentSection(1); });
+  registerGlobalAction("card.section_previous", function () { return scrollToAdjacentSection(-1); });
+  registerGlobalAction("list.active.next", function () {
     return dispatchActiveListAction("next");
-  };
-  globalActions["list.active.previous"] = function () {
+  });
+  registerGlobalAction("list.active.previous", function () {
     return dispatchActiveListAction("previous");
-  };
+  });
 
   function actionTargets(scope) {
     return Array.prototype.filter.call(
@@ -346,7 +368,7 @@
   function dispatchAction(actionName) {
     if (typeof actionName !== "string") return false;
     var globalHandler = globalActions[actionName];
-    if (globalHandler) return globalHandler() !== false;
+    if (typeof globalHandler === "function") return globalHandler() !== false;
 
     if (actionName.indexOf("custom.") === 0) {
       var customName = actionName.slice("custom.".length);

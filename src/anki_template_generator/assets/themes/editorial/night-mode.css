@@ -1,76 +1,59 @@
-.nightMode __ATG_CARD_SCOPE__ {
-  color: #e7ecec;
-  background: #1d272c;
+/* Night Mode changes semantic tokens once; component layouts stay theme-agnostic. */
+.nightMode __ATG_CARD_SCOPE__,
+.night_mode __ATG_CARD_SCOPE__ {
+  --atg-color-text: #e7ecec;
+  --atg-color-text-strong: #f1f3f1;
+  --atg-color-text-heading: #f1f3f1;
+  --atg-color-text-muted: #a9b8b7;
+  --atg-color-text-muted-strong: #a9b8b7;
+  --atg-color-text-subtle: #a9b8b7;
+  --atg-color-text-secondary: #d6dfdd;
+  --atg-color-accent: #a9c5b9;
+  --atg-color-accent-strong: #e1ece7;
+  --atg-color-accent-deep: #e1ece7;
+  --atg-color-accent-muted: #c4d9d1;
+  --atg-color-accent-soft: #293a37;
+  --atg-color-accent-soft-hover: #30443f;
+  --atg-color-accent-border: #64877a;
+  --atg-color-border: #354146;
+  --atg-color-border-strong: #56645c;
+  --atg-color-border-panel: #46534c;
+  --atg-color-border-collection: #354146;
+  --atg-color-border-input: #354a45;
+  --atg-color-canvas: #1d272c;
+  --atg-color-surface: #263237;
+  --atg-color-surface-soft: #2d403d;
+  --atg-color-surface-subtle: #263237;
+  --atg-color-surface-chip: #34423e;
+  --atg-color-surface-level: #34423e;
+  --atg-color-surface-selected: #31483a;
+  --atg-color-surface-card: #252e29;
+  --atg-color-surface-button: #303b34;
+  --atg-color-surface-input: #202d2b;
+  --atg-color-border-selected: #84aa90;
+  --atg-color-focus: #a9c5b9;
+  --atg-color-success-bg: #254637;
+  --atg-color-success-text: #8bd1a9;
+  --atg-color-success-soft-bg: #264b32;
+  --atg-color-success-soft-text: #bce3c6;
+  --atg-color-success-border: #84aa90;
+  --atg-color-error-bg: #4b302e;
+  --atg-color-error-text: #e58b82;
+  --atg-color-error-soft-bg: #56392c;
+  --atg-color-error-soft-text: #f0c2a9;
+  --atg-color-error-border: #c17a51;
+  --atg-color-warning-bg: #3c3028;
+  --atg-color-warning-text: #f0d7c6;
+  --atg-color-warning-border: #b67a46;
+  --atg-color-highlight-bg: #39362b;
+  --atg-color-highlight-text: #e4d7b1;
+  --atg-color-highlight-border: #8d805b;
+  --atg-color-answer-correct: #8ed1a9;
+  --atg-color-answer-incorrect: #ffb74d;
+  --atg-color-answer-error: #aab4ba;
+  --atg-color-disabled: #596764;
+  --atg-color-control-muted: #a9b8b7;
+  --atg-color-active-marker: rgba(169, 197, 185, 0.62);
+  --atg-color-active-marker-strong: rgba(169, 197, 185, 0.82);
+  --atg-color-accent-overlay: rgba(169, 197, 185, 0.12);
 }
-.nightMode __ATG_CARD_SCOPE__ .anki-component--term h1,
-.nightMode __ATG_CARD_SCOPE__ .anki-component__title { color: #f1f3f1; }
-.nightMode __ATG_CARD_SCOPE__ .anki-component__heading .anki-component__title { color: #a9c5b9; }
-.nightMode __ATG_CARD_SCOPE__ .anki-component-header {
-  border-color: #354146;
-  color: #a9b8b7;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-component-header__item--level {
-  background: #34423e;
-  color: #c4d9d1;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-component--definition-list,
-.nightMode __ATG_CARD_SCOPE__ .anki-component--example-list {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-collection .anki-field-list__item--collection {
-  border-color: #354146;
-  background: #2d3b3f;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-component--collection,
-.nightMode __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--collection {
-  border-color: #354146;
-  background: #263237;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-component--mnemonic {
-  border-color: #354146;
-  background: #263237;
-}
-.nightMode __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list,
-.nightMode __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list,
-.nightMode __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic {
-  border-color: #354146;
-  background: #263237;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__item--definition {
-  border-left-color: #91b6a8;
-  background: #2d403d;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__item--example {
-  color: #d6dfdd;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__item--mnemonic,
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__item--callout {
-  border-color: #8d805b;
-  background: #39362b;
-  color: #e4d7b1;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-collection .anki-field-list__item--collection {
-  border-color: #354146;
-  background: #263237;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-collection__cell--true {
-  background: #254637;
-  color: #8bd1a9;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-collection__cell--false {
-  background: #4b302e;
-  color: #e58b82;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__toggle {
-  color: #a9b8b7;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__step-button {
-  color: #a9b8b7;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__step-button:hover:not(:disabled) { color: #e7ecec; }
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__step-button:disabled { color: #596764; }
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__toggle:hover { color: #e7ecec; }
-.nightMode __ATG_CARD_SCOPE__ .anki-field-list__step-position { color: #a9b8b7; }
-.nightMode __ATG_CARD_SCOPE__ .anki-component__heading { border-bottom-color: #354146; }

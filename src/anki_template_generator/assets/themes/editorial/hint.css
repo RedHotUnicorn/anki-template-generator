@@ -1,5 +1,5 @@
 __ATG_CARD_SCOPE__ .anki-component--hint {
-  margin: 0.9rem 0;
+  margin: var(--atg-space-4) 0;
 }
 __ATG_CARD_SCOPE__ .anki-hint__button {
   box-sizing: border-box;
@@ -8,23 +8,19 @@ __ATG_CARD_SCOPE__ .anki-hint__button {
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--atg-control-min-height);
   padding: 0.65rem 0.85rem;
-  border: 1px solid #dce4df;
-  border-radius: 0.65rem;
-  background: #eef3ef;
-  color: #304941;
+  border: 1px solid var(--atg-color-border-input);
+  border-radius: var(--atg-radius-control);
+  background: var(--atg-color-accent-soft);
+  color: var(--atg-color-accent-strong);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 __ATG_CARD_SCOPE__ .anki-hint__button:hover:not(:disabled) {
-  border-color: #9fb6aa;
-  background: #e6eee8;
-}
-__ATG_CARD_SCOPE__ .anki-hint__button:focus-visible {
-  outline: 2px solid #587b70;
-  outline-offset: 3px;
+  border-color: var(--atg-color-accent-border);
+  background: var(--atg-color-accent-soft-hover);
 }
 __ATG_CARD_SCOPE__ .anki-hint__button:disabled {
   cursor: default;
@@ -35,20 +31,7 @@ __ATG_CARD_SCOPE__ .anki-hint__value {
 }
 __ATG_CARD_SCOPE__ .anki-hint__level {
   flex: 0 0 auto;
-  color: #728087;
-  font-size: 0.78rem;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-label);
   font-variant-numeric: tabular-nums;
-}
-
-.nightMode __ATG_CARD_SCOPE__ .anki-hint__button {
-  border-color: #354a45;
-  background: #293a37;
-  color: #e1ece7;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-hint__button:hover:not(:disabled) {
-  border-color: #64877a;
-  background: #30443f;
-}
-.nightMode __ATG_CARD_SCOPE__ .anki-hint__level {
-  color: #a9b8b7;
 }

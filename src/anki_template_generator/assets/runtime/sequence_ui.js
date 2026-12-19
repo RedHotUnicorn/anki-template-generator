@@ -5,6 +5,8 @@
   var api = root.AnkiTemplateSequenceUi = root.AnkiTemplateSequenceUi || {};
   var sequenceApi = root.AnkiTemplateSequence;
   var stateApi = root.AnkiTemplateSequenceState;
+  var EDGE_SCROLL_ZONE = 56;
+  var EDGE_SCROLL_MAX_STEP = 10;
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
   }
@@ -150,6 +152,160 @@
     }
   }
 
+  function clearDragIndicators(list) {
+    var rows = list.querySelectorAll("[data-atg-sequence-item]");
+    for (var index = 0; index < rows.length; index += 1) {
+      rows[index].classList.remove("is-dragging", "is-drop-target");
+    }
+  }
+
+  function findScrollableAncestor(list) {
+    var doc = list.ownerDocument || root.document;
+    var node = list;
+    while (node) {
+      var isDocumentRoot = doc && (node === doc.body || node === doc.documentElement);
+      if (!isDocumentRoot) {
+        var overflowY = "";
+        if (typeof root.getComputedStyle === "function") {
+          try {
+            var style = root.getComputedStyle(node);
+            overflowY = style && style.overflowY || "";
+          } catch (error) {}
+        }
+        if ((overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") &&
+            node.scrollHeight > node.clientHeight + 1) {
+          return node;
+        }
+      }
+      if (doc && node === doc.documentElement) break;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function getPageScrollTop(doc) {
+    if (typeof root.pageYOffset === "number") return root.pageYOffset;
+    if (typeof root.scrollY === "number") return root.scrollY;
+    var scrollingElement = doc &&
+      (doc.scrollingElement || doc.documentElement || doc.body);
+    return scrollingElement ? Number(scrollingElement.scrollTop) || 0 : 0;
+  }
+
+  function getScrollTop(target, doc) {
+    return target ? Number(target.scrollTop) || 0 : getPageScrollTop(doc);
+  }
+
+  function getScrollBounds(target, doc) {
+    if (target && typeof target.getBoundingClientRect === "function") {
+      var rect = target.getBoundingClientRect();
+      return {
+        top: rect.top,
+        bottom: typeof rect.bottom === "number"
+          ? rect.bottom
+          : rect.top + (target.clientHeight || 0)
+      };
+    }
+    var height = Number(root.innerHeight) ||
+      (doc && doc.documentElement && doc.documentElement.clientHeight) ||
+      (doc && doc.body && doc.body.clientHeight) || 0;
+    return { top: 0, bottom: height };
+  }
+
+  function getEdgeScrollDelta(target, clientY, doc) {
+    var bounds = getScrollBounds(target, doc);
+    if (bounds.bottom <= bounds.top) return 0;
+
+    var distanceFromTop = clientY - bounds.top;
+    if (distanceFromTop < EDGE_SCROLL_ZONE) {
+      var topStrength = Math.min(1, (EDGE_SCROLL_ZONE - distanceFromTop) / EDGE_SCROLL_ZONE);
+      return -Math.max(1, Math.ceil(EDGE_SCROLL_MAX_STEP * topStrength));
+    }
+
+    var distanceFromBottom = bounds.bottom - clientY;
+    if (distanceFromBottom < EDGE_SCROLL_ZONE) {
+      var bottomStrength = Math.min(1, (EDGE_SCROLL_ZONE - distanceFromBottom) / EDGE_SCROLL_ZONE);
+      return Math.max(1, Math.ceil(EDGE_SCROLL_MAX_STEP * bottomStrength));
+    }
+    return 0;
+  }
+
+  function scrollBy(target, delta, doc) {
+    if (target) {
+      target.scrollTop = (Number(target.scrollTop) || 0) + delta;
+      return;
+    }
+
+    var before = getPageScrollTop(doc);
+    if (typeof root.scrollBy === "function") {
+      root.scrollBy(0, delta);
+    }
+    if (Math.abs(getPageScrollTop(doc) - before) < 0.5) {
+      var scrollingElement = doc &&
+        (doc.scrollingElement || doc.documentElement || doc.body);
+      if (scrollingElement) {
+        scrollingElement.scrollTop = (Number(scrollingElement.scrollTop) || 0) + delta;
+      }
+    }
+  }
+
+  function updateDropTarget(list, drag, itemId) {
+    var rows = list.querySelectorAll("[data-atg-sequence-item]");
+    var targetIndex = 0;
+    for (var index = 0; index < rows.length; index += 1) {
+      var rowId = rows[index].getAttribute("data-atg-sequence-item");
+      if (rowId === itemId) continue;
+      var rect = rows[index].getBoundingClientRect();
+      var midpoint = rect.top + rect.height / 2;
+      if (drag.clientY > midpoint) targetIndex += 1;
+      rows[index].classList.remove("is-drop-target");
+    }
+    drag.targetIndex = Math.max(0, Math.min(targetIndex, rows.length - 1));
+    var remaining = Array.prototype.filter.call(rows, function (row) {
+      return row.getAttribute("data-atg-sequence-item") !== itemId;
+    });
+    if (remaining[drag.targetIndex]) {
+      remaining[drag.targetIndex].classList.add("is-drop-target");
+    }
+  }
+
+  function stopEdgeAutoScroll(drag) {
+    if (drag.scrollFrame !== null &&
+        typeof root.cancelAnimationFrame === "function") {
+      root.cancelAnimationFrame(drag.scrollFrame);
+    }
+    drag.scrollFrame = null;
+  }
+
+  function scheduleEdgeAutoScroll(drag, list, itemId) {
+    if (!drag.active || !drag.moved ||
+        typeof root.requestAnimationFrame !== "function") return;
+
+    var doc = list.ownerDocument || root.document;
+    if (!getEdgeScrollDelta(drag.scrollTarget, drag.clientY, doc)) {
+      stopEdgeAutoScroll(drag);
+      return;
+    }
+    if (drag.scrollFrame !== null) return;
+
+    function tick() {
+      drag.scrollFrame = null;
+      if (!drag.active || !drag.moved) return;
+
+      var delta = getEdgeScrollDelta(drag.scrollTarget, drag.clientY, doc);
+      if (!delta) return;
+
+      var before = getScrollTop(drag.scrollTarget, doc);
+      scrollBy(drag.scrollTarget, delta, doc);
+      var after = getScrollTop(drag.scrollTarget, doc);
+      if (Math.abs(after - before) < 0.5) return;
+
+      updateDropTarget(list, drag, itemId);
+      drag.scrollFrame = root.requestAnimationFrame(tick);
+    }
+
+    drag.scrollFrame = root.requestAnimationFrame(tick);
+  }
+
   function bindDrag(handle, list, controller, itemId) {
     var drag = null;
 
@@ -161,7 +317,12 @@
       drag = {
         pointerId: event.pointerId,
         startY: event.clientY,
+        clientY: event.clientY,
         targetIndex: controller.getIndex(),
+        row: handle.parentNode,
+        scrollTarget: findScrollableAncestor(list),
+        scrollFrame: null,
+        active: true,
         moved: false
       };
       if (typeof handle.setPointerCapture === "function" &&
@@ -175,34 +336,25 @@
           event.pointerId !== undefined && drag.pointerId !== event.pointerId)) return;
       if (!drag.moved && Math.abs(event.clientY - drag.startY) < 5) return;
       drag.moved = true;
+      drag.clientY = event.clientY;
+      if (drag.row) drag.row.classList.add("is-dragging");
 
-      var rows = list.querySelectorAll("[data-atg-sequence-item]");
-      var targetIndex = 0;
-      for (var index = 0; index < rows.length; index += 1) {
-        var rowId = rows[index].getAttribute("data-atg-sequence-item");
-        if (rowId === itemId) continue;
-        var rect = rows[index].getBoundingClientRect();
-        var midpoint = rect.top + rect.height / 2;
-        if (event.clientY > midpoint) targetIndex += 1;
-        rows[index].classList.remove("is-drop-target");
-      }
-      drag.targetIndex = Math.max(0, Math.min(targetIndex, rows.length - 1));
-      var remaining = Array.prototype.filter.call(rows, function (row) {
-        return row.getAttribute("data-atg-sequence-item") !== itemId;
-      });
-      if (remaining[drag.targetIndex]) {
-        remaining[drag.targetIndex].classList.add("is-drop-target");
-      }
+      updateDropTarget(list, drag, itemId);
+      scheduleEdgeAutoScroll(drag, list, itemId);
     });
 
     function finish(event, cancelled) {
       if (!drag) return;
-      if (!cancelled && drag.moved) {
-        controller.moveTo(itemId, drag.targetIndex);
+      var completedDrag = drag;
+      drag = null;
+      completedDrag.active = false;
+      stopEdgeAutoScroll(completedDrag);
+      clearDragIndicators(list);
+      if (!cancelled && completedDrag.moved) {
+        controller.moveTo(itemId, completedDrag.targetIndex);
       } else {
         controller.select(itemId);
       }
-      drag = null;
     }
 
     handle.addEventListener("pointerup", function (event) {
@@ -272,6 +424,81 @@
     mount.appendChild(list);
   }
 
+
+  // Keep the focused Back result visible above AnkiMobile's native answer bar.
+  var RESULT_SCROLL_BOTTOM_INSET = 96;
+
+  function scrollFocusedElementIntoView(element, bottomInset) {
+    if (!element || typeof element.scrollIntoView !== "function") return;
+    if (typeof element.getBoundingClientRect !== "function") {
+      element.scrollIntoView(false);
+      return;
+    }
+
+    var rect = element.getBoundingClientRect();
+    var top = Number(rect.top) || 0;
+    var bottom = typeof rect.bottom === "number"
+      ? rect.bottom
+      : top + (Number(rect.height) || 0);
+    var doc = element.ownerDocument || root.document;
+    var viewportHeight = Number(root.innerHeight) ||
+      (doc && doc.documentElement && Number(doc.documentElement.clientHeight)) || 0;
+    var inset = Math.max(0, Number(bottomInset) || 0);
+
+    if (!viewportHeight) {
+      element.scrollIntoView(false);
+    } else if (top < 0) {
+      element.scrollIntoView(true);
+    } else {
+      var usableBottom = Math.max(0, viewportHeight - inset);
+      if (bottom > usableBottom) {
+        var offset = bottom - usableBottom;
+        if (inset > 0 && typeof root.scrollBy === "function") {
+          root.scrollBy(0, offset);
+        } else {
+          element.scrollIntoView(false);
+        }
+      }
+    }
+  }
+
+  function createResultController(panels, options) {
+    var resultPanels = Array.isArray(panels) ? panels.slice() : [];
+    var bottomInset = options && Number(options.bottomInset) || 0;
+    var resultIndex = -1;
+
+    function setFocus(nextIndex) {
+      resultIndex = nextIndex;
+      resultPanels.forEach(function (panel, index) {
+        var classes = String(panel.className || "").split(/\s+/).filter(Boolean)
+          .filter(function (name) { return name !== "is-focused"; });
+        if (index === resultIndex) classes.push("is-focused");
+        panel.className = classes.join(" ");
+        if (typeof panel.setAttribute === "function") {
+          panel.setAttribute("aria-current", index === resultIndex ? "true" : "false");
+        }
+      });
+      scrollFocusedElementIntoView(resultPanels[resultIndex], bottomInset);
+    }
+
+    function moveResult(delta) {
+      if ((delta !== -1 && delta !== 1) || !resultPanels.length) return false;
+      var next = resultIndex < 0
+        ? (delta > 0 ? 0 : resultPanels.length - 1)
+        : resultIndex + delta;
+      if (next < 0 || next >= resultPanels.length) return false;
+      setFocus(next);
+      return true;
+    }
+
+    if (resultPanels.length) setFocus(0);
+    return {
+      valid: resultPanels.length > 0,
+      moveResult: moveResult,
+      getIndex: function () { return resultIndex; }
+    };
+  }
+
   function renderBack(host, config) {
     var mount = host.querySelector("[data-atg-sequence-mount]");
     if (!config || !mount) {
@@ -310,6 +537,7 @@
     mount.appendChild(summary);
 
     var rows = makeElement(doc, "ol", "atg-sequence__results");
+    var resultPanels = [];
     evaluated.positions.forEach(function (result) {
       var row = makeElement(
         doc, "li",
@@ -332,8 +560,20 @@
         result.status === "correct" ? "✓" : "×"
       ));
       rows.appendChild(row);
+      resultPanels.push(row);
     });
     mount.appendChild(rows);
+
+    // Reserve document height so the final focused result can clear AnkiMobile's Bottom Bar.
+    var scrollClearance = makeElement(doc, "div", "atg-sequence__result-scroll-clearance");
+    scrollClearance.setAttribute("aria-hidden", "true");
+    mount.appendChild(scrollClearance);
+
+    var resultsController = createResultController(resultPanels, {
+      bottomInset: RESULT_SCROLL_BOTTOM_INSET
+    });
+    if (resultsController.valid) host._atgSequenceResultsController = resultsController;
+    mount.setAttribute("data-atg-sequence-view", "results");
   }
 
   function renderFrontController(controller, mount) {
@@ -348,7 +588,23 @@
     return host && host._atgSequenceController || null;
   }
 
+  function currentBackResultController() {
+    if (!root.document) return null;
+    var cardRoot = root.document.querySelector(".anki-component-card--back");
+    if (!cardRoot || typeof cardRoot.querySelectorAll !== "function") return null;
+    var hosts = cardRoot.querySelectorAll("[data-atg-sequence-reveal]");
+    for (var index = 0; index < hosts.length; index += 1) {
+      if (hosts[index]._atgSequenceResultsController) {
+        return hosts[index]._atgSequenceResultsController;
+      }
+    }
+    return null;
+  }
+
+  // The same focus actions navigate rows on Front and result panels on Back.
   function focusAction(delta) {
+    var backController = currentBackResultController();
+    if (backController) return backController.moveResult(delta);
     var controller = currentFrontController();
     return controller ? controller.focus(delta) : false;
   }
@@ -360,12 +616,10 @@
 
   function registerGlobalAction(name, handler) {
     var interactions = root.AnkiTemplate;
-    if (!interactions) return;
-    if (typeof interactions.registerGlobalAction === "function") {
-      interactions.registerGlobalAction(name, handler);
-    } else if (interactions._globalActions) {
-      interactions._globalActions[name] = handler;
+    if (!interactions || typeof interactions.registerGlobalAction !== "function") {
+      return false;
     }
+    return interactions.registerGlobalAction(name, handler);
   }
 
   registerGlobalAction("sequence.item_focus_previous", function () {
@@ -416,14 +670,6 @@
     renderFrontController(controller, mount);
   }
 
-  function readConfig(host) {
-    try {
-      return JSON.parse(host.getAttribute("data-atg-sequence-config") || "{}");
-    } catch (error) {
-      return null;
-    }
-  }
-
   function initialize() {
     if (!root.document || !sequenceApi || !stateApi) return;
     root.document.querySelectorAll("[data-atg-sequence]").forEach(initializeFront);
@@ -433,6 +679,7 @@
   }
 
   api.createController = createController;
+  api.createResultController = createResultController;
   api.initialize = initialize;
   initialize();
 })(typeof window !== "undefined" ? window : globalThis);

@@ -15,7 +15,7 @@ Example `Hints` value:
 d__ H___|d__ Hund
 ```
 
-The separator is defined in `field_content`. The field contains only actual hints; the placeholder is configured on the component.
+The separator is defined in `field_content`. The field contains only actual hints; the placeholder is configured on the component. Progressive Hint levels preserve their source order by default. Add `"order": "random"` to the component only when shuffled hints are intended.
 
 ## Behavior
 

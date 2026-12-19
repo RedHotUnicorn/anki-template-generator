@@ -1,6 +1,6 @@
 __ATG_CARD_SCOPE__ .anki-component--definition-list,
 __ATG_CARD_SCOPE__ .anki-component--example-list {
-  margin: 0 0 0.9rem;
+  margin: 0 0 var(--atg-space-4);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -8,7 +8,7 @@ __ATG_CARD_SCOPE__ .anki-component--example-list {
   box-shadow: none;
 }
 __ATG_CARD_SCOPE__ .anki-component--collection {
-  margin: 0 0 0.9rem;
+  margin: 0 0 var(--atg-space-4);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -16,18 +16,18 @@ __ATG_CARD_SCOPE__ .anki-component--collection {
   box-shadow: none;
 }
 __ATG_CARD_SCOPE__ .anki-component--mnemonic {
-  margin: 0 0 0.9rem;
+  margin: 0 0 var(--atg-space-4);
   padding: clamp(0.75rem, 2.5vw, 1.1rem);
-  border: 1px solid #e1e5e2;
-  border-radius: 0.75rem;
-  background: #fff;
+  border: 1px solid var(--atg-color-border);
+  border-radius: var(--atg-radius-card);
+  background: var(--atg-color-surface);
 }
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--collection {
   margin-top: 0.65rem;
   padding: clamp(0.75rem, 2.5vw, 1.1rem);
-  border: 1px solid #e1e5e2;
-  border-radius: 0.75rem;
-  background: #fff;
+  border: 1px solid var(--atg-color-border);
+  border-radius: var(--atg-radius-card);
+  background: var(--atg-color-surface);
   box-shadow: none;
 }
 __ATG_CARD_SCOPE__ .anki-component--term-compact h1 {
@@ -43,8 +43,8 @@ __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list,
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list,
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic {
   padding: clamp(0.75rem, 2.5vw, 1.1rem);
-  border: 1px solid #e1e5e2;
-  border-radius: 0.75rem;
-  background: #fff;
+  border: 1px solid var(--atg-color-border);
+  border-radius: var(--atg-radius-card);
+  background: var(--atg-color-surface);
   box-shadow: none;
 }

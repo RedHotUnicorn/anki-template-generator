@@ -1,6 +1,6 @@
 # Activity Engine v1 — архитектурное предложение
 
-> **Статус:** архитектурное предложение и план поэтапной реализации. Изолированные парсер, Direction Model, Selection Engine, контракт состояния попытки и Answer Evaluation реализованы отдельными runtime-модулями, но пока не подключены к Component Mode и не создают карточный UI. Текущая реализация Component Mode и `schema_version: 3` не меняются.
+> **Историческое предложение (до интеграции в Component Mode).** Этот документ сохраняет исходный дизайн Activity v1 и варианты, рассмотренные до реализации. Categorize теперь подключён через пару `categorize` / `categorize_reveal`, а Sequence реализован как отдельная пара `sequence` / `sequence_reveal`; оба используют Component Mode `schema_version: 3`. Общие механизмы ограничены подтверждёнными швами, а схемы ответов и UI остаются раздельными. Текущая реализация и её ограничения описаны в [ARCHITECTURE.md](../ARCHITECTURE.md), [STATUS.md](../STATUS.md) и [POST_ACTIVITY_ARCHITECTURE_AUDIT.md](POST_ACTIVITY_ARCHITECTURE_AUDIT.md). Упоминания будущей интеграции и ещё не реализованных модулей ниже относятся к историческому состоянию документа.
 
 ## 1. Цель
 
@@ -384,4 +384,4 @@ Back должен восстанавливать то же направлени�
 
 ---
 
-**Статус:** parser, Direction Model, Selection Engine, attempt state/lifecycle, evaluation и первый Categorize UI реализованы отдельными этапами. Categorize расширяет список компонентов существующего Component Mode `schema_version: 3`; повышение версии схемы не требуется. Collection и Regex Input остаются независимыми. Ручная проверка в Anki-клиентах ещё не выполнена.
+> **Исторический статус на момент завершения Activity v1:** parser, Direction Model, Selection Engine, attempt state/lifecycle, evaluation и первый Categorize UI были реализованы отдельными этапами. Текущий статус проверки Categorize и Sequence в Anki-клиентах см. в [STATUS.md](../STATUS.md); этот исторический документ не обновляется как текущая спецификация.

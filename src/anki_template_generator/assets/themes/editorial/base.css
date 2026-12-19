@@ -1,10 +1,85 @@
 __ATG_CARD_SCOPE__ {
+  /* Scoped Editorial tokens: semantic palette, type, spacing, shape, and controls. */
+  --atg-color-text: #202b33;
+  --atg-color-text-strong: #18272f;
+  --atg-color-text-heading: #25353c;
+  --atg-color-text-muted: #5f6e75;
+  --atg-color-text-muted-strong: #626f68;
+  --atg-color-text-subtle: #606e68;
+  --atg-color-text-secondary: #46575c;
+  --atg-color-accent: #527365;
+  --atg-color-accent-strong: #304941;
+  --atg-color-accent-deep: #344a43;
+  --atg-color-accent-muted: #4b6257;
+  --atg-color-accent-soft: #eef3ef;
+  --atg-color-accent-soft-hover: #e6eee8;
+  --atg-color-accent-border: #9fb6aa;
+  --atg-color-border: #e1e5e2;
+  --atg-color-border-strong: #d8e0db;
+  --atg-color-border-panel: #e1e7e3;
+  --atg-color-border-collection: #e1e8e4;
+  --atg-color-border-input: #dce4df;
+  --atg-color-canvas: #f6f4ef;
+  --atg-color-surface: #ffffff;
+  --atg-color-surface-soft: #f2f6f3;
+  --atg-color-surface-subtle: #f7faf8;
+  --atg-color-surface-chip: #edf2ef;
+  --atg-color-surface-level: #e9efec;
+  --atg-color-surface-selected: #edf5ef;
+  --atg-color-surface-card: #ffffff;
+  --atg-color-surface-button: #ffffff;
+  --atg-color-surface-input: #ffffff;
+  --atg-color-border-selected: #8aa995;
+  --atg-color-focus: #6c9079;
+  --atg-color-success-bg: #e8f3ec;
+  --atg-color-success-text: #26734d;
+  --atg-color-success-soft-bg: #e5f2e8;
+  --atg-color-success-soft-text: #285d38;
+  --atg-color-success-border: #6c9a75;
+  --atg-color-error-bg: #f7eae8;
+  --atg-color-error-text: #a64b45;
+  --atg-color-error-soft-bg: #fff0e8;
+  --atg-color-error-soft-text: #8a4828;
+  --atg-color-error-border: #c17a51;
+  --atg-color-warning-bg: #fff7ef;
+  --atg-color-warning-text: #5c4030;
+  --atg-color-warning-border: #b67a46;
+  --atg-color-highlight-bg: #fbf8ef;
+  --atg-color-highlight-text: #574d35;
+  --atg-color-highlight-border: #b5a16e;
+  --atg-color-answer-correct: #2e7d32;
+  --atg-color-answer-incorrect: #bf7200;
+  --atg-color-answer-error: #718096;
+  --atg-color-disabled: #bdc4c1;
+  --atg-color-control-muted: #606e68;
+  --atg-color-active-marker: rgba(88, 123, 112, 0.62);
+  --atg-color-active-marker-strong: rgba(88, 123, 112, 0.82);
+  --atg-color-accent-overlay: rgba(108, 144, 121, 0.12);
+  --atg-font-size-body: 1rem;
+  --atg-font-size-body-large: 1.1rem;
+  --atg-font-size-small: 0.9rem;
+  --atg-font-size-caption: 0.85rem;
+  --atg-font-size-label: 0.78rem;
+  --atg-font-size-meta: 0.72rem;
+  --atg-font-size-eyebrow: 0.66rem;
+  --atg-line-height-body: 1.5;
+  --atg-line-height-compact: 1.45;
+  --atg-space-2: 0.5rem;
+  --atg-space-3: 0.75rem;
+  --atg-space-4: 1rem;
+  --atg-radius-control: 0.65rem;
+  --atg-radius-card: 0.75rem;
+  --atg-radius-panel: 0.8rem;
+  --atg-radius-pill: 999px;
+  --atg-control-min-height: 44px;
+  --atg-focus-ring-width: 2px;
+  --atg-focus-offset: 2px;
   box-sizing: border-box;
   width: min(100%, 54rem);
   margin: 0 auto;
   padding: clamp(1.25rem, 5vw, 3.75rem);
-  color: #202b33;
-  background: #f6f4ef;
+  color: var(--atg-color-text);
+  background: var(--atg-color-canvas);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: clamp(1rem, 2.4vw, 1.2rem);
   line-height: 1.65;
@@ -16,7 +91,7 @@ __ATG_CARD_SCOPE__.anki-component-card--front {
 __ATG_CARD_SCOPE__ .anki-component--term h1 {
   max-width: 15ch;
   margin: 0;
-  color: #18272f;
+  color: var(--atg-color-text-strong);
   font-size: clamp(2.8rem, 8vw, 5.25rem);
   font-weight: 400;
   letter-spacing: -0.055em;
@@ -35,8 +110,18 @@ __ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="large"] h1 {
 __ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="xlarge"] h1 {
   font-size: clamp(3.2rem, 9vw, 6rem);
 }
-__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading,
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading:not([data-atg-list-navigation]),
 __ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] > .anki-component__eyebrow {
+  display: none;
+}
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 2rem;
+}
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] > .anki-component__eyebrow,
+__ATG_CARD_SCOPE__ .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] > .anki-component__title {
   display: none;
 }
 __ATG_CARD_SCOPE__ .anki-component__heading {
@@ -47,12 +132,12 @@ __ATG_CARD_SCOPE__ .anki-component__heading {
   gap: 0.35rem;
   margin-bottom: 0.4rem;
   padding-bottom: 0.3rem;
-  border-bottom: 1px solid #e1e5e2;
+  border-bottom: 1px solid var(--atg-color-border);
 }
 __ATG_CARD_SCOPE__ .anki-component__eyebrow {
   margin: 0 0 0.25rem;
-  color: #728087;
-  font-size: 0.66rem;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-eyebrow);
   font-weight: 700;
   letter-spacing: 0.13em;
   line-height: 1.4;
@@ -66,7 +151,7 @@ __ATG_CARD_SCOPE__ .anki-component__heading .anki-component__eyebrow {
 }
 __ATG_CARD_SCOPE__ .anki-component__title {
   margin: 0;
-  color: #25353c;
+  color: var(--atg-color-text-heading);
   font-size: clamp(1.25rem, 3vw, 1.65rem);
   font-weight: 620;
   letter-spacing: -0.025em;
@@ -76,8 +161,8 @@ __ATG_CARD_SCOPE__ .anki-component__heading .anki-component__title {
   grid-column: 3;
   grid-row: 1;
   min-width: 0;
-  color: #587b70;
-  font-size: 0.78rem;
+  color: var(--atg-color-accent);
+  font-size: var(--atg-font-size-label);
   letter-spacing: 0.06em;
   line-height: 1.35;
   text-align: right;
@@ -91,4 +176,35 @@ __ATG_CARD_SCOPE__ .anki-component__title-row {
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   margin-bottom: 0.25rem;
+}
+
+/* Shared selected and keyboard-focus treatment for interactive components. */
+__ATG_CARD_SCOPE__ .atg-activity__option.is-selected,
+__ATG_CARD_SCOPE__ .atg-sequence__row.is-selected {
+  border-color: var(--atg-color-border-selected);
+  background: var(--atg-color-surface-selected);
+}
+
+__ATG_CARD_SCOPE__ .anki-field-list__toggle:focus-visible,
+__ATG_CARD_SCOPE__ .anki-field-list__step-button:focus-visible,
+__ATG_CARD_SCOPE__ .anki-hint__button:focus-visible,
+__ATG_CARD_SCOPE__ .anki-regex-input__answer:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__option:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__nav-button:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__overview-button:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__overview-row:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__option.is-focused,
+__ATG_CARD_SCOPE__ .atg-activity__overview-row.is-current,
+__ATG_CARD_SCOPE__ .atg-sequence__handle:focus-visible,
+__ATG_CARD_SCOPE__ .atg-sequence__value:focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
+}
+
+/* Respect the reviewer's system-level motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ .anki-component[data-atg-active-section="true"],
+  __ATG_CARD_SCOPE__ .atg-sequence__row {
+    transition: none;
+  }
 }

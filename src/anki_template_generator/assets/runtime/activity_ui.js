@@ -5,8 +5,6 @@
   var api = root.AnkiTemplateActivityUi = root.AnkiTemplateActivityUi || {};
   var stateApi = root.AnkiTemplateActivityState;
   var activityApi = root.AnkiTemplateActivity;
-  var controllers = [];
-
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
   }
@@ -129,10 +127,52 @@
     return controller;
   }
 
-  // Back-side counterpart to the Front answer-pool focus. It highlights one
-  // result card and keeps the selected card visible while moving with Up/Down.
-  function createResultController(panels) {
+  // AnkiMobile's native Bottom Bar overlays the bottom of its full-screen
+  // WebView. The layout viewport therefore includes an area the learner cannot
+  // see. Back results reserve this much space above the answer buttons.
+  var RESULT_SCROLL_BOTTOM_INSET = 96;
+
+  // Keep the focused panel inside the usable viewport. On AnkiMobile the
+  // bottom inset compensates for the native answer bar; scrollBy is used
+  // instead of scrollIntoView(false), which would align under that bar.
+  function scrollFocusedElementIntoView(element, bottomInset) {
+    if (!element || typeof element.scrollIntoView !== "function") return;
+
+    if (typeof element.getBoundingClientRect !== "function") {
+      element.scrollIntoView(false);
+      return;
+    }
+
+    var rect = element.getBoundingClientRect();
+    var top = Number(rect.top) || 0;
+    var bottom = typeof rect.bottom === "number"
+      ? rect.bottom
+      : top + (Number(rect.height) || 0);
+    var doc = element.ownerDocument || root.document;
+    var viewportHeight = Number(root.innerHeight) ||
+      (doc && doc.documentElement && Number(doc.documentElement.clientHeight)) || 0;
+    var inset = Math.max(0, Number(bottomInset) || 0);
+
+    if (!viewportHeight) {
+      element.scrollIntoView(false);
+    } else if (top < 0) {
+      element.scrollIntoView(true);
+    } else {
+      var usableBottom = Math.max(0, viewportHeight - inset);
+      if (bottom > usableBottom) {
+        var offset = bottom - usableBottom;
+        if (inset > 0 && typeof root.scrollBy === "function") {
+          root.scrollBy(0, offset);
+        } else {
+          element.scrollIntoView(false);
+        }
+      }
+    }
+  }
+
+  function createResultController(panels, options) {
     var resultPanels = Array.isArray(panels) ? panels.slice() : [];
+    var bottomInset = options && Number(options.bottomInset) || 0;
     var resultIndex = -1;
 
     function setFocus(nextIndex) {
@@ -146,10 +186,7 @@
           panel.setAttribute("aria-current", index === resultIndex ? "true" : "false");
         }
       });
-      var active = resultPanels[resultIndex];
-      if (active && typeof active.scrollIntoView === "function") {
-        active.scrollIntoView({ block: "nearest" });
-      }
+      scrollFocusedElementIntoView(resultPanels[resultIndex], bottomInset);
     }
 
     function moveResult(delta) {
@@ -355,9 +392,7 @@
     });
     pool.appendChild(poolList);
     mount.appendChild(pool);
-    if (focusedOption && typeof focusedOption.scrollIntoView === "function") {
-      focusedOption.scrollIntoView({ block: "nearest" });
-    }
+    scrollFocusedElementIntoView(focusedOption);
 
     var controls = makeElement(doc, "nav", "atg-activity__controls");
     controls.appendChild(makeButton(
@@ -436,22 +471,18 @@
 
   function registerGlobalAction(name, handler) {
     var interactions = root.AnkiTemplate;
-    if (!interactions) return;
-    if (typeof interactions.registerGlobalAction === "function") {
-      interactions.registerGlobalAction(name, handler);
-    } else if (interactions._globalActions) {
-      interactions._globalActions[name] = handler;
+    if (!interactions || typeof interactions.registerGlobalAction !== "function") {
+      return false;
     }
+    return interactions.registerGlobalAction(name, handler);
   }
 
   function currentFrontController() {
+    if (!root.document) return null;
     var cardRoot = root.document.querySelector(".anki-component-card--front");
-    if (!cardRoot) return null;
-    for (var index = controllers.length - 1; index >= 0; index -= 1) {
-      var entry = controllers[index];
-      if (entry.host.closest(".anki-component-card") === cardRoot) return entry.controller;
-    }
-    return null;
+    if (!cardRoot || typeof cardRoot.querySelector !== "function") return null;
+    var host = cardRoot.querySelector("[data-atg-categorize]");
+    return host && host._atgActivityController || null;
   }
 
   function currentBackResultController() {
@@ -548,7 +579,6 @@
       return;
     }
     host._atgActivityController = controller;
-    controllers.push({ host: host, controller: controller });
     renderFrontController(controller, mount, config);
   }
 
@@ -660,7 +690,15 @@
       mount.appendChild(panel);
       resultPanels.push(panel);
     });
-    var resultsController = createResultController(resultPanels);
+    // Add real document height so the final panel can be lifted above
+    // AnkiMobile's overlaid Bottom Bar even when it is the last card on the page.
+    var scrollClearance = makeElement(doc, "div", "atg-activity__result-scroll-clearance");
+    scrollClearance.setAttribute("aria-hidden", "true");
+    mount.appendChild(scrollClearance);
+
+    var resultsController = createResultController(resultPanels, {
+      bottomInset: RESULT_SCROLL_BOTTOM_INSET
+    });
     if (resultsController.valid) host._atgActivityResultsController = resultsController;
     mount.setAttribute("data-atg-activity-view", "results");
   }

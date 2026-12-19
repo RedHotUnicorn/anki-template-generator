@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parent
 SEQUENCE_RUNTIME = (
     ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "sequence.js"
 )
+ATTEMPT_PERSISTENCE_RUNTIME = (
+    ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "attempt_persistence.js"
+)
 STATE_RUNTIME = (
     ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "sequence_state.js"
 )
@@ -24,6 +27,7 @@ const input = JSON.parse(fs.readFileSync(0, "utf8"));
 global.window = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
+eval(fs.readFileSync(process.argv[3], "utf8"));
 const sequence = window.AnkiTemplateSequence;
 const api = window.AnkiTemplateSequenceState;
 const parsed = {
@@ -112,6 +116,48 @@ switch (input.action) {
     result = api.validate(invalid);
     break;
   }
+  case "signature": {
+    const context = {
+      facts: "berlin~de|münchen~de",
+      direction: "source_to_target",
+      selection: { mode: "random", count: 2 }
+    };
+    const reordered = {
+      selection: { count: 2, mode: "random" },
+      facts: "berlin~de|münchen~de",
+      direction: "source_to_target"
+    };
+    const changed = {
+      facts: "berlin~de|münchen~de|hamburg~de",
+      direction: "source_to_target",
+      selection: { mode: "random", count: 2 }
+    };
+    result = {
+      first: api.signature(context),
+      reordered: api.signature(reordered),
+      changed: api.signature(changed)
+    };
+    break;
+  }
+  case "legacy_signature_rejected": {
+    const identity = { cardId: "legacy", activityId: "sql-clause-order" };
+    const context = {
+      facts: "berlin~de|münchen~de",
+      direction: "source_to_target",
+      selection: { mode: "random", count: 2 }
+    };
+    const legacy = JSON.parse(JSON.stringify(created.state));
+    legacy.attemptId = "legacy-attempt";
+    legacy.contextSignature = "92c9bebc";
+    const key = api.storageKey(identity);
+    api.save(key, legacy, storage);
+    result = api.restore(identity, context, storage);
+    break;
+  }
+  case "storage_key": {
+    result = api.storageKey({ cardId: "card:1", activityId: "sql/order" });
+    break;
+  }
   case "remove": {
     api.save("attempt", created.state, storage);
     result = { removed: api.remove("attempt", storage), loaded: api.load("attempt", metadata, storage) };
@@ -125,7 +171,7 @@ process.stdout.write(JSON.stringify(result));
         result = subprocess.run(
             [
                 shutil.which("node"), "-e", script,
-                str(SEQUENCE_RUNTIME), str(STATE_RUNTIME),
+                str(SEQUENCE_RUNTIME), str(ATTEMPT_PERSISTENCE_RUNTIME), str(STATE_RUNTIME),
             ],
             input=json.dumps(payload),
             capture_output=True,
@@ -188,6 +234,17 @@ process.stdout.write(JSON.stringify(result));
         self.assertFalse(result["ok"])
         self.assertEqual(result["reason"], "context_mismatch")
 
+    def test_signature_matches_shared_activity_fixture(self):
+        result = self.run_state({"action": "signature"})
+        self.assertEqual(result["first"], "fnv1a64-u16:27a47681021b163c")
+        self.assertEqual(result["first"], result["reordered"])
+        self.assertNotEqual(result["first"], result["changed"])
+
+    def test_legacy_32_bit_attempt_signature_is_not_restored(self):
+        result = self.run_state({"action": "legacy_signature_rejected"})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["reason"], "context_mismatch")
+
     def test_front_begin_and_back_restore_use_the_same_attempt(self):
         result = self.run_state({"action": "begin_restore"})
         self.assertTrue(result["begun"]["ok"])
@@ -212,6 +269,13 @@ process.stdout.write(JSON.stringify(result));
         result = self.run_state({"action": "invalid_state"})
         self.assertFalse(result["valid"])
         self.assertEqual(result["errors"][0]["code"], "SEQUENCE_STATE_ORDER_INVALID")
+
+    def test_storage_key_keeps_sequence_namespace_and_encodes_identity(self):
+        result = self.run_state({"action": "storage_key"})
+        self.assertEqual(
+            result,
+            "atg:sequence:v1:card%3A1:sql%2Forder",
+        )
 
     def test_remove_deletes_only_the_requested_attempt(self):
         result = self.run_state({"action": "remove"})

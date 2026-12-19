@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+ATTEMPT_PERSISTENCE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "attempt_persistence.js"
 RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_state.js"
 
 
@@ -18,6 +19,7 @@ class ActivityStateTests(unittest.TestCase):
 const fs = require("fs");
 global.window = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
+eval(fs.readFileSync(process.argv[2], "utf8"));
 const api = window.AnkiTemplateActivityState;
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 const selection = {
@@ -170,7 +172,44 @@ switch (input.action) {
       { facts: "x" }, storage);
     break;
   }
-  case "signature": result = [api.signature({ b: 2, a: 1 }), api.signature({ a: 1, b: 2 })]; break;
+  case "signature": {
+    const context = {
+      facts: "berlin~de|münchen~de",
+      direction: "source_to_target",
+      selection: { mode: "random", count: 2 }
+    };
+    const reordered = {
+      selection: { count: 2, mode: "random" },
+      facts: "berlin~de|münchen~de",
+      direction: "source_to_target"
+    };
+    const changed = {
+      facts: "berlin~de|münchen~de|hamburg~de",
+      direction: "source_to_target",
+      selection: { mode: "random", count: 2 }
+    };
+    result = {
+      first: api.signature(context),
+      reordered: api.signature(reordered),
+      changed: api.signature(changed)
+    };
+    break;
+  }
+  case "legacy_signature_rejected": {
+    const identity = { cardId: "legacy", activityId: "cities-countries" };
+    const context = {
+      facts: "berlin~de|münchen~de",
+      direction: "source_to_target",
+      selection: { mode: "random", count: 2 }
+    };
+    const legacy = JSON.parse(JSON.stringify(created.state));
+    legacy.attemptId = "legacy-attempt";
+    legacy.contextSignature = "92c9bebc";
+    const key = api.storageKey(identity);
+    api.save(key, legacy, storage);
+    result = api.restore(identity, context, storage);
+    break;
+  }
   case "remove": {
     api.save("attempt", created.state, storage);
     const removed = api.remove("attempt", storage);
@@ -182,7 +221,7 @@ switch (input.action) {
 process.stdout.write(JSON.stringify(result));
 """
         result = subprocess.run(
-            [shutil.which("node"), "-e", script, str(RUNTIME)],
+            [shutil.which("node"), "-e", script, str(ATTEMPT_PERSISTENCE_RUNTIME), str(RUNTIME)],
             input=json.dumps(payload),
             capture_output=True,
             text=True,
@@ -312,9 +351,16 @@ process.stdout.write(JSON.stringify(result));
         self.assertFalse(result["ok"])
         self.assertEqual(result["reason"], "invalid_identity")
 
-    def test_signature_is_independent_of_object_key_order(self):
-        first, second = self.run_state({"action": "signature"})
-        self.assertEqual(first, second)
+    def test_signature_is_stable_stronger_and_sensitive_to_context(self):
+        result = self.run_state({"action": "signature"})
+        self.assertEqual(result["first"], "fnv1a64-u16:27a47681021b163c")
+        self.assertEqual(result["first"], result["reordered"])
+        self.assertNotEqual(result["first"], result["changed"])
+
+    def test_legacy_32_bit_attempt_signature_is_not_restored(self):
+        result = self.run_state({"action": "legacy_signature_rejected"})
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["reason"], "context_mismatch")
 
     def test_remove_deletes_only_requested_attempt_key(self):
         result = self.run_state({"action": "remove"})
