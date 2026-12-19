@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120" role="img" aria-labelledby="title desc">
+<title id="title">Concept A — Lexicographic Entry, Front and Back visual prototype</title>
+<desc id="desc">Two warm white flashcard layouts. The Front presents quiet metadata, the German term die Entscheidung, and a hint control. The Back presents the term, definition, two independent example sentences with audio marks, a mnemonic, and optional additional material.</desc>
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#28313b" flood-opacity=".08"/></filter>
+  <style>
+    .ui{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .serif{font-family:Georgia,"Times New Roman",serif}
+    .ink{fill:#202b35}.muted{fill:#697680}.faint{fill:#87929a}
+    .eyebrow{font-size:13px;font-weight:650;letter-spacing:2.1px}
+    .meta{font-size:14px;font-weight:550;letter-spacing:.3px}
+    .body{font-size:19px;fill:#34414b}
+    .small{font-size:14px}.label{font-size:12px;font-weight:700;letter-spacing:1.6px}
+    .rule{stroke:#e6e9e7;stroke-width:1.5}
+  </style>
+</defs>
+<rect width="1600" height="1120" fill="#f2f1ed"/>
+<text x="800" y="58" text-anchor="middle" class="ui eyebrow muted">EDITORIAL VISUAL REDESIGN · CONCEPT A</text>
+<text x="800" y="103" text-anchor="middle" class="serif ink" font-size="35">Lexicographic Entry</text>
+<text x="800" y="133" text-anchor="middle" class="ui muted" font-size="15">One reading interface · two moments of the retrieval cycle</text>
+
+<!-- FRONT -->
+<g transform="translate(95 190)">
+  <text x="0" y="-25" class="ui eyebrow muted">01 / FRONT — RETRIEVAL</text>
+  <rect x="0" y="0" width="660" height="830" rx="18" fill="#fffefa" stroke="#e5e6e1" filter="url(#shadow)"/>
+  <text x="54" y="64" class="ui meta muted">SUBSTANTIV</text>
+  <circle cx="166" cy="59" r="2.5" fill="#a5adae"/>
+  <text x="184" y="64" class="ui meta muted">FEMININ</text>
+  <circle cx="277" cy="59" r="2.5" fill="#a5adae"/>
+  <text x="295" y="64" class="ui meta muted">B1</text>
+  <line x1="54" y1="91" x2="606" y2="91" class="rule"/>
+  <text x="54" y="174" class="ui eyebrow" fill="#78868a">WORT</text>
+  <text x="54" y="278" class="serif ink" font-size="69" letter-spacing="-2.1">die Entscheidung</text>
+  <line x1="54" y1="334" x2="606" y2="334" class="rule"/>
+  <g transform="translate(54 388)">
+    <circle cx="17" cy="17" r="17" fill="#eef2ef"/>
+    <text x="17" y="23" text-anchor="middle" class="ui" font-size="17" font-weight="650" fill="#536b61">?</text>
+    <text x="49" y="14" class="ui label" fill="#64736c">HINT</text>
+    <text x="49" y="42" class="ui" font-size="16" fill="#4d5b55">Reveal a clue when you need it</text>
+    <path d="M518 12 l7 7 -7 7" fill="none" stroke="#71827a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="54" y="760" class="ui small faint">Recall the meaning before revealing the answer.</text>
+  <text x="606" y="760" text-anchor="end" class="ui small faint">FRONT</text>
+</g>
+
+<!-- BACK -->
+<g transform="translate(845 190)">
+  <text x="0" y="-25" class="ui eyebrow muted">02 / BACK — ANSWER &amp; EVIDENCE</text>
+  <rect x="0" y="0" width="660" height="830" rx="18" fill="#fffefa" stroke="#e5e6e1" filter="url(#shadow)"/>
+  <text x="48" y="56" class="ui meta muted">SUBSTANTIV</text>
+  <circle cx="160" cy="51" r="2.5" fill="#a5adae"/>
+  <text x="178" y="56" class="ui meta muted">FEMININ</text>
+  <circle cx="271" cy="51" r="2.5" fill="#a5adae"/>
+  <text x="289" y="56" class="ui meta muted">B1</text>
+  <line x1="48" y1="79" x2="612" y2="79" class="rule"/>
+  <text x="48" y="137" class="serif ink" font-size="39" letter-spacing="-1">die Entscheidung</text>
+  <line x1="48" y1="166" x2="612" y2="166" class="rule"/>
+
+  <!-- definition -->
+  <text x="48" y="207" class="ui label" fill="#6c7f73">MEANING</text>
+  <rect x="48" y="228" width="3" height="67" rx="1.5" fill="#91a99a"/>
+  <text x="68" y="254" class="serif ink" font-size="27">a decision; the act of choosing</text>
+  <text x="68" y="284" class="ui small muted">zwischen mehreren Möglichkeiten wählen</text>
+
+  <line x1="48" y1="326" x2="612" y2="326" class="rule"/>
+
+  <!-- examples -->
+  <text x="48" y="366" class="ui label" fill="#6c7f73">IN CONTEXT</text>
+  <text x="48" y="411" class="ui body">1</text>
+  <text x="82" y="411" class="ui body">Das war keine leichte <tspan font-weight="700" fill="#202b35">Entscheidung</tspan>.</text>
+  <g transform="translate(568 389)" fill="none" stroke="#74847a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 13 v-3 a4 4 0 0 1 8 0 v3"/><rect x="2" y="13" width="12" height="10" rx="2"/>
+  </g>
+  <line x1="82" y1="435" x2="612" y2="435" stroke="#edf0ed"/>
+  <text x="48" y="479" class="ui body">2</text>
+  <text x="82" y="479" class="ui body">Wir müssen heute eine <tspan font-weight="700" fill="#202b35">Entscheidung</tspan></text>
+  <text x="82" y="507" class="ui body">treffen.</text>
+  <g transform="translate(568 462)" fill="none" stroke="#74847a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 13 v-3 a4 4 0 0 1 8 0 v3"/><rect x="2" y="13" width="12" height="10" rx="2"/>
+  </g>
+
+  <line x1="48" y1="548" x2="612" y2="548" class="rule"/>
+
+  <!-- mnemonic -->
+  <text x="48" y="588" class="ui label" fill="#8a7658">MEMORY CUE</text>
+  <rect x="48" y="608" width="564" height="66" rx="9" fill="#f6f3eb"/>
+  <text x="68" y="648" class="ui" font-size="16" fill="#514b40">Think: entscheiden → Entscheidung (the act of deciding)</text>
+
+  <!-- rich content -->
+  <text x="48" y="725" class="ui label muted">ADDITIONAL MATERIAL</text>
+  <text x="48" y="753" class="ui small muted">Optional media or a note-specific explanation continues here.</text>
+  <text x="612" y="800" text-anchor="end" class="ui small faint">BACK</text>
+</g>
+
+<text x="800" y="1070" text-anchor="middle" class="ui" font-size="13" fill="#87919a">STATIC COMPOSITION STUDY · NOT PRODUCTION CSS · CONTENT AND LABELS ARE ILLUSTRATIVE</text>
+</svg>
