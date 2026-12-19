@@ -28,6 +28,8 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - [x] Document the configuration boundary: Anki fields provide values; template JSON maps generic components and metadata positions; the theme owns presentation defaults; optional CardConfig remains a narrow per-note override.
 - [ ] Refine Concept A with configurable metadata slots (e.g. POS, gender, CEFR) and content-dependent optional values; no field names or sample values hardcoded in renderers.
 - [ ] Map Concept A to existing Header and component arrays. Identify only the real structural gaps (if any), especially semantic grouping of answer/context/supporting material.
+- [ ] Keep flat ordered composition unless a concrete reusable grouping requirement proves a minimal generic structural extension is necessary.
+- [ ] Explore role-based visual prominence defaults (prominent / normal / subtle / quiet) independently of component order; do not add a numeric scale or schema option before validating theme-level defaults.
 - [ ] Decide whether a small generic grouping/region primitive is genuinely needed. Do not introduce a dictionary-specific component or a nested layout DSL without proof.
 - [ ] Stress-test the composition with alternative metadata fields, missing metadata, short/long terms, independent Definition/Example lists, optional Rich Content, and narrow-screen layout.
 - [ ] Present the refined visual composition and proposed JSON mapping for owner review before modifying production CSS, schema or runtime.
