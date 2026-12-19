@@ -24,7 +24,7 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - [x] Preserve prior Anki/community/design references and add a checked reference index with inspection-status notes (`docs/research/VOCABULARY_CARD_DESIGN_RESEARCH.md`).
 - [x] Record evidence-aware learning-science findings and their transfer limits.
 - [x] Replace the previous two-variant surface-only A/B task with an updated Vocabulary Card Redesign brief (`docs/plans/VOCABULARY_CARD_REDESIGN_BRIEF.md`).
-- [ ] Create three materially different Front/Back design artefacts: Lexicographic Entry, Context in Use, and Lexical Study Record.
+- [x] Create three materially different static Front/Back design artefacts: Lexicographic Entry, Context in Use, and Lexical Study Record (see docs/design/VOCABULARY_CONCEPT_REVIEW.md).
 - [ ] Use the same representative note data in all three concepts; show independent Definition and Example lists without inventing 1:1 pairings.
 - [ ] Compare the three concepts for answer clarity, use-in-context, additional information, perceived completeness, long/short content, mobile and Night Mode.
 - [ ] Select or revise the information architecture with the owner before any production CSS/runtime/schema change.
