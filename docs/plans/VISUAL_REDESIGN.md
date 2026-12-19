@@ -431,3 +431,28 @@ These sources were reviewed for this synthesis. Forum/Reddit threads represent c
 
 The recommended direction remains **Editorial / Reading Interface with selective soft surfaces**. The research does not justify a universal centered or left-aligned layout, nor a universal serif or sans choice. The test lab therefore compares Term typography while keeping body text readable and start-aligned, and exercises the real interaction states that the first static concept omitted.
 
+
+
+### Content-length-aware composition (proposed rule)
+
+A single alignment and type treatment should not be imposed on content of every length. The composition should respond to the amount and shape of the content, rather than treating centered versus start-aligned text as a universal choice.
+
+Initial design hypothesis:
+
+- **Very short content** (for example, one to three short words): allow a larger display size and centered composition when the component's role supports it.
+- **Short phrases:** use an intermediate scale; centering may remain appropriate if the block still reads as a single focal phrase.
+- **Multi-line prose:** switch to normal reading typography and start alignment.
+- **Long content:** prioritize a comfortable reading measure, line-height, and natural wrapping; avoid oversized display treatment.
+
+This must not be implemented as a simplistic word-count threshold. Word count alone is a poor proxy: a few long German compounds can occupy more space than several short words. The decision should consider rendered text length/shape and available content width, with responsive behavior on narrow screens.
+
+The rule is **semantic and component-aware**:
+- Term can use a display composition for short values and scale down or reflow for long terms.
+- Definition and Example should remain prose-oriented; they should not become oversized and centered merely because a short sample happens to contain few words.
+- Other component families should opt into adaptive composition only where it improves comprehension.
+
+Treat `auto` as a composition mode, not merely an automatic font size. It may adjust type scale, alignment, content measure, and spacing together. Explicit `compact` and `reading` modes may remain available where authors need predictable control. Any transitions between modes should be restrained and stable, not visually jumpy.
+
+**Prototype requirement:** compare short, medium, and long content using the same component and across desktop/narrow-phone widths. Include short words, long German compounds, and multi-line prose. Validate that the chosen rule improves hierarchy without causing abrupt layout changes or inconsistent component behavior.
+
+This is a design hypothesis for the visual test lab, not a finalized schema/API contract.
