@@ -321,6 +321,25 @@ The old Back active-section indicator disappeared because the experimental compo
 
 **Review gate:** compare A and B on the same note at desktop/narrow-phone widths and in Light/Night Mode. Confirm the heading/control row, the Back active-section marker, list stepping/expansion, and the meaning/example reading flow. Do not promote either experimental stylesheet into the production theme until the owner selects a direction.
 
+### Research reset — 2026-12-19
+
+The first whole-card Vocabulary Starter experiment and the Back A/B follow-up changed the surface styling but retained nearly the same component order and visual hierarchy. The owner found the result cleaner but still unfinished and amateurish. Those experiments are not an approved design foundation.
+
+The research index and updated task definition are now recorded in:
+
+- [Vocabulary Card Design Research](../research/VOCABULARY_CARD_DESIGN_RESEARCH.md) — checked visual/product references, research sources, inspection-status notes, evidence limits and hypotheses.
+- [Vocabulary Card Redesign Brief](VOCABULARY_CARD_REDESIGN_BRIEF.md) — product question, constraints, three materially different information-architecture directions, concept deliverables and acceptance criteria.
+
+The next design exploration must produce three complete visual Front/Back concepts before any new CSS/Anki installation test:
+
+1. **Lexicographic Entry** — answer/meaning-first learner-dictionary composition.
+2. **Context in Use** — example-led composition with the target word made conspicuous in a natural sentence.
+3. **Lexical Study Record** — structured lexical reference layout with a compact identity block and clearly differentiated supporting facts.
+
+All three must use the same test data, preserve the current independent Definition and Example lists without implying a nonexistent 1:1 pairing, and keep the Front/review interactions comparable. The output of this phase is visual artefacts for owner review, not production stylesheets.
+
+The owner should be able to compare them without changing Anki or running a new installation workflow. Only after a direction is selected should it be mapped to the component system and tested in one contained Anki note type beside the existing test type.
+
 ### Phase 1 — Design foundation
 
 - Define a coherent type scale.
