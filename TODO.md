@@ -18,22 +18,24 @@ The Visual Redesign target brief and research-backed principles were documented 
 
 PR #86's shared repeatable-list control rail is already merged. Treat it as the first implementation experiment, not as the final approved design.
 
-**Current milestone: compare two coherent Back compositions on identical note data before changing the production theme.**
+**Current milestone: refine the preferred Lexicographic Entry direction into a genuinely data-driven, extensible template composition before implementation.**
 
-- [x] Record whole-card design principles, component-family treatments, Anki constraints, accessibility requirements, and implementation guardrails (PR #88).
-- [x] Record findings from the Vocabulary Starter screenshot, including nested surfaces, oversized controls, hidden heading space, and accumulated spacing (PR #88).
-- [x] Prepare an isolated whole-card Vocabulary Starter concept with a single Literata treatment, open Meaning/Example sections, one Mnemonic surface, compact Hint, and a shared local-control treatment (PR #92).
-- [x] Fix the old lab's Mnemonic wrapper selector and preserve the Back active-section marker after experimental surface resets (PR #93).
-- [x] Prepare two Back concepts using identical fields, content order, Front, components, User Actions, and interactions (PR #94).
-- [ ] Review Editorial Dictionary A and Study Sheet B on the same note: compare the full Back composition, not isolated CSS details.
-- [ ] Verify that `‹ / ›` and `Show more` stay in the section-heading row, use muted secondary styling, and retain 44px touch targets.
-- [ ] Verify the active-section marker on Back while moving between components and while stepping/expanding the active list.
-- [ ] Review both concepts at desktop and narrow-phone widths, in Light and Night Mode; choose a preferred Back composition or record the structural changes needed.
-- [ ] Decide which composition rules should become shared Editorial design foundations; do not copy experimental CSS wholesale into production.
-- [ ] Create target layouts for the remaining representative scenarios: Rich Content/media, Collection, and Categorize/Sequence.
-- [ ] Review the representative layouts together and agree on the shared direction before broad production CSS changes.
-- [ ] Translate the approved direction into shared design tokens and reusable component patterns.
-- [ ] Implement the approved design in small, reviewable component-family slices.
+- [x] Record the first whole-card Editorial Design Lab and its observed limitations (PRs #92–#96).
+- [x] Preserve Anki/community/design references and evidence-aware learning-science findings with explicit inspection/transfer limits.
+- [x] Replace the previous surface-only A/B task with an updated Vocabulary Card Redesign brief.
+- [x] Create three materially different static Front/Back concepts using the same sample values (Lexicographic Entry, Context in Use, Lexical Study Record).
+- [x] Owner selected **A — Lexicographic Entry** as the preferred visual direction, conditional on generic data mapping and extensible composition; this is not approval of a hardcoded renderer.
+- [x] Document the configuration boundary: Anki fields provide values; template JSON maps generic components and metadata positions; the theme owns presentation defaults; optional CardConfig remains a narrow per-note override.
+- [ ] Refine Concept A with configurable metadata slots (e.g. POS, gender, CEFR) and content-dependent optional values; no field names or sample values hardcoded in renderers.
+- [ ] Map Concept A to existing Header and component arrays. Identify only the real structural gaps (if any), especially semantic grouping of answer/context/supporting material.
+- [ ] Keep flat ordered composition unless a concrete reusable grouping requirement proves a minimal generic structural extension is necessary.
+- [ ] Explore role-based visual prominence defaults (prominent / normal / subtle / quiet) independently of component order; do not add a numeric scale or schema option before validating theme-level defaults.
+- [ ] Decide whether a small generic grouping/region primitive is genuinely needed. Do not introduce a dictionary-specific component or a nested layout DSL without proof.
+- [ ] Stress-test the composition with alternative metadata fields, missing metadata, short/long terms, independent Definition/Example lists, optional Rich Content, and narrow-screen layout.
+- [ ] Present the refined visual composition and proposed JSON mapping for owner review before modifying production CSS, schema or runtime.
+- [ ] Build one contained Anki test beside the existing test type only after the owner accepts the composition and configuration model.
+- [ ] Translate approved rules into shared tokens and reusable component patterns, then implement in small production PRs.
+
 
 Preserve established component behavior, schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them. The detailed specification and references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
 

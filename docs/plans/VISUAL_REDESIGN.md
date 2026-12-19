@@ -1,6 +1,6 @@
 # Editorial Visual Redesign
 
-**Status:** Vocabulary Starter Front concept reviewed; two alternative Back compositions prepared for owner comparison  
+**Status:** Vocabulary Starter concept research recorded; owner prefers the Lexicographic Entry direction, conditional on data-driven composition and generic metadata mapping  
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
 **First implementation experiment:** PR #86 (merged 2026-12-19)
@@ -321,6 +321,39 @@ The old Back active-section indicator disappeared because the experimental compo
 
 **Review gate:** compare A and B on the same note at desktop/narrow-phone widths and in Light/Night Mode. Confirm the heading/control row, the Back active-section marker, list stepping/expansion, and the meaning/example reading flow. Do not promote either experimental stylesheet into the production theme until the owner selects a direction.
 
+### Research reset — 2026-12-19
+
+The first whole-card Vocabulary Starter experiment and the Back A/B follow-up changed the surface styling but retained nearly the same component order and visual hierarchy. The owner found the result cleaner but still unfinished and amateurish. Those experiments are not an approved design foundation.
+
+The research index and updated task definition are now recorded in:
+
+- [Vocabulary Card Design Research](../research/VOCABULARY_CARD_DESIGN_RESEARCH.md) — checked visual/product references, research sources, inspection-status notes, evidence limits and hypotheses.
+- [Vocabulary Card Redesign Brief](VOCABULARY_CARD_REDESIGN_BRIEF.md) — product question, constraints, three materially different information-architecture directions, concept deliverables and acceptance criteria.
+
+The next design exploration must produce three complete visual Front/Back concepts before any new CSS/Anki installation test:
+
+1. **Lexicographic Entry** — answer/meaning-first learner-dictionary composition.
+2. **Context in Use** — example-led composition with the target word made conspicuous in a natural sentence.
+3. **Lexical Study Record** — structured lexical reference layout with a compact identity block and clearly differentiated supporting facts.
+
+All three must use the same test data, preserve the current independent Definition and Example lists without implying a nonexistent 1:1 pairing, and keep the Front/review interactions comparable. The output of this phase is visual artefacts for owner review, not production stylesheets.
+
+The owner should be able to compare them without changing Anki or running a new installation workflow. Only after a direction is selected should it be mapped to the component system and tested in one contained Anki note type beside the existing test type.
+
+#### Configuration principle from owner review
+
+The owner prefers Concept A — Lexicographic Entry — but explicitly rejects a vocabulary-specific hardcoded renderer. Metadata such as part of speech, grammatical gender, and CEFR level must occupy a generic, configurable metadata region.
+
+The project already has the beginnings of the intended separation:
+
+- Anki fields contain note-specific values.
+- `template.json` maps those fields into the generic Header and ordered Front/Back components.
+- The Editorial theme owns type, spacing, grouping, and responsive presentation.
+- Optional `CardConfig` provides limited note-specific overrides; it is not a second template/layout language.
+
+Do not expose every CSS decision as JSON. Keep the mapping and structural decisions configurable, and visual details as theme defaults. A generic grouping/region primitive may be considered only if the selected design proves the current Header + component arrays insufficient. No dictionary-specific renderer or speculative nested layout DSL.
+
+
 ### Phase 1 — Design foundation
 
 - Define a coherent type scale.
@@ -485,3 +518,12 @@ Treat `auto` as a composition mode, not merely an automatic font size. It may ad
 **Prototype requirement:** compare short, medium, and long content using the same component and across desktop/narrow-phone widths. Include short words, long German compounds, and multi-line prose. Validate that the chosen rule improves hierarchy without causing abrupt layout changes or inconsistent component behavior.
 
 This is a design hypothesis for the visual test lab, not a finalized schema/API contract.
+
+### Composition and prominence principles (owner discussion, 2026-12-20)
+
+- Keep ordered flat Front/Back component arrays as the default. Their limitation is that order alone cannot encode semantic grouping or parent/child relationships, but this is not sufficient reason to introduce nested layout configuration. First use Header, existing component options, and theme-level grouping; add a generic structural primitive only for a proven reusable case.
+- Treat visual prominence as independent from order. Explore four semantic levels — `prominent`, `normal`, `subtle`, `quiet` — as design vocabulary, not fixed CSS values or approved schema fields.
+- Derive default prominence from semantic/component role and let the theme translate it into accessible typography, contrast, spacing and surfaces. Consider an optional template-level override only if a real use case cannot be served by defaults. Do not put routine prominence settings in per-note `CardConfig`.
+- Avoid numeric 1–10 scales and avoid assuming that later content is always less important. Validate with metadata, primary answers, long examples, and note-specific essential mnemonics.
+
+See the updated [Vocabulary Card Redesign brief](VOCABULARY_CARD_REDESIGN_BRIEF.md), sections 2B and 2C.
