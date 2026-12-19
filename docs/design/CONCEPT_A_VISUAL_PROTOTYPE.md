@@ -1,64 +1,44 @@
-# Concept A — visual prototype 01
+# Concept A — visual prototype 02
 
-**Status:** static design proposal for owner review; not production CSS or a renderer contract.  
-**Related:** [Composition specification](CONCEPT_A_COMPOSITION_SPEC.md), [Visual Redesign plan](../plans/VISUAL_REDESIGN.md).
+**Status:** revised static design proposal for owner review; not production CSS or a renderer contract.  
+**Related:** [Original three-concept review](VOCABULARY_CONCEPT_REVIEW.md), [Composition specification](CONCEPT_A_COMPOSITION_SPEC.md), [Visual Redesign plan](../plans/VISUAL_REDESIGN.md).
 
 ## Purpose
 
-This prototype turns the approved direction of Concept A — Lexicographic Entry — into a more complete Front/Back visual composition. It is intentionally built as a static SVG so the information hierarchy can be reviewed before implementation details influence the design.
+This is a restrained refinement of the original **A — Lexicographic Entry** mockup. The original information architecture and overall proportions are the reference; this pass is not a new interpretation of the concept.
 
-It uses generic example fields and the existing conceptual component order. It does not introduce a vocabulary-specific renderer, new component, nested layout model, schema option, or new interaction.
+[Open the revised Front / Back prototype](assets/concept-a-front-back.svg)
 
-[Open the Front / Back prototype](assets/concept-a-front-back.svg)
+## What is preserved from the original
 
-## Design decisions
+- The same side-by-side Front and Back composition and comparable card proportions.
+- The quiet metadata strip and prominent Front headword.
+- A compact Back identity anchor, followed immediately by **Meaning** as the primary answer.
+- **In Context** as the next reading section, with the example and its audio affordance kept together.
+- Existing section-level navigation affordances (‹ 1 / 3 ›) and the **Show more** affordance for the memory cue.
+- The active-section marker as a functional cue beside the context section.
+- Memory Cue and Additional Material remain supporting continuation, not separate nested cards.
 
-### Front — retrieval first
+## What this pass refines
 
-- Metadata is compact and quiet, separated from the main prompt by whitespace rather than a panel.
-- The Term is the unmistakable focal point. It uses a restrained display treatment, not bold weight alone.
-- Gender is represented in the metadata, not repeated as an ornamental badge around the Term.
-- Hint is visually recognizable as an available interaction, but it does not compete with the prompt or reveal the answer.
+- Removes the redundant second metadata line under the Back headword.
+- Tightens the typographic roles: the headword is an identity anchor on Back; Meaning is the main answer; example prose is clearly readable but secondary.
+- Uses one restrained semantic accent for the active/answer cues.
+- Keeps surfaces flat and separators fine; no drop shadows, nested panels, or decorative badges.
+- Keeps controls next to the sections they operate on.
 
-### Back — answer, then evidence
+## What this is not claiming
 
-- The repeated Term acts as an identity anchor, not a second hero heading.
-- Definition is the first and clearest answer. Its hierarchy comes from placement, type, and a restrained semantic cue rather than a large nested card.
-- Examples are set as readable prose. The target word is emphasized in context; the audio affordance stays beside the example it belongs to.
-- Definition and Examples remain independent lists. Their numbering is local and does not imply one-to-one pairing.
-- Mnemonic is visibly a memory aid, but quieter than the lexical answer.
-- Optional rich content is represented as a simple continuation region, not another card inside a card.
-
-### Overall visual language
-
-- One calm reading canvas, with only a few deliberate separators and surfaces.
-- Start-aligned prose and comfortable measure; the short target term can use a display treatment.
-- Controls sit next to the content they operate on.
-- Color communicates semantic role or state; it is not used as decoration.
-- The composition is designed to reflow into one column on narrow screens. The SVG is a comparison board, not a responsive implementation.
-
-## Deliberate omissions
-
-The prototype does not attempt to demonstrate every component or state. In particular, it does not settle:
-- exact production typeface or font loading;
-- exact token values, spacing scale, or responsive breakpoints;
-- every Header empty-state behavior;
-- all repeatable-list stepping / expansion states;
-- native Anki audio rendering;
-- all media and Rich Content variants;
-- Light/Night Mode parity.
-
-Those belong to implementation and focused Anki validation after the composition is accepted.
+The SVG is a static composition study. It does not specify production CSS, exact responsive behavior, Anki's native audio control appearance, all empty states, or every repeatable-list state. Example text and metadata are illustrative. Definition and Example remain independent lists; their navigation counters do not imply pairing.
 
 ## Review criteria
 
-Review the hierarchy and reading flow, not tiny style details:
+Please judge this against the original Concept A, not against a generic preference for novelty:
 
-1. On the Front, is the prompt clearly the main event without making the metadata or Hint feel disconnected?
-2. On the Back, is the answer immediately identifiable, with examples clearly supporting rather than competing with it?
-3. Does the page feel like one composed reading interface rather than a stack of nested cards?
-4. Is the mnemonic distinct enough to recognize without stealing attention?
-5. Does the amount of whitespace feel intentional rather than wasteful?
-6. Is there any content region that should move, disappear, or change its relative emphasis?
+1. Does it retain the original compact dictionary-entry character?
+2. Is Meaning still the first and unmistakable answer on Back?
+3. Does In Context read as evidence directly following the meaning, rather than as another card?
+4. Are the familiar section controls and active-section cue retained without becoming decorative clutter?
+5. Does the revised typography improve hierarchy without changing the concept?
 
-A positive review approves the direction for one contained Anki prototype. It does not approve production CSS or schema changes by itself.
+A positive review would approve this composition for one contained Anki prototype. It would not approve production CSS or schema changes by itself.
