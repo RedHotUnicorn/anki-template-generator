@@ -1490,24 +1490,22 @@ class GeneratorTests(unittest.TestCase):
 
     def test_editorial_back_concepts_generate_with_matching_scoped_overlays(self):
         variants = (
-            (
-                "editorial_dictionary",
-                "editorial-dictionary.css",
-            ),
-            (
-                "study_sheet",
-                "study-sheet.css",
-            ),
+            "editorial_dictionary",
+            "study_sheet",
         )
+        overlay_path = (
+            ROOT / "examples" / "design_lab" / "back_concepts"
+            / "back-concepts.css"
+        )
+        overlay = overlay_path.read_text(encoding="utf-8")
         configs = []
 
-        for variant, stylesheet_name in variants:
+        for variant in variants:
             with self.subTest(variant=variant):
                 config_path = (
                     ROOT / "examples" / "design_lab" / "back_concepts"
                     / variant / "template.json"
                 )
-                overlay_path = config_path.parent / stylesheet_name
                 config = json.loads(config_path.read_text(encoding="utf-8"))
                 configs.append(config)
 
@@ -1515,8 +1513,6 @@ class GeneratorTests(unittest.TestCase):
                     output = generator.generate_component_template(config, directory)
                     front = (output / "front.html").read_text(encoding="utf-8")
                     back = (output / "back.html").read_text(encoding="utf-8")
-                    overlay = overlay_path.read_text(encoding="utf-8")
-
                     scope_match = re.search(r"atg-scope-[0-9a-f]{16}", back)
                     self.assertIsNotNone(scope_match)
                     scope_class = scope_match.group(0)
