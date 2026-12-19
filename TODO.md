@@ -7,6 +7,7 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 - [x] Align Sequence row/handle proportions and unify selected/focus treatment (PRs #75 and #76).
 - [ ] Review the shared Editorial design tokens across built-in components. Focus on consistent typography, colors, spacing, radii, controls, focus/selected states, responsive sizing, and Night Mode.
 - [ ] Preserve the active-section indicator and the green Back result-focus marker during visual changes.
+- [ ] Redesign repeatable-list controls as one coherent visual group: the `‹ / ›` step navigation and `Show more` currently feel detached from the list content and from each other. Revisit their placement, alignment, spacing, and visual hierarchy; make the expand/collapse control feel intentional rather than like a loose text link. Cover `show_label: false` and narrow mobile widths, while preserving the existing navigation/expand behavior and 44px touch targets.
 
 Treat this as one coherent styling pass, not a component-by-component QA cycle. The token pilot is already implemented; this pass is the owner visual review and remaining polish, not a new architecture project.
 
