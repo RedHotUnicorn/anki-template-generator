@@ -364,3 +364,70 @@ The Visual Redesign phase is complete when:
 - Light/Night Mode and desktop/narrow-phone layouts have received focused owner review.
 - Existing behavior, schema, User Actions, focus/selection semantics, and Anki scroll behavior remain intact.
 - Remaining limitations are documented rather than treated as implicitly verified.
+
+
+## Community research synthesis — 2026-12-19
+
+This section records the second research pass prompted by the first static concept review. The purpose is to preserve the reasoning and the source trail, not to turn community preferences into universal rules.
+
+### What the community discussions actually agree on
+
+The strongest recurring themes across Anki Forums and Reddit are:
+
+1. **Readable body text beats decorative alignment.** Long explanations and examples are easier to scan when line starts are predictable, line length is constrained, and line-height is comfortable. Left/start alignment is a strong default for prose, but short prompts and isolated terms can still benefit from deliberate centering or a distinct composition.
+2. **There is no universal alignment consensus for every card.** Some users prefer centered short-answer cards because the focal point remains visually stable; others prefer start alignment for consistency. The right rule is content-sensitive: prose should be optimized for reading; a single short prompt can be treated as a display element.
+3. **Keep the styling layer understandable.** Anki's own simplicity is intentional: complex graphical treatments can introduce platform-specific bugs and make templates harder to customize. Our system can be more capable, but the CSS should remain tokenized, scoped, and explainable.
+4. **Cross-platform behavior is part of the design, not a final cleanup.** Audio controls, mobile WebViews, CSS resets, images, and platform-specific rendering need actual client checks. Avoid replacing native Anki controls with decorative lookalikes unless there is a concrete functional reason.
+5. **Do not mistake visual polish for learning design.** A beautiful template cannot compensate for overloading a card. The main prompt/answer should remain dominant; supporting context should be discoverable without competing with the retrieval task.
+
+### Ankite: what to borrow, what not to copy
+
+[Ankite](https://github.com/Swiddis/Ankite) remains the strongest visual reference for restraint and hackability. Its project description explicitly calls out editable color variables, consistent light/dark behavior, and mobile support. Its typography also demonstrates that emphasis need not mean bold: the word can be made prominent through scale, typeface, spacing, and weight.
+
+Borrow:
+- a small, transparent set of color variables;
+- restrained light/dark palettes;
+- typography-led hierarchy rather than a pile of decorative containers;
+- a readable serif as a possible display treatment for the target term;
+- a design that remains easy to inspect and modify.
+
+Do not copy:
+- its exact centering and card composition;
+- assumptions that every note is a simple vocabulary card;
+- any app-level decoration that duplicates Anki's own reviewer UI;
+- bundled fonts or backgrounds without checking licensing, package size, and platform fallback behavior.
+
+The serif direction is an experiment, not a decision. Compare it with a refined system sans on the actual German compound word and on mobile. Do not select a font solely because it looks attractive in a desktop screenshot.
+
+### Practical synthesis for this project
+
+- **Term:** use typography as composition. Compare an Ankite-inspired serif at regular weight with a refined system sans at regular/medium weight. Avoid bold as the only hierarchy mechanism. Test long compounds, diacritics, and narrow widths.
+- **Metadata:** compact, secondary, and aligned consistently; it must not compete with Term.
+- **Definition:** open, readable prose; optional subtle semantic cue, not a mandatory large panel.
+- **Example:** prose-first, start-aligned, with enough line-height and natural wrapping. Inline emphasis and audio should remain attached to the example they belong to.
+- **Mnemonic:** a distinct but quiet memory-aid treatment; a soft surface is justified if it helps recognition.
+- **Hint:** an unmistakable reveal affordance, not a generic decorative circle. Preserve placeholder, reveal progression, and touch target.
+- **Audio:** retain the actual Anki replay control for native `[sound:...]` markers. HTML `<audio>` is a separate case and should be tested separately. Do not render a fake play circle in a mockup.
+- **Repeatable lists:** navigation and expansion controls must remain connected to their list, stay reachable with long content, and work when labels are hidden.
+- **Active section:** the existing active-section marker is functional orientation feedback for section navigation. It is a hard design requirement, not decoration. Preserve its relationship to the section focus and scrolling.
+- **Activities and structured data:** use stronger surfaces where selection, focus, editable input, or result states require them. Do not flatten these into plain prose.
+
+### Source trail: Anki community and implementation references
+
+These sources were reviewed for this synthesis. Forum/Reddit threads represent community discussion and individual preferences, not formal usability studies.
+
+- [Ankite — GitHub repository](https://github.com/Swiddis/Ankite) — minimalist, hackable template; color variables, light/dark behavior, mobile support, and bundled Literata font.
+- [Modernize default card template for readability and simplicity — Anki Forums](https://forums.ankiweb.net/t/modernize-default-card-template-for-readability-and-simplicity/53356) — discussion of line length, line-height, alignment, typography, and vertical spacing.
+- [Modernize default card templates — revised proposal and technical details](https://forums.ankiweb.net/t/modernize-default-card-templates-for-readability-revised-proposal-and-technical-details/54669) — practical CSS proposal and discussion of responsive line length, logical alignment, and system fonts.
+- [Should Anki modernize the default card template for readability? — r/Anki](https://www.reddit.com/r/Anki/comments/1hhb4tz/) — Reddit reaction to the readability proposal; useful for contrasting preferences, not for claiming consensus.
+- [Why is text aligned to center by default? — Anki Forums](https://forums.ankiweb.net/t/why-is-text-aligned-to-center-by-default/69915) — explicit disagreement about centered versus start-aligned cards; reinforces content-sensitive alignment.
+- [Cross-platform Card design — Anki Forums](https://forums.ankiweb.net/t/resources-cross-platform-card-design/69419) — platform differences, audio/TTS, CSS resets, and examples for AnkiWeb/AnkiMobile.
+- [Make Prettify templates the default templates — Anki Forums](https://forums.ankiweb.net/t/make-prettify-templates-the-default-templates/41147) — community reaction to richer templates, including warnings about cross-platform graphical inconsistencies.
+- [Prettify — GitHub](https://github.com/pranavdeshai/anki-prettify) — richer customizable template reference; use for comparison, not wholesale adoption.
+- [Better Designed Card Templates — Anki Forums](https://forums.ankiweb.net/t/better-designed-card-templates/53270) — example of restrained templates designed around readability and platform consistency.
+- [Minimalist / Clean Design for Anki Decks — r/Anki](https://www.reddit.com/r/Anki/comments/1qtplyc/) — a recent minimalist CSS example and light/dark discussion; a small sample, not a broad consensus.
+
+### Design decision after this research
+
+The recommended direction remains **Editorial / Reading Interface with selective soft surfaces**. The research does not justify a universal centered or left-aligned layout, nor a universal serif or sans choice. The test lab therefore compares Term typography while keeping body text readable and start-aligned, and exercises the real interaction states that the first static concept omitted.
+
