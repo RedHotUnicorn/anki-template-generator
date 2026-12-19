@@ -22,7 +22,7 @@ __ATG_CARD_SCOPE__ .anki-component-header__item--center { grid-column: 2; justif
 __ATG_CARD_SCOPE__ .anki-component-header__item--right { grid-column: 3; justify-self: end; text-align: right; }
 __ATG_CARD_SCOPE__ .anki-component-header__item--level {
   padding: 0.16rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--atg-radius-pill);
   background: var(--atg-color-surface-level);
   color: var(--atg-color-accent-muted);
   letter-spacing: 0.04em;
