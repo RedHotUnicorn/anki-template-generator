@@ -18,13 +18,18 @@ The Visual Redesign target brief and research-backed principles were documented 
 
 PR #86's shared repeatable-list control rail is already merged. Treat it as the first implementation experiment, not as the final approved design.
 
-**Current milestone: review one coherent Vocabulary Starter Front/Back composition before changing the production theme.**
+**Current milestone: compare two coherent Back compositions on identical note data before changing the production theme.**
 
 - [x] Record whole-card design principles, component-family treatments, Anki constraints, accessibility requirements, and implementation guardrails (PR #88).
 - [x] Record findings from the Vocabulary Starter screenshot, including nested surfaces, oversized controls, hidden heading space, and accumulated spacing (PR #88).
 - [x] Prepare an isolated whole-card Vocabulary Starter concept with a single Literata treatment, open Meaning/Example sections, one Mnemonic surface, compact Hint, and a shared local-control treatment (PR #92).
-- [ ] Review the complete Vocabulary Starter composition in Anki: Front and Back, desktop and narrow phone, Light and Night Mode.
-- [ ] Decide which composition rules should become shared Editorial design foundations; do not copy the experimental CSS wholesale into production.
+- [x] Fix the old lab's Mnemonic wrapper selector and preserve the Back active-section marker after experimental surface resets (PR #93).
+- [x] Prepare two Back concepts using identical fields, content order, Front, components, User Actions, and interactions (PR #94).
+- [ ] Review Editorial Dictionary A and Study Sheet B on the same note: compare the full Back composition, not isolated CSS details.
+- [ ] Verify that `‹ / ›` and `Show more` stay in the section-heading row, use muted secondary styling, and retain 44px touch targets.
+- [ ] Verify the active-section marker on Back while moving between components and while stepping/expanding the active list.
+- [ ] Review both concepts at desktop and narrow-phone widths, in Light and Night Mode; choose a preferred Back composition or record the structural changes needed.
+- [ ] Decide which composition rules should become shared Editorial design foundations; do not copy experimental CSS wholesale into production.
 - [ ] Create target layouts for the remaining representative scenarios: Rich Content/media, Collection, and Categorize/Sequence.
 - [ ] Review the representative layouts together and agree on the shared direction before broad production CSS changes.
 - [ ] Translate the approved direction into shared design tokens and reusable component patterns.
