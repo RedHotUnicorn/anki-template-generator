@@ -1,0 +1,270 @@
+/*
+Editorial Design Lab — whole-card Vocabulary Starter composition.
+
+Append this file after the generated styling.css for the isolated
+"Editorial Design Lab" note type. It deliberately overrides the generated
+Editorial styles without changing the production theme or runtime.
+*/
+
+/* A calmer reading column shared by the Front and Back. */
+.anki-component-card.anki-component-card--front,
+.anki-component-card.anki-component-card--back {
+  box-sizing: border-box;
+  width: min(100%, 48rem);
+  margin: 0 auto;
+  padding: clamp(1.15rem, 3.8vw, 2.6rem);
+  font-size: clamp(1rem, 1.8vw, 1.1rem);
+  line-height: 1.6;
+}
+
+/* Compact metadata: context, not another headline. */
+.anki-component-card.anki-component-card--front .anki-component-header,
+.anki-component-card.anki-component-card--back .anki-component-header {
+  gap: 0.6rem;
+  margin-bottom: 1.15rem;
+  padding: 0 0 0.65rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.035em;
+}
+
+/* The word is the anchor; Literata is allowed to fall back naturally. */
+.anki-component-card.anki-component-card--front .anki-component--term {
+  margin: 0.35rem 0 1.4rem;
+}
+
+.anki-component-card.anki-component-card--front
+  .anki-component--term[data-atg-font-size="large"] h1 {
+  max-width: 18ch;
+  font-family: "Literata", Georgia, "Times New Roman", serif;
+  font-size: clamp(2.7rem, 7.8vw, 4.65rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+
+.anki-component-card.anki-component-card--back .anki-component--term {
+  margin: 0.15rem 0 1.15rem;
+}
+
+.anki-component-card.anki-component-card--back
+  .anki-component--term[data-atg-font-size="medium"] h1 {
+  max-width: 24ch;
+  font-family: "Literata", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.9rem, 5vw, 2.55rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+/* Hint: a compact, unmistakable action with a full touch target. */
+.anki-component-card.anki-component-card--front .anki-component--hint {
+  margin: 0;
+}
+
+.anki-component-card.anki-component-card--front .anki-hint__button {
+  display: inline-flex;
+  width: fit-content;
+  min-width: 8.5rem;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--atg-color-border);
+  border-radius: var(--atg-radius-pill);
+  background: var(--atg-color-surface-soft);
+  color: var(--atg-color-accent-strong);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+/* Shared section rhythm. Use whitespace rather than a card around every block. */
+.anki-component-card.anki-component-card--back .anki-component__heading {
+  align-items: baseline;
+  gap: 0.65rem;
+  margin: 0 0 0.55rem;
+  padding: 0;
+  border: 0;
+}
+
+.anki-component-card.anki-component-card--back .anki-component__heading-copy {
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.anki-component-card.anki-component-card--back .anki-component__eyebrow {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.105em;
+}
+
+.anki-component-card.anki-component-card--back .anki-component__title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.anki-component-card.anki-component-card--back
+  .anki-component[data-atg-show-label="false"]
+  .anki-component__heading[data-atg-list-navigation] {
+  justify-content: flex-end;
+  min-height: 44px;
+  margin: 0 0 0.2rem;
+  padding: 0;
+  border: 0;
+}
+
+/* Repeatable controls belong to their section, but do not become a large pill. */
+.anki-component-card.anki-component-card--back .anki-field-list__controls {
+  gap: 0.1rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.anki-component-card.anki-component-card--back .anki-field-list__step-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--atg-radius-control);
+  color: var(--atg-color-accent-strong);
+}
+
+.anki-component-card.anki-component-card--back .anki-field-list__step-position {
+  min-width: 2.5rem;
+  color: var(--atg-color-text-muted);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+/* Definition: readable prose with one quiet semantic edge, not a nested card. */
+.anki-component-card.anki-component-card--back
+  section.anki-component.anki-component--definition-list[data-atg-component-type="definition_list"] {
+  margin: 0 0 1.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.anki-component-card.anki-component-card--back .anki-field-list__item--definition {
+  max-width: 60ch;
+  padding: 0.08rem 0 0.08rem 0.9rem;
+  border: 0;
+  border-left: 2px solid var(--atg-color-accent-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--atg-color-text);
+  font-size: 1.06rem;
+  line-height: 1.62;
+}
+
+/* Example: let the language read like language. Keep HTML and audio in the flow. */
+.anki-component-card.anki-component-card--back
+  section.anki-component.anki-component--example-list[data-atg-component-type="example_list"] {
+  margin: 0 0 1.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.anki-component-card.anki-component-card--back .anki-field-list__item--example {
+  max-width: 64ch;
+  padding: 0;
+  color: var(--atg-color-text-secondary);
+  font-size: 1rem;
+  line-height: 1.68;
+}
+
+.anki-component-card.anki-component-card--back .anki-field-list__item--example p {
+  margin: 0 0 0.65rem;
+}
+
+.anki-component-card.anki-component-card--back .anki-field-list__item--example audio,
+.anki-component-card.anki-component-card--back .anki-rich-content audio {
+  display: block;
+  max-width: 100%;
+  margin-top: 0.55rem;
+}
+
+/* Mnemonic: one soft callout surface; remove the inner dashed box. */
+.anki-component-card.anki-component-card--back
+  section.anki-component.anki-component--mnemonic[data-atg-component-type="mnemonic"] {
+  margin: 0 0 1.5rem;
+  padding: 0.95rem 1.1rem;
+  border: 0;
+  border-left: 3px solid var(--atg-color-highlight-border);
+  border-radius: 0 var(--atg-radius-card) var(--atg-radius-card) 0;
+  background: var(--atg-color-highlight-bg);
+  color: var(--atg-color-highlight-text);
+  box-shadow: none;
+}
+
+.anki-component-card.anki-component-card--back .anki-field-list__item--mnemonic {
+  padding: 0.05rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  line-height: 1.55;
+}
+
+/* Rich Content stays open; its heading/divider separates media without boxing it in. */
+.anki-component-card.anki-component-card--back
+  section.anki-component.anki-component--rich-content[data-atg-component-type="rich_content"] {
+  margin: 1.45rem 0 0;
+  padding: 0.9rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.anki-component-card.anki-component-card--back .anki-rich-content {
+  max-width: 64ch;
+  color: var(--atg-color-text-secondary);
+  line-height: 1.6;
+}
+
+.anki-component-card.anki-component-card--back .anki-rich-content > :first-child {
+  margin-top: 0;
+}
+
+/* Keep the composition compact without shrinking touch controls. */
+@media (max-width: 480px) {
+  .anki-component-card.anki-component-card--front,
+  .anki-component-card.anki-component-card--back {
+    padding: 1rem 1.05rem 1.4rem;
+    font-size: 1rem;
+  }
+
+  .anki-component-card.anki-component-card--front .anki-component-header,
+  .anki-component-card.anki-component-card--back .anki-component-header {
+    margin-bottom: 1rem;
+  }
+
+  .anki-component-card.anki-component-card--front
+    .anki-component--term[data-atg-font-size="large"] h1 {
+    font-size: clamp(2.45rem, 10.5vw, 3.55rem);
+  }
+
+  .anki-component-card.anki-component-card--back
+    .anki-component--term[data-atg-font-size="medium"] h1 {
+    font-size: clamp(1.8rem, 7vw, 2.3rem);
+  }
+
+  .anki-component-card.anki-component-card--back
+    .anki-component__heading {
+    gap: 0.35rem;
+  }
+
+  .anki-component-card.anki-component-card--back .anki-field-list__controls {
+    gap: 0;
+  }
+}

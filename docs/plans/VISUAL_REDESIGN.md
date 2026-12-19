@@ -1,6 +1,6 @@
 # Editorial Visual Redesign
 
-**Status:** Target direction documented; representative visual concepts pending owner review  
+**Status:** Target direction documented; first whole-card Vocabulary Starter concept ready for owner review  
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
 **First implementation experiment:** PR #86 (merged 2026-12-19)
@@ -291,6 +291,20 @@ The text specification and research review were completed in PR #88. The next de
 - Agree the target before broad CSS changes.
 
 **Deliverable:** this target brief, plus a small visual reference set and agreed representative layouts.
+
+#### Vocabulary Starter whole-card concept — PR #92
+
+The isolated Editorial Design Lab now includes a complete Front/Back composition proposal in `examples/design_lab/editorial_card/vocabulary-starter.css`. The stylesheet is appended only to the generated lab bundle and does not change the production theme.
+
+The concept applies the agreed reading-first direction to one real vocabulary card:
+
+- Compact metadata and a Literata Term establish the hierarchy.
+- Meaning and Example are open reading sections rather than nested cards.
+- The Mnemonic receives one selective soft surface; its inner dashed frame is removed.
+- Hint and repeatable-list controls remain compact and touch-friendly.
+- Rich Content stays open, and existing semantic tokens provide Night Mode colors.
+
+This is a reviewable design hypothesis, not approval of final shared tokens or the production theme. The owner should review the whole Front and Back composition in Anki before its transferable rules are applied to the other component families.
 
 ### Phase 1 — Design foundation
 
