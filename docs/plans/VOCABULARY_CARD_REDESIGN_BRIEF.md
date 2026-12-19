@@ -138,7 +138,7 @@ Keep research findings separate from visual preference and design hypotheses.
 
 ### Phase 2 — Concept artefacts before code
 
-Create three complete Front/Back visual mockups using the same representative note data.
+Create three complete Front/Back visual mockups using the same representative note data. Initial static artefacts and the review guide are in [docs/design/VOCABULARY_CONCEPT_REVIEW.md](../design/VOCABULARY_CONCEPT_REVIEW.md).
 
 Required content stress cases:
 - ordinary short vocabulary term;
