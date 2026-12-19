@@ -7,7 +7,8 @@
 
 This is a restrained refinement of the original **A — Lexicographic Entry** mockup. The original information architecture and overall proportions are the reference; this pass is not a new interpretation of the concept.
 
-[Open the revised Front / Back prototype](assets/concept-a-front-back.svg)
+- [Open the revised Front / Back prototype](assets/concept-a-front-back.svg)
+- [Open the content and narrow-screen stress cases](assets/concept-a-stress-cases.svg)
 
 ## What is preserved from the original
 
@@ -27,9 +28,19 @@ This is a restrained refinement of the original **A — Lexicographic Entry** mo
 - Keeps surfaces flat and separators fine; no drop shadows, nested panels, or decorative badges.
 - Keeps controls next to the sections they operate on.
 
+## Stress cases
+
+The companion sheet checks the same composition against:
+- sparse metadata and a long German compound;
+- independent Definition and Example lists with different item counts;
+- a long, wrapping example;
+- a narrow-screen layout hypothesis.
+
+These are still static design studies. In particular, the narrow-screen view is a proposal, not verified production behavior or a chosen breakpoint.
+
 ## What this is not claiming
 
-The SVG is a static composition study. It does not specify production CSS, exact responsive behavior, Anki's native audio control appearance, all empty states, or every repeatable-list state. Example text and metadata are illustrative. Definition and Example remain independent lists; their navigation counters do not imply pairing.
+The SVGs do not specify production CSS, exact responsive behavior, Anki's native audio control appearance, all empty states, or every repeatable-list state. Example text and metadata are illustrative. Definition and Example remain independent lists; their navigation counters do not imply pairing.
 
 ## Review criteria
 
@@ -39,6 +50,7 @@ Please judge this against the original Concept A, not against a generic preferen
 2. Is Meaning still the first and unmistakable answer on Back?
 3. Does In Context read as evidence directly following the meaning, rather than as another card?
 4. Are the familiar section controls and active-section cue retained without becoming decorative clutter?
-5. Does the revised typography improve hierarchy without changing the concept?
+5. Does the same hierarchy survive sparse metadata, long content, and a narrow screen?
+6. Does the revised typography improve hierarchy without changing the concept?
 
 A positive review would approve this composition for one contained Anki prototype. It would not approve production CSS or schema changes by itself.
