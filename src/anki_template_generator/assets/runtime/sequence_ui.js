@@ -424,6 +424,81 @@
     mount.appendChild(list);
   }
 
+
+  // Keep the focused Back result visible above AnkiMobile's native answer bar.
+  var RESULT_SCROLL_BOTTOM_INSET = 96;
+
+  function scrollFocusedElementIntoView(element, bottomInset) {
+    if (!element || typeof element.scrollIntoView !== "function") return;
+    if (typeof element.getBoundingClientRect !== "function") {
+      element.scrollIntoView(false);
+      return;
+    }
+
+    var rect = element.getBoundingClientRect();
+    var top = Number(rect.top) || 0;
+    var bottom = typeof rect.bottom === "number"
+      ? rect.bottom
+      : top + (Number(rect.height) || 0);
+    var doc = element.ownerDocument || root.document;
+    var viewportHeight = Number(root.innerHeight) ||
+      (doc && doc.documentElement && Number(doc.documentElement.clientHeight)) || 0;
+    var inset = Math.max(0, Number(bottomInset) || 0);
+
+    if (!viewportHeight) {
+      element.scrollIntoView(false);
+    } else if (top < 0) {
+      element.scrollIntoView(true);
+    } else {
+      var usableBottom = Math.max(0, viewportHeight - inset);
+      if (bottom > usableBottom) {
+        var offset = bottom - usableBottom;
+        if (inset > 0 && typeof root.scrollBy === "function") {
+          root.scrollBy(0, offset);
+        } else {
+          element.scrollIntoView(false);
+        }
+      }
+    }
+  }
+
+  function createResultController(panels, options) {
+    var resultPanels = Array.isArray(panels) ? panels.slice() : [];
+    var bottomInset = options && Number(options.bottomInset) || 0;
+    var resultIndex = -1;
+
+    function setFocus(nextIndex) {
+      resultIndex = nextIndex;
+      resultPanels.forEach(function (panel, index) {
+        var classes = String(panel.className || "").split(/\s+/).filter(Boolean)
+          .filter(function (name) { return name !== "is-focused"; });
+        if (index === resultIndex) classes.push("is-focused");
+        panel.className = classes.join(" ");
+        if (typeof panel.setAttribute === "function") {
+          panel.setAttribute("aria-current", index === resultIndex ? "true" : "false");
+        }
+      });
+      scrollFocusedElementIntoView(resultPanels[resultIndex], bottomInset);
+    }
+
+    function moveResult(delta) {
+      if ((delta !== -1 && delta !== 1) || !resultPanels.length) return false;
+      var next = resultIndex < 0
+        ? (delta > 0 ? 0 : resultPanels.length - 1)
+        : resultIndex + delta;
+      if (next < 0 || next >= resultPanels.length) return false;
+      setFocus(next);
+      return true;
+    }
+
+    if (resultPanels.length) setFocus(0);
+    return {
+      valid: resultPanels.length > 0,
+      moveResult: moveResult,
+      getIndex: function () { return resultIndex; }
+    };
+  }
+
   function renderBack(host, config) {
     var mount = host.querySelector("[data-atg-sequence-mount]");
     if (!config || !mount) {
@@ -462,6 +537,7 @@
     mount.appendChild(summary);
 
     var rows = makeElement(doc, "ol", "atg-sequence__results");
+    var resultPanels = [];
     evaluated.positions.forEach(function (result) {
       var row = makeElement(
         doc, "li",
@@ -484,8 +560,20 @@
         result.status === "correct" ? "✓" : "×"
       ));
       rows.appendChild(row);
+      resultPanels.push(row);
     });
     mount.appendChild(rows);
+
+    // Reserve document height so the final focused result can clear AnkiMobile's Bottom Bar.
+    var scrollClearance = makeElement(doc, "div", "atg-sequence__result-scroll-clearance");
+    scrollClearance.setAttribute("aria-hidden", "true");
+    mount.appendChild(scrollClearance);
+
+    var resultsController = createResultController(resultPanels, {
+      bottomInset: RESULT_SCROLL_BOTTOM_INSET
+    });
+    if (resultsController.valid) host._atgSequenceResultsController = resultsController;
+    mount.setAttribute("data-atg-sequence-view", "results");
   }
 
   function renderFrontController(controller, mount) {
@@ -500,7 +588,23 @@
     return host && host._atgSequenceController || null;
   }
 
+  function currentBackResultController() {
+    if (!root.document) return null;
+    var cardRoot = root.document.querySelector(".anki-component-card--back");
+    if (!cardRoot || typeof cardRoot.querySelectorAll !== "function") return null;
+    var hosts = cardRoot.querySelectorAll("[data-atg-sequence-reveal]");
+    for (var index = 0; index < hosts.length; index += 1) {
+      if (hosts[index]._atgSequenceResultsController) {
+        return hosts[index]._atgSequenceResultsController;
+      }
+    }
+    return null;
+  }
+
+  // The same focus actions navigate rows on Front and result panels on Back.
   function focusAction(delta) {
+    var backController = currentBackResultController();
+    if (backController) return backController.moveResult(delta);
     var controller = currentFrontController();
     return controller ? controller.focus(delta) : false;
   }
@@ -575,6 +679,7 @@
   }
 
   api.createController = createController;
+  api.createResultController = createResultController;
   api.initialize = initialize;
   initialize();
 })(typeof window !== "undefined" ? window : globalThis);

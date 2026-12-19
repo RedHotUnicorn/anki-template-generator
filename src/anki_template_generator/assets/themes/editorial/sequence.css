@@ -143,6 +143,20 @@ __ATG_CARD_SCOPE__ .atg-sequence__result.is-incorrect {
   border-left: 3px solid var(--atg-color-error-border);
 }
 
+/* On Back, focus belongs to the individual result rather than the outer component. */
+__ATG_CARD_SCOPE__ .anki-component--sequence-reveal[data-atg-active-section="true"] {
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-sequence__result.is-focused {
+  box-shadow: inset 3px 0 0 var(--atg-color-active-marker-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-sequence__result-scroll-clearance {
+  height: 8rem;
+  pointer-events: none;
+}
+
 __ATG_CARD_SCOPE__ .atg-sequence__position {
   color: var(--atg-color-text-muted-strong);
   font-variant-numeric: tabular-nums;

@@ -390,6 +390,26 @@ process.stdout.write(JSON.stringify({
         self.assertFalse(result["moveDownAtBoundary"])
         self.assertFalse(result["focusNextAtBoundary"])
 
+    def test_back_focus_actions_move_between_result_rows_and_scroll_into_view(self):
+        result = self.run_controller()
+        self.assertEqual(result["backInitialFocus"], [0, "true", True])
+        self.assertTrue(result["backFocusNext"])
+        self.assertEqual(result["backIndexAfterNext"], 1)
+        self.assertTrue(result["backFocusNextAgain"])
+        self.assertEqual(result["backIndexAfterNextAgain"], 2)
+        self.assertFalse(result["backFocusAtBoundary"])
+        self.assertTrue(result["backFocusPrevious"])
+        self.assertEqual(result["backIndexAfterPrevious"], 1)
+        self.assertTrue(result["backFocusPreviousAgain"])
+        self.assertEqual(result["backIndexAtFirst"], 0)
+        self.assertFalse(result["backFocusAtFirstBoundary"])
+        self.assertFalse(result["backMoveActionRejected"])
+        self.assertEqual(result["backFocusedClasses"], [True, False, False])
+        self.assertEqual(result["backCurrentAttributes"], ["true", "false", "false"])
+        self.assertEqual(result["backScrollCalls"], [[0, 121], [0, 71], [0, 121]])
+        self.assertEqual(result["backFirstPanelScrollCalls"], [True, True])
+        self.assertEqual(result["selectedAfterPublicFocus"], "row-2")
+
     def test_selection_and_every_successful_move_are_persisted(self):
         result = self.run_controller()
         self.assertTrue(result["selectDifferent"])

@@ -31,13 +31,13 @@ The keyboard bindings use Up/Down to change focus and Shift+Up/Down to move the 
 
 | Slot | Action |
 | --- | --- |
-| 2 | Focus previous row |
-| 3 | Focus next row |
-| 4 | Move selected row up |
-| 5 | Move selected row down |
+| 2 | Focus previous row / result |
+| 3 | Focus next row / result |
+| 4 | Move selected row up (Front) |
+| 5 | Move selected row down (Front) |
 | 6 | Toggle ATG diagnostics |
 
-Slots 2–5 are semantic actions and can be assigned to taps, swipes, or a controller in AnkiMobile. They do not replace Anki's A / Show Answer action.
+Slots 2/3 are view-aware: on Front they move focus between rows; on Back they move focus between result rows and automatically scroll the focused result into view. Slots 4/5 reorder the selected row on Front only. These actions can be assigned to taps, swipes, or a controller in AnkiMobile. They do not replace Anki's A / Show Answer action.
 
 ## Back evaluation
 
@@ -61,7 +61,8 @@ Check the following in Anki Desktop and AnkiMobile:
 4. A drag updates the displayed order and the selection remains on the moved row.
 5. User Actions 2/3 change focus; 4/5 move the focused row without changing its identity.
 6. Show Answer restores the exact submitted order and reports each position against the canonical order.
-7. Test a fully correct order, a partially correct order, and a completely incorrect order.
+7. On a long Back result, User Actions 2/3 move focus through result rows and keep the focused row visible above AnkiMobile's answer bar.
+8. Test a fully correct order, a partially correct order, and a completely incorrect order.
 8. Check Night Mode, narrow phone width, long labels, and repeated taps/drags near the top and bottom boundaries.
 
 Node tests cover the parser, ordering model, state, controller, and generated template. They do not replace the client checks above: Pointer Events, native User Actions, WebView storage, and actual touch/scroll interaction still require manual verification in Anki.
