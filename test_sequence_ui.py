@@ -321,6 +321,118 @@ process.stdout.write(JSON.stringify({
         )
         return json.loads(result.stdout)
 
+    def run_back_render(self):
+        script = r"""
+const fs = require("fs");
+class FakeElement {
+  constructor(tagName, ownerDocument) {
+    this.tagName = tagName;
+    this.ownerDocument = ownerDocument;
+    this.attributes = {};
+    this.children = [];
+    this.className = "";
+    this.textContent = "";
+    this.parentNode = null;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) {
+    return Object.prototype.hasOwnProperty.call(this.attributes, name)
+      ? this.attributes[name] : null;
+  }
+  appendChild(child) {
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+  removeChild(child) {
+    const index = this.children.indexOf(child);
+    if (index >= 0) this.children.splice(index, 1);
+    child.parentNode = null;
+    return child;
+  }
+  get firstChild() { return this.children[0] || null; }
+}
+const document = {
+  createElement: tagName => new FakeElement(tagName, document),
+  querySelectorAll: () => []
+};
+const mount = new FakeElement("div", document);
+const fieldNode = { value: "| 1 ~ First" };
+const cardTypeNode = { value: "Basic" };
+const config = {
+  id: "sequence-back-scroll",
+  field: "Clauses",
+  position_column: "position",
+  value_column: "clause",
+  field_content: {}
+};
+const cardRoot = {
+  className: "anki-component-card--back atg-scope-0123456789abcdef"
+};
+const host = {
+  getAttribute: name =>
+    name === "data-atg-sequence-config" ? JSON.stringify(config) : null,
+  querySelector: selector => {
+    if (selector === "[data-atg-sequence-field]") return fieldNode;
+    if (selector === "[data-atg-sequence-card-type]") return cardTypeNode;
+    if (selector === "[data-atg-sequence-mount]") return mount;
+    return null;
+  },
+  closest: () => cardRoot
+};
+document.querySelectorAll = selector =>
+  selector === "[data-atg-sequence-reveal]" ? [host] : [];
+global.window = globalThis;
+global.document = document;
+global.AnkiTemplateSequence = {};
+global.AnkiTemplateSequenceState = {
+  signature: () => "context-signature",
+  restore: () => ({ ok: true, state: {} }),
+  evaluate: () => ({
+    valid: true,
+    allCorrect: true,
+    summary: { correctPositions: 1, totalPositions: 1 },
+    positions: [{
+      position: 1,
+      status: "correct",
+      submittedDisplay: "First",
+      expectedDisplay: "First"
+    }]
+  })
+};
+eval(fs.readFileSync(process.argv[1], "utf8"));
+const children = mount.children.map(node => ({
+  className: node.className,
+  ariaHidden: node.getAttribute("aria-hidden")
+}));
+process.stdout.write(JSON.stringify({
+  childClasses: children.map(child => child.className),
+  lastChild: children[children.length - 1]
+}));
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "-e", script, str(UI_RUNTIME)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(result.stdout)
+
+    def test_back_results_include_scroll_clearance_for_bottom_answer_bar(self):
+        result = self.run_back_render()
+        self.assertEqual(
+            result["childClasses"],
+            [
+                "atg-sequence__summary",
+                "atg-sequence__results",
+                "atg-sequence__result-scroll-clearance",
+            ],
+        )
+        self.assertEqual(
+            result["lastChild"],
+            {"className": "atg-sequence__result-scroll-clearance", "ariaHidden": "true"},
+        )
+
     def test_drag_cancellation_clears_transient_visual_state(self):
         for finish_event in ("pointercancel", "lostpointercapture"):
             with self.subTest(event=finish_event):

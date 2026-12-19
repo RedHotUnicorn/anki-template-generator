@@ -211,3 +211,9 @@ __ATG_CARD_SCOPE__ .atg-sequence__message p {
     padding: 0.65rem;
   }
 }
+
+/* Keep the final Back result reachable above AnkiMobile's native answer bar. */
+__ATG_CARD_SCOPE__ .atg-sequence__result-scroll-clearance {
+  height: 8rem;
+  pointer-events: none;
+}

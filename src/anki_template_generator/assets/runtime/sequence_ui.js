@@ -486,6 +486,13 @@
       rows.appendChild(row);
     });
     mount.appendChild(rows);
+
+    // AnkiMobile's native answer bar overlays the bottom of the WebView.
+    // Reserve scrollable document height so the final result row can move
+    // above that bar, matching the Categorize Back result view.
+    var scrollClearance = makeElement(doc, "div", "atg-sequence__result-scroll-clearance");
+    scrollClearance.setAttribute("aria-hidden", "true");
+    mount.appendChild(scrollClearance);
   }
 
   function renderFrontController(controller, mount) {
