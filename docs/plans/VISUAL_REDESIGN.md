@@ -1,6 +1,6 @@
 # Editorial Visual Redesign
 
-**Status:** Vocabulary Starter Front concept reviewed; two alternative Back compositions prepared for owner comparison  
+**Status:** Vocabulary Starter concept research recorded; owner prefers the Lexicographic Entry direction, conditional on data-driven composition and generic metadata mapping  
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
 **First implementation experiment:** PR #86 (merged 2026-12-19)
@@ -339,6 +339,20 @@ The next design exploration must produce three complete visual Front/Back concep
 All three must use the same test data, preserve the current independent Definition and Example lists without implying a nonexistent 1:1 pairing, and keep the Front/review interactions comparable. The output of this phase is visual artefacts for owner review, not production stylesheets.
 
 The owner should be able to compare them without changing Anki or running a new installation workflow. Only after a direction is selected should it be mapped to the component system and tested in one contained Anki note type beside the existing test type.
+
+#### Configuration principle from owner review
+
+The owner prefers Concept A — Lexicographic Entry — but explicitly rejects a vocabulary-specific hardcoded renderer. Metadata such as part of speech, grammatical gender, and CEFR level must occupy a generic, configurable metadata region.
+
+The project already has the beginnings of the intended separation:
+
+- Anki fields contain note-specific values.
+- `template.json` maps those fields into the generic Header and ordered Front/Back components.
+- The Editorial theme owns type, spacing, grouping, and responsive presentation.
+- Optional `CardConfig` provides limited note-specific overrides; it is not a second template/layout language.
+
+Do not expose every CSS decision as JSON. Keep the mapping and structural decisions configurable, and visual details as theme defaults. A generic grouping/region primitive may be considered only if the selected design proves the current Header + component arrays insufficient. No dictionary-specific renderer or speculative nested layout DSL.
+
 
 ### Phase 1 — Design foundation
 
