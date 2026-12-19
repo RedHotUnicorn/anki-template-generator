@@ -30,16 +30,30 @@ class SequenceUiControllerTests(unittest.TestCase):
         script = r"""
 const fs = require("fs");
 const sequenceHost = {};
+const backHost = {};
+let backRootActive = false;
 const frontRoot = {
   className: "anki-component-card--front",
   querySelector: selector =>
     selector === "[data-atg-sequence]" ? sequenceHost : null,
   querySelectorAll: () => []
 };
+const backRoot = {
+  className: "anki-component-card--back",
+  querySelectorAll: selector =>
+    selector === "[data-atg-sequence-reveal]" ? [backHost] : []
+};
 global.document = {
   querySelectorAll: () => [],
-  querySelector: selector =>
-    selector === ".anki-component-card--front" ? frontRoot : null
+  querySelector: selector => {
+    if (selector === ".anki-component-card--back") {
+      return backRootActive ? backRoot : null;
+    }
+    if (selector === ".anki-component-card--front") {
+      return backRootActive ? null : frontRoot;
+    }
+    return null;
+  }
 };
 global.window = globalThis;
 global.AnkiTemplate = {};
@@ -103,6 +117,46 @@ trace.registeredActions = [
 ].map(name => availableActions.includes(name));
 trace.publicFocusPrevious = interactions.dispatchAction("sequence.item_focus_previous");
 trace.selectedAfterPublicFocus = controller.getState().selectedId;
+
+const makeResultPanel = (top, bottom) => ({
+  className: "atg-sequence__result",
+  attributes: {},
+  scrollIntoViewCalls: [],
+  setAttribute(name, value) { this.attributes[name] = value; },
+  getBoundingClientRect() { return { top, bottom }; },
+  scrollIntoView(alignToTop) { this.scrollIntoViewCalls.push(alignToTop); }
+});
+const resultPanels = [
+  makeResultPanel(-5, 45),
+  makeResultPanel(80, 125),
+  makeResultPanel(30, 75)
+];
+global.innerHeight = 100;
+const backScrollCalls = [];
+global.scrollBy = (left, top) => backScrollCalls.push([left, top]);
+const resultsController = uiApi.createResultController(resultPanels, { bottomInset: 96 });
+backHost._atgSequenceResultsController = resultsController;
+backRootActive = true;
+trace.backInitialFocus = [
+  resultsController.getIndex(),
+  resultPanels[0].attributes["aria-current"],
+  resultPanels[0].className.includes("is-focused")
+];
+trace.backFocusNext = interactions.dispatchAction("sequence.item_focus_next");
+trace.backIndexAfterNext = resultsController.getIndex();
+trace.backFocusNextAgain = interactions.dispatchAction("sequence.item_focus_next");
+trace.backIndexAfterNextAgain = resultsController.getIndex();
+trace.backFocusAtBoundary = interactions.dispatchAction("sequence.item_focus_next");
+trace.backFocusPrevious = interactions.dispatchAction("sequence.item_focus_previous");
+trace.backIndexAfterPrevious = resultsController.getIndex();
+trace.backFocusPreviousAgain = interactions.dispatchAction("sequence.item_focus_previous");
+trace.backIndexAtFirst = resultsController.getIndex();
+trace.backFocusAtFirstBoundary = interactions.dispatchAction("sequence.item_focus_previous");
+trace.backMoveActionRejected = interactions.dispatchAction("sequence.item_move_up");
+trace.backFocusedClasses = resultPanels.map(panel => panel.className.includes("is-focused"));
+trace.backCurrentAttributes = resultPanels.map(panel => panel.attributes["aria-current"]);
+trace.backScrollCalls = backScrollCalls;
+trace.backFirstPanelScrollCalls = resultPanels[0].scrollIntoViewCalls;
 process.stdout.write(JSON.stringify(trace));
 """
         result = subprocess.run(
@@ -389,6 +443,26 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(result["afterMoveDownToLast"], ["row-2", "row-1", "row-3"])
         self.assertFalse(result["moveDownAtBoundary"])
         self.assertFalse(result["focusNextAtBoundary"])
+
+    def test_back_focus_actions_move_between_result_rows_and_scroll_into_view(self):
+        result = self.run_controller()
+        self.assertEqual(result["backInitialFocus"], [0, "true", True])
+        self.assertTrue(result["backFocusNext"])
+        self.assertEqual(result["backIndexAfterNext"], 1)
+        self.assertTrue(result["backFocusNextAgain"])
+        self.assertEqual(result["backIndexAfterNextAgain"], 2)
+        self.assertFalse(result["backFocusAtBoundary"])
+        self.assertTrue(result["backFocusPrevious"])
+        self.assertEqual(result["backIndexAfterPrevious"], 1)
+        self.assertTrue(result["backFocusPreviousAgain"])
+        self.assertEqual(result["backIndexAtFirst"], 0)
+        self.assertFalse(result["backFocusAtFirstBoundary"])
+        self.assertFalse(result["backMoveActionRejected"])
+        self.assertEqual(result["backFocusedClasses"], [True, False, False])
+        self.assertEqual(result["backCurrentAttributes"], ["true", "false", "false"])
+        self.assertEqual(result["backScrollCalls"], [[0, 121], [0, 71], [0, 121]])
+        self.assertEqual(result["backFirstPanelScrollCalls"], [True, True])
+        self.assertEqual(result["selectedAfterPublicFocus"], "row-2")
 
     def test_selection_and_every_successful_move_are_persisted(self):
         result = self.run_controller()

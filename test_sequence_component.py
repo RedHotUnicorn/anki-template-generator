@@ -161,6 +161,10 @@ class SequenceComponentTests(unittest.TestCase):
         self.assertIn("sequence.item_move_up", javascript)
         self.assertIn(".atg-sequence__handle", css)
         self.assertIn("min-height: var(--atg-control-min-height);", css)
+        self.assertIn(".atg-sequence__result.is-focused", css)
+        self.assertIn("var(--atg-color-active-marker-strong)", css)
+        self.assertIn(".atg-sequence__result-scroll-clearance", css)
+        self.assertIn("height: 8rem;", css)
         self.assertIn("padding: 0.55rem 0.85rem 0.55rem 0.2rem;", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
