@@ -23,7 +23,8 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 
 - [x] Record whole-card design principles, component-family treatments, Anki constraints, accessibility requirements, and implementation guardrails (PR #88).
 - [x] Record findings from the Vocabulary Starter screenshot, including nested surfaces, oversized controls, hidden heading space, and accumulated spacing (PR #88).
-- [ ] Create target layouts for the representative scenarios: Vocabulary Starter (Front/Back), Rich Content/media, Collection, and Categorize/Sequence.
+- [ ] Review the new isolated Editorial Test Lab template, compare serif and refined-sans Term treatments, and verify Hint, native/HTML audio, active-section navigation, repeatable controls, and Night Mode in Anki.
+- [ ] Create target layouts for the remaining representative scenarios: Rich Content/media, Collection, and Categorize/Sequence.
 - [ ] Review the layouts at desktop and narrow-phone widths, in Light and Night Mode; agree the visual direction before coding.
 - [ ] Translate the approved layouts into shared design tokens and component patterns.
 - [ ] Implement the approved design in small, reviewable component-family slices.
