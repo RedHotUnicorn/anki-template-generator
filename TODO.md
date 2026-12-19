@@ -18,19 +18,21 @@ The Visual Redesign target brief and research-backed principles were documented 
 
 PR #86's shared repeatable-list control rail is already merged. Treat it as the first implementation experiment, not as the final approved design.
 
-**Current milestone: define and compare three genuinely different Vocabulary Starter information architectures before changing the production theme.**
+**Current milestone: refine the preferred Lexicographic Entry direction into a genuinely data-driven, extensible template composition before implementation.**
 
 - [x] Record the first whole-card Editorial Design Lab and its observed limitations (PRs #92–#96).
-- [x] Preserve prior Anki/community/design references and add a checked reference index with inspection-status notes (`docs/research/VOCABULARY_CARD_DESIGN_RESEARCH.md`).
-- [x] Record evidence-aware learning-science findings and their transfer limits.
-- [x] Replace the previous two-variant surface-only A/B task with an updated Vocabulary Card Redesign brief (`docs/plans/VOCABULARY_CARD_REDESIGN_BRIEF.md`).
-- [x] Create three materially different static Front/Back design artefacts: Lexicographic Entry, Context in Use, and Lexical Study Record (see docs/design/VOCABULARY_CONCEPT_REVIEW.md).
-- [ ] Use the same representative note data in all three concepts; show independent Definition and Example lists without inventing 1:1 pairings.
-- [ ] Compare the three concepts for answer clarity, use-in-context, additional information, perceived completeness, long/short content, mobile and Night Mode.
-- [ ] Select or revise the information architecture with the owner before any production CSS/runtime/schema change.
-- [ ] Map the approved concept to existing components first; raise any genuine data-model requirement separately.
-- [ ] Build one contained Anki test beside the existing test type only after the visual direction is approved.
-- [ ] Translate approved rules into shared tokens and component patterns, then implement in small production PRs.
+- [x] Preserve Anki/community/design references and evidence-aware learning-science findings with explicit inspection/transfer limits.
+- [x] Replace the previous surface-only A/B task with an updated Vocabulary Card Redesign brief.
+- [x] Create three materially different static Front/Back concepts using the same sample values (Lexicographic Entry, Context in Use, Lexical Study Record).
+- [x] Owner selected **A — Lexicographic Entry** as the preferred visual direction, conditional on generic data mapping and extensible composition; this is not approval of a hardcoded renderer.
+- [x] Document the configuration boundary: Anki fields provide values; template JSON maps generic components and metadata positions; the theme owns presentation defaults; optional CardConfig remains a narrow per-note override.
+- [ ] Refine Concept A with configurable metadata slots (e.g. POS, gender, CEFR) and content-dependent optional values; no field names or sample values hardcoded in renderers.
+- [ ] Map Concept A to existing Header and component arrays. Identify only the real structural gaps (if any), especially semantic grouping of answer/context/supporting material.
+- [ ] Decide whether a small generic grouping/region primitive is genuinely needed. Do not introduce a dictionary-specific component or a nested layout DSL without proof.
+- [ ] Stress-test the composition with alternative metadata fields, missing metadata, short/long terms, independent Definition/Example lists, optional Rich Content, and narrow-screen layout.
+- [ ] Present the refined visual composition and proposed JSON mapping for owner review before modifying production CSS, schema or runtime.
+- [ ] Build one contained Anki test beside the existing test type only after the owner accepts the composition and configuration model.
+- [ ] Translate approved rules into shared tokens and reusable component patterns, then implement in small production PRs.
 
 
 Preserve established component behavior, schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them. The detailed specification and references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
