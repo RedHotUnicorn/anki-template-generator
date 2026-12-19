@@ -527,3 +527,10 @@ This is a design hypothesis for the visual test lab, not a finalized schema/API 
 - Avoid numeric 1–10 scales and avoid assuming that later content is always less important. Validate with metadata, primary answers, long examples, and note-specific essential mnemonics.
 
 See the updated [Vocabulary Card Redesign brief](VOCABULARY_CARD_REDESIGN_BRIEF.md), sections 2B and 2C.
+
+
+### Refined Concept A composition — 2026-12-20
+
+The first concrete, data-driven composition proposal is recorded in [Concept A — configurable composition specification](../design/CONCEPT_A_COMPOSITION_SPEC.md). It maps generic metadata fields into the existing Header, maps the Front and Back to the existing flat component arrays, and explores role-derived prominence without adding schema or CardConfig options.
+
+The initial assessment is that current composition mechanisms appear sufficient for information order and metadata placement. The remaining proof points are Header empty-state behavior and whether adjacent Definition/Example components can form a coherent lexical core through theme-level styling alone. This is a design proposal for owner review, not approval to change production CSS, schema, or runtime.
