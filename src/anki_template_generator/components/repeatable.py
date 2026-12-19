@@ -68,10 +68,11 @@ def _repeatable_component_heading(component, component_type, legacy=None):
         field_label = re.sub(r"[_-]+", " ", field_label)
     return (
         '<div class="anki-component__heading">'
+        '<div class="anki-component__heading-copy">'
         '<p class="anki-component__eyebrow">{}</p>'
-        '<h2 class="anki-component__title">{}</h2></div>'.format(
-            html.escape(eyebrow), html.escape(field_label)
-        )
+        '<h2 class="anki-component__title">{}</h2></div>'
+        '<div class="anki-field-list__controls" data-atg-list-controls></div>'
+        '</div>'.format(html.escape(eyebrow), html.escape(field_label))
     )
 
 

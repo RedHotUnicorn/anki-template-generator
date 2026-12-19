@@ -1085,6 +1085,32 @@
     }
   }
 
+  function getListControlHost(container, createIfMissing) {
+    var component = container.parentNode;
+    while (component && !(component.matches && component.matches(".anki-component"))) {
+      component = component.parentNode;
+    }
+    var heading = component && component.querySelector
+      ? component.querySelector(".anki-component__heading") ||
+        component.querySelector(".anki-component__title-row")
+      : null;
+    var controls = heading && heading.querySelector
+      ? heading.querySelector("[data-atg-list-controls]")
+      : null;
+    if (!controls) controls = container.querySelector("[data-atg-list-controls]");
+    if (!controls && createIfMissing) {
+      controls = document.createElement("div");
+      controls.className = "anki-field-list__controls";
+      controls.setAttribute("data-atg-list-controls", "");
+      if (heading) heading.appendChild(controls);
+      else container.appendChild(controls);
+    }
+    if (controls && heading && controls.parentNode === heading) {
+      heading.setAttribute("data-atg-list-navigation", "");
+    }
+    return controls;
+  }
+
   function renderFieldLists(root) {
     applyLocalCardConfig(root);
     root.querySelectorAll("[data-anki-list]").forEach(function (container) {
@@ -1190,7 +1216,8 @@
           button.setAttribute("aria-expanded", "false");
           button.setAttribute("aria-label", "Show " + (itemCount - visibleCount) + " more items");
           button.textContent = "Show " + (itemCount - visibleCount) + " more";
-          container.appendChild(button);
+          var controls = getListControlHost(container, true);
+          controls.appendChild(button);
         }
         if (displayMode === "step") {
           container.setAttribute("data-step-index", items.length ? "0" : "-1");
@@ -1226,22 +1253,16 @@
           );
           next.textContent = "›";
           navigation.appendChild(next);
-          var component = container.parentNode;
-          var titleRow = component && component.querySelector
-            ? component.querySelector(".anki-component__heading") ||
-              component.querySelector(".anki-component__title-row")
-            : null;
-          if (titleRow) {
-            titleRow.setAttribute("data-atg-list-navigation", "");
-            titleRow.appendChild(navigation);
-          } else {
-            container.appendChild(navigation);
-          }
+          var controls = getListControlHost(container, true);
+          controls.appendChild(navigation);
         }
         container.setAttribute("data-anki-list-processed", "true");
       }
 
-      var toggle = container.querySelector("[data-anki-list-toggle]");
+      var controlHost = getListControlHost(container, false);
+      var toggle = controlHost
+        ? controlHost.querySelector("[data-anki-list-toggle]")
+        : container.querySelector("[data-anki-list-toggle]");
       var setExpanded = null;
       if (toggle) {
         var renderedList = container.querySelector(".anki-field-list__items");
@@ -1274,7 +1295,9 @@
         );
       }
 
-      navigation = navigation || container.querySelector("[data-anki-list-step-navigation]");
+      navigation = navigation || (controlHost
+        ? controlHost.querySelector("[data-anki-list-step-navigation]")
+        : container.querySelector("[data-anki-list-step-navigation]"));
       if (navigation) {
         var stepItems = container.querySelector(".anki-field-list__items").children;
         var previousButton = navigation.querySelector("[data-anki-list-step-previous]");
