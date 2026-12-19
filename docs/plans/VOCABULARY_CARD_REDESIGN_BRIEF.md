@@ -91,6 +91,53 @@ Existing behaviour to preserve:
 
 Do not change these mappings or interactions as part of the concept work.
 
+## 2B. Composition model: keep the current flat sequence unless a concrete design proves otherwise
+
+The current ordered Front/Back component arrays are a useful, intentionally simple composition model. They express component presence and reading order without introducing a general-purpose layout language.
+
+A flat sequence does have limits: it cannot explicitly encode semantic grouping, parent/child relationships, shared layout regions, or relationships between components beyond order. However, those limits do not by themselves justify nested configuration. A theme may visually group adjacent components, and the Header already provides a separate metadata region.
+
+Adopt the following decision rule:
+
+- Keep the flat ordered component arrays as the default composition model.
+- Do not introduce nested groups, containers, slots, grids, or a general layout DSL just to reproduce one concept.
+- First test whether the approved design can be expressed with the current Header, component arrays, component options, and theme-level CSS.
+- If a concrete, reusable relationship cannot be expressed cleanly, document that exact use case and compare the smallest generic extension against a theme-only solution.
+- Any extension must have clear semantics, predictable empty-state behaviour, bounded nesting (preferably none initially), and a migration story. Avoid vocabulary-specific structures such as `lexicographic_entry`.
+
+The architectural goal is not maximum configurability. It is the smallest stable configuration model that can express materially different card structures without forcing users to manage presentation details.
+
+## 2C. Visual prominence: a second axis independent of order
+
+Explore a small semantic **visual prominence** scale. Do not call it importance in the implementation: semantic importance, reading order, and visual emphasis are related but distinct.
+
+- **Order** determines the sequence in which information is encountered.
+- **Prominence** determines how strongly an element attracts attention within that sequence.
+- **Component role** provides sensible defaults (for example, identity metadata, primary answer, definition, usage context, supporting material).
+- **Theme** translates semantic prominence into actual typography, contrast, spacing, and surface treatment.
+
+A preliminary four-level vocabulary for design exploration:
+
+| Level | Intended role |
+|---|---|
+| `prominent` | Primary focal content |
+| `normal` | Main readable content |
+| `subtle` | Supporting content |
+| `quiet` | Low-attention metadata or auxiliary detail |
+
+These are semantic levels, not fixed font sizes or CSS recipes. Their visual implementation belongs to the theme and must adapt to Light/Night Mode, screen width, and component type. A `quiet` label must still remain legible and accessible; prominence must not be used to hide information.
+
+### Defaults and configurability
+
+- Prefer defaults derived from component/semantic role and theme, so users do not have to annotate every component.
+- If a component's role varies by context, consider a small optional template-level prominence override only after a real use case demonstrates the need.
+- Do not put prominence settings in per-note `CardConfig` by default; it describes template composition, not individual note content.
+- Do not expose raw CSS values, arbitrary scales, or a 1–10 numeric score.
+- Do not infer that later items are always less important. Position and prominence must remain independent.
+- Validate the scale with contrasting cases: a prominent Term on Front, a primary answer on Back, quiet grammar metadata, an important long example, and a mnemonic that is essential for one note but optional for another.
+
+The scale is a design hypothesis, not an approved schema field or API. First test whether component-role defaults and the theme can achieve the intended hierarchy without new JSON. Add a configuration override only if users need a repeatable, meaningful choice that cannot be handled by good defaults.
+
 ## 3. What we learned from the failed A/B experiment
 
 The previous Editorial Dictionary and Study Sheet concepts were not sufficiently different. They changed component surfaces while keeping the same information order and visual hierarchy. The result looked cleaner but did not solve the feeling that Back was unfinished.
