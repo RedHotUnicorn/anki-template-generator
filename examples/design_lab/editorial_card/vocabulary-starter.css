@@ -194,7 +194,7 @@ Editorial styles without changing the production theme or runtime.
 
 /* Mnemonic: one soft callout surface; remove the inner dashed box. */
 .anki-component-card.anki-component-card--back
-  section.anki-component.anki-component--mnemonic[data-atg-component-type="mnemonic"] {
+  aside.anki-component.anki-component--mnemonic[data-atg-component-type="mnemonic"] {
   margin: 0 0 1.5rem;
   padding: 0.95rem 1.1rem;
   border: 0;
@@ -267,4 +267,11 @@ Editorial styles without changing the production theme or runtime.
   .anki-component-card.anki-component-card--back .anki-field-list__controls {
     gap: 0;
   }
+}
+
+
+/* Preserve the functional active-section marker after surface resets above. */
+.anki-component-card.anki-component-card--back
+  .anki-component.anki-component[data-atg-active-section="true"] {
+  box-shadow: inset 2px 0 0 var(--atg-color-active-marker);
 }
