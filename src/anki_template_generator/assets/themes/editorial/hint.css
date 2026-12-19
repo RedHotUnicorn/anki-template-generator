@@ -1,5 +1,5 @@
 __ATG_CARD_SCOPE__ .anki-component--hint {
-  margin: 0.9rem 0;
+  margin: var(--atg-space-4) 0;
 }
 __ATG_CARD_SCOPE__ .anki-hint__button {
   box-sizing: border-box;
