@@ -37,7 +37,17 @@ This is a proposal to evaluate during the audit, not a locked design decision:
 - Treat repeatable controls as a consistent control rail associated with the list. Test a shared placement for step navigation and expand/collapse, with clear disabled/active states and 44px touch targets. On narrow screens the control group may reflow, but should not detach from its list.
 - Preserve meaningful differences between definitions, examples, mnemonics, structured Collection rows, and interactive Activity panels instead of making every component look identical.
 
-The first design review should compare at least two control-placement concepts (heading-aligned versus list-footer) before choosing one. Long content and the ability to advance without hunting for controls are the deciding usability checks.
+### Preferred first experiment
+
+My current recommendation, to validate before committing to the full design:
+
+1. Keep the existing calm Editorial character and card-shell geometry initially; redesign the hierarchy inside the card before changing the overall width or visual identity.
+2. Make component headings more predictable: the content label should be the primary, left-aligned heading; the component role can become a quieter secondary cue instead of placing two competing labels on opposite sides.
+3. Use open sections as the default. Reserve framed surfaces for meaningful groups such as interactive panels or structured rows, and avoid nested card-on-card treatments.
+4. Move repeatable step navigation to the list footer so it occupies the same relative location as `Show more`. Give both modes the same control-rail treatment and alignment. This should also keep navigation visible when `show_label: false`.
+5. Preserve distinct semantics: definitions can remain scan-friendly, examples readable as prose, mnemonics highlighted, and Collection/Activity/Sequence retain clear task affordances.
+
+The main risk in the footer-navigation idea is long list items: the user may have to scroll to reach the arrows. Test it with a short item and a long item before finalizing. Compare it with a heading-aligned option rather than assuming the first idea is correct.
 
 ## Work sequence
 
