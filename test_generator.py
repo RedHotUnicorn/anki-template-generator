@@ -1630,7 +1630,7 @@ class FakeElement {
   hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name); }
   matches(selector) {
     if (selector[0] === ".") {
-      return this.className.split(/\\s+/).includes(selector.slice(1));
+      return this.className.split(/\s+/).includes(selector.slice(1));
     }
     if (selector[0] === "[") {
       return this.hasAttribute(selector.slice(1, -1));
