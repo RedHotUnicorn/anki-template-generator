@@ -268,3 +268,10 @@ Editorial styles without changing the production theme or runtime.
     gap: 0;
   }
 }
+
+
+/* Preserve the functional active-section marker after surface resets above. */
+.anki-component-card.anki-component-card--back
+  .anki-component.anki-component[data-atg-active-section="true"] {
+  box-shadow: inset 2px 0 0 var(--atg-color-active-marker);
+}
