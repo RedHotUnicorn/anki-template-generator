@@ -1,52 +1,59 @@
-# Editorial Back Concepts — A/B comparison
+# Editorial Back Concepts — A/B test
 
-Два варианта Back для одной и той же тестовой заметки:
+Два новых Back для уже существующего типа заметок **ATG Editorial Design Lab**:
 
-- **A — Editorial Dictionary:** открытая словарная статья. Meaning и In context без карточных поверхностей; мягкое выделение остаётся только у Memory cue.
-- **B — Study Sheet:** Meaning и In context объединены в одну общую мягкую поверхность; дополнительные материалы остаются отдельно.
+- **A — Editorial Dictionary:** открытая словарная статья.
+- **B — Study Sheet:** Meaning и In context объединены в одну общую поверхность.
 
-Front, поля, порядок содержимого и все User Actions в обоих вариантах одинаковые. Навигация и `Show more` находятся в строке заголовка секции; активный маркер Back сохранён.
+Существующую карточку не меняем. Добавляем рядом два новых Card Types. Поля и тестовая заметка остаются прежними.
 
-## 1. Сгенерируй оба варианта
+## 1. Сгенерируй как обычно
 
-Из корня репозитория выполни:
+Используй свою обычную команду `generate-all examples` и привычную папку вывода. Никаких новых output-путей и дополнительных команд генерации.
 
-```bash
-python3 generator.py generate-all examples/design_lab/back_concepts --output /tmp/anki-back-concepts
+Новые файлы появятся внутри обычного результата:
 
-cat examples/design_lab/back_concepts/editorial_dictionary/editorial-dictionary.css \
-    examples/design_lab/back_concepts/study_sheet/study-sheet.css \
-    >> /tmp/anki-back-concepts/combined.css
+```text
+design_lab/back_concepts/
+  editorial_dictionary/Editorial Dictionary A/
+    front.html
+    back.html
+  study_sheet/Study Sheet B/
+    front.html
+    back.html
 ```
 
-## 2. Обнови уже созданный тип заметок
-
-Используй существующий **ATG Editorial Design Lab**. Новый Note Type и новые поля создавать не нужно.
+## 2. Добавь две карточки рядом со старой
 
 В Anki открой **Manage Note Types → ATG Editorial Design Lab → Cards…**
 
-1. В существующем Card Type замени Front и Back на файлы из `editorial_dictionary/Editorial Dictionary A/`.
-2. Добавь второй Card Type. Для него используй тот же Front, а Back возьми из `study_sheet/Study Sheet B/`.
-3. В общем поле Styling замени содержимое на `/tmp/anki-back-concepts/combined.css`.
+1. Существующий Card Type оставь как есть.
+2. Добавь Card Type **Editorial Dictionary A**. Вставь для него Front и Back из папки `Editorial Dictionary A`.
+3. Добавь Card Type **Study Sheet B**. Вставь для него Front и Back из папки `Study Sheet B`.
 
-Пути к шаблонам:
+Больше ничего создавать не нужно: тот же Note Type, те же поля и та же тестовая заметка. Anki автоматически создаст для неё две дополнительные карточки.
 
-- A Front: `/tmp/anki-back-concepts/editorial_dictionary/Editorial Dictionary A/front.html`
-- A Back: `/tmp/anki-back-concepts/editorial_dictionary/Editorial Dictionary A/back.html`
-- B Front: `/tmp/anki-back-concepts/study_sheet/Study Sheet B/front.html`
-- B Back: `/tmp/anki-back-concepts/study_sheet/Study Sheet B/back.html`
+## 3. Обнови общий Styling один раз
 
-## 3. Сравни
+В Anki, в поле **Styling** этого же Note Type:
 
-Используй ту же тестовую заметку `die Entscheidung`, которая уже есть в этом Note Type. После добавления второго Card Type Anki создаст для неё вторую карточку.
+1. Возьми обычный `combined.css` из результата твоей привычной пакетной генерации.
+2. В самый конец добавь содержимое одного файла из репозитория:
+   `examples/design_lab/back_concepts/back-concepts.css`.
 
-Сравни только Back A и Back B:
+Это один дополнительный CSS-файл для обоих вариантов. Он изолирован scope-классами A и B; существующий Card Type не затрагивает.
 
-- Какой вариант выглядит более цельным и завершённым?
+## 4. Сравни A и B
+
+Открой две новые карточки одной заметки и сравни Back:
+
+- Какой вариант выглядит более цельным?
 - Хорошо ли связаны Meaning и In context?
 - Не конкурируют ли Memory cue и Media с основным ответом?
-- Навигация и `Show more` находятся в одной строке с заголовком, выглядят вторично и остаются удобными для нажатия?
+- Навигация и `Show more` находятся в строке заголовка, выглядят вторично и остаются удобными для нажатия?
 - Видна ли активная секция при переходе между компонентами?
 - Не ломается ли композиция на узком экране и в Night Mode?
 
-Никаких изменений production theme или runtime этот эксперимент не делает. Пока не выберем направление, переносить CSS в основную тему не нужно.
+**A** — открытая словарная статья. **B** — более собранный Study Sheet. Front и взаимодействия у них одинаковые.
+
+Production theme и runtime не меняются.
