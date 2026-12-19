@@ -794,8 +794,10 @@ class GeneratorTests(unittest.TestCase):
             )
             self.assertNotIn('data-preserve-html-wrappers="true"', back)
             self.assertIn(
-                'class="anki-component__heading"><p class="anki-component__eyebrow">EXAMPLE</p>'
-                '<h2 class="anki-component__title">Examples</h2></div>',
+                'class="anki-component__heading"><div class="anki-component__heading-copy">'
+                '<p class="anki-component__eyebrow">EXAMPLE</p>'
+                '<h2 class="anki-component__title">Examples</h2></div>'
+                '<div class="anki-field-list__controls" data-atg-list-controls></div></div>',
                 back,
             )
             self.assertIn(
@@ -835,19 +837,26 @@ class GeneratorTests(unittest.TestCase):
             )
             self.assertIn(
                 scope_selector + ' .anki-component__heading[data-atg-list-navigation] '
-                '.anki-field-list__step-navigation',
+                '.anki-field-list__controls',
                 css,
             )
             heading_css = css.split(scope_selector + " .anki-component__heading {", 1)[1].split("}", 1)[0]
-            self.assertNotIn("min-height", heading_css)
-            self.assertIn("position: absolute", css.split(
+            self.assertIn("display: flex;", heading_css)
+            controls_css = css.split(
+                scope_selector + " .anki-field-list__controls {", 1
+            )[1].split("}", 1)[0]
+            self.assertIn("border-radius: var(--atg-radius-pill);", controls_css)
+            self.assertIn("background: var(--atg-color-surface-soft);", controls_css)
+            navigation_css = css.split(
                 scope_selector + " .anki-field-list__step-navigation {", 1
-            )[1].split("}", 1)[0])
-            self.assertIn("titleRow.appendChild(navigation)", javascript)
+            )[1].split("}", 1)[0]
+            self.assertNotIn("position: absolute", navigation_css)
+            self.assertIn("controls.appendChild(navigation)", javascript)
+            self.assertIn("getListControlHost", javascript)
             self.assertIn(".anki-component__heading", javascript)
-            self.assertIn(
-                "grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)", css
-            )
+            self.assertIn("display: flex;", css.split(
+                scope_selector + " .anki-component__heading-copy {", 1
+            )[1].split("}", 1)[0])
             self.assertIn(scope_selector + " .anki-component--definition-list,\n" + scope_selector + " .anki-component--example-list", css)
             back_surface = (
                 scope_selector + ".anki-component-card--back .anki-component--definition-list,\n"
@@ -1243,8 +1252,10 @@ class GeneratorTests(unittest.TestCase):
         explicit = generator._repeatable_component_heading(
             {"field": "ExampleText", "label": "Study <trick>"}, "EXAMPLE"
         )
+        self.assertIn('<div class="anki-component__heading-copy">', inferred)
         self.assertIn('<p class="anki-component__eyebrow">HINT</p>', inferred)
         self.assertIn('<h2 class="anki-component__title">Memory Hint</h2>', inferred)
+        self.assertIn('<div class="anki-field-list__controls" data-atg-list-controls></div>', inferred)
         self.assertIn('<p class="anki-component__eyebrow">EXAMPLE</p>', explicit)
         self.assertIn(
             '<h2 class="anki-component__title">Study &lt;trick&gt;</h2>', explicit
@@ -3378,8 +3389,23 @@ function makeSection(top, bottom, scope, value) {
   const section = new FakeElement("section", { class: "anki-component" });
   section.rect = { top, bottom, height: bottom - top, width: 320 };
   const list = scope ? makeList(scope, value) : null;
+  const heading = list ? new FakeElement("div", { class: "anki-component__heading" }) : null;
+  const headingCopy = heading
+    ? new FakeElement("div", { class: "anki-component__heading-copy" })
+    : null;
+  const controls = heading
+    ? new FakeElement("div", {
+        class: "anki-field-list__controls",
+        "data-atg-list-controls": ""
+      })
+    : null;
+  if (heading) {
+    heading.appendChild(headingCopy);
+    heading.appendChild(controls);
+    section.appendChild(heading);
+  }
   if (list) section.appendChild(list);
-  return { section, list };
+  return { section, list, heading, controls };
 }
 function makeHint(top, bottom, value) {
   const section = new FakeElement("section", {
@@ -3472,9 +3498,9 @@ assert.match(debugPanel.textContent, /Active section: Examples/);
 assert.match(debugPanel.textContent, /Active list target: Examples/);
 assert.equal(examples.section.getAttribute("data-atg-debug-active"), "true");
 
-const definitionsPosition = definitions.list.querySelector("[data-anki-list-step-position]");
-const examplesPosition = examples.list.querySelector("[data-anki-list-step-position]");
-const frontPosition = front.list.querySelector("[data-anki-list-step-position]");
+const definitionsPosition = definitions.section.querySelector("[data-anki-list-step-position]");
+const examplesPosition = examples.section.querySelector("[data-anki-list-step-position]");
+const frontPosition = front.section.querySelector("[data-anki-list-step-position]");
 assert.equal(definitionsPosition.textContent, "1 / 2");
 assert.equal(examplesPosition.textContent, "1 / 3");
 assert.equal(frontPosition.textContent, "1 / 2");
@@ -3498,8 +3524,16 @@ assert.equal(examplesPosition.textContent, "2 / 3");
 assert.equal(pressKey("ArrowDown", true).defaultPrevented, true);
 assert.equal(mnemonics.section.scrollOptions.block, "center");
 assert.match(debugPanel.textContent, /Active section: Mnemonics/);
-const mnemonicToggle = mnemonics.list.querySelector("[data-anki-list-toggle]");
+const mnemonicToggle = mnemonics.section.querySelector("[data-anki-list-toggle]");
 assert.ok(mnemonicToggle, "expand-mode list should have a Show more toggle");
+assert.equal(mnemonicToggle.parentNode, mnemonics.controls,
+  "Show more should share the component heading control slot");
+assert.equal(mnemonics.heading.getAttribute("data-atg-list-navigation"), "true",
+  "a heading with controls stays visible when its label is hidden");
+const examplesNavigation = examples.section.querySelector("[data-anki-list-step-navigation]");
+assert.ok(examplesNavigation, "step navigation should render");
+assert.equal(examplesNavigation.parentNode, examples.controls,
+  "step navigation should share the component heading control slot");
 assert.equal(mnemonicToggle.getAttribute("aria-expanded"), "false");
 assert.equal(window.userJs5(), true, "right action expands an expand-mode list");
 assert.equal(mnemonicToggle.getAttribute("aria-expanded"), "true");

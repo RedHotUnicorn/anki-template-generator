@@ -86,23 +86,40 @@ __ATG_CARD_SCOPE__ .anki-collection__cell--false {
   color: var(--atg-color-error-text);
 }
 
-__ATG_CARD_SCOPE__ .anki-field-list__toggle {
+__ATG_CARD_SCOPE__ .anki-field-list__controls {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  max-width: 100%;
   min-height: var(--atg-control-min-height);
-  margin-top: 0.5rem;
-  padding: 0.25rem 0;
+  padding: 0 0.2rem;
+  border: 1px solid var(--atg-color-border);
+  border-radius: var(--atg-radius-pill);
+  background: var(--atg-color-surface-soft);
+}
+__ATG_CARD_SCOPE__ .anki-field-list__controls:empty {
+  display: none;
+}
+__ATG_CARD_SCOPE__ .anki-field-list__toggle {
+  box-sizing: border-box;
+  min-height: var(--atg-control-min-height);
+  margin: 0;
+  padding: 0.25rem 0.75rem;
   border: 0;
+  border-radius: var(--atg-radius-pill);
   background: transparent;
-  color: var(--atg-color-text-muted);
+  color: var(--atg-color-accent-strong);
   font: inherit;
   font-size: var(--atg-font-size-caption);
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
-__ATG_CARD_SCOPE__ .anki-field-list__toggle:hover { color: var(--atg-color-accent-strong); }
+__ATG_CARD_SCOPE__ .anki-field-list__toggle:hover { color: var(--atg-color-accent-deep); }
 __ATG_CARD_SCOPE__ .anki-field-list__step-navigation {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -110,22 +127,13 @@ __ATG_CARD_SCOPE__ .anki-field-list__step-navigation {
   margin: 0;
   flex: 0 0 auto;
 }
-__ATG_CARD_SCOPE__ .anki-component__title-row .anki-field-list__step-navigation,
-__ATG_CARD_SCOPE__ .anki-component__heading[data-atg-list-navigation] .anki-field-list__step-navigation {
-  position: static;
-  transform: none;
-  grid-column: auto;
-  grid-row: auto;
-  justify-self: auto;
-  margin: 0 0 0 auto;
-}
 __ATG_CARD_SCOPE__ .anki-field-list__step-button {
   box-sizing: border-box;
   min-width: var(--atg-control-min-height);
   min-height: var(--atg-control-min-height);
-  padding: 0.25rem 0.65rem;
+  padding: 0.25rem 0.5rem;
   border: 0;
-  border-radius: var(--atg-radius-control);
+  border-radius: var(--atg-radius-pill);
   background: transparent;
   color: var(--atg-color-control-muted);
   font: inherit;
@@ -143,4 +151,3 @@ __ATG_CARD_SCOPE__ .anki-field-list__step-position {
   font-size: var(--atg-font-size-label);
   font-variant-numeric: tabular-nums;
 }
-

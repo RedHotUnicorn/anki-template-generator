@@ -70,6 +70,7 @@ The main risk in the footer-navigation idea is long list items: the user may hav
 ### 3. Component and control patterns
 
 - Apply the agreed patterns across built-in components as coherent families, not unrelated one-off patches.
+- First implementation experiment: a shared control rail in the component heading for step navigation and expand/collapse. This keeps actions visible before long content and also works when labels are hidden; CSS and runtime markup may change, but action behavior does not.
 - Redesign repeatable-list navigation and `Show more` as one integrated control group.
 - Include title-visible and `show_label: false` variants.
 

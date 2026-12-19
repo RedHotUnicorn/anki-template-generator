@@ -19,6 +19,8 @@ The Visual Redesign phase is now active. This is a broader rethink of the Editor
 
 The repeatable-list controls from the owner's Vocabulary Starter screenshot are an explicit input: step navigation (`‹ / ›`) and `Show more` should become a coherent, well-integrated control pattern. Include `show_label: false`, placement/alignment on narrow phones, existing navigation and expand behavior, and 44px touch targets. Review all built-in components together, with desktop and narrow-phone layouts and both light and Night Mode in scope.
 
+- [ ] First visual slice: place step navigation and expand/collapse in one shared component-heading control rail; retain 44px targets and support `show_label: false`.
+
 Preserve established component behavior, schema, User Action mappings, focus/selected semantics, and touch-target usability unless a separate product decision explicitly changes them. Start with the design audit and target concept; agree on the visual direction before broad CSS implementation. The detailed phase brief is in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
 
 ## Targeted QA — only when relevant
