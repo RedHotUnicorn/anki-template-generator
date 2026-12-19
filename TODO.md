@@ -15,7 +15,7 @@ The code review found all 55 semantic color tokens have Night Mode overrides, co
 
 ## Next phase — Visual Redesign
 
-A dedicated design pass is planned after the current token/consistency polish is closed. This is a broader rethink of the Editorial card design, not another round of isolated CSS fixes: revisit the overall visual language, card composition and hierarchy, component surfaces, typography scale, spacing/layout, and how controls belong to their content.
+The Visual Redesign phase is now active. This is a broader rethink of the Editorial card design, not another round of isolated CSS fixes: revisit the overall visual language, card composition and hierarchy, component surfaces, typography scale, spacing/layout, and how controls belong to their content.
 
 The repeatable-list controls from the owner's Vocabulary Starter screenshot are an explicit input: step navigation (`‹ / ›`) and `Show more` should become a coherent, well-integrated control pattern. Include `show_label: false`, placement/alignment on narrow phones, existing navigation and expand behavior, and 44px touch targets. Review all built-in components together, with desktop and narrow-phone layouts and both light and Night Mode in scope.
 
