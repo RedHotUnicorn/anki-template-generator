@@ -49,7 +49,9 @@
       "3": "card.section_next",
       "4": "list.active.previous",
       "5": "list.active.next",
-      "6": "diagnostics.toggle"
+      "6": "diagnostics.toggle",
+      "7": "card.scroll_up",
+      "8": "card.scroll_down"
     }
   },
   "front": [

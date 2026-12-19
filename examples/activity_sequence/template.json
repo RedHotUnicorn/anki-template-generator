@@ -58,7 +58,9 @@
       "3": "sequence.item_focus_next",
       "4": "sequence.item_move_up",
       "5": "sequence.item_move_down",
-      "6": "diagnostics.toggle"
+      "6": "diagnostics.toggle",
+      "7": "card.scroll_up",
+      "8": "card.scroll_down"
     }
   }
 }

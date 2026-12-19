@@ -36,8 +36,10 @@ The keyboard bindings use Up/Down to change focus and Shift+Up/Down to move the 
 | 4 | Move selected row up |
 | 5 | Move selected row down |
 | 6 | Toggle ATG diagnostics |
+| 7 | Scroll card up |
+| 8 | Scroll card down |
 
-Slots 2–5 are semantic actions and can be assigned to taps, swipes, or a controller in AnkiMobile. They do not replace Anki's A / Show Answer action.
+Slots 2–5 are semantic actions and can be assigned to taps, swipes, or a controller in AnkiMobile. Slots 7/8 scroll the card freely up/down, including through a long Back result. They do not replace Anki's A / Show Answer action.
 
 ## Back evaluation
 
@@ -61,7 +63,8 @@ Check the following in Anki Desktop and AnkiMobile:
 4. A drag updates the displayed order and the selection remains on the moved row.
 5. User Actions 2/3 change focus; 4/5 move the focused row without changing its identity.
 6. Show Answer restores the exact submitted order and reports each position against the canonical order.
-7. Test a fully correct order, a partially correct order, and a completely incorrect order.
+7. On a long Back result, User Action 8 scrolls down and User Action 7 scrolls up without changing the submitted order.
+8. Test a fully correct order, a partially correct order, and a completely incorrect order.
 8. Check Night Mode, narrow phone width, long labels, and repeated taps/drags near the top and bottom boundaries.
 
 Node tests cover the parser, ordering model, state, controller, and generated template. They do not replace the client checks above: Pointer Events, native User Actions, WebView storage, and actual touch/scroll interaction still require manual verification in Anki.

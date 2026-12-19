@@ -174,6 +174,8 @@ class SequenceComponentTests(unittest.TestCase):
             json.loads(config_path.read_text(encoding="utf-8"))
         )
         self.assertEqual(fields, ["Clauses"])
+        self.assertEqual(_interaction["user_actions"]["7"], "card.scroll_up")
+        self.assertEqual(_interaction["user_actions"]["8"], "card.scroll_down")
 
 
 if __name__ == "__main__":

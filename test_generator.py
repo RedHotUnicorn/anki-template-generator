@@ -741,6 +741,9 @@ class GeneratorTests(unittest.TestCase):
         config_path = example_dir / "template.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
         self.assertNotIn("fields", config)
+        user_actions = config["interaction"]["user_actions"]
+        self.assertEqual(user_actions["7"], "card.scroll_up")
+        self.assertEqual(user_actions["8"], "card.scroll_down")
         with tempfile.TemporaryDirectory() as output_directory:
             command = [
                 sys.executable,
