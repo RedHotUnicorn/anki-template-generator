@@ -65,6 +65,6 @@ Check the following in Anki Desktop and AnkiMobile:
 6. Show Answer restores the exact submitted order and reports each position against the canonical order.
 7. On a long Back result, User Action 8 scrolls down and User Action 7 scrolls up without changing the submitted order.
 8. Test a fully correct order, a partially correct order, and a completely incorrect order.
-8. Check Night Mode, narrow phone width, long labels, and repeated taps/drags near the top and bottom boundaries.
+9. Check Night Mode, narrow phone width, long labels, and repeated taps/drags near the top and bottom boundaries.
 
 Node tests cover the parser, ordering model, state, controller, and generated template. They do not replace the client checks above: Pointer Events, native User Actions, WebView storage, and actual touch/scroll interaction still require manual verification in Anki.
