@@ -33,7 +33,6 @@
       { "type": "field", "field": "CEFR", "position": "right", "style": "level" }
     ]
   },
-  "javascript": "javascript.js",
   "interaction": {
     "keyboard": [
       { "key": "ArrowLeft", "action": "list.active.previous", "prevent_default": true },
