@@ -1283,8 +1283,10 @@ class GeneratorTests(unittest.TestCase):
             back = (output / "back.html").read_text(encoding="utf-8")
             self.assertIn(
                 '<div class="anki-component__heading">'
+                '<div class="anki-component__heading-copy">'
                 '<p class="anki-component__eyebrow">IN CONTEXT</p>'
-                '<h2 class="anki-component__title">Examples</h2></div>',
+                '<h2 class="anki-component__title">Examples</h2></div>'
+                '<div class="anki-field-list__controls" data-atg-list-controls></div></div>',
                 front,
             )
             self.assertIn('class="anki-component__heading"', front)
@@ -1616,7 +1618,7 @@ class FakeElement {
     this.listeners = {};
     this.hidden = false;
     this.disabled = false;
-    this.className = "";
+    this.className = (attributes && attributes.class) || "";
     this._text = text || "";
     this._html = html === undefined ? this._text : html;
   }
@@ -1626,6 +1628,15 @@ class FakeElement {
   }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name); }
+  matches(selector) {
+    if (selector[0] === ".") {
+      return this.className.split(/\\s+/).includes(selector.slice(1));
+    }
+    if (selector[0] === "[") {
+      return this.hasAttribute(selector.slice(1, -1));
+    }
+    return this.tagName === selector.toLowerCase();
+  }
   get firstChild() { return this.children[0] || null; }
   get textContent() {
     return this.children.length
@@ -1722,6 +1733,8 @@ const titleRowB = new FakeElement("div");
 titleRowB.className = "anki-component__heading";
 const componentA = new FakeElement("section", {"data-atg-show-label": "false"});
 const componentB = new FakeElement("section", {"data-atg-show-label": "false"});
+componentA.className = "anki-component";
+componentB.className = "anki-component";
 componentA.appendChild(titleRowA);
 componentB.appendChild(titleRowB);
 stepA.parentNode = componentA;
@@ -1789,16 +1802,20 @@ assert.deepEqual(
       text + "</strong></aside>"
   )
 );
-const navA = titleRowA.children[0];
+const controlsA = titleRowA.children[0];
+const navA = controlsA.children[0];
 assert.equal(
   titleRowA.getAttribute("data-atg-list-navigation"),
   "",
   "step navigation marks its heading so a label-hidden component can keep the controls visible"
 );
+assert.equal(navA.className, "anki-field-list__step-navigation");
 const previousA = navA.querySelector("[data-anki-list-step-previous]");
 const nextA = navA.querySelector("[data-anki-list-step-next]");
 const positionA = navA.querySelector("[data-anki-list-step-position]");
-const navB = titleRowB.children[0];
+const controlsB = titleRowB.children[0];
+const navB = controlsB.children[0];
+assert.equal(navB.className, "anki-field-list__step-navigation");
 assert.equal(stepA.children.length, 1);
 assert.equal(positionA.textContent, "1 / 4");
 assert.equal(previousA.disabled, true);
