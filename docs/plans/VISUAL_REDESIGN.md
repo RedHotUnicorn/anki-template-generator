@@ -3,7 +3,7 @@
 **Status:** Target-design definition  
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
-**Implementation branch:** `dev`
+**First implementation experiment:** PR #86 (merged 2026-12-19)
 
 ## Purpose
 
@@ -46,6 +46,19 @@ Useful platform references:
 - [Anki Manual — Styling & HTML](https://github.com/ankitects/anki-manual/blob/main/src/templates/styling.md)
 - [Anki Manual — Field Replacements and the answer scroll target](https://docs.ankiweb.net/templates/fields.html)
 - [AnkiMobile — Preferences and card-template customization](https://docs.ankimobile.net/preferences.html)
+
+## What the Vocabulary Starter screenshot tells us
+
+The supplied screenshot is the first concrete whole-card reference. It shows a useful foundation and several problems to address:
+
+- **Keep as a starting point:** the quiet metadata strip and prominent German Term establish a clear identity for the card.
+- **Too many nested surfaces:** each repeatable component has a large outer white panel while its content is framed or tinted again inside it. The mnemonic similarly combines an outer panel with an inner dashed callout.
+- **A control rail with too much visual weight:** the step counter/navigation occupies a tall, oversized pill and leaves a large blank heading area. The controls compete with the text instead of supporting it.
+- **Hidden-label space is not truly hidden:** when the component label is absent, the empty heading/divider region still consumes noticeable vertical space.
+- **Inconsistent control proportions:** step navigation and `Show more` are related list actions, but they currently look like different control families.
+- **Spacing accumulates:** the gap after the Term, large outer padding, heading space, and inner content padding add up. On a phone, this makes the card feel longer than the amount of information requires.
+
+The semantic distinctions are worth preserving: the definition can have a quiet explanatory emphasis, the example should read like prose, and the mnemonic should be recognizable as a memory aid. The redesign should simplify the **container hierarchy**, not flatten those content differences.
 
 ## Research and visual directions
 
