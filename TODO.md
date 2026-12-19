@@ -8,7 +8,7 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 - [x] Align shared Editorial typography, control states, palette contrast, radii, and built-in component outer spacing (PRs #76, #80, and #83).
 - [x] Preserve the active-section indicator and the green Back result-focus marker during visual changes.
 - [x] Respect the system `prefers-reduced-motion` setting for nonessential Editorial transitions (PR #84).
-- [ ] Owner visual spot-check of the current polish in light mode and Night Mode, at desktop and narrow-phone widths. Keep this finite; it is not a full client/feature QA cycle.
+- [ ] Owner visual spot-check of the current polish in light mode and Night Mode, at desktop and narrow-phone widths. Component Mode has been checked and looks normal (owner confirmation, 2026-12-19); remaining combinations are not yet recorded. Keep this finite; it is not a full client/feature QA cycle.
 
 The code review found all 55 semantic color tokens have Night Mode overrides, component styles contain no standalone palette literals, and responsive overrides are limited to the card shell, Activity, and Sequence. The remaining review is the owner's visual spot-check, not another CSS architecture pass.
 
