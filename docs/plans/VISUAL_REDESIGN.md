@@ -1,6 +1,6 @@
 # Editorial Visual Redesign
 
-**Status:** Target direction documented; first whole-card Vocabulary Starter concept ready for owner review  
+**Status:** Vocabulary Starter Front concept reviewed; two alternative Back compositions prepared for owner comparison  
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
 **First implementation experiment:** PR #86 (merged 2026-12-19)
@@ -305,6 +305,21 @@ The concept applies the agreed reading-first direction to one real vocabulary ca
 - Rich Content stays open, and existing semantic tokens provide Night Mode colors.
 
 This is a reviewable design hypothesis, not approval of final shared tokens or the production theme. The owner should review the whole Front and Back composition in Anki before its transferable rules are applied to the other component families.
+
+### Back composition A/B — PR #94
+
+The first whole-card Vocabulary Starter experiment established the Front direction, but owner review found that Back still felt unfinished. The next comparison therefore isolates Back composition while keeping Front, data, component behavior, and actions identical.
+
+Two Card Types are generated from matching configurations and installed under one isolated Anki note type, so one note produces two cards with the same Front and different Backs:
+
+- **A — Editorial Dictionary:** open, typography-led article. Meaning and In context remain unboxed reading sections; one selective Memory cue surface; Media & audio stays open.
+- **B — Study Sheet:** Meaning and In context share one continuous, softly framed primary-answer surface. Supplementary memory/media remain outside that group.
+
+The local-control rule is explicit in both variants: step navigation (`‹ / ›`) and expand/collapse (`Show more`) occupy the same right-aligned row as the section label. They use muted secondary styling, while preserving the 44px minimum touch target. Do not create a separate blank control row to accommodate them.
+
+The old Back active-section indicator disappeared because the experimental component rules reset `box-shadow` after the theme's marker rule. The runtime still assigns `data-atg-active-section`; the visual layer must preserve its marker after surface styling. PR #93 corrects the old lab stylesheet, and the two new concepts restate the marker rule after their component surface rules. This is a CSS cascade defect, not a reason to remap or change User Actions.
+
+**Review gate:** compare A and B on the same note at desktop/narrow-phone widths and in Light/Night Mode. Confirm the heading/control row, the Back active-section marker, list stepping/expansion, and the meaning/example reading flow. Do not promote either experimental stylesheet into the production theme until the owner selects a direction.
 
 ### Phase 1 — Design foundation
 

@@ -1488,6 +1488,56 @@ class GeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"back\[0\].*unknown"):
             generator.validate_component_config(invalid)
 
+    def test_editorial_back_concepts_generate_with_matching_scoped_overlays(self):
+        variants = (
+            (
+                "editorial_dictionary",
+                "editorial-dictionary.css",
+            ),
+            (
+                "study_sheet",
+                "study-sheet.css",
+            ),
+        )
+        configs = []
+
+        for variant, stylesheet_name in variants:
+            with self.subTest(variant=variant):
+                config_path = (
+                    ROOT / "examples" / "design_lab" / "back_concepts"
+                    / variant / "template.json"
+                )
+                overlay_path = config_path.parent / stylesheet_name
+                config = json.loads(config_path.read_text(encoding="utf-8"))
+                configs.append(config)
+
+                with tempfile.TemporaryDirectory() as directory:
+                    output = generator.generate_component_template(config, directory)
+                    front = (output / "front.html").read_text(encoding="utf-8")
+                    back = (output / "back.html").read_text(encoding="utf-8")
+                    overlay = overlay_path.read_text(encoding="utf-8")
+
+                    scope_match = re.search(r"atg-scope-[0-9a-f]{16}", back)
+                    self.assertIsNotNone(scope_match)
+                    scope_class = scope_match.group(0)
+                    self.assertIn(scope_class, overlay)
+                    self.assertIn('data-atg-active-section="true"', overlay)
+                    self.assertIn(".anki-field-list__controls", overlay)
+                    self.assertIn("min-height: 44px;", overlay)
+                    self.assertIn('data-display-mode="step"', back)
+                    self.assertIn('data-display-mode="expand"', back)
+                    self.assertIn('data-atg-list-controls', back)
+                    self.assertTrue((output / "javascript.js").is_file())
+                    self.assertIn("anki-component-card--front", front)
+                    self.assertIn("anki-component-card--back", back)
+
+        first, second = configs
+        self.assertEqual(first["front"], second["front"])
+        self.assertEqual(first["back"], second["back"])
+        self.assertEqual(first["interaction"], second["interaction"])
+        self.assertEqual(first["field_content"], second["field_content"])
+        self.assertNotEqual(first["name"], second["name"])
+
     def test_rich_content_renders_front_and_back_fields(self):
         definition = generator.COMPONENT_REGISTRY["rich_content"]
         self.assertEqual(definition.identifier, "rich_content")
