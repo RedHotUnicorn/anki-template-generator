@@ -1151,6 +1151,18 @@ class GeneratorTests(unittest.TestCase):
         self.assertNotIn(".atg-sequence__handle:focus-visible", sequence_css)
         self.assertNotIn(".anki-field-list__step-button { min-width: 44px", responsive_css)
 
+    def test_editorial_reduced_motion_disables_nonessential_transitions(self):
+        theme = ROOT / "src/anki_template_generator/assets/themes/editorial"
+        base_css = (theme / "base.css").read_text(encoding="utf-8")
+
+        self.assertIn("@media (prefers-reduced-motion: reduce)", base_css)
+        self.assertIn(
+            '.anki-component[data-atg-active-section="true"]',
+            base_css,
+        )
+        self.assertIn(".atg-sequence__row {", base_css)
+        self.assertIn("transition: none;", base_css)
+
     def test_term_appearance_is_instance_scoped_and_validated(self):
         renderer = generator.COMPONENT_REGISTRY["term"].renderer
         default_markup = renderer({"field": "Term"})
