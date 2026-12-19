@@ -518,3 +518,12 @@ Treat `auto` as a composition mode, not merely an automatic font size. It may ad
 **Prototype requirement:** compare short, medium, and long content using the same component and across desktop/narrow-phone widths. Include short words, long German compounds, and multi-line prose. Validate that the chosen rule improves hierarchy without causing abrupt layout changes or inconsistent component behavior.
 
 This is a design hypothesis for the visual test lab, not a finalized schema/API contract.
+
+### Composition and prominence principles (owner discussion, 2026-12-20)
+
+- Keep ordered flat Front/Back component arrays as the default. Their limitation is that order alone cannot encode semantic grouping or parent/child relationships, but this is not sufficient reason to introduce nested layout configuration. First use Header, existing component options, and theme-level grouping; add a generic structural primitive only for a proven reusable case.
+- Treat visual prominence as independent from order. Explore four semantic levels — `prominent`, `normal`, `subtle`, `quiet` — as design vocabulary, not fixed CSS values or approved schema fields.
+- Derive default prominence from semantic/component role and let the theme translate it into accessible typography, contrast, spacing and surfaces. Consider an optional template-level override only if a real use case cannot be served by defaults. Do not put routine prominence settings in per-note `CardConfig`.
+- Avoid numeric 1–10 scales and avoid assuming that later content is always less important. Validate with metadata, primary answers, long examples, and note-specific essential mnemonics.
+
+See the updated [Vocabulary Card Redesign brief](VOCABULARY_CARD_REDESIGN_BRIEF.md), sections 2B and 2C.
