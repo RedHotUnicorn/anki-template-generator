@@ -22,9 +22,22 @@ These are useful starting points for the design audit, not decisions about the f
 - The card shell, component headings, metadata header, list items, Activity panels, and Sequence rows each establish their own visual grouping. The redesign should decide which layers deserve a surface and which should remain open.
 - Several content components are visually open on Front but receive framed surfaces on Back. This may be intentional, but the rule should be made explicit and consistent.
 - Definition, Example, Mnemonic, and Collection entries use different presentation patterns. Preserve meaningful differences while giving them a shared spacing and hierarchy logic.
-- Repeatable-list navigation can be positioned differently depending on whether a title row or list-navigation heading is rendered; `Show more` is a separate transparent text-style button below the list. Revisit this as a single control/content relationship.
+- The repeatable runtime currently inserts step navigation into the component heading/title row when one exists (otherwise inside the list container), while the expand-mode `Show more` button is appended after the list. This is a DOM-placement difference, not just a styling mismatch; a small markup/runtime adjustment may be needed to make both modes share one deliberate control location. Preserve the existing actions and state behavior.
 - The current responsive rules are deliberately small: card-shell padding, Activity option stacking, and Sequence result compaction. The redesign should consider narrow layouts as a first-class composition, not only a few breakpoint overrides.
 - Night Mode already has semantic palette overrides for all current color tokens. Future visual changes should continue to use semantic tokens rather than creating component-specific light/dark palettes.
+
+## Working design hypothesis
+
+This is a proposal to evaluate during the audit, not a locked design decision:
+
+- Keep the calm Editorial character, but make the card feel intentionally composed rather than like a stack of independently styled widgets.
+- Establish three clear levels: card identity (metadata and Term), component sections (what each piece of content is), and the content/actions inside each section.
+- Prefer open content sections as the default. Use a framed surface when it communicates containment or interaction; avoid adding an outer card around content that already consists of individually framed rows.
+- Give component headings one predictable hierarchy and alignment. The current split between a small uppercase eyebrow on the left and a field title on the right should be reviewed as a design pattern, not merely adjusted by a few pixels.
+- Treat repeatable controls as a consistent control rail associated with the list. Test a shared placement for step navigation and expand/collapse, with clear disabled/active states and 44px touch targets. On narrow screens the control group may reflow, but should not detach from its list.
+- Preserve meaningful differences between definitions, examples, mnemonics, structured Collection rows, and interactive Activity panels instead of making every component look identical.
+
+The first design review should compare at least two control-placement concepts (heading-aligned versus list-footer) before choosing one. Long content and the ability to advance without hunting for controls are the deciding usability checks.
 
 ## Work sequence
 
