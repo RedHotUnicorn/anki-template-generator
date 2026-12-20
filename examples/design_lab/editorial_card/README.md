@@ -109,7 +109,7 @@ Keep the review to this one card and the exact behavior being prototyped:
 4. **Desktop margin reset:** confirm step buttons compute to `margin: 0px` in Anki Desktop and heading height stays near 32px instead of 72.5px.
 5. **Touch targets:** test the full vertical tap area around both step arrows and `Show more`, including the transparent extension above and below each visible button.
 6. **Hidden labels:** a list with `show_label: false` keeps its navigation on the right without reserving space for hidden text.
-7. **Active section:** use User Actions 2/3 to move the active state. The tint should be barely noticeable at first glance but still visible when following navigation; horizontal top/bottom boundaries should remain clear.
+7. **Active section:** use User Actions 2/3 to move the active state. The active state should be clearly noticeable but remain restrained; horizontal top/bottom boundaries should frame the tint.
 8. **Spacing:** confirm Definition begins at the same divider-to-heading rhythm as the following sections; there should be no extra gap after Term. Check heading-to-content and between-section spacing, including audio/Rich Content.
 9. **Front:** the long Term wraps naturally. Hint spans the available content width; reveal both hint levels.
 10. **Responsive and Night Mode:** confirm labels can wrap without moving controls below them or causing horizontal overflow; make one Night Mode spot check.
