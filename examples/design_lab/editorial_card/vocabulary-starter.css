@@ -124,7 +124,7 @@ otherwise Definition starts noticeably lower than all following sections.
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 0.375rem 0 0.375rem;
+  padding: 0.75rem 0 0.9rem;
   border: 0;
   border-top: 1px solid var(--atg-color-border);
   border-radius: 0;
@@ -135,33 +135,34 @@ otherwise Definition starts noticeably lower than all following sections.
 /*
 Repeatable headings use a compact 32px visual row.
 The transparent ::before area on each control extends 6px vertically above
-and below the button. The section's 6px top padding and the heading's 6px
-bottom gap absorb that extension, preserving a 44px vertical hit area
-without reserving a full 44px layout row.
+and below the button. The section's 12px top padding and the heading's 12px
+bottom gap contain that extension, preserving a 44px vertical hit area while
+leaving a little breathing room on both sides.
 */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
   grid-template-rows: minmax(32px, auto);
   grid-template-areas: "copy controls";
   align-items: center;
   column-gap: 0.65rem;
-  margin: 0 0 0.375rem;
+  margin: 0 0 0.75rem;
   padding: 0;
   border: 0;
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading-copy {
-  display: flex;
+  display: grid;
   grid-area: copy;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: baseline;
-  align-self: center;
-  flex-wrap: wrap;
-  gap: 0.28rem 0.55rem;
+  align-self: stretch;
+  column-gap: 0.65rem;
   min-width: 0;
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__eyebrow {
+  grid-column: 1;
   margin: 0;
   color: var(--atg-color-text-muted);
   font-size: 0.66rem;
@@ -171,6 +172,7 @@ without reserving a full 44px layout row.
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__title {
+  grid-column: 2;
   min-width: 0;
   margin: 0;
   color: var(--atg-color-text-heading);
@@ -183,28 +185,19 @@ without reserving a full 44px layout row.
 }
 
 /*
-Rich Content has a different markup shape: its eyebrow and field title are
-direct siblings (there is no heading-copy wrapper or action control). Keep
-both together on the left instead of inheriting the base space-between layout.
-It does not need the 44px action row reserved for repeatable navigation.
+Rich Content has no action element, but reserves the same right column as
+repeatable sections. This keeps every field title on the same vertical line.
 */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
   .anki-component--rich-content > .anki-component__heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 0.28rem 0.55rem;
-  min-height: 0;
-  margin: 0 0 0.12rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(8rem, max-content);
+  grid-template-rows: minmax(32px, auto);
+  align-items: center;
+  column-gap: 0.65rem;
+  margin: 0 0 0.75rem;
   padding: 0;
   border: 0;
-}
-
-/* Rich Content has no action column; its title follows CONTENT directly. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
-  .anki-component--rich-content > .anki-component__heading .anki-component__title {
-  flex: 0 1 auto;
 }
 
 /* Keep navigation and Show more in the right-hand action column. */
@@ -215,7 +208,8 @@ It does not need the 44px action row reserved for repeatable navigation.
   align-self: center;
   justify-content: flex-end;
   justify-self: end;
-  min-width: max-content;
+  box-sizing: border-box;
+  min-width: 8rem;
   min-height: 32px;
   margin: 0;
   padding: 0;
@@ -226,6 +220,7 @@ It does not need the 44px action row reserved for repeatable navigation.
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__toggle {
   position: relative;
+  margin: 0;
   height: 32px;
   min-height: 32px;
   padding-top: 0.2rem;
@@ -243,6 +238,7 @@ It does not need the 44px action row reserved for repeatable navigation.
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-button {
   box-sizing: border-box;
   position: relative;
+  margin: 0;
   width: 44px;
   min-width: 44px;
   height: 32px;
@@ -268,11 +264,11 @@ It does not need the 44px action row reserved for repeatable navigation.
   text-align: center;
 }
 
-/* Hidden labels remove only the left copy, not the right-hand action column. */
+/* Hidden labels remove only the left copy; the right action column stays reserved. */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
   .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
   grid-template-rows: minmax(44px, auto);
   grid-template-areas: "copy controls";
   align-items: center;
@@ -291,7 +287,7 @@ It does not need the 44px action row reserved for repeatable navigation.
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__items {
-  gap: 0.32rem;
+  gap: 0.45rem;
   margin: 0;
   padding: 0;
 }
@@ -339,7 +335,7 @@ It does not need the 44px action row reserved for repeatable navigation.
 
 /* Mnemonic remains recognizable through typography rather than a panel. */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--mnemonic .anki-field-list__items {
-  gap: 0.28rem;
+  gap: 0.4rem;
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
@@ -372,7 +368,7 @@ It does not need the 44px action row reserved for repeatable navigation.
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content p {
-  margin: 0.28rem 0;
+  margin: 0.45rem 0;
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content h1,
@@ -440,12 +436,19 @@ Its next sibling gives way to the active section's bottom divider.
     font-size: clamp(1.04rem, 4vw, 1.18rem);
   }
 
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading {
+  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading,
+  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+    .anki-component--rich-content > .anki-component__heading {
     column-gap: 0.4rem;
   }
 
   .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading-copy {
-    gap: 0.24rem 0.4rem;
+    column-gap: 0.4rem;
+  }
+
+  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+    .anki-component--rich-content > .anki-component__heading {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(8rem, max-content);
   }
 
   .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-button {

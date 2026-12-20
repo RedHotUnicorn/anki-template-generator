@@ -651,3 +651,41 @@ The next isolated CSS experiment separates these two concerns:
 - Keep the label-hidden case at a full 44px row because it has no visible heading text to align against.
 
 No HTML, renderer, runtime, shared theme, schema, or User Action changes are proposed.
+
+
+### Concept A Desktop control margin and aligned field-title columns — owner measurements, 2026-12-20
+
+The owner's live Anki Desktop computed-style report established the exact cross-platform cause:
+
+- `reviewer.css` applies the global `button { margin: 1em 0.5em; }`.
+- At the step button's computed font size of 20.25px this becomes 20.25px top/bottom and 10.125px left/right.
+- The Concept A step button had an explicit 32px height but no margin reset. The two vertical margins expanded the Grid controls item and heading row to 72.5px.
+- The Hint `Show more` control already had `margin: 0` in the packaged repeatable styles, which is why it did not show the same expansion.
+- AnkiMobile and regular desktop browsers did not reproduce the same margin cascade; the correction therefore needs to be narrowly scoped to the Concept A step buttons, not a global layout reduction.
+
+The next style iteration:
+- Explicitly sets `margin: 0` on Concept A step buttons, retaining the 32px visual control and 44px vertical hit area.
+- Restores generous but measured section padding and heading-to-content spacing rather than compacting the page to compensate for the accidental margins.
+- Aligns section headings with three visual columns: role label at the left, field title at a common middle start position, and controls at the right.
+- Gives Rich Content the same reserved right-hand column so `Additional material` aligns with the other field titles.
+- Keeps the layout content-aware on narrow screens, preserving wrapping and touch sizes.
+
+No shared Editorial theme, renderer, runtime, schema, HTML, or User Action changes are proposed.
+
+
+### Concept A section-title alignment and restored editorial spacing — owner direction, 2026-12-20
+
+The owner clarified that the section heading hierarchy should have a stable horizontal rhythm:
+
+- Role label remains at the left edge.
+- Every field title starts at one shared vertical line near the middle of the card.
+- List controls remain at the far right.
+- Rich Content reserves the same empty action column as repeatable lists so `Additional material` aligns with the other field titles.
+- The Back should retain generous editorial breathing room; the accidental Desktop button margins must be removed rather than compensating by compressing section padding or content gaps.
+
+The Design Lab prototype uses two equal text columns within the left heading area and a right action column with a consistent minimum width. Rich Content uses the matching three-column grid. Section padding and heading-to-content spacing are restored to deliberate, readable values.
+
+This is specific to the Concept A information-card composition and does not impose a universal heading layout on other component families.
+
+
+Alignment guard: keep the repeatable heading's right grid track at `minmax(8rem, max-content)`, not plain `max-content`. The runtime hides an empty controls host with `:empty { display: none; }`; a non-zero grid-track minimum is therefore required to keep field-title alignment stable when a repeatable list has no visible controls.
