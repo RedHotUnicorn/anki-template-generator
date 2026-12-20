@@ -607,3 +607,17 @@ Additional refinements:
 - Remove excess section/list/paragraph spacing without changing readable line-height or native Anki audio behavior.
 
 This remains an isolated Concept A style experiment. It does not change shared Editorial CSS, schema, renderers, runtime, or User Actions.
+
+
+### Concept A Rich Content heading correction — owner screenshot, 2026-12-20
+
+The latest Anki screenshot confirmed that the `Additional material` field title still aligned to the far right. This is a markup difference, not a missing or stale CSS file:
+
+- Repeatable Definition / Example / Mnemonic headings render a nested `anki-component__heading-copy` plus an action-controls host.
+- Rich Content renders the `CONTENT` eyebrow and field title as direct siblings inside `anki-component__heading`, with no action host.
+- The base heading rule uses `justify-content: space-between`; the Concept A overlay must explicitly switch the Rich Content heading to a compact, left-aligned flex row.
+- Rich Content must not reserve the 44px row needed by repeatable actions.
+- Reduce section padding and heading-to-content gaps slightly while preserving repeatable controls' 44px minimum targets.
+- Further soften the active-section overlay, with separate Light/Night values.
+
+No markup, renderer, runtime, schema, shared Editorial CSS, or User Action changes are required.
