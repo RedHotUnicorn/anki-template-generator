@@ -384,7 +384,7 @@ Its next sibling gives way to the active section's bottom divider.
     font-size: clamp(1.04rem, 4vw, 1.18rem);
   }
 
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--heading {
+  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading {
     column-gap: 0.4rem;
   }
 
