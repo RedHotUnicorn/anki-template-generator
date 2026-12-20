@@ -671,3 +671,18 @@ The next style iteration:
 - Keeps the layout content-aware on narrow screens, preserving wrapping and touch sizes.
 
 No shared Editorial theme, renderer, runtime, schema, HTML, or User Action changes are proposed.
+
+
+### Concept A section-title alignment and restored editorial spacing — owner direction, 2026-12-20
+
+The owner clarified that the section heading hierarchy should have a stable horizontal rhythm:
+
+- Role label remains at the left edge.
+- Every field title starts at one shared vertical line near the middle of the card.
+- List controls remain at the far right.
+- Rich Content reserves the same empty action column as repeatable lists so `Additional material` aligns with the other field titles.
+- The Back should retain generous editorial breathing room; the accidental Desktop button margins must be removed rather than compensating by compressing section padding or content gaps.
+
+The Design Lab prototype uses two equal text columns within the left heading area and a right action column with a consistent minimum width. Rich Content uses the matching three-column grid. Section padding and heading-to-content spacing are restored to deliberate, readable values.
+
+This is specific to the Concept A information-card composition and does not impose a universal heading layout on other component families.
