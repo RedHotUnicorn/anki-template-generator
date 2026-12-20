@@ -6,19 +6,19 @@ This overlay is isolated to the current Concept A generated scope and does
 not change packaged Editorial theme or runtime assets.
 */
 
-.anki-component-card.atg-scope-c239643ab401d1f0 {
+.anki-component-card.atg-scope-7382bdd72d2c00f6 {
   /* Softer than the shared overlay default for this reading-card focus state. */
   --atg-color-accent-overlay: rgba(82, 115, 101, 0.025);
 }
 
-.nightMode .anki-component-card.atg-scope-c239643ab401d1f0,
-.night_mode .anki-component-card.atg-scope-c239643ab401d1f0 {
+.nightMode .anki-component-card.atg-scope-7382bdd72d2c00f6,
+.night_mode .anki-component-card.atg-scope-7382bdd72d2c00f6 {
   --atg-color-accent-overlay: rgba(169, 197, 185, 0.04);
 }
 
 /* Shared reading measure and restrained card shell. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--front,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--front,
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back {
   box-sizing: border-box;
   width: min(100%, 50rem);
   margin: 0 auto;
@@ -29,7 +29,7 @@ not change packaged Editorial theme or runtime assets.
 }
 
 /* Quiet metadata with the generated theme's single divider. */
-.anki-component-card.atg-scope-c239643ab401d1f0 .anki-component-header {
+.anki-component-card.atg-scope-7382bdd72d2c00f6 .anki-component-header {
   gap: 0.55rem;
   margin-bottom: 0.62rem;
   padding-bottom: 0.58rem;
@@ -37,18 +37,18 @@ not change packaged Editorial theme or runtime assets.
   letter-spacing: 0.035em;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0 .anki-component-header__item {
+.anki-component-card.atg-scope-7382bdd72d2c00f6 .anki-component-header__item {
   overflow: visible;
   overflow-wrap: anywhere;
   white-space: normal;
 }
 
 /* Sentence-length Term stays expressive but reads as prose. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--front .anki-component--term {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--front .anki-component--term {
   margin: 0.15rem 0 0.78rem;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--front
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--front
   .anki-component--term[data-atg-font-size="medium"] h1 {
   max-width: 64ch;
   font-family: Georgia, "Times New Roman", serif;
@@ -60,11 +60,11 @@ not change packaged Editorial theme or runtime assets.
 }
 
 /* Back Term is a compact identity anchor. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--term {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component--term {
   margin: 0.05rem 0 0.42rem;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--term[data-atg-font-size="small"] h1 {
   max-width: 68ch;
   font-family: Georgia, "Times New Roman", serif;
@@ -76,12 +76,12 @@ not change packaged Editorial theme or runtime assets.
 }
 
 /* Front Hint fills the available reading width and retains its touch target. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--front .anki-component--hint {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--front .anki-component--hint {
   width: 100%;
   margin: 0;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--front .anki-hint__button {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--front .anki-hint__button {
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -101,7 +101,7 @@ not change packaged Editorial theme or runtime assets.
   text-align: left;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--front .anki-hint__value {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--front .anki-hint__value {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -111,16 +111,16 @@ The packaged Editorial theme adds a high-specificity top margin to the first
 component after Term. Reset that exact rule for this open-reading composition;
 otherwise Definition starts noticeably lower than all following sections.
 */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   > .anki-component--term + .anki-component {
   margin-top: 0;
 }
 
 /* One shared section rhythm: divider, heading row, then the content. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--definition-list,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--example-list,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--mnemonic,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--rich-content {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component--definition-list,
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component--example-list,
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component--mnemonic,
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component--rich-content {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
@@ -139,7 +139,7 @@ and below the button. The section's 12px top padding and the heading's 12px
 bottom gap contain that extension, preserving a 44px vertical hit area while
 leaving a little breathing room on both sides.
 */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component__heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
   grid-template-rows: minmax(32px, auto);
@@ -151,7 +151,7 @@ leaving a little breathing room on both sides.
   border: 0;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading-copy {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component__heading-copy {
   display: flex;
   grid-area: copy;
   flex-wrap: wrap;
@@ -162,18 +162,18 @@ leaving a little breathing room on both sides.
 }
 
 /* The component role remains available in markup/classes, but adds no visual noise. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--definition-list .anki-component__heading .anki-component__eyebrow,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--example-list .anki-component__heading .anki-component__eyebrow,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--mnemonic .anki-component__heading .anki-component__eyebrow,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--rich-content .anki-component__heading .anki-component__eyebrow {
   display: none;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__title {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component__title {
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
@@ -187,7 +187,7 @@ leaving a little breathing room on both sides.
   overflow-wrap: anywhere;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__field-name {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component__field-name {
   flex: 0 1 auto;
   min-width: 0;
   color: var(--atg-color-text-muted);
@@ -199,7 +199,7 @@ leaving a little breathing room on both sides.
   overflow-wrap: anywhere;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component__field-name:not(.anki-component__field-name--standalone)::before {
   content: "·";
   margin-right: 0.45rem;
@@ -210,7 +210,7 @@ leaving a little breathing room on both sides.
 Rich Content has no action element, so its heading uses the full available
 width and begins at the same left content edge as repeatable section labels.
 */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--rich-content > .anki-component__heading {
   display: flex;
   align-items: center;
@@ -221,7 +221,7 @@ width and begins at the same left content edge as repeatable section labels.
 }
 
 /* Keep navigation and Show more in the right-hand action column. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__controls {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__controls {
   display: inline-flex;
   grid-area: controls;
   align-items: center;
@@ -238,7 +238,7 @@ width and begins at the same left content edge as repeatable section labels.
   background: transparent;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__toggle {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__toggle {
   position: relative;
   margin: 0;
   height: 32px;
@@ -247,7 +247,7 @@ width and begins at the same left content edge as repeatable section labels.
   padding-bottom: 0.2rem;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-navigation {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__step-navigation {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -255,7 +255,7 @@ width and begins at the same left content edge as repeatable section labels.
   margin: 0;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-button {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__step-button {
   box-sizing: border-box;
   position: relative;
   margin: 0;
@@ -268,15 +268,15 @@ width and begins at the same left content edge as repeatable section labels.
   color: var(--atg-color-accent-strong);
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-button::before,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__toggle::before {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__step-button::before,
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__toggle::before {
   content: "";
   position: absolute;
   inset: -6px 0;
   border-radius: inherit;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-position {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__step-position {
   min-width: 2.4rem;
   color: var(--atg-color-text-muted);
   font-size: 0.72rem;
@@ -285,7 +285,7 @@ width and begins at the same left content edge as repeatable section labels.
 }
 
 /* Hidden labels remove only the left copy; the right action column stays reserved. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
@@ -296,24 +296,24 @@ width and begins at the same left content edge as repeatable section labels.
   min-height: 44px;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] .anki-component__heading-copy {
   display: none;
 }
 
 /* Content lists have no incidental top margin; their own section sets the rhythm. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__list {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component__list {
   margin: 0;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__items {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__items {
   gap: 0.45rem;
   margin: 0;
   padding: 0;
 }
 
 /* Definition and Example are open prose, not framed list items. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--definition-list .anki-field-list__item--definition {
   max-width: 64ch;
   margin: 0;
@@ -327,7 +327,7 @@ width and begins at the same left content edge as repeatable section labels.
   line-height: 1.56;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--example-list .anki-field-list__item--example {
   max-width: 68ch;
   margin: 0;
@@ -341,24 +341,24 @@ width and begins at the same left content edge as repeatable section labels.
   line-height: 1.58;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__item--example p {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__item--example p {
   margin: 0 0 0.28rem;
 }
 
 /* HTML audio stays next to its content and does not create a wide row. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__item--example audio,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content audio {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__item--example audio,
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-rich-content audio {
   display: block;
   max-width: min(100%, 22rem);
   margin: 0.25rem 0;
 }
 
 /* Mnemonic remains recognizable through typography rather than a panel. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--mnemonic .anki-field-list__items {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component--mnemonic .anki-field-list__items {
   gap: 0.4rem;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--mnemonic .anki-field-list__item--mnemonic {
   margin: 0;
   padding: 0;
@@ -373,27 +373,27 @@ width and begins at the same left content edge as repeatable section labels.
 }
 
 /* Rich Content respects authored HTML but uses compact, predictable paragraph rhythm. */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-rich-content {
   max-width: 68ch;
   color: var(--atg-color-text-secondary);
   line-height: 1.58;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content > :first-child {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-rich-content > :first-child {
   margin-top: 0;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content > :last-child {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-rich-content > :last-child {
   margin-bottom: 0;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content p {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-rich-content p {
   margin: 0.45rem 0;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content h1,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content h2,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-rich-content h3 {
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-rich-content h1,
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-rich-content h2,
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-rich-content h3 {
   margin: 0.28rem 0 0.35rem;
   color: var(--atg-color-text-heading);
   font-family: Georgia, "Times New Roman", serif;
@@ -401,7 +401,7 @@ width and begins at the same left content edge as repeatable section labels.
   line-height: 1.3;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--term[data-atg-active-section="true"] {
   /* Term is an identity anchor, not an open reading section in Concept A. */
   box-shadow: none;
@@ -412,13 +412,13 @@ width and begins at the same left content edge as repeatable section labels.
 The active section is softly tinted as one region between horizontal rules.
 Its next sibling gives way to the active section's bottom divider.
 */
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--definition-list[data-atg-active-section="true"],
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--example-list[data-atg-active-section="true"],
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--mnemonic[data-atg-active-section="true"],
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--rich-content[data-atg-active-section="true"] {
   border-top-color: var(--atg-color-active-marker);
   border-bottom: 1px solid var(--atg-color-active-marker);
@@ -426,55 +426,55 @@ Its next sibling gives way to the active section's bottom divider.
   box-shadow: none;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--definition-list[data-atg-active-section="true"] + .anki-component,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--example-list[data-atg-active-section="true"] + .anki-component,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component,
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+.anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
   .anki-component--rich-content[data-atg-active-section="true"] + .anki-component {
   border-top: 0;
 }
 
 /* Mobile preserves the right-side controls and the 44px touch targets. */
 @media (max-width: 480px) {
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--front,
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back {
+  .anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--front,
+  .anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back {
     padding: 0.85rem 0.95rem 0.95rem;
     font-size: 1rem;
   }
 
-  .anki-component-card.atg-scope-c239643ab401d1f0 .anki-component-header {
+  .anki-component-card.atg-scope-7382bdd72d2c00f6 .anki-component-header {
     margin-bottom: 0.55rem;
   }
 
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--front .anki-component--term {
+  .anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--front .anki-component--term {
     margin-bottom: 0.7rem;
   }
 
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--front
+  .anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--front
     .anki-component--term[data-atg-font-size="medium"] h1 {
     font-size: clamp(1.32rem, 5vw, 1.68rem);
     line-height: 1.34;
   }
 
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
     .anki-component--term[data-atg-font-size="small"] h1 {
     font-size: clamp(1.04rem, 4vw, 1.18rem);
   }
 
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading,
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component__heading,
+  .anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back
     .anki-component--rich-content > .anki-component__heading {
     column-gap: 0.4rem;
   }
 
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading-copy {
+  .anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-component__heading-copy {
     gap: 0.2rem 0.45rem;
   }
 
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-button {
+  .anki-component-card.atg-scope-7382bdd72d2c00f6.anki-component-card--back .anki-field-list__step-button {
     width: 44px;
     min-width: 44px;
     height: 32px;

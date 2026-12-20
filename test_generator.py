@@ -1047,6 +1047,32 @@ class GeneratorTests(unittest.TestCase):
                 install_text,
             )
 
+    def test_concept_a_overlay_targets_its_generated_template_scope(self):
+        config_path = ROOT / "examples" / "design_lab" / "editorial_card" / "template.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
+
+        scope_selector = _card_scope_selector(self, back)
+        self.assertEqual(scope_selector, _card_scope_selector(self, front))
+
+        overlay_path = (
+            ROOT
+            / "examples"
+            / "design_lab"
+            / "editorial_card"
+            / "vocabulary-starter.css"
+        )
+        overlay = overlay_path.read_text(encoding="utf-8")
+        self.assertIn(
+            scope_selector,
+            overlay,
+            "Concept A overlay must target the scope generated from its current template.json",
+        )
+
     def test_editorial_design_tokens_are_scoped_and_shared_across_components(self):
         theme = ROOT / "src/anki_template_generator/assets/themes/editorial"
         base_css = (theme / "base.css").read_text(encoding="utf-8")
