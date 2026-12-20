@@ -124,7 +124,7 @@ otherwise Definition starts noticeably lower than all following sections.
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 0.35rem 0 0.35rem;
+  padding: 0.375rem 0 0.375rem;
   border: 0;
   border-top: 1px solid var(--atg-color-border);
   border-radius: 0;
@@ -133,19 +133,20 @@ otherwise Definition starts noticeably lower than all following sections.
 }
 
 /*
-Every repeatable heading uses one explicit grid row:
-descriptive content on the left, action controls on the right.
-Both children are pinned to row 1 and vertically centered, so the 44px
-touch target cannot make its controls look like a second heading line.
+Repeatable headings use a compact 32px visual row.
+The transparent ::before area on each control extends 6px vertically above
+and below the button. The section's 6px top padding and the heading's 6px
+bottom gap absorb that extension, preserving a 44px vertical hit area
+without reserving a full 44px layout row.
 */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
-  grid-template-rows: minmax(44px, auto);
+  grid-template-rows: minmax(32px, auto);
   grid-template-areas: "copy controls";
   align-items: center;
   column-gap: 0.65rem;
-  margin: 0;
+  margin: 0 0 0.375rem;
   padding: 0;
   border: 0;
 }
@@ -215,12 +216,20 @@ It does not need the 44px action row reserved for repeatable navigation.
   justify-content: flex-end;
   justify-self: end;
   min-width: max-content;
-  min-height: 44px;
+  min-height: 32px;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__toggle {
+  position: relative;
+  height: 32px;
+  min-height: 32px;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-navigation {
@@ -232,11 +241,23 @@ It does not need the 44px action row reserved for repeatable navigation.
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-button {
+  box-sizing: border-box;
+  position: relative;
+  width: 44px;
   min-width: 44px;
-  min-height: 44px;
+  height: 32px;
+  min-height: 32px;
   padding: 0.15rem 0.3rem;
   border-radius: var(--atg-radius-control);
   color: var(--atg-color-accent-strong);
+}
+
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-button::before,
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__toggle::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+  border-radius: inherit;
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-position {
@@ -428,7 +449,9 @@ Its next sibling gives way to the active section's bottom divider.
   }
 
   .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-button {
+    width: 44px;
     min-width: 44px;
-    min-height: 44px;
+    height: 32px;
+    min-height: 32px;
   }
 }
