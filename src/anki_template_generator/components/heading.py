@@ -9,15 +9,19 @@ def component_heading_copy(
 ):
     """Render a role marker, optional display label, and optional Anki field name."""
     field_name = component["field"]
+    label_is_explicit = "label" in component
     field_label = component.get("label")
     if isinstance(field_label, str):
         field_label = field_label.strip() or None
 
-    if field_label is None:
+    if field_label is None and not label_is_explicit:
         field_label = default_label
-    if field_label is None and fallback_to_field:
+
+    generated_from_field = False
+    if field_label is None and not label_is_explicit and fallback_to_field:
         field_label = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", field_name)
         field_label = re.sub(r"[_-]+", " ", field_label)
+        generated_from_field = True
 
     title_markup = ""
     if field_label:
@@ -30,6 +34,7 @@ def component_heading_copy(
     field_name_markup = ""
     if (
         component.get("show_field_name", False)
+        and not generated_from_field
         and (not field_label or field_label.casefold() != field_name.casefold())
     ):
         field_name_class = "anki-component__field-name"

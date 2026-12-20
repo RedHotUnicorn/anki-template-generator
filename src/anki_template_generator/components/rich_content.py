@@ -8,9 +8,12 @@ from anki_template_generator.rendering.html import _component_field_guard
 
 def render_rich_content_component(component):
     field_name = component["field"]
+    label_is_explicit = "label" in component
     label = component.get("label")
-    has_heading_text = bool(isinstance(label, str) and label.strip()) or bool(
-        component.get("show_field_name", False)
+    has_heading_text = (
+        not label_is_explicit
+        or bool(isinstance(label, str) and label.strip())
+        or bool(component.get("show_field_name", False))
     )
     show_label = (
         "true"
@@ -25,7 +28,9 @@ def render_rich_content_component(component):
     markup = (
         '<section class="anki-component anki-component--rich-content"' + attributes + '>'
         '<div class="anki-component__heading">'
-        + component_heading_copy(component, "CONTENT")
+        + component_heading_copy(
+            component, "CONTENT", fallback_to_field=True
+        )
         + '</div><div class="anki-rich-content">{{'
         + field_name
         + "}}</div></section>"

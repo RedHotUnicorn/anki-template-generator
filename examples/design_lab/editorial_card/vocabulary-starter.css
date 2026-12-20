@@ -201,8 +201,8 @@ leaving a little breathing room on both sides.
 }
 
 /*
-Rich Content has no action element, but reserves the same right column as
-repeatable sections. This keeps every field title on the same vertical line.
+Rich Content has no action element, so its heading uses the full available
+width and begins at the same left content edge as repeatable section labels.
 */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
   .anki-component--rich-content > .anki-component__heading {

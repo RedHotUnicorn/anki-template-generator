@@ -710,7 +710,7 @@ This decision supersedes the earlier Concept A three-column heading guidance abo
 - The configured `label` is the primary visible heading and starts at the left content edge.
 - Do not display the component role (DEFINITION, EXAMPLE, HINT, CONTENT) as a second visual label. Keep component identity in classes/data attributes for implementation, runtime, and diagnostics.
 - The underlying Anki field name may be shown as an optional, quiet secondary annotation through `show_field_name: true`; it is off by default.
-- An absent or empty `label` must not produce an empty heading and must not silently fall back to a humanized Anki field name. If `show_field_name` is enabled, the field name may appear by itself.
+- An explicitly empty `label` must not produce an empty heading or fall back to a humanized Anki field name. When `label` is omitted entirely, preserve the existing humanized field-name fallback; do not repeat it as a secondary field-name annotation. If the label is explicitly empty and `show_field_name` is enabled, the raw field name may appear by itself.
 - Controls remain in their own right-hand column. Rich Content has no action column and its label stays at the left edge.
 - This is specific to Concept A's informational sections (Definition, Example, Mnemonic, Rich Content). Collection and interactive families retain their task-appropriate compositions.
 

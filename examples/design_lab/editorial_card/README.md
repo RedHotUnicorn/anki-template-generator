@@ -92,7 +92,7 @@ B2
 ## 3. What this iteration changes
 
 - The configured `label` is the primary heading and starts at the left content edge. Component-role text remains internal metadata but is hidden visually in this Concept A reading interface.
-- The underlying Anki field name is optional: set `show_field_name: true` to display it as a quiet secondary annotation. It defaults to `false`; an empty or omitted `label` does not fall back to a generated field title.
+- The underlying Anki field name is optional: set `show_field_name: true` to display it as a quiet secondary annotation. It defaults to `false`; an explicitly empty `label` suppresses the title; when `label` is omitted, the existing humanized field-title fallback remains. A generated fallback is not repeated as a field-name annotation.
 - Controls stay in their own right-hand column. Rich Content has no control column, so its label starts at the same left content edge.
 - Repeatable controls use a 32px visual row; transparent hit areas extend 6px above and below each button. The 44px touch target is preserved. Step-button margins are explicitly reset to defeat Anki Desktop's global `button` margin.
 - Active sections use a more legible selected-surface tint and visible horizontal boundaries in both Light and Night Mode. The Back Term remains an identity anchor and does not display the old vertical active rail.

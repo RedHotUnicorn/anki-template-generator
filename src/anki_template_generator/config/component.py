@@ -890,14 +890,16 @@ def validate_component_config(config):
                 "label" in component
                 and "label" in component_definition.allowed_options
             ):
-                must_string(component["label"], label + ".label")
-                if (
-                    not component["label"].strip()
-                    and component_type not in {
-                        "definition_list", "example_list", "mnemonic", "rich_content"
-                    }
-                ):
-                    raise ValueError("'{}.label' must not be empty".format(label))
+                empty_label_allowed = component_type in {
+                    "definition_list", "example_list", "mnemonic", "rich_content"
+                }
+                if empty_label_allowed:
+                    if not isinstance(component["label"], str):
+                        raise ValueError("'{}.label' must be a string".format(label))
+                else:
+                    must_string(component["label"], label + ".label")
+                    if not component["label"].strip():
+                        raise ValueError("'{}.label' must not be empty".format(label))
             if "show_field_name" in component:
                 if not isinstance(component["show_field_name"], bool):
                     raise ValueError("'{}.show_field_name' must be a boolean".format(label))
