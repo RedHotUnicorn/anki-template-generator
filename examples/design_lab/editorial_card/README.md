@@ -19,7 +19,7 @@ In the target Anki note type's shared **Styling** field:
 1. Paste the generated `.generated/combined.css` as usual.
 2. Append the contents of `examples/design_lab/editorial_card/vocabulary-starter.css` **after the combined CSS**, at the very end.
 
-Do not append this bundle's individual `styling.css` again on top of `combined.css`: its generated theme CSS is already included in the combined file. Keep this overlay last so its scoped design rules take precedence over the shared theme styles.
+Do not append this bundle's individual `styling.css` again on top of `combined.css`: its generated theme CSS is already included in the combined file. Keep this overlay last so its scoped design rules take precedence over the shared theme styles. It targets only the generated scope class for the current `template.json`; other bundles in `combined.css` are not restyled.
 
 Use the generated Front and Back templates for the **Concept A Anki Prototype** card type. Keep it in the isolated test note type; do not install it over the regular Vocabulary Starter note type.
 
