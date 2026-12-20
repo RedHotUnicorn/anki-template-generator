@@ -18,7 +18,7 @@ The Visual Redesign target brief and research-backed principles were documented 
 
 PR #86's shared repeatable-list control rail is already merged. Treat it as the first implementation experiment, not as the final approved design.
 
-**Current milestone: refine the preferred Lexicographic Entry direction into a genuinely data-driven, extensible template composition before implementation.**
+**Current milestone: finish the focused Concept A composition review, then define a reusable visual foundation that supports multiple themes and distinct task-specific compositions.**
 
 - [x] Record the first whole-card Editorial Design Lab and its observed limitations (PRs #92–#96).
 - [x] Preserve Anki/community/design references and evidence-aware learning-science findings with explicit inspection/transfer limits.
@@ -29,13 +29,16 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - [x] Draft Concept A with configurable metadata slots and representative flat Front/Back component arrays (PR #98).
 - [x] Map the initial composition to existing Header and component arrays; record the remaining proof points: metadata empty states and theme-level grouping of adjacent Definition/Example components (PR #98).
 - [x] Record role-based prominence defaults as a design hypothesis, independent of component order and without a new schema option (PR #98).
-- [ ] Owner review of Concept A composition, metadata behavior, and prominence defaults before modifying production CSS, schema or runtime.
+- [x] Owner accepts the overall Concept A / shared-foundation direction; remaining active-section visual defects are parked for a separate focused follow-up.
+- [ ] Complete the focused Concept A proof points: metadata empty states, role-derived prominence, and theme-level grouping of adjacent Definition/Example components.
 - [ ] Verify missing metadata behavior and whether adjacent Definition/Example components can form a coherent lexical core through theme-level styling alone.
 - [ ] Stress-test the composition with alternative metadata fields, missing metadata, short/long terms, independent Definition/Example lists, optional Rich Content, and narrow-screen layout.
 - [ ] Decide whether any concrete reusable grouping requirement justifies a minimal generic structural extension. Do not introduce a dictionary-specific component or nested layout DSL without proof.
-- [ ] Build one contained Anki test beside the existing test type only after the owner accepts the composition and configuration model.
-- [ ] Build one contained Anki test beside the existing test type only after the owner accepts the composition and configuration model.
-- [ ] Translate approved rules into shared tokens and reusable component patterns, then implement in small production PRs.
+- [ ] Finish the representative Concept A data/content stress test and contained Anki review; do not reopen accepted checks without a concrete defect.
+- [ ] Define the theme-agnostic visual contract separately from Editorial's concrete visual decisions.
+- [ ] Refine semantic tokens and reusable CSS patterns within the existing theme architecture; keep Editorial typography, surfaces, and composition choices in the Editorial theme.
+- [ ] Apply the shared foundation incrementally to content, structured, and interactive component families while preserving each family's task-specific composition and behavior.
+- [ ] Validate only representative affected scenarios after each visual slice, including narrow-screen and Light/Night Mode behavior.
 
 
 Preserve established component behavior, schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them. The detailed specification and references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
