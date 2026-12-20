@@ -686,3 +686,6 @@ The owner clarified that the section heading hierarchy should have a stable hori
 The Design Lab prototype uses two equal text columns within the left heading area and a right action column with a consistent minimum width. Rich Content uses the matching three-column grid. Section padding and heading-to-content spacing are restored to deliberate, readable values.
 
 This is specific to the Concept A information-card composition and does not impose a universal heading layout on other component families.
+
+
+Alignment guard: keep the repeatable heading's right grid track at `minmax(8rem, max-content)`, not plain `max-content`. The runtime hides an empty controls host with `:empty { display: none; }`; a non-zero grid-track minimum is therefore required to keep field-title alignment stable when a repeatable list has no visible controls.
