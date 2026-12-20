@@ -581,6 +581,28 @@ The next prototype should therefore validate the information-card direction usin
 **Keep one visual language, not one universal layout.** No new architecture, generic Activity Engine, nested component grouping, or broad configuration surface is justified by this audit. Record a concrete failing use case before proposing any such extension.
 
 
+### Design-system boundary and theme portability — owner direction, 2026-12-20
+
+The agreed direction is one shared visual contract with theme-specific implementations and task-specific compositions. **Editorial Design System** names the visual foundation being developed for the Editorial theme; it must not become a synonym for one universal card layout or a hard-coded collection of Editorial CSS declarations.
+
+Keep three concerns distinct:
+
+1. **Theme-agnostic visual contract:** semantic roles and expectations that can be understood independently of a particular visual style. Examples include primary/body/secondary text roles, semantic status roles, focus/selected/disabled states, spacing roles, readable content behavior, responsive constraints, and minimum interactive target requirements.
+2. **Theme implementation:** CSS tokens and component patterns that map that contract to a particular appearance. Editorial may choose its restrained palette, reading-oriented typography, open sections, selective soft surfaces, and editorial spacing. A future theme can map the same semantic roles to different colors, typefaces, radii, surfaces, and density.
+3. **Task-specific composition:** the arrangement and hierarchy of content for a particular card family. Lexicographic Entry, Collection, Categorize, and Sequence may share the contract and theme tokens without sharing one layout.
+
+The current implementation should remain CSS-first and use the existing scoped theme assets and generation pipeline. Do not introduce a new design-system runtime, theme plugin API, or abstraction layer solely to prepare for hypothetical future themes.
+
+For portability:
+- Prefer semantic token names that describe purpose, not Editorial appearance (for example, `--atg-text-primary` rather than `--atg-ink-editorial`).
+- Keep font families, exact type scale, colors, radii, surface treatments, and composition-specific spacing as theme-owned values.
+- Keep shared component selectors and state conventions independent of a particular palette or font wherever the existing architecture permits.
+- A future theme should be able to implement the same semantic contract with its own token values and visual patterns, without inheriting Editorial's serif choices, horizontal-rule treatment, or open-reading composition.
+- Do not promise that arbitrary themes can be swapped without CSS work: portability means reusing the semantic contract and component/state expectations, not sharing one finished stylesheet unchanged.
+
+The existing semantic tokens are a useful starting point, not proof that the current CSS is already fully theme-independent. Establish the boundary incrementally during the Visual Redesign; avoid a broad CSS rewrite.
+
+
 ### Concept A section rhythm and active state — owner direction, 2026-12-20
 
 The first Anki implementation prototype has been reviewed by the owner. The next isolated refinement follows these rules:
