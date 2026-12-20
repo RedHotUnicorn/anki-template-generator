@@ -135,9 +135,9 @@ otherwise Definition starts noticeably lower than all following sections.
 /*
 Repeatable headings use a compact 32px visual row.
 The transparent ::before area on each control extends 6px vertically above
-and below the button. The section's 6px top padding and the heading's 6px
-bottom gap absorb that extension, preserving a 44px vertical hit area
-without reserving a full 44px layout row.
+and below the button. The section's 12px top padding and the heading's 12px
+bottom gap contain that extension, preserving a 44px vertical hit area while
+leaving a little breathing room on both sides.
 */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading {
   display: grid;
