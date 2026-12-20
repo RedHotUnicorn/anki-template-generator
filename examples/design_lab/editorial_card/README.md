@@ -93,7 +93,7 @@ B2
 
 - Section headings use a shared three-column rhythm: role label on the left, field title on a fixed common start line near the middle, and controls on the right. Rich Content reserves the same right column even though it has no control.
 - Repeatable controls use a 32px visual row; transparent hit areas extend 6px above and below each button. The 44px touch target is preserved. Step-button margins are explicitly reset to defeat Anki Desktop's global `button` margin.
-- Rich Content has its own heading rule because its renderer emits the role label and field title as direct siblings; both remain together on the left, with no empty 44px action row.
+- Rich Content emits its role label and field title as direct siblings; its heading reserves the same right column as repeatable sections, so the field title begins at the same aligned position.
 - Active-section tint is reduced further and remains bounded by the section's horizontal rules, with a matching Night Mode value.
 - Sections have deliberately restored breathing room above/below the divider and between heading and content; the first Back section no longer inherits the packaged theme's extra top margin after Term.
 - Front Hint remains full-width; the long-Term typography is retained.
@@ -104,7 +104,7 @@ B2
 Keep the review to this one card and the exact behavior being prototyped:
 
 1. **Heading alignment:** Definition, Example, Memory cue, and Additional material use the same title start position. Role labels stay left; field titles line up in the middle column; controls stay right.
-2. **Right-side rule:** only controls appear on the right. The CONTENT label and Additional material title sit together on the left; no empty action column is reserved for Rich Content.
+2. **Right-side rule:** controls remain at the far right. The CONTENT label stays at the left edge, and Additional material begins on the same middle alignment line as the other field titles.
 3. **Desktop margin reset:** confirm step buttons compute to `margin: 0px` in Anki Desktop and heading height stays near 32px instead of 72.5px.
 4. **Touch targets:** test the full vertical tap area around both step arrows and `Show more`, including the transparent extension above and below each visible button.
 5. **Hidden labels:** a list with `show_label: false` keeps its navigation on the right without reserving space for hidden text.
