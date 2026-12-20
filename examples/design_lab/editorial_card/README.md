@@ -99,7 +99,6 @@ B2
 - Sections have deliberately restored breathing room above/below the divider and between heading and content; the first Back section no longer inherits the packaged theme's extra top margin after Term.
 - Front Hint remains full-width; the long-Term typography is retained.
 
-
 ## 4. Focused review in Anki
 
 Keep the review to this one card and the exact behavior being prototyped:
@@ -114,7 +113,6 @@ Keep the review to this one card and the exact behavior being prototyped:
 8. **Spacing:** confirm Definition begins at the same divider-to-heading rhythm as the following sections; there should be no extra gap after Term. Check heading-to-content and between-section spacing, including audio/Rich Content.
 9. **Front:** the long Term wraps naturally. Hint spans the available content width; reveal both hint levels.
 10. **Responsive and Night Mode:** confirm long labels and optional field-name annotations wrap without moving controls below them or causing horizontal overflow; make one Night Mode spot check.
-
 
 ### Existing User Action mapping (unchanged)
 
