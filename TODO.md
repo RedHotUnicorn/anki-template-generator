@@ -40,7 +40,7 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - Do not combine visual delivery with configuration cleanup, broad refactors, or speculative abstractions.
 - **Immediate next implementation milestone after this roadmap:** Phase 0, Concept A proof-point closure. Phase 1 follows directly; do not start a broad shared-CSS rewrite first.
 
-Preserve established component behavior, schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them. The detailed specification and references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
+The detailed behavior-preservation requirements and design references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
 
 ## Targeted QA — only when relevant
 
