@@ -4,23 +4,24 @@ An isolated, generated Anki card that translates the approved **Lexicographic En
 
 This sample deliberately puts a complete German sentence in `Term`. The Front treats it as readable prose; the Back repeats it as a compact identity anchor before the meaning.
 
-## 1. Generate the card
+## 1. Use the existing generation workflow
 
-Run from the repository root:
-
-```bash
-python3 generator.py generate examples/design_lab/editorial_card/template.json --output /tmp/anki-concept-a
-```
-
-Append the isolated design layer:
+From the repository root, run the usual batch generation:
 
 ```bash
-cat examples/design_lab/editorial_card/vocabulary-starter.css >> "/tmp/anki-concept-a/Concept A Anki Prototype/styling.css"
+python3 generator.py generate-all examples
 ```
 
-Install `front.html`, `back.html`, and the updated `styling.css` using the generated `INSTALL.txt`.
+The normal output is `.generated/`; it contains each template bundle and the shared `combined.css`.
 
-Create a separate Basic note type named **ATG Concept A Prototype**. Do not install this experiment over an existing note type.
+In the target Anki note type's shared **Styling** field:
+
+1. Paste the generated `.generated/combined.css` as usual.
+2. Append the contents of `examples/design_lab/editorial_card/vocabulary-starter.css` **after the combined CSS**, at the very end.
+
+Do not append this bundle's individual `styling.css` again on top of `combined.css`: its generated theme CSS is already included in the combined file. Keep this overlay last so its scoped design rules take precedence over the shared theme styles.
+
+Use the generated Front and Back templates for the **Concept A Anki Prototype** card type. Keep it in the isolated test note type; do not install it over the regular Vocabulary Starter note type.
 
 ## 2. Create these Anki fields
 
@@ -82,29 +83,34 @@ B2
 ### DecisionMedia
 
 ```html
-<p>Die Konstruktion „Obwohl …, wurde mir … bewusst“ verbindet einen Gegensatz mit einer verspäteten Erkenntnis.</p>
+<h3>Eine schwierige Wahl</h3>
+<p>Mehrere Möglichkeiten liegen vor dir. Vergleiche ihre Folgen und wähle bewusst.</p>
+<p><audio controls preload="none" src="entscheidung.mp3"></audio></p>
+<p>[sound:entscheidung.mp3]</p>
 ```
 
 ## 3. What this iteration changes
 
-- Back is one continuous reading surface; Definition, Example, Memory cue, and Additional material are no longer white cards.
-- A thin top rule separates each section. Its optional label, field title, and repeatable navigation sit below the rule in one compact heading row.
-- Existing `label` / `show_label` behavior remains the configuration mechanism; no schema or renderer changes are introduced.
-- Front Hint fills the available reading width and keeps its reveal count aligned at the far edge.
-- Definition and Example content use readable serif prose. Mnemonic and Rich Content continue in the same open flow.
-- The active-section marker and existing User Action mappings remain intact.
+- All Back information sections use the same vertical rhythm and one horizontal divider above the section.
+- The role label and optional field title stay together on the left below the divider.
+- The right side of that row is reserved for controls only: step navigation or `Show more`. A field title never moves to the right when a section has no controls.
+- `Additional material` follows the same left-aligned heading rule.
+- The active Back section receives a subtle full-section tint bounded by horizontal dividers; the permanent-looking vertical rail is removed.
+- Repeated margins between section, heading, list, and rich content are reduced without changing component behavior.
+- Front Hint remains full-width.
+- Existing semantic tokens provide the Light/Night Mode color pairing; no new theme token is introduced.
 
 ## 4. Focused review in Anki
 
 Keep the review to this one card and the exact behavior being prototyped:
 
-1. **Front:** the long Term wraps naturally. The Hint control spans the available content width; reveal both hint levels.
-2. **Back:** there are no separate white component panels. Each present section begins with a thin rule, followed by its heading and controls.
-3. **Optional labels:** verify a section with `show_label: false` keeps its navigation usable without an empty label area.
-4. **Repeatable content:** Definition and Example lists have independent step navigation. Memory cue starts with one item and can expand.
-5. **Navigation:** User Actions 2/3 move between sections; 4/5 move through the active list. Confirm the active-section marker remains visible.
-6. **Responsive:** check the same Front and Back on desktop and a narrow phone. Look for clipped text, controls colliding with long labels, and horizontal overflow.
-7. **Night Mode:** make one spot check that text, dividers, and controls remain readable.
+1. **Back heading rows:** Definition, Example, and Memory cue have their labels on the left and controls on the right. Additional material stays on the left; no field title appears at the far right.
+2. **Active section:** use User Actions 2/3 to move the active state. The whole section should receive a very subtle tint bounded by horizontal lines, with no vertical stripe.
+3. **Spacing:** check the distance from divider to heading, heading to content, between sections, and around audio/Rich Content. The card should feel continuous rather than compressed.
+4. **Front:** the long Term wraps naturally. Hint spans the available content width; reveal both hint levels.
+5. **Repeatable content:** Definition and Example lists have independent step navigation. Memory cue starts with one item and can expand.
+6. **Responsive:** check the same Front and Back on desktop and a narrow phone. Labels may wrap, but controls remain on the right without overlap or horizontal scrolling.
+7. **Night Mode:** confirm the active tint, dividers, and text remain subtle and readable.
 
 ### Existing User Action mapping (unchanged)
 
