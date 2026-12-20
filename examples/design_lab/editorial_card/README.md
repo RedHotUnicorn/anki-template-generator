@@ -1,32 +1,30 @@
-# Editorial Design Lab — Vocabulary Starter composition
+# Concept A — Anki implementation prototype
 
-An isolated Component Mode test template for reviewing one complete Editorial card composition on Front and Back. It does not modify the production Editorial theme or existing templates.
+An isolated, generated Anki card that translates the approved **Lexicographic Entry** composition into the existing Component Mode components. It uses no new component, schema option, runtime, or production Editorial CSS.
 
-The experiment replaces the earlier one-property font comparison with a whole-card treatment: a narrower reading column, Literata for the Term, open content sections, one selective mnemonic surface, and a quieter shared control pattern.
+This sample deliberately puts a complete German sentence in `Term`. The Front treats it as readable prose; the Back repeats it as a compact identity anchor before the meaning.
 
-## 1. Generate
+## 1. Generate the card
 
 Run from the repository root:
 
 ```bash
-python3 generator.py generate examples/design_lab/editorial_card/template.json --output /tmp/anki-editorial-design-lab
+python3 generator.py generate examples/design_lab/editorial_card/template.json --output /tmp/anki-concept-a
 ```
 
-## 2. Apply the experimental composition
-
-Append the isolated design layer to the generated stylesheet:
+Append the isolated design layer:
 
 ```bash
-cat examples/design_lab/editorial_card/vocabulary-starter.css >> "/tmp/anki-editorial-design-lab/Editorial Design Lab/styling.css"
+cat examples/design_lab/editorial_card/vocabulary-starter.css >> "/tmp/anki-concept-a/Concept A Anki Prototype/styling.css"
 ```
 
-Then install `front.html`, `back.html`, and the updated `styling.css` using the generated `INSTALL.txt`.
+Install `front.html`, `back.html`, and the updated `styling.css` using the generated `INSTALL.txt`.
 
-Create a separate Basic note type named `ATG Editorial Design Lab`. Do not install this experiment over the regular Vocabulary Starter note type. The extra CSS is intentionally scoped to the Component Mode Front/Back roots and should only be installed with this separate test note type.
+Create a separate Basic note type named **ATG Concept A Prototype**. Do not install this experiment over an existing note type.
 
-## 3. Fields and sample values
+## 2. Create these Anki fields
 
-Create these fields exactly:
+Create the fields with these exact names:
 
 1. `Term`
 2. `Definitions`
@@ -37,102 +35,68 @@ Create these fields exactly:
 7. `CEFR`
 8. `DecisionMedia`
 
-Use one note with the following values.
+Add one note using the following sample values.
 
 ### Term
 
 ```text
-die Entscheidung
+Obwohl ich mich seit Wochen auf den Umzug vorbereitet hatte, wurde mir erst am letzten Abend bewusst, wie viele Dinge noch erledigt werden mussten.
 ```
 
 ### Definitions
 
 ```text
-Eine Wahl zwischen zwei oder mehreren Möglichkeiten. | Das Ergebnis eines bewussten Abwägens verschiedener Optionen. | Ein Beschluss darüber, wie weiter vorgegangen wird.
+Erst sehr spät wurde mir klar, dass noch mehrere Aufgaben offen waren. | Erst am Ende bemerkte ich, wie viel noch zu erledigen war.
 ```
 
 ### Examples
 
-The first item uses an HTML audio player; the second uses Anki's native sound marker; the third is plain prose. The first example is intentionally long enough to test line wrapping and navigation.
-
-```html
-<p><strong>Nach langem Überlegen und dem Vergleich aller Möglichkeiten</strong> traf sie schließlich eine Entscheidung.</p><audio controls preload="none" src="entscheidung.mp3"></audio> |
-<p>Wir müssen heute eine Entscheidung treffen.</p> [sound:entscheidung.mp3] |
-<p>Diese Entscheidung hat weitreichende Folgen für das ganze Team.</p>
+```text
+Erst kurz vor dem Termin wurde mir bewusst, dass ich das Formular noch abschicken musste. | Mir wurde erst nach dem Gespräch klar, welche Folgen die Entscheidung haben könnte.
 ```
 
 ### Mnemonics
 
 ```text
-entscheiden → die Entscheidung: the ending -ung often forms a feminine noun. | Imagine a fork in the road: compare the paths, then make a Entscheidung.
+erst am letzten Abend = only at the very last moment. | bewusst werden = to become aware; to realize.
 ```
 
 ### Hints
 
 ```text
-d__ E___________ | eine Wahl zwischen mehreren Möglichkeiten | das Ergebnis, wenn man Optionen sorgfältig abwägt
+Was wurde erst am letzten Abend deutlich? | Ich hatte unterschätzt, wie viel noch zu tun war.
 ```
 
 ### POS
 
 ```text
-Substantiv · feminin
+Konzessivsatz
 ```
 
 ### CEFR
 
 ```text
-B1
+B2
 ```
 
 ### DecisionMedia
 
 ```html
-<h3>Eine schwierige Wahl</h3>
-<p>Mehrere Möglichkeiten liegen vor dir. Vergleiche ihre Folgen und wähle bewusst.</p>
-<p><audio controls preload="none" src="entscheidung.mp3"></audio></p>
-<p>Native Anki audio: [sound:entscheidung.mp3]</p>
+<p>Die Konstruktion „Obwohl …, wurde mir … bewusst“ verbindet einen Gegensatz mit einer verspäteten Erkenntnis.</p>
 ```
 
-## 4. Add the audio file
+## 3. Focused review in Anki
 
-Add a media file named exactly `entscheidung.mp3` to the Anki collection.
+Keep the review to this one card and the exact behavior being prototyped:
 
-You can reuse the sample and attribution documented in [the universal test bench](../../test_bench/README.md#3-audio-file): [Wikimedia Commons source file](https://commons.wikimedia.org/wiki/File:De-Entscheidung.ogg), recorded by Jeuwre, CC BY-SA 4.0; the test-bench README links Wikimedia's MP3 transcode.
+1. **Front:** the full sentence should wrap naturally, remain readable, and not look like an oversized headline. Reveal both hint levels.
+2. **Back:** the sentence should be a quiet identity anchor; Meaning must remain the first clear answer, followed by In context.
+3. **Repeatable content:** Definition and Example lists have independent step navigation. Memory cue starts with one item and can expand.
+4. **Navigation:** User Actions 2/3 move between sections; 4/5 move through the active list. Confirm the active-section marker remains visible.
+5. **Responsive:** check the same Front and Back on desktop and a narrow phone. Look for clipping, awkward line breaks, or controls squeezed beside headings.
+6. **Night Mode:** make one spot check that the semantic-token-based surfaces and text remain readable.
 
-HTML `<audio>` players and Anki's native `[sound:...]` marker are different playback paths. The custom `audio.replay` action controls visible HTML audio; tap Anki's native replay control directly.
-
-## 5. What the composition is trying to achieve
-
-### Front
-
-- Metadata is compact and secondary.
-- The German Term is the main visual anchor, using `"Literata", Georgia, "Times New Roman", serif`.
-- Hint is a compact, clearly interactive control with a minimum 44px touch target, not a full-width panel.
-
-### Back
-
-- The repeated Term is smaller but uses the same typographic voice.
-- Meaning is open reading text with a quiet semantic edge, not a framed card.
-- Example reads as prose. Its label is hidden intentionally, but its step controls remain visible.
-- Memory cue gets one soft surface. The inner dashed frame is removed.
-- Media & audio stays open, separated by whitespace and a divider rather than another card.
-
-Across both sides, the design uses a narrower reading column, consistent section rhythm, restrained controls, and existing semantic color tokens. Night Mode is inherited through those tokens.
-
-## 6. Focused review in Anki
-
-Keep this to one review of the complete card, rather than a broad project QA pass.
-
-1. **Front composition:** check the metadata-to-Term hierarchy, Term wrapping, and the compact Hint control.
-2. **Back composition:** check that Meaning and Example read like content rather than separate cards; Memory cue has exactly one soft surface; Media & audio is not boxed in.
-3. **Repeatable controls:** use Definition and Example step navigation. Example has `show_label: false`; its controls must remain reachable without an empty heading area.
-4. **Navigation:** User Actions 2/3 (or Shift+ArrowUp/Down) move between sections. User Actions 4/5 (or ArrowLeft/ArrowRight) move through the active list. Confirm the active-section marker remains visible.
-5. **Hint:** tap through all levels, including the placeholder and final level.
-6. **Audio:** test User Action 1 / `r` with the HTML audio example visible, then tap the native Anki sound control directly.
-7. **Responsive and Night Mode:** review the same Front and Back at desktop width and on a narrow phone, in Light and Night Mode. Pay special attention to long German text, list controls, and the mnemonic surface.
-
-### Existing User Action mapping (do not change)
+### Existing User Action mapping (unchanged)
 
 | Action | Meaning |
 |---|---|
@@ -143,12 +107,9 @@ Keep this to one review of the complete card, rather than a broad project QA pas
 | 5 | Next item in active repeatable list |
 | 6 | Toggle Diagnostics |
 
-The experiment reuses the established mappings and changes no runtime behavior.
+## 4. Scope and limitations
 
-## 7. Scope
-
-- This is a whole-card design concept for Vocabulary Starter, not the final shared Editorial theme.
-- The stylesheet is an extra layer used only by this isolated test note type; it does not change packaged theme assets.
-- No schema, field parsing, component behavior, runtime, User Action mapping, or production CSS is changed.
-- Literata is not bundled. If it is unavailable on a device, the configured Georgia/Times fallbacks are used.
-- Rich Content/media, Collection, Categorize, and Sequence still need their own representative compositions before the shared design system is finalized.
+- The template uses the existing Component Mode v3 schema and existing components only.
+- The CSS is an appended, isolated design layer for this test note type; it does not change packaged Editorial theme assets.
+- The sample is intentionally sentence-length. It does not yet establish automatic font-size selection for a mix of very short and very long Term values in the same note type.
+- No Anki client rendering has been verified by this PR. The owner review in Anki is the acceptance check for the visual prototype.

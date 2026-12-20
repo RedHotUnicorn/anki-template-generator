@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "name": "Editorial Design Lab",
+  "name": "Concept A Anki Prototype",
   "theme": "editorial",
   "field_content": {
     "Definitions": {
@@ -54,7 +54,7 @@
     {
       "type": "term",
       "field": "Term",
-      "font_size": "large"
+      "font_size": "medium"
     },
     {
       "type": "hint",
@@ -67,31 +67,36 @@
     {
       "type": "term",
       "field": "Term",
-      "font_size": "medium"
+      "font_size": "small"
     },
     {
       "type": "definition_list",
       "field": "Definitions",
       "label": "Meaning",
       "show_label": true,
+      "order": "original",
       "display": { "mode": "step" }
     },
     {
       "type": "example_list",
       "field": "Examples",
-      "show_label": false,
+      "label": "In context",
+      "show_label": true,
+      "order": "original",
       "display": { "mode": "step" }
     },
     {
       "type": "mnemonic",
       "field": "Mnemonics",
       "label": "Memory cue",
-      "show_label": true
+      "show_label": true,
+      "order": "original",
+      "display": { "mode": "expand", "initial_visible": 1 }
     },
     {
       "type": "rich_content",
       "field": "DecisionMedia",
-      "label": "Media & audio",
+      "label": "Additional material",
       "show_label": true
     }
   ]
