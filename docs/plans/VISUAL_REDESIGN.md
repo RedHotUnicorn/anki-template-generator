@@ -651,3 +651,23 @@ The next isolated CSS experiment separates these two concerns:
 - Keep the label-hidden case at a full 44px row because it has no visible heading text to align against.
 
 No HTML, renderer, runtime, shared theme, schema, or User Action changes are proposed.
+
+
+### Concept A Desktop control margin and aligned field-title columns — owner measurements, 2026-12-20
+
+The owner's live Anki Desktop computed-style report established the exact cross-platform cause:
+
+- `reviewer.css` applies the global `button { margin: 1em 0.5em; }`.
+- At the step button's computed font size of 20.25px this becomes 20.25px top/bottom and 10.125px left/right.
+- The Concept A step button had an explicit 32px height but no margin reset. The two vertical margins expanded the Grid controls item and heading row to 72.5px.
+- The Hint `Show more` control already had `margin: 0` in the packaged repeatable styles, which is why it did not show the same expansion.
+- AnkiMobile and regular desktop browsers did not reproduce the same margin cascade; the correction therefore needs to be narrowly scoped to the Concept A step buttons, not a global layout reduction.
+
+The next style iteration:
+- Explicitly sets `margin: 0` on Concept A step buttons, retaining the 32px visual control and 44px vertical hit area.
+- Restores generous but measured section padding and heading-to-content spacing rather than compacting the page to compensate for the accidental margins.
+- Aligns section headings with three visual columns: role label at the left, field title at a common middle start position, and controls at the right.
+- Gives Rich Content the same reserved right-hand column so `Additional material` aligns with the other field titles.
+- Keeps the layout content-aware on narrow screens, preserving wrapping and touch sizes.
+
+No shared Editorial theme, renderer, runtime, schema, HTML, or User Action changes are proposed.
