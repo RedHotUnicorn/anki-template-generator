@@ -8,12 +8,12 @@ not change packaged Editorial theme or runtime assets.
 
 .anki-component-card.atg-scope-c239643ab401d1f0 {
   /* Softer than the shared overlay default for this reading-card focus state. */
-  --atg-color-accent-overlay: rgba(82, 115, 101, 0.05);
+  --atg-color-accent-overlay: rgba(82, 115, 101, 0.025);
 }
 
 .nightMode .anki-component-card.atg-scope-c239643ab401d1f0,
 .night_mode .anki-component-card.atg-scope-c239643ab401d1f0 {
-  --atg-color-accent-overlay: rgba(169, 197, 185, 0.065);
+  --atg-color-accent-overlay: rgba(169, 197, 185, 0.04);
 }
 
 /* Shared reading measure and restrained card shell. */
@@ -114,7 +114,7 @@ not change packaged Editorial theme or runtime assets.
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 0.54rem 0 0.62rem;
+  padding: 0.4rem 0 0.48rem;
   border: 0;
   border-top: 1px solid var(--atg-color-border);
   border-radius: 0;
@@ -135,7 +135,7 @@ touch target cannot make its controls look like a second heading line.
   grid-template-areas: "copy controls";
   align-items: center;
   column-gap: 0.65rem;
-  margin: 0 0 0.22rem;
+  margin: 0 0 0.12rem;
   padding: 0;
   border: 0;
 }
@@ -169,6 +169,31 @@ touch target cannot make its controls look like a second heading line.
   letter-spacing: -0.015em;
   line-height: 1.25;
   overflow-wrap: anywhere;
+}
+
+/*
+Rich Content has a different markup shape: its eyebrow and field title are
+direct siblings (there is no heading-copy wrapper or action control). Keep
+both together on the left instead of inheriting the base space-between layout.
+It does not need the 44px action row reserved for repeatable navigation.
+*/
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component--rich-content > .anki-component__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.28rem 0.55rem;
+  min-height: 0;
+  margin: 0 0 0.12rem;
+  padding: 0;
+  border: 0;
+}
+
+/* Rich Content has no action column; its title follows CONTENT directly. */
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component--rich-content > .anki-component__heading .anki-component__title {
+  flex: 0 1 auto;
 }
 
 /* Keep navigation and Show more in the right-hand action column. */
