@@ -4,6 +4,8 @@ An isolated, generated Anki card that translates the approved **Lexicographic En
 
 This sample deliberately puts a complete German sentence in `Term`. The Front treats it as readable prose; the Back repeats it as a compact identity anchor before the meaning.
 
+The overlay stylesheet is tied to the exact `template.json` content through the generated card scope class. When the prototype config changes, its scope selector in `vocabulary-starter.css` must be refreshed as well; a regression test checks that they remain aligned.
+
 ## 1. Use the existing generation workflow
 
 From the repository root, run the usual batch generation:
