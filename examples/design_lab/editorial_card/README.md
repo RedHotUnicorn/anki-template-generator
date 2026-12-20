@@ -91,11 +91,11 @@ B2
 
 ## 3. What this iteration changes
 
-- Repeatable section headings use one explicit grid row. Labels and field names stay left; step navigation or `Show more` stay right and align vertically with the heading.
-- Repeatable controls use a 32px visual row; transparent hit areas extend 6px above and below each button, preserving a 44px vertical touch target without reserving a full 44px layout row.
+- Section headings use a shared three-column rhythm: role label on the left, field title on a fixed common start line near the middle, and controls on the right. Rich Content reserves the same right column even though it has no control.
+- Repeatable controls use a 32px visual row; transparent hit areas extend 6px above and below each button. The 44px touch target is preserved. Step-button margins are explicitly reset to defeat Anki Desktop's global `button` margin.
 - Rich Content has its own heading rule because its renderer emits the role label and field title as direct siblings; both remain together on the left, with no empty 44px action row.
 - Active-section tint is reduced further and remains bounded by the section's horizontal rules, with a matching Night Mode value.
-- The first Back section no longer inherits the packaged theme's extra top margin after Term; section padding and heading-to-content gaps use one tighter rhythm.
+- Sections have deliberately restored breathing room above/below the divider and between heading and content; the first Back section no longer inherits the packaged theme's extra top margin after Term.
 - Front Hint remains full-width; the long-Term typography is retained.
 - No component behavior, schema, runtime, or User Action mapping changes.
 
@@ -103,14 +103,15 @@ B2
 
 Keep the review to this one card and the exact behavior being prototyped:
 
-1. **Heading alignment:** Definition, Example, and Memory cue each show their role/field labels and controls on one horizontal row. The visible controls align within the compact 32px row.
+1. **Heading alignment:** Definition, Example, Memory cue, and Additional material use the same title start position. Role labels stay left; field titles line up in the middle column; controls stay right.
 2. **Right-side rule:** only controls appear on the right. The CONTENT label and Additional material title sit together on the left; no empty action column is reserved for Rich Content.
-3. **Touch targets:** test the full vertical tap area around both step arrows and `Show more`, including the transparent extension above and below each visible button.
-4. **Hidden labels:** a list with `show_label: false` keeps its navigation on the right without reserving space for hidden text.
-5. **Active section:** use User Actions 2/3 to move the active state. The tint should be barely noticeable at first glance but still visible when following navigation; horizontal top/bottom boundaries should remain clear.
-6. **Spacing:** confirm Definition begins at the same divider-to-heading rhythm as the following sections; there should be no extra gap after Term. Check heading-to-content and between-section spacing, including audio/Rich Content.
-7. **Front:** the long Term wraps naturally. Hint spans the available content width; reveal both hint levels.
-8. **Responsive and Night Mode:** confirm labels can wrap without moving controls below them or causing horizontal overflow; make one Night Mode spot check.
+3. **Desktop margin reset:** confirm step buttons compute to `margin: 0px` in Anki Desktop and heading height stays near 32px instead of 72.5px.
+4. **Touch targets:** test the full vertical tap area around both step arrows and `Show more`, including the transparent extension above and below each visible button.
+5. **Hidden labels:** a list with `show_label: false` keeps its navigation on the right without reserving space for hidden text.
+6. **Active section:** use User Actions 2/3 to move the active state. The tint should be barely noticeable at first glance but still visible when following navigation; horizontal top/bottom boundaries should remain clear.
+7. **Spacing:** confirm Definition begins at the same divider-to-heading rhythm as the following sections; there should be no extra gap after Term. Check heading-to-content and between-section spacing, including audio/Rich Content.
+8. **Front:** the long Term wraps naturally. Hint spans the available content width; reveal both hint levels.
+9. **Responsive and Night Mode:** confirm labels can wrap without moving controls below them or causing horizontal overflow; make one Night Mode spot check.
 
 ### Existing User Action mapping (unchanged)
 
