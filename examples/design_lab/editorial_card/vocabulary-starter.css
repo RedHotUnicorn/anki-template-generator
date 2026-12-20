@@ -163,7 +163,13 @@ leaving a little breathing room on both sides.
 
 /* The component role remains available in markup/classes, but adds no visual noise. */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
-  .anki-component__heading .anki-component__eyebrow {
+  .anki-component--definition-list .anki-component__heading .anki-component__eyebrow,
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component--example-list .anki-component__heading .anki-component__eyebrow,
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component--mnemonic .anki-component__heading .anki-component__eyebrow,
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component--rich-content .anki-component__heading .anki-component__eyebrow {
   display: none;
 }
 
