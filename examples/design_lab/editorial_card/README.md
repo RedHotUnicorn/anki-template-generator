@@ -91,26 +91,25 @@ B2
 
 ## 3. What this iteration changes
 
-- All Back information sections use the same vertical rhythm and one horizontal divider above the section.
-- The role label and optional field title stay together on the left below the divider.
-- The right side of that row is reserved for controls only: step navigation or `Show more`. A field title never moves to the right when a section has no controls.
-- `Additional material` follows the same left-aligned heading rule.
-- The active Back section receives a subtle full-section tint bounded by horizontal dividers; the permanent-looking vertical rail is removed.
-- Repeated margins between section, heading, list, and rich content are reduced without changing component behavior.
-- Front Hint remains full-width.
-- Existing semantic tokens provide the Light/Night Mode color pairing; no new theme token is introduced.
+- Repeatable section headings use one explicit grid row. Labels and field names stay left; step navigation or `Show more` stay right and align vertically with the heading.
+- The 44px minimum control target is preserved. Its height no longer makes controls appear to sit on a separate visual line.
+- Rich Content without controls keeps both its role label and field title on the left.
+- Active-section tint is much lighter and remains bounded by the section's horizontal rules, with a matching Night Mode value.
+- Back section padding, list spacing, audio spacing, and Rich Content paragraph margins use a tighter, more consistent rhythm.
+- Front Hint remains full-width; the long-Term typography is retained.
+- No component behavior, schema, runtime, or User Action mapping changes.
 
 ## 4. Focused review in Anki
 
 Keep the review to this one card and the exact behavior being prototyped:
 
-1. **Back heading rows:** Definition, Example, and Memory cue have their labels on the left and controls on the right. Additional material stays on the left; no field title appears at the far right.
-2. **Active section:** use User Actions 2/3 to move the active state. The whole section should receive a very subtle tint bounded by horizontal lines, with no vertical stripe.
-3. **Spacing:** check the distance from divider to heading, heading to content, between sections, and around audio/Rich Content. The card should feel continuous rather than compressed.
-4. **Front:** the long Term wraps naturally. Hint spans the available content width; reveal both hint levels.
-5. **Repeatable content:** Definition and Example lists have independent step navigation. Memory cue starts with one item and can expand.
-6. **Responsive:** check the same Front and Back on desktop and a narrow phone. Labels may wrap, but controls remain on the right without overlap or horizontal scrolling.
-7. **Night Mode:** confirm the active tint, dividers, and text remain subtle and readable.
+1. **Heading alignment:** Definition, Example, and Memory cue each show their role/field labels and controls on one horizontal row. The text is vertically centered against the controls.
+2. **Right-side rule:** only controls appear on the right. Additional material stays left-aligned because it has no local action.
+3. **Hidden labels:** a list with `show_label: false` keeps its navigation on the right without reserving space for hidden text.
+4. **Active section:** use User Actions 2/3 to move the active state. The tint should be barely noticeable at first glance but still visible when following navigation; horizontal top/bottom boundaries should remain clear.
+5. **Spacing:** check divider-to-heading, heading-to-content, between sections, and around audio/Rich Content. The page should feel continuous, not loose or cramped.
+6. **Front:** the long Term wraps naturally. Hint spans the available content width; reveal both hint levels.
+7. **Responsive and Night Mode:** confirm labels can wrap without moving controls below them or causing horizontal overflow; make one Night Mode spot check.
 
 ### Existing User Action mapping (unchanged)
 
