@@ -85,16 +85,26 @@ B2
 <p>Die Konstruktion „Obwohl …, wurde mir … bewusst“ verbindet einen Gegensatz mit einer verspäteten Erkenntnis.</p>
 ```
 
-## 3. Focused review in Anki
+## 3. What this iteration changes
+
+- Back is one continuous reading surface; Definition, Example, Memory cue, and Additional material are no longer white cards.
+- A thin top rule separates each section. Its optional label, field title, and repeatable navigation sit below the rule in one compact heading row.
+- Existing `label` / `show_label` behavior remains the configuration mechanism; no schema or renderer changes are introduced.
+- Front Hint fills the available reading width and keeps its reveal count aligned at the far edge.
+- Definition and Example content use readable serif prose. Mnemonic and Rich Content continue in the same open flow.
+- The active-section marker and existing User Action mappings remain intact.
+
+## 4. Focused review in Anki
 
 Keep the review to this one card and the exact behavior being prototyped:
 
-1. **Front:** the full sentence should wrap naturally, remain readable, and not look like an oversized headline. Reveal both hint levels.
-2. **Back:** the sentence should be a quiet identity anchor; Meaning must remain the first clear answer, followed by In context.
-3. **Repeatable content:** Definition and Example lists have independent step navigation. Memory cue starts with one item and can expand.
-4. **Navigation:** User Actions 2/3 move between sections; 4/5 move through the active list. Confirm the active-section marker remains visible.
-5. **Responsive:** check the same Front and Back on desktop and a narrow phone. Look for clipping, awkward line breaks, or controls squeezed beside headings.
-6. **Night Mode:** make one spot check that the semantic-token-based surfaces and text remain readable.
+1. **Front:** the long Term wraps naturally. The Hint control spans the available content width; reveal both hint levels.
+2. **Back:** there are no separate white component panels. Each present section begins with a thin rule, followed by its heading and controls.
+3. **Optional labels:** verify a section with `show_label: false` keeps its navigation usable without an empty label area.
+4. **Repeatable content:** Definition and Example lists have independent step navigation. Memory cue starts with one item and can expand.
+5. **Navigation:** User Actions 2/3 move between sections; 4/5 move through the active list. Confirm the active-section marker remains visible.
+6. **Responsive:** check the same Front and Back on desktop and a narrow phone. Look for clipped text, controls colliding with long labels, and horizontal overflow.
+7. **Night Mode:** make one spot check that text, dividers, and controls remain readable.
 
 ### Existing User Action mapping (unchanged)
 
@@ -107,9 +117,9 @@ Keep the review to this one card and the exact behavior being prototyped:
 | 5 | Next item in active repeatable list |
 | 6 | Toggle Diagnostics |
 
-## 4. Scope and limitations
+## 5. Scope and limitations
 
 - The template uses the existing Component Mode v3 schema and existing components only.
 - The CSS is an appended, isolated design layer for this test note type; it does not change packaged Editorial theme assets.
-- The sample is intentionally sentence-length. It does not yet establish automatic font-size selection for a mix of very short and very long Term values in the same note type.
+- The sample is intentionally sentence-length. It does not establish automatic font-size selection for a mix of very short and very long Term values in the same note type.
 - No Anki client rendering has been verified by this PR. The owner review in Anki is the acceptance check for the visual prototype.
