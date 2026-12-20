@@ -146,6 +146,7 @@ Create these representative notes:
 | Baseline | Deutsch / Konzessivsatz / B2 | The long sentence above | Two items | Two items | Two items | HTML/audio sample |
 | Minimal | Deutsch / (empty) / (empty) | `doch` | One short item | (empty) | (empty) | (empty) |
 | Sparse metadata | (empty) / Nomen / (empty) | `Entscheidungsfreiheit` | Three long items | One long multiline item | One long item | (empty) |
+| No metadata | (empty) / (empty) / (empty) | `doch` | One item | One item | (empty) | (empty) |
 | Alternate metadata | Alltagssprache / Redewendung / C1 | `ins Gewicht fallen` | One item | Three items | (empty) | Long explanatory HTML |
 
 For each note, inspect Front and Back:
