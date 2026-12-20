@@ -594,3 +594,16 @@ The first Anki implementation prototype has been reviewed by the owner. The next
 - Use existing semantic palette tokens so the active state has Light/Night Mode parity. Do not add a new token or configuration option for this prototype.
 
 These rules refine the **informational reading sections in Concept A**. They are not a universal layout mandate for Collection, Categorize, Sequence, or other component families; those retain task-appropriate compositions and state affordances.
+
+
+### Concept A heading alignment and compact rhythm — owner review, 2026-12-20
+
+The next Anki screenshot exposed that the 44px action target made the repeatable controls appear visually lower than the labels, despite sharing a heading container. The follow-up prototype pins both heading content and action controls to the same explicit grid row and vertically centers them without reducing the 44px target.
+
+Additional refinements:
+- Keep the right column exclusively for actions; never move a field label there when a section has no control.
+- Preserve left alignment for Rich Content role and field labels.
+- Reduce the active-section overlay to a very light tint, retaining its top and bottom horizontal boundaries and Night Mode pairing.
+- Remove excess section/list/paragraph spacing without changing readable line-height or native Anki audio behavior.
+
+This remains an isolated Concept A style experiment. It does not change shared Editorial CSS, schema, renderers, runtime, or User Actions.
