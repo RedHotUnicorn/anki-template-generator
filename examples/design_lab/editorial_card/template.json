@@ -97,7 +97,8 @@
       "type": "rich_content",
       "field": "DecisionMedia",
       "label": "Additional material",
-      "show_label": true
+      "show_label": true,
+      "show_field_name": true
     }
   ]
 }
