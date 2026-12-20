@@ -232,8 +232,20 @@
     return rect;
   }
 
-  function nearestElementIndex(elements) {
-    var viewportCenter = (window.innerHeight || 600) / 2;
+  function nearestElementIndex(elements, root) {
+    var viewportHeight = window.innerHeight || 600;
+    var rootRect = elementRect(root);
+
+    // At the bottom of a long card the last section cannot always be centered.
+    // Prefer the final visible component once the card's bottom has entered the
+    // viewport; otherwise the previous section can remain closest to center.
+    if (rootRect && rootRect.top < 0 && rootRect.bottom <= viewportHeight + 1) {
+      for (var lastIndex = elements.length - 1; lastIndex >= 0; lastIndex -= 1) {
+        if (visibleElementRect(elements[lastIndex])) return lastIndex;
+      }
+    }
+
+    var viewportCenter = viewportHeight / 2;
     var bestIndex = -1;
     var bestDistance = Infinity;
     for (var index = 0; index < elements.length; index += 1) {
@@ -523,7 +535,7 @@
     if (!activeSectionSelectionInitialized || recalculate) {
       var sections = root && typeof root.querySelectorAll === "function"
         ? Array.prototype.slice.call(root.querySelectorAll(".anki-component")) : [];
-      var activeIndex = nearestElementIndex(sections);
+      var activeIndex = nearestElementIndex(sections, root);
       selectedActiveSection = activeIndex < 0 ? null : sections[activeIndex];
       activeSectionSelectionInitialized = true;
     }
