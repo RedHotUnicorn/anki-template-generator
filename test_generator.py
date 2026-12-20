@@ -1535,7 +1535,10 @@ class GeneratorTests(unittest.TestCase):
         definition = generator.COMPONENT_REGISTRY["rich_content"]
         self.assertEqual(definition.identifier, "rich_content")
         self.assertFalse(definition.repeatable)
-        self.assertEqual(definition.allowed_options, frozenset({"label", "show_label"}))
+        self.assertEqual(
+            definition.allowed_options,
+            frozenset({"label", "show_label", "show_field_name"}),
+        )
         self.assertIsNone(definition.default_item_style)
         self.assertIs(generator.COMPONENT_RENDERERS["rich_content"], definition.renderer)
 
@@ -1550,7 +1553,13 @@ class GeneratorTests(unittest.TestCase):
                     "label": "Front & Reading",
                 },
             ],
-            "back": [{"type": "rich_content", "field": "BackExplanation"}],
+            "back": [{
+                "type": "rich_content",
+                "field": "BackExplanation",
+                "label": "",
+                "show_label": True,
+                "show_field_name": True,
+            }],
         }
         field_names, front, back, _, _ = generator.validate_component_config(config)
         self.assertEqual(field_names, ["Term", "FrontExplanation", "BackExplanation"])
@@ -1571,7 +1580,12 @@ class GeneratorTests(unittest.TestCase):
                 self.assertNotIn("data-anki-list", markup)
                 self.assertNotIn("<script>", markup)
             self.assertIn("<h2 class=\"anki-component__title\">Front &amp; Reading</h2>", front_html)
-            self.assertIn("<h2 class=\"anki-component__title\">Back Explanation</h2>", back_html)
+            self.assertNotIn("<h2 class=\"anki-component__title\">Back Explanation</h2>", back_html)
+            self.assertNotIn("<h2 class=\"anki-component__title\"></h2>", back_html)
+            self.assertIn(
+                '<span class="anki-component__field-name anki-component__field-name--standalone">BackExplanation</span>',
+                back_html,
+            )
             self.assertFalse((output / "javascript.js").exists())
             stylesheet = (output / "styling.css").read_text(encoding="utf-8")
             scope_selector = _card_scope_selector(self, front_html)
@@ -1580,6 +1594,67 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("height: auto;", stylesheet)
             self.assertNotIn("\nimg {", stylesheet)
             self.assertIn(".nightMode " + scope_selector + ",\n.night_mode " + scope_selector + " {", stylesheet)
+
+    def test_information_section_labels_are_primary_and_field_names_are_opt_in(self):
+        config = {
+            "schema_version": 3,
+            "name": "Section Heading Semantics",
+            "field_content": {
+                field: {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                }
+                for field in ("Definitions", "Examples", "Mnemonics")
+            },
+            "front": [{"type": "term", "field": "Term"}],
+            "back": [
+                {
+                    "type": "definition_list",
+                    "field": "Definitions",
+                    "label": "Meaning",
+                    "show_label": True,
+                    "show_field_name": True,
+                },
+                {
+                    "type": "example_list",
+                    "field": "Examples",
+                    "label": "",
+                    "show_label": True,
+                },
+                {
+                    "type": "mnemonic",
+                    "field": "Mnemonics",
+                    "label": "",
+                    "show_label": True,
+                    "show_field_name": False,
+                },
+            ],
+        }
+        _, _, normalized_back, _, _ = generator.validate_component_config(config)
+        self.assertTrue(normalized_back[0]["show_field_name"])
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = generator.generate_component_template(config, directory)
+            back_html = (output / "back.html").read_text(encoding="utf-8")
+
+        self.assertIn('<h2 class="anki-component__title">Meaning</h2>', back_html)
+        self.assertIn(
+            '<span class="anki-component__field-name">Definitions</span>',
+            back_html,
+        )
+        self.assertNotIn('<h2 class="anki-component__title">Examples</h2>', back_html)
+        self.assertNotIn('<h2 class="anki-component__title">Mnemonics</h2>', back_html)
+        self.assertNotIn('<h2 class="anki-component__title"></h2>', back_html)
+        self.assertNotIn(
+            '<span class="anki-component__field-name">Examples</span>',
+            back_html,
+        )
+
+        invalid = dict(config)
+        invalid["back"] = [dict(config["back"][0], show_field_name="yes")]
+        with self.assertRaisesRegex(ValueError, r"back\[0\]\.show_field_name"):
+            generator.validate_component_config(invalid)
 
     def test_rich_content_rejects_repeatable_options_with_parameter_path(self):
         repeatable_options = (

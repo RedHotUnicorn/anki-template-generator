@@ -36,7 +36,7 @@ class ComponentDefinition:
 
 
 _REPEATABLE_OPTIONS = frozenset(
-    {"id", "limit", "overflow", "display", "item_style", "label", "show_label", "order"}
+    {"id", "limit", "overflow", "display", "item_style", "label", "show_label", "show_field_name", "order"}
 )
 
 
@@ -56,7 +56,7 @@ COMPONENT_REGISTRY = {
     "rich_content": ComponentDefinition(
         identifier="rich_content",
         repeatable=False,
-        allowed_options=frozenset({"label", "show_label"}),
+        allowed_options=frozenset({"label", "show_label", "show_field_name"}),
         default_item_style=None,
         renderer=render_rich_content_component,
     ),

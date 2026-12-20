@@ -2,8 +2,8 @@
 
 import html
 import json
-import re
 
+from anki_template_generator.components.heading import component_heading_copy
 from anki_template_generator.rendering.html import _component_field_guard
 
 
@@ -46,7 +46,16 @@ def _repeatable_component_markup(component, style):
 def _component_display_attributes(component):
     field_name = component["field"]
     component_type = component["type"]
-    show_label = "true" if component.get("show_label", False) else "false"
+    heading_has_text = (
+        "label" not in component
+        or bool(component.get("label") and component["label"].strip())
+        or bool(component.get("show_field_name", False))
+    )
+    show_label = (
+        "true"
+        if component.get("show_label", False) and heading_has_text
+        else "false"
+    )
     return (
         ' data-atg-field="' + html.escape(field_name, quote=True) + '"'
         ' data-atg-component-type="' + html.escape(component_type, quote=True) + '"'
@@ -54,26 +63,27 @@ def _component_display_attributes(component):
     )
 
 
+
 def _repeatable_component_heading(component, component_type, legacy=None):
     if legacy:
         eyebrow, default_label = legacy
+        fallback_to_field = False
     else:
         eyebrow = component_type
         default_label = None
-    field_label = component.get("label")
-    if not field_label:
-        field_label = default_label
-    if not field_label:
-        field_label = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", component["field"])
-        field_label = re.sub(r"[_-]+", " ", field_label)
+        fallback_to_field = True
     return (
         '<div class="anki-component__heading">'
-        '<div class="anki-component__heading-copy">'
-        '<p class="anki-component__eyebrow">{}</p>'
-        '<h2 class="anki-component__title">{}</h2></div>'
-        '<div class="anki-field-list__controls" data-atg-list-controls></div>'
-        '</div>'.format(html.escape(eyebrow), html.escape(field_label))
+        + component_heading_copy(
+            component,
+            eyebrow,
+            default_label=default_label,
+            fallback_to_field=fallback_to_field,
+        )
+        + '<div class="anki-field-list__controls" data-atg-list-controls></div>'
+        + '</div>'
     )
+
 
 
 def render_definition_list_component(component, *, legacy_heading=False):

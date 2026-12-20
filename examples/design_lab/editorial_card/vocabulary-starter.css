@@ -152,28 +152,31 @@ leaving a little breathing room on both sides.
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading-copy {
-  display: grid;
+  display: flex;
   grid-area: copy;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  flex-wrap: wrap;
   align-items: baseline;
-  align-self: stretch;
-  column-gap: 0.65rem;
+  align-self: center;
+  gap: 0.2rem 0.6rem;
   min-width: 0;
 }
 
-.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__eyebrow {
-  grid-column: 1;
-  margin: 0;
-  color: var(--atg-color-text-muted);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  line-height: 1.4;
+/* The component role remains available in markup/classes, but adds no visual noise. */
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component--definition-list .anki-component__heading .anki-component__eyebrow,
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component--example-list .anki-component__heading .anki-component__eyebrow,
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component--mnemonic .anki-component__heading .anki-component__eyebrow,
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component--rich-content .anki-component__heading .anki-component__eyebrow {
+  display: none;
 }
 
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__title {
-  grid-column: 2;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
   margin: 0;
   color: var(--atg-color-text-heading);
   font-family: Georgia, "Times New Roman", serif;
@@ -184,17 +187,34 @@ leaving a little breathing room on both sides.
   overflow-wrap: anywhere;
 }
 
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__field-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--atg-color-text-muted);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  .anki-component__field-name:not(.anki-component__field-name--standalone)::before {
+  content: "·";
+  margin-right: 0.45rem;
+  color: var(--atg-color-text-muted);
+}
+
 /*
-Rich Content has no action element, but reserves the same right column as
-repeatable sections. This keeps every field title on the same vertical line.
+Rich Content has no action element, so its heading uses the full available
+width and begins at the same left content edge as repeatable section labels.
 */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
   .anki-component--rich-content > .anki-component__heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(8rem, max-content);
-  grid-template-rows: minmax(32px, auto);
+  display: flex;
   align-items: center;
-  column-gap: 0.65rem;
+  min-height: 32px;
   margin: 0 0 0.75rem;
   padding: 0;
   border: 0;
@@ -451,12 +471,7 @@ Its next sibling gives way to the active section's bottom divider.
   }
 
   .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading-copy {
-    column-gap: 0.4rem;
-  }
-
-  .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
-    .anki-component--rich-content > .anki-component__heading {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(8rem, max-content);
+    gap: 0.2rem 0.45rem;
   }
 
   .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-field-list__step-button {

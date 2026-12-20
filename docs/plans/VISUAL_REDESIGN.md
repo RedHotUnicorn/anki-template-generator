@@ -701,3 +701,17 @@ The owner reports that the Anki Desktop step-button sizing is now acceptable. Th
 
 Heading semantics need one explicit distinction before changing markup: the current repeatable renderer puts the component role (for example, `DEFINITION`) in the eyebrow, and the configured `label` (for example, `Meaning`) in the title. The underlying Anki field name (for example, `Definitions`) is hidden whenever a custom label is supplied. Do not swap these until the owner confirms whether the desired middle title is the configured display label or the literal Anki field name.
 
+
+
+### Concept A label-first section headings — owner direction, 2026-12-20
+
+This decision supersedes the earlier Concept A three-column heading guidance above (role at left, field title in the middle, controls at right):
+
+- The configured `label` is the primary visible heading and starts at the left content edge.
+- Do not display the component role (DEFINITION, EXAMPLE, HINT, CONTENT) as a second visual label. Keep component identity in classes/data attributes for implementation, runtime, and diagnostics.
+- The underlying Anki field name may be shown as an optional, quiet secondary annotation through `show_field_name: true`; it is off by default.
+- An explicitly empty `label` must not produce an empty heading or fall back to a humanized Anki field name. When `label` is omitted entirely, preserve the existing humanized field-name fallback; do not repeat it as a secondary field-name annotation. If the label is explicitly empty and `show_field_name` is enabled, the raw field name may appear by itself.
+- Controls remain in their own right-hand column. Rich Content has no action column and its label stays at the left edge.
+- This is specific to Concept A's informational sections (Definition, Example, Mnemonic, Rich Content). Collection and interactive families retain their task-appropriate compositions.
+
+The renderer keeps role metadata available, while the Concept A overlay controls its visual presentation. No new layout abstraction or schema version is introduced; `show_field_name` is one optional boolean component setting.
