@@ -1,30 +1,28 @@
 /*
-Concept A — open editorial reading flow.
+Concept A — consistent open-section rhythm.
 
-Append after the generated styling.css and install only with this
-separate test note type. The stronger Back selectors intentionally override
-the generated theme's Back-only component surfaces without changing the
-packaged Editorial theme.
+Append this file AFTER the normal generate-all output's combined.css.
+It is an isolated Design Lab overlay; packaged Editorial CSS and runtime
+assets are intentionally unchanged.
 */
 
-/* One calm reading column shared by Front and Back. */
+/* Keep the same reading measure and a restrained shell on both sides. */
 .anki-component-card.anki-component-card--front,
 .anki-component-card.anki-component-card--back {
   box-sizing: border-box;
   width: min(100%, 50rem);
   margin: 0 auto;
-  padding: clamp(1.05rem, 3.8vw, 2.4rem);
+  padding: clamp(1rem, 3.2vw, 1.6rem) clamp(1rem, 3.5vw, 2rem) 1.25rem;
   font-size: clamp(1rem, 1.8vw, 1.1rem);
   line-height: 1.62;
   text-align: left;
 }
 
-/* Quiet metadata with a single rule beneath it. */
+/* Metadata stays quiet; the bundled theme already supplies its divider. */
 .anki-component-card .anki-component-header {
   gap: 0.55rem;
-  margin: 0 0 1.05rem;
-  padding: 0 0 0.65rem;
-  border-bottom: 1px solid var(--atg-color-border);
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.65rem;
   font-size: 0.72rem;
   letter-spacing: 0.035em;
 }
@@ -35,9 +33,9 @@ packaged Editorial theme.
   white-space: normal;
 }
 
-/* Sentence-length Term: readable editorial prose, not an oversized display headline. */
+/* Sentence-length Term: readable editorial prose, not a display headline. */
 .anki-component-card.anki-component-card--front .anki-component--term {
-  margin: 0.25rem 0 1.05rem;
+  margin: 0.2rem 0 0.9rem;
 }
 
 .anki-component-card.anki-component-card--front
@@ -53,7 +51,7 @@ packaged Editorial theme.
 
 /* On Back, the repeated Term is a compact identity anchor. */
 .anki-component-card.anki-component-card--back .anki-component--term {
-  margin: 0.1rem 0 0.75rem;
+  margin: 0.1rem 0 0.55rem;
 }
 
 .anki-component-card.anki-component-card--back
@@ -99,18 +97,20 @@ packaged Editorial theme.
 }
 
 /*
-Back sections form one continuous page. The top rule is the separator;
-the heading, optional label, field title, and controls sit below it.
-The class attribute selector matches this template's generated scope without
-hard-coding its content-derived hash.
+All Back information sections share one rhythm:
+- one separator above the section;
+- the heading row immediately below it;
+- content below the heading;
+- no stacked outer margins or card surfaces.
 */
 .anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--definition-list,
 .anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--example-list,
 .anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--mnemonic,
 .anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--rich-content {
   box-sizing: border-box;
-  margin: 1.15rem 0 0;
-  padding: 0.9rem 0 0;
+  width: 100%;
+  margin: 0;
+  padding: 0.72rem 0 0.82rem;
   border: 0;
   border-top: 1px solid var(--atg-color-border);
   border-radius: 0;
@@ -118,24 +118,24 @@ hard-coding its content-derived hash.
   box-shadow: none;
 }
 
-/* The section heading is below the divider; controls stay in its row. */
+/* Repeatable sections: descriptive content on the left, controls on the right. */
 .anki-component-card.anki-component-card--back .anki-component__heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.85rem;
-  margin: 0 0 0.55rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 0.75rem;
+  row-gap: 0.2rem;
+  margin: 0 0 0.38rem;
   padding: 0;
   border: 0;
 }
 
 .anki-component-card.anki-component-card--back .anki-component__heading-copy {
   display: flex;
-  flex: 1 1 12rem;
+  grid-column: 1;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.35rem 0.65rem;
+  gap: 0.3rem 0.6rem;
   min-width: 0;
 }
 
@@ -153,22 +153,23 @@ hard-coding its content-derived hash.
   margin: 0;
   color: var(--atg-color-text-heading);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  font-size: clamp(1.18rem, 2.4vw, 1.48rem);
   font-weight: 400;
   letter-spacing: -0.015em;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-/* Repeatable navigation is quiet and integrated into the section heading. */
+/* The right column is reserved for actions only: stepper or Show more. */
 .anki-component-card.anki-component-card--back .anki-field-list__controls {
   display: inline-flex;
-  flex: 0 0 auto;
+  grid-column: 2;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  justify-self: end;
   gap: 0.1rem;
   min-height: 44px;
-  margin-left: auto;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -186,7 +187,7 @@ hard-coding its content-derived hash.
 .anki-component-card.anki-component-card--back .anki-field-list__step-button {
   min-width: 44px;
   min-height: 44px;
-  padding: 0.25rem 0.4rem;
+  padding: 0.2rem 0.35rem;
   border-radius: var(--atg-radius-control);
   color: var(--atg-color-accent-strong);
 }
@@ -199,7 +200,29 @@ hard-coding its content-derived hash.
   text-align: center;
 }
 
-/* Definition and Example are prose, not individual panels. */
+/* Rich Content has no local controls: both labels stay together on the left. */
+.anki-component-card.anki-component-card--back .anki-component--rich-content .anki-component__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  margin-bottom: 0.38rem;
+}
+
+.anki-component-card.anki-component-card--back .anki-component--rich-content .anki-component__title {
+  flex: 0 1 auto;
+}
+
+/* Definition and Example are prose, not framed list items. */
+.anki-component-card.anki-component-card--back .anki-component__list {
+  margin-top: 0;
+}
+
+.anki-component-card.anki-component-card--back .anki-field-list__items {
+  gap: 0.4rem;
+}
+
 .anki-component-card.anki-component-card--back .anki-component--definition-list .anki-field-list__item--definition {
   max-width: 64ch;
   padding: 0;
@@ -208,7 +231,7 @@ hard-coding its content-derived hash.
   background: transparent;
   color: var(--atg-color-text);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.08rem, 2vw, 1.28rem);
+  font-size: clamp(1.08rem, 2vw, 1.25rem);
   line-height: 1.58;
 }
 
@@ -220,24 +243,25 @@ hard-coding its content-derived hash.
   background: transparent;
   color: var(--atg-color-text-secondary);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.02rem, 1.9vw, 1.2rem);
+  font-size: clamp(1.02rem, 1.9vw, 1.18rem);
   line-height: 1.62;
 }
 
 .anki-component-card.anki-component-card--back .anki-field-list__item--example p {
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.4rem;
 }
 
+/* Keep native/HTML audio beside its content without adding another large gap. */
 .anki-component-card.anki-component-card--back .anki-field-list__item--example audio,
 .anki-component-card.anki-component-card--back .anki-rich-content audio {
   display: block;
   max-width: min(100%, 22rem);
-  margin-top: 0.45rem;
+  margin-top: 0.35rem;
 }
 
-/* Mnemonic stays visible as supporting prose, without a highlighted card. */
+/* Mnemonic remains distinguishable through typography, not another surface. */
 .anki-component-card.anki-component-card--back .anki-component--mnemonic .anki-field-list__items {
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
 
 .anki-component-card.anki-component-card--back .anki-component--mnemonic .anki-field-list__item--mnemonic {
@@ -247,55 +271,77 @@ hard-coding its content-derived hash.
   background: transparent;
   color: var(--atg-color-text-secondary);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.03rem;
+  font-size: 1.02rem;
   font-style: italic;
-  line-height: 1.58;
+  line-height: 1.56;
 }
 
-/* Rich Content continues the same reading flow; media remains fluid. */
+/* Rich Content retains authored structure but loses incidental outer spacing. */
 .anki-component-card.anki-component-card--back .anki-rich-content {
   max-width: 68ch;
   color: var(--atg-color-text-secondary);
-  line-height: 1.62;
+  line-height: 1.6;
 }
 
 .anki-component-card.anki-component-card--back .anki-rich-content > :first-child {
   margin-top: 0;
 }
 
+.anki-component-card.anki-component-card--back .anki-rich-content > :last-child {
+  margin-bottom: 0;
+}
+
 .anki-component-card.anki-component-card--back .anki-rich-content h1,
 .anki-component-card.anki-component-card--back .anki-rich-content h2,
 .anki-component-card.anki-component-card--back .anki-rich-content h3 {
+  margin-top: 0.35rem;
+  margin-bottom: 0.4rem;
   color: var(--atg-color-text-heading);
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   line-height: 1.3;
 }
 
-/* Keep the functional active-section marker above the flat section treatment. */
-.anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component[data-atg-active-section="true"] {
-  box-shadow: inset 2px 0 0 var(--atg-color-active-marker);
+/*
+The active section is highlighted as a whole, between horizontal rules.
+Use the existing semantic overlay token so Light and Night Mode stay paired.
+The following section gives way to the active section's bottom divider.
+*/
+.anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--definition-list[data-atg-active-section="true"],
+.anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--example-list[data-atg-active-section="true"],
+.anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--mnemonic[data-atg-active-section="true"],
+.anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--rich-content[data-atg-active-section="true"] {
+  border-bottom: 1px solid var(--atg-color-border);
+  background: var(--atg-color-accent-overlay);
+  box-shadow: none;
 }
 
-/* Narrow screens preserve reading order; headings and controls may wrap. */
+.anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--definition-list[data-atg-active-section="true"] + .anki-component,
+.anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--example-list[data-atg-active-section="true"] + .anki-component,
+.anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component,
+.anki-component-card.anki-component-card--back[class*="atg-scope-"] .anki-component--rich-content[data-atg-active-section="true"] + .anki-component {
+  border-top: 0;
+}
+
+/* Narrow screens keep the controls on the right; left-side labels may wrap. */
 @media (max-width: 480px) {
   .anki-component-card.anki-component-card--front,
   .anki-component-card.anki-component-card--back {
-    padding: 1rem 1.05rem 1.35rem;
+    padding: 0.9rem 1rem 1rem;
     font-size: 1rem;
   }
 
   .anki-component-card .anki-component-header {
-    margin-bottom: 0.95rem;
+    margin-bottom: 0.6rem;
   }
 
   .anki-component-card.anki-component-card--front .anki-component--term {
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.8rem;
   }
 
   .anki-component-card.anki-component-card--front
     .anki-component--term[data-atg-font-size="medium"] h1 {
-    font-size: clamp(1.4rem, 5vw, 1.75rem);
+    font-size: clamp(1.35rem, 5vw, 1.7rem);
     line-height: 1.34;
   }
 
@@ -305,11 +351,11 @@ hard-coding its content-derived hash.
   }
 
   .anki-component-card.anki-component-card--back .anki-component__heading {
-    gap: 0.25rem 0.5rem;
+    column-gap: 0.45rem;
   }
 
   .anki-component-card.anki-component-card--back .anki-component__heading-copy {
-    flex-basis: 9rem;
+    gap: 0.25rem 0.45rem;
   }
 
   .anki-component-card.anki-component-card--back .anki-field-list__controls {
