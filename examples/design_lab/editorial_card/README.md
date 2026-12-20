@@ -34,9 +34,10 @@ Create the fields with these exact names:
 3. `Examples`
 4. `Mnemonics`
 5. `Hints`
-6. `POS`
-7. `CEFR`
-8. `DecisionMedia`
+6. `Language`
+7. `POS`
+8. `CEFR`
+9. `DecisionMedia`
 
 Add one note using the following sample values.
 
@@ -133,3 +134,31 @@ Keep the review to this one card and the exact behavior being prototyped:
 - The CSS is an appended, isolated design layer for this test note type; it does not change packaged Editorial theme assets.
 - The sample is intentionally sentence-length. It does not establish automatic font-size selection for a mix of very short and very long Term values in the same note type.
 - No Anki client rendering has been verified by this PR. The owner review in Anki is the acceptance check for the visual prototype.
+
+## 6. Phase 0 composition proof-point review
+
+Use the same generated card type with several notes. Do not change the template between notes; the purpose is to test whether the existing field mapping and flat component arrays cover the real content variation.
+
+Create these representative notes:
+
+| Case | Language / POS / CEFR | Term | Definitions | Examples | Mnemonics | DecisionMedia |
+|---|---|---|---|---|---|---|
+| Baseline | Deutsch / Konzessivsatz / B2 | The long sentence above | Two items | Two items | Two items | HTML/audio sample |
+| Minimal | Deutsch / (empty) / (empty) | `doch` | One short item | (empty) | (empty) | (empty) |
+| Sparse metadata | (empty) / Nomen / (empty) | `Entscheidungsfreiheit` | Three long items | One long multiline item | One long item | (empty) |
+| Alternate metadata | Alltagssprache / Redewendung / C1 | `ins Gewicht fallen` | One item | Three items | (empty) | Long explanatory HTML |
+
+For each note, inspect Front and Back:
+
+1. **Metadata:** with all three fields populated, confirm the three positions read naturally. With one or two fields empty, check whether remaining values look intentionally placed rather than stranded in a three-column grid. With all three empty, check whether the header leaves any visible divider or vertical gap.
+2. **Term:** compare the short word and long German compound with the sentence-length baseline. Check natural wrapping and whether the fixed `font_size` remains acceptable for the whole note type.
+3. **Independent lists:** Definition and Example counts deliberately differ. Confirm that each list navigates independently and no visual treatment implies that item 1 in one list is paired with item 1 in the other.
+4. **Optional sections:** empty Mnemonics and DecisionMedia should disappear without empty section headings, rules, or excess spacing.
+5. **Lexical core:** Definition and Example should read as one coherent answer region while remaining independent sections with their own controls and active states.
+6. **Prominence:** Meaning should read as the primary answer; examples should remain comfortable prose; mnemonic should be visible but supporting. The long example and long mnemonic cases test whether those role defaults remain readable without per-component prominence settings.
+7. **Responsive:** inspect the sparse-metadata and long-content cases at narrow phone width. Check wrapping, horizontal overflow, control placement, and section rhythm.
+8. **Night Mode:** one targeted check with the sparse-metadata and long-content cases.
+
+Record any actual failure with the specific note/case and screenshot or observation. Do not add a schema option or grouping primitive to solve a hypothetical issue. If a failure appears, first determine whether it is a CSS-only composition issue or a real data/DOM limitation.
+
+The header now maps three Anki fields (`Language`, `POS`, `CEFR`) instead of including a permanent literal `DEUTSCH` item. This makes the all-empty metadata case testable while keeping the mapping generic.
