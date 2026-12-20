@@ -737,3 +737,90 @@ This decision supersedes the earlier Concept A three-column heading guidance abo
 - This is specific to Concept A's informational sections (Definition, Example, Mnemonic, Rich Content). Collection and interactive families retain their task-appropriate compositions.
 
 The renderer keeps role metadata available, while the Concept A overlay controls its visual presentation. No new layout abstraction or schema version is introduced; `show_field_name` is one optional boolean component setting.
+
+
+## Delivery roadmap — working Anki cards as the outcome
+
+The outcome of this phase is a set of **generated, usable Anki card types**. Design research and the shared visual foundation are means to that outcome, not deliverables that can substitute for working cards.
+
+Work proceeds in production-sized slices. Each family must pass its own acceptance criteria before the next family is treated as delivered. A static mockup or Design Lab overlay is evidence for visual direction, not production completion.
+
+### Phase 0 — Close Concept A composition proof points
+
+Resolve the remaining questions already listed in the follow-up register:
+
+- Verify metadata empty states and missing-field behavior.
+- Verify role-derived prominence without introducing a per-component prominence option.
+- Test whether adjacent Definition and Example components can form a coherent lexical core through theme-level styling and the current flat component arrays.
+- Stress-test alternative metadata, missing metadata, short and long Terms, independent Definition/Example lists, optional Rich Content, and narrow screens.
+- Add a generic structural extension only if a concrete failing use case demonstrates that existing composition mechanisms cannot express the requirement.
+- Finish with one contained Anki review of the representative data/content cases.
+
+**Exit condition:** the Concept A composition is understood well enough to implement without relying on hardcoded sample data or an unproven layout extension.
+
+### Phase 1 — Deliver Vocabulary Starter
+
+Move the accepted Lexicographic Entry composition from the isolated Design Lab into the supported production theme and generation path.
+
+Prefer existing Header, component arrays, renderers, schema, and runtime behavior. Do not create a dictionary-specific renderer or introduce nested layout configuration to reproduce the prototype.
+
+**Exit conditions:**
+- A user can generate the card through the existing generator.
+- Front and Back render representative real Anki fields, including optional and missing content.
+- Term, Definition, Example, Mnemonic, and optional Rich Content have a coherent reading hierarchy.
+- Existing repeatable controls, User Actions, active/selected behavior, answer scrolling, and audio/media behavior are preserved.
+- Narrow-screen and desktop layouts are reviewed; Light and Night Mode remain legible.
+- The owner confirms the generated card works in Anki.
+
+### Phase 2 — Consolidate the shared visual foundation
+
+Use the production Vocabulary Starter as the first implementation proof. Refine semantic token roles and reusable CSS patterns within the current scoped theme assets and generation pipeline.
+
+Keep the portable contract separate from Editorial-specific values and treatments. Do not introduce a theme runtime, plugin API, or generic composition layer.
+
+**Exit condition:** Vocabulary Starter remains correct, and the shared patterns are concrete enough to reuse without making its reading composition mandatory elsewhere.
+
+### Phase 3 — Deliver Collection
+
+Design around structured data, scanability, alignment, and the relationship between values and labels/actions. Reuse shared typography, spacing, semantic states, and responsive rules where appropriate, but do not copy the Lexicographic Entry layout.
+
+**Exit condition:** a generated Collection card works with representative structured data and remains readable and usable on narrow screens.
+
+### Phase 4 — Deliver Categorize
+
+Design the task workspace around categories, available items, selection, placement, and result feedback. Preserve the existing Categorize behavior and implementation.
+
+**Exit condition:** a generated Categorize card retains its interaction behavior and makes available, selected, placed, and result states understandable with touch and keyboard input.
+
+### Phase 5 — Deliver Sequence
+
+Design around order, row relationships, move affordances, active/dragged states, and scrolling. Preserve the existing Sequence behavior and implementation; do not merge it with Categorize into a generic Activity Engine.
+
+**Exit condition:** a generated Sequence card preserves ordering and movement behavior and remains usable on narrow screens, including when the card content must scroll.
+
+### Phase 6 — Complete supporting components in context
+
+Review each component in the card family where it is used:
+
+- **Hint:** progressive disclosure and reveal controls.
+- **Regex Input / answer checking:** prompt, input, answer comparison, and quiet but legible correctness feedback.
+- **Rich Content:** user-supplied HTML, images, and audio without unnecessary framing or destructive global styling.
+
+These components do not need one shared composition merely because they share the visual foundation.
+
+**Exit condition:** each supported scenario works in a generated card and does not disrupt its surrounding content or interaction.
+
+### Phase 7 — Integrated release review
+
+Review all delivered families together for consistency and regressions. Confirm the generator output, representative real-field content, responsive behavior, and Light/Night Mode. Run targeted automated checks and only the manual Anki scenarios affected by the changes.
+
+**Exit condition:** the repository contains a coherent set of generated card types that the owner has confirmed as working in Anki. A full client matrix is not required unless a concrete compatibility issue calls for it.
+
+### Working rules and scope control
+
+- A phase is complete only when its generated Anki card meets its exit conditions; a mockup alone does not count.
+- Work one family at a time, with focused PRs and explicit affected behavior.
+- Preserve established schema, field parsing, Front/Back order, User Action mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless separately agreed.
+- Reuse the shared visual contract, not Concept A's reading layout.
+- Do not bundle visual delivery with configuration cleanup, broad refactors, or speculative architecture.
+- The immediate next implementation milestone after this roadmap is **Phase 0 — close Concept A composition proof points**. Phase 1 follows directly; do not start a broad shared-CSS rewrite first.
