@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1180" viewBox="0 0 1500 1180" role="img" aria-labelledby="title desc">
+<title id="title">Concept A — content stress cases</title>
+<desc id="desc">Three static stress cases for the Lexicographic Entry composition: sparse metadata with a long compound headword, independently navigated definition and example lists with long content, and a narrow mobile reading layout.</desc>
+<defs>
+<style>
+.ui{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.serif{font-family:Georgia,"Times New Roman",serif}
+.ink{fill:#202725}.muted{fill:#69716d}.faint{fill:#8b948e}
+.meta{font-size:11px;font-weight:600;letter-spacing:.45px}
+.label{font-size:10px;font-weight:700;letter-spacing:1.5px}
+.body{font-size:15px;fill:#28332f}
+.rule{stroke:#d9ddd6;stroke-width:1}
+.soft{stroke:#e9ece7;stroke-width:1}
+</style>
+</defs>
+<rect width="1500" height="1180" fill="#efeee8"/>
+<text x="42" y="52" class="ui" font-size="25" font-weight="700" fill="#202725">Concept A — content stress cases</text>
+<text x="42" y="80" class="ui" font-size="14" fill="#69716d">Does the same reading structure survive different data, lengths and screen widths?</text>
+
+<!-- CASE 1 -->
+<text x="42" y="128" class="ui label muted">01 · SPARSE METADATA + LONG HEADWORD</text>
+<rect x="42" y="146" width="690" height="440" rx="6" fill="#fbfaf6" stroke="#d9ddd6"/>
+<text x="76" y="184" class="ui meta muted">SPRACHGEBRAUCH</text>
+<text x="698" y="184" text-anchor="end" class="ui meta muted">C1</text>
+<line x1="76" y1="204" x2="698" y2="204" class="rule"/>
+<text x="76" y="259" class="serif ink" font-size="35" letter-spacing="-1">die Unwahrscheinlichkeit</text>
+<line x1="76" y1="282" x2="698" y2="282" class="rule"/>
+<text x="76" y="318" class="ui label" fill="#557166">MEANING</text>
+<text x="698" y="318" text-anchor="end" class="ui" font-size="12" fill="#69716d">‹  1 / 2  ›</text>
+<text x="76" y="360" class="serif ink" font-size="22">Der Umstand, dass etwas kaum zu erwarten</text>
+<text x="76" y="389" class="serif ink" font-size="22">oder nur schwer vorstellbar ist.</text>
+<line x1="76" y1="416" x2="698" y2="416" class="rule"/>
+<text x="76" y="452" class="ui label muted">IN CONTEXT</text>
+<text x="698" y="452" text-anchor="end" class="ui" font-size="12" fill="#69716d">‹  1 / 4  ›</text>
+<text x="76" y="490" class="ui body">Die Unwahrscheinlichkeit dieses Ereignisses</text>
+<text x="76" y="515" class="ui body">wurde zunächst deutlich unterschätzt.</text>
+<text x="76" y="557" class="ui" font-size="12" fill="#8b948e">Only two metadata values are present; no empty placeholder is shown.</text>
+
+<!-- CASE 2 -->
+<text x="770" y="128" class="ui label muted">02 · UNEQUAL LISTS + LONG EXAMPLE</text>
+<rect x="770" y="146" width="688" height="440" rx="6" fill="#fbfaf6" stroke="#d9ddd6"/>
+<text x="804" y="184" class="ui meta muted">VERB · REFLEXIV</text>
+<text x="1424" y="184" text-anchor="end" class="ui meta muted">B2</text>
+<line x1="804" y1="204" x2="1424" y2="204" class="rule"/>
+<text x="804" y="259" class="serif ink" font-size="37">sich auseinandersetzen</text>
+<line x1="804" y1="282" x2="1424" y2="282" class="rule"/>
+<text x="804" y="318" class="ui label" fill="#557166">MEANING</text>
+<text x="1424" y="318" text-anchor="end" class="ui" font-size="12" fill="#69716d">‹  2 / 3  ›</text>
+<text x="804" y="359" class="serif ink" font-size="22">sich intensiv mit einem Thema beschäftigen</text>
+<line x1="804" y1="390" x2="1424" y2="390" class="rule"/>
+<text x="804" y="427" class="ui label muted">IN CONTEXT</text>
+<text x="1424" y="427" text-anchor="end" class="ui" font-size="12" fill="#69716d">‹  4 / 5  ›</text>
+<text x="804" y="468" class="ui body">Im Seminar mussten wir uns kritisch mit den</text>
+<text x="804" y="493" class="ui body">unterschiedlichen Positionen auseinandersetzen,</text>
+<text x="804" y="518" class="ui body">bevor wir gemeinsam eine Lösung entwickeln konnten.</text>
+<g transform="translate(804 540)" fill="none" stroke="#69716d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="10"/><path d="M8 5 L15 11 L8 17 Z" fill="#69716d" stroke="none"/></g>
+<text x="832" y="555" class="ui" font-size="12" fill="#69716d">Play example</text>
+<text x="1424" y="555" text-anchor="end" class="ui" font-size="11" fill="#8b948e">Definition and Example counts are independent.</text>
+
+<!-- CASE 3 mobile -->
+<text x="42" y="646" class="ui label muted">03 · NARROW SCREEN — RESPONSIVE HYPOTHESIS</text>
+<rect x="42" y="664" width="1416" height="454" rx="6" fill="#fbfaf6" stroke="#d9ddd6"/>
+<text x="76" y="704" class="ui" font-size="13" fill="#69716d">The reading order stays the same; controls remain beside their section headings. This is a layout hypothesis, not a measured breakpoint.</text>
+
+<!-- phone card -->
+<rect x="100" y="730" width="330" height="356" rx="5" fill="#fffefa" stroke="#cfd5ce"/>
+<text x="120" y="757" class="ui meta muted">VERB · B2</text>
+<line x1="120" y1="770" x2="410" y2="770" class="rule"/>
+<text x="120" y="813" class="serif ink" font-size="23">sich auseinan-</text>
+<text x="120" y="841" class="serif ink" font-size="23">dersetzen</text>
+<line x1="120" y1="858" x2="410" y2="858" class="rule"/>
+<text x="120" y="883" class="ui label" fill="#557166">MEANING</text>
+<text x="410" y="883" text-anchor="end" class="ui" font-size="11" fill="#69716d">‹ 2 / 3 ›</text>
+<text x="120" y="915" class="ui" font-size="14" fill="#28332f">sich intensiv mit einem</text>
+<text x="120" y="936" class="ui" font-size="14" fill="#28332f">Thema beschäftigen</text>
+<line x1="120" y1="952" x2="410" y2="952" class="rule"/>
+<text x="120" y="977" class="ui label muted">IN CONTEXT</text>
+<text x="410" y="977" text-anchor="end" class="ui" font-size="11" fill="#69716d">‹ 4 / 5 ›</text>
+<text x="120" y="1005" class="ui" font-size="13" fill="#28332f">Im Seminar mussten wir uns</text>
+<text x="120" y="1025" class="ui" font-size="13" fill="#28332f">kritisch mit den Positionen</text>
+<text x="120" y="1045" class="ui" font-size="13" fill="#28332f">auseinandersetzen …</text>
+
+<!-- notes -->
+<text x="500" y="784" class="ui label" fill="#557166">WHAT THIS SHOULD PROVE</text>
+<text x="500" y="823" class="ui" font-size="17" font-weight="600" fill="#202725">Same hierarchy, less horizontal room</text>
+<text x="500" y="858" class="ui body">• Headwords may wrap naturally; avoid clipping or forced tiny type.</text>
+<text x="500" y="890" class="ui body">• Meaning remains the first answer and keeps a readable measure.</text>
+<text x="500" y="922" class="ui body">• Section navigation stays aligned with its heading.</text>
+<text x="500" y="954" class="ui body">• Long examples wrap as prose; audio remains attached to its item.</text>
+<text x="500" y="986" class="ui body">• Missing metadata does not leave empty columns or separators.</text>
+<text x="500" y="1040" class="ui" font-size="12" fill="#8b948e">Review content flow and failure modes first; tune exact spacing and type only after the structure holds.</text>
+
+<text x="42" y="1150" class="ui" font-size="11" fill="#8b948e">STATIC STRESS STUDY · ILLUSTRATIVE DATA · RESPONSIVE BEHAVIOUR IS PROPOSED, NOT VERIFIED</text>
+</svg>

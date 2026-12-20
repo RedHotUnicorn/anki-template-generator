@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1110" viewBox="0 0 1500 1110" role="img" aria-labelledby="title desc">
+<title id="title">Concept A — Lexicographic Entry, refined Front and Back composition</title>
+<desc id="desc">A close refinement of the original Concept A mockup. The Front has a quiet metadata strip, a prominent German headword, and a progressive hint. The Back has a compact headword, a primary meaning, an example section with local navigation and adjacent audio, a subdued memory cue with Show more, and optional additional material. There are no nested cards or decorative shadows.</desc>
+<defs>
+  <style>
+    .ui{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .serif{font-family:Georgia,"Times New Roman",serif}
+    .ink{fill:#202725}.muted{fill:#69716d}.faint{fill:#8b948e}
+    .meta{font-size:12px;font-weight:600;letter-spacing:.55px}
+    .eyebrow{font-size:11px;font-weight:700;letter-spacing:1.8px}
+    .section{font-size:11px;font-weight:700;letter-spacing:1.7px}
+    .body{font-size:19px;fill:#28332f}
+    .small{font-size:14px}
+    .rule{stroke:#d9ddd6;stroke-width:1}
+    .soft-rule{stroke:#e9ece7;stroke-width:1}
+  </style>
+</defs>
+<rect width="1500" height="1110" fill="#efeee8"/>
+<text x="42" y="54" class="ui" font-size="24" font-weight="700" fill="#202725">Concept A — Lexicographic Entry</text>
+<text x="42" y="82" class="ui" font-size="14" fill="#69716d">A refined pass on the original: meaning first, examples as usage evidence, one continuous reading surface.</text>
+<text x="74" y="112" class="ui eyebrow muted">FRONT · RETRIEVAL PROMPT</text>
+<text x="796" y="112" class="ui eyebrow muted">BACK · ANSWER &amp; EVIDENCE</text>
+
+<!-- FRONT -->
+<rect x="38" y="126" width="660" height="900" rx="7" fill="#fbfaf6" stroke="#d9ddd6" stroke-width="1.2"/>
+<text x="74" y="174" class="ui meta muted">DEUTSCH</text>
+<text x="370" y="174" text-anchor="middle" class="ui meta muted">Substantiv · feminin</text>
+<text x="662" y="174" text-anchor="end" class="ui meta muted">B1</text>
+<line x1="74" y1="196" x2="662" y2="196" class="rule"/>
+<text x="74" y="315" class="serif ink" font-size="59" letter-spacing="-1.7">die Entscheidung</text>
+
+<text x="74" y="420" class="ui section muted">HINT</text>
+<rect x="74" y="448" width="520" height="58" rx="5" fill="#f7f7f2" stroke="#cbd2ca" stroke-width="1.2"/>
+<text x="96" y="484" class="ui" font-size="17" fill="#28332f">eine Wahl zwischen mehreren Möglichkeiten</text>
+<text x="568" y="484" text-anchor="end" class="ui small muted">2 / 3</text>
+<text x="74" y="935" class="ui" font-size="11" letter-spacing="1.5" fill="#8b948e">RECALL THE MEANING BEFORE REVEALING</text>
+
+<!-- BACK -->
+<rect x="758" y="126" width="704" height="900" rx="7" fill="#fbfaf6" stroke="#d9ddd6" stroke-width="1.2"/>
+<text x="798" y="174" class="ui meta muted">DEUTSCH</text>
+<text x="1110" y="174" text-anchor="middle" class="ui meta muted">Substantiv · feminin</text>
+<text x="1422" y="174" text-anchor="end" class="ui meta muted">B1</text>
+<line x1="798" y1="196" x2="1422" y2="196" class="rule"/>
+<text x="798" y="259" class="serif ink" font-size="39" letter-spacing="-1">die Entscheidung</text>
+
+<!-- Meaning -->
+<line x1="798" y1="296" x2="1422" y2="296" class="rule"/>
+<text x="798" y="342" class="ui section" fill="#557166">MEANING</text>
+<text x="1422" y="342" text-anchor="end" class="ui small muted">‹  1 / 3  ›</text>
+<rect x="798" y="370" width="3" height="83" rx="1.5" fill="#557166"/>
+<text x="820" y="407" class="serif ink" font-size="26">Eine Wahl zwischen zwei oder mehreren</text>
+<text x="820" y="442" class="serif ink" font-size="26">Möglichkeiten.</text>
+
+<!-- In context -->
+<line x1="798" y1="485" x2="1422" y2="485" class="rule"/>
+<line x1="798" y1="516" x2="798" y2="683" stroke="#557166" stroke-width="2.5"/>
+<text x="820" y="538" class="ui section muted">IN CONTEXT</text>
+<text x="1422" y="538" text-anchor="end" class="ui small muted">‹  1 / 3  ›</text>
+<text x="820" y="591" class="ui body">Nach langem Überlegen und dem Vergleich</text>
+<text x="820" y="623" class="ui body">aller Möglichkeiten traf sie schließlich eine</text>
+<text x="820" y="655" class="ui body" font-weight="700">Entscheidung.</text>
+<g transform="translate(820 690)" fill="none" stroke="#69716d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="13" cy="13" r="12"/>
+  <path d="M10 7 L18 13 L10 19 Z" fill="#69716d" stroke="none"/>
+</g>
+<text x="854" y="708" class="ui small muted">Play example</text>
+
+<!-- Memory cue -->
+<line x1="798" y1="748" x2="1422" y2="748" class="rule"/>
+<text x="798" y="791" class="ui section muted">MEMORY CUE</text>
+<text x="1422" y="791" text-anchor="end" class="ui small" font-weight="600" fill="#69716d">Show more</text>
+<text x="798" y="830" class="ui" font-size="16" fill="#69716d">entscheiden → die Entscheidung · -ung</text>
+<text x="798" y="861" class="ui" font-size="16" fill="#69716d">often forms a feminine noun.</text>
+
+<!-- Optional continuation -->
+<line x1="798" y1="891" x2="1422" y2="891" class="rule"/>
+<text x="798" y="931" class="ui section muted">ADDITIONAL MATERIAL</text>
+<text x="798" y="968" class="ui" font-size="16" font-weight="550" fill="#28332f">Eine schwierige Wahl</text>
+<text x="798" y="995" class="ui small muted">Optional explanation or media continues in the same reading flow.</text>
+</svg>

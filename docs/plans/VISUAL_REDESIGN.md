@@ -534,3 +534,48 @@ See the updated [Vocabulary Card Redesign brief](VOCABULARY_CARD_REDESIGN_BRIEF.
 The first concrete, data-driven composition proposal is recorded in [Concept A — configurable composition specification](../design/CONCEPT_A_COMPOSITION_SPEC.md). It maps generic metadata fields into the existing Header, maps the Front and Back to the existing flat component arrays, and explores role-derived prominence without adding schema or CardConfig options.
 
 The initial assessment is that current composition mechanisms appear sufficient for information order and metadata placement. The remaining proof points are Header empty-state behavior and whether adjacent Definition/Example components can form a coherent lexical core through theme-level styling alone. This is a design proposal for owner review, not approval to change production CSS, schema, or runtime.
+
+
+## Cross-family applicability audit — 2026-12-20
+
+The vocabulary-card research was reviewed against the other built-in component families. The result is a shared visual foundation, not a universal card composition. The audit is a design assessment based on the current architecture and documented component families; it is not a claim that every family has completed visual validation.
+
+### Shared principles
+
+These principles should remain consistent across the Editorial theme:
+
+- **Hierarchy:** make the task, primary content, supporting content, and available actions distinguishable without relying on decoration alone.
+- **Readable content:** use content-appropriate type, line length, line height, and wrapping. Prose, short prompts, tabular values, and draggable labels do not need identical alignment or sizing.
+- **Consistent rhythm:** reuse spacing and sizing tokens while allowing denser layouts where the content structure requires them.
+- **Semantic states:** use the existing semantic palette for focus, selection, success, warning, and other meaningful states; maintain Light/Night Mode parity.
+- **Selective surfaces:** use framing when it communicates containment, interaction, selection, or a callout. Do not frame every component by default.
+- **Responsive and accessible interaction:** preserve touch-sized controls, visible focus/active states, keyboard/touch support, reduced-motion behavior, and robust narrow-screen wrapping.
+- **Feedback:** make state changes understandable and local to the content or action that caused them.
+
+These are shared design principles, not requirements to use one alignment, font, surface, or layout everywhere.
+
+### Family-specific application
+
+| Family | Shared principles to apply | Family-specific design concern |
+|---|---|---|
+| Informational content (Term, Definition, Example, Mnemonic, Rich Content, Hint) | Reading hierarchy, content-aware typography, restrained surfaces, readable prose | Distinguish prompt, answer, evidence, memory aid, media, and progressive hint without imposing one fixed composition |
+| Collections and structured choices | Hierarchy, spacing, semantic states, responsive wrapping | Preserve row/column relationships, scanability, and the relationship between values and controls |
+| Input / answer checking | Typography, accessible focus, semantic feedback | Make input, submitted/revealed answer, and correctness state legible without noisy status decoration |
+| Categorize | Semantic states, control consistency, accessible interaction | Make categories, available items, selection, placement, and result states immediately distinguishable |
+| Sequence | Semantic states, control consistency, accessible interaction | Make order, active/dragged item, move affordance, and final sequence clear while preserving scroll usability |
+
+Categorize and Sequence should share visual tokens and interaction-state conventions, but remain distinct implementations. A common appearance does not justify a shared behavior engine.
+
+### What should not become universal
+
+Do not impose Concept A's metadata → Term → Definition → Examples reading order on other families. Do not mandate left alignment, a serif display face, open unframed sections, or a particular prominence level for every component. These are context-sensitive design choices. The four prominence labels (prominent, normal, subtle, quiet) remain design vocabulary for exploration, not schema fields or a required per-component configuration API.
+
+### Existing foundation and gaps
+
+The project already has semantic color tokens with Night Mode overrides, shared spacing/typography and control styling, responsive rules, reduced-motion support, and distinct Activity implementations. This is a useful base. The remaining work is primarily to apply and review the visual language consistently across representative content families, not to introduce a new design-system runtime or layout abstraction.
+
+The next prototype should therefore validate the information-card direction using existing components and composition mechanisms. Later family passes should reuse the shared visual foundation while designing each interaction around its own task.
+
+### Audit conclusion
+
+**Keep one visual language, not one universal layout.** No new architecture, generic Activity Engine, nested component grouping, or broad configuration surface is justified by this audit. Record a concrete failing use case before proposing any such extension.
