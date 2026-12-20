@@ -9,6 +9,7 @@ This is a restrained refinement of the original **A — Lexicographic Entry** mo
 
 - [Open the revised Front / Back prototype](assets/concept-a-front-back.svg)
 - [Open the content and narrow-screen stress cases](assets/concept-a-stress-cases.svg)
+- [Open the sentence-length Term mockup](assets/concept-a-long-term.svg)
 
 ## What is preserved from the original
 
@@ -36,6 +37,10 @@ The companion sheet checks the same composition against:
 - a long, wrapping example;
 - a narrow-screen layout hypothesis.
 
+The separate sentence-length Term study checks a different case: **Term contains a complete, multi-clause sentence rather than a word or short phrase**. It uses a prose-scale size on the Front and a compact identity treatment on the Back. The complete sentence remains visible, wraps naturally, and does not become an oversized headline or get truncated.
+
+This is a visual direction, not yet a rule for automatic font scaling or a proposal for a new schema option. The mockup does not decide whether production should select this treatment by content type, configuration, or another mechanism.
+
 These are still static design studies. In particular, the narrow-screen view is a proposal, not verified production behavior or a chosen breakpoint.
 
 ## What this is not claiming
@@ -50,7 +55,8 @@ Please judge this against the original Concept A, not against a generic preferen
 2. Is Meaning still the first and unmistakable answer on Back?
 3. Does In Context read as evidence directly following the meaning, rather than as another card?
 4. Are the familiar section controls and active-section cue retained without becoming decorative clutter?
-5. Does the same hierarchy survive sparse metadata, long content, and a narrow screen?
-6. Does the revised typography improve hierarchy without changing the concept?
+5. Does the same hierarchy survive sparse metadata, long content, a narrow screen, and a sentence-length Term?
+6. Can a sentence-length Term remain complete and readable without dominating the entire card?
+7. Does the revised typography improve hierarchy without changing the concept?
 
 A positive review would approve this composition for one contained Anki prototype. It would not approve production CSS or schema changes by itself.
