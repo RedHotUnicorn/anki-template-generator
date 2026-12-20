@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1060" viewBox="0 0 1500 1060" role="img" aria-labelledby="title desc">
+<title id="title">Concept A — sentence-length Term</title>
+<desc id="desc">Front and Back study for a long sentence in the Term component. The sentence wraps as readable prose instead of being enlarged as a short headword. The Back retains the complete sentence as a compact identity anchor before Meaning.</desc>
+<defs>
+  <style>
+    .ui{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .serif{font-family:Georgia,"Times New Roman",serif}
+    .ink{fill:#202725}.muted{fill:#69716d}.faint{fill:#8b948e}
+    .meta{font-size:12px;font-weight:600;letter-spacing:.55px}
+    .eyebrow{font-size:11px;font-weight:700;letter-spacing:1.8px}
+    .section{font-size:11px;font-weight:700;letter-spacing:1.7px}
+    .body{font-size:19px;fill:#28332f}
+    .small{font-size:14px}
+    .rule{stroke:#d9ddd6;stroke-width:1}
+  </style>
+</defs>
+<rect width="1500" height="1060" fill="#efeee8"/>
+<text x="42" y="54" class="ui" font-size="24" font-weight="700" fill="#202725">Concept A — sentence-length Term</text>
+<text x="42" y="82" class="ui" font-size="14" fill="#69716d">A full sentence in Term: readable as a thought, not enlarged into a headline.</text>
+<text x="74" y="112" class="ui eyebrow muted">FRONT · RETRIEVAL PROMPT</text>
+<text x="796" y="112" class="ui eyebrow muted">BACK · ANSWER &amp; EVIDENCE</text>
+
+<!-- FRONT -->
+<rect x="38" y="126" width="660" height="844" rx="7" fill="#fbfaf6" stroke="#d9ddd6" stroke-width="1.2"/>
+<text x="74" y="174" class="ui meta muted">DEUTSCH</text>
+<text x="662" y="174" text-anchor="end" class="ui meta muted">B2</text>
+<line x1="74" y1="196" x2="662" y2="196" class="rule"/>
+<text x="74" y="270" class="serif ink" font-size="27" letter-spacing="-.25">Obwohl ich mich seit Wochen auf den</text>
+<text x="74" y="307" class="serif ink" font-size="27" letter-spacing="-.25">Umzug vorbereitet hatte, wurde mir erst</text>
+<text x="74" y="344" class="serif ink" font-size="27" letter-spacing="-.25">am letzten Abend bewusst, wie viele</text>
+<text x="74" y="381" class="serif ink" font-size="27" letter-spacing="-.25">Dinge noch erledigt werden mussten.</text>
+<line x1="74" y1="416" x2="662" y2="416" class="rule"/>
+<text x="74" y="459" class="ui section muted">HINT</text>
+<rect x="74" y="484" width="520" height="58" rx="5" fill="#f7f7f2" stroke="#cbd2ca" stroke-width="1.2"/>
+<text x="96" y="520" class="ui" font-size="17" fill="#28332f">Was wurde erst am letzten Abend deutlich?</text>
+<text x="568" y="520" text-anchor="end" class="ui small muted">1 / 2</text>
+<text x="74" y="918" class="ui" font-size="11" letter-spacing="1.5" fill="#8b948e">RECALL THE MEANING BEFORE REVEALING</text>
+
+<!-- BACK -->
+<rect x="758" y="126" width="704" height="844" rx="7" fill="#fbfaf6" stroke="#d9ddd6" stroke-width="1.2"/>
+<text x="798" y="174" class="ui meta muted">DEUTSCH</text>
+<text x="1422" y="174" text-anchor="end" class="ui meta muted">B2</text>
+<line x1="798" y1="196" x2="1422" y2="196" class="rule"/>
+<text x="798" y="245" class="serif ink" font-size="20" letter-spacing="-.1">Obwohl ich mich seit Wochen auf den</text>
+<text x="798" y="274" class="serif ink" font-size="20" letter-spacing="-.1">Umzug vorbereitet hatte, wurde mir erst</text>
+<text x="798" y="303" class="serif ink" font-size="20" letter-spacing="-.1">am letzten Abend bewusst, wie viele Dinge</text>
+<text x="798" y="332" class="serif ink" font-size="20" letter-spacing="-.1">noch erledigt werden mussten.</text>
+
+<!-- Meaning -->
+<line x1="798" y1="360" x2="1422" y2="360" class="rule"/>
+<text x="798" y="402" class="ui section" fill="#557166">MEANING</text>
+<text x="1422" y="402" text-anchor="end" class="ui small muted">‹  1 / 2  ›</text>
+<rect x="798" y="426" width="3" height="72" rx="1.5" fill="#557166"/>
+<text x="820" y="455" class="serif ink" font-size="23">Ich bemerkte erst sehr spät, was noch</text>
+<text x="820" y="486" class="serif ink" font-size="23">alles zu tun war.</text>
+
+<!-- In context -->
+<line x1="798" y1="532" x2="1422" y2="532" class="rule"/>
+<line x1="798" y1="563" x2="798" y2="713" stroke="#557166" stroke-width="2.5"/>
+<text x="820" y="585" class="ui section muted">IN CONTEXT</text>
+<text x="1422" y="585" text-anchor="end" class="ui small muted">‹  1 / 3  ›</text>
+<text x="820" y="631" class="ui body">Am Ende half nur eine Liste, damit wir</text>
+<text x="820" y="662" class="ui body">beim Packen nichts Wichtiges vergaßen.</text>
+<g transform="translate(820 691)" fill="none" stroke="#69716d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="13" cy="13" r="12"/>
+  <path d="M10 7 L18 13 L10 19 Z" fill="#69716d" stroke="none"/>
+</g>
+<text x="854" y="709" class="ui small muted">Play example</text>
+
+<!-- Memory cue -->
+<line x1="798" y1="758" x2="1422" y2="758" class="rule"/>
+<text x="798" y="800" class="ui section muted">MEMORY CUE</text>
+<text x="1422" y="800" text-anchor="end" class="ui small" font-weight="600" fill="#69716d">Show more</text>
+<text x="798" y="839" class="ui" font-size="16" fill="#69716d">erst am letzten Abend — only at the very last moment</text>
+
+<text x="42" y="1024" class="ui" font-size="11" fill="#8b948e">STATIC DESIGN STUDY · ILLUSTRATIVE CONTENT · NO AUTOMATIC TYPE-SCALING RULE IS IMPLIED</text>
+</svg>
