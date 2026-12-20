@@ -26,58 +26,20 @@
   },
   "header": {
     "enabled": true,
-    "show_on": [
-      "front",
-      "back"
-    ],
+    "show_on": ["front", "back"],
     "items": [
-      {
-        "type": "field",
-        "field": "Language",
-        "position": "left"
-      },
-      {
-        "type": "field",
-        "field": "POS",
-        "position": "center"
-      },
-      {
-        "type": "field",
-        "field": "CEFR",
-        "position": "right",
-        "style": "level"
-      }
+      { "type": "field", "field": "Language", "position": "left" },
+      { "type": "field", "field": "POS", "position": "center" },
+      { "type": "field", "field": "CEFR", "position": "right", "style": "level" }
     ]
   },
   "interaction": {
     "keyboard": [
-      {
-        "key": "ArrowLeft",
-        "action": "list.active.previous",
-        "prevent_default": true
-      },
-      {
-        "key": "ArrowRight",
-        "action": "list.active.next",
-        "prevent_default": true
-      },
-      {
-        "key": "ArrowUp",
-        "shift": true,
-        "action": "card.section_previous",
-        "prevent_default": true
-      },
-      {
-        "key": "ArrowDown",
-        "shift": true,
-        "action": "card.section_next",
-        "prevent_default": true
-      },
-      {
-        "key": "r",
-        "action": "audio.replay",
-        "prevent_default": true
-      }
+      { "key": "ArrowLeft", "action": "list.active.previous", "prevent_default": true },
+      { "key": "ArrowRight", "action": "list.active.next", "prevent_default": true },
+      { "key": "ArrowUp", "shift": true, "action": "card.section_previous", "prevent_default": true },
+      { "key": "ArrowDown", "shift": true, "action": "card.section_next", "prevent_default": true },
+      { "key": "r", "action": "audio.replay", "prevent_default": true }
     ],
     "user_actions": {
       "1": "audio.replay",
@@ -113,9 +75,7 @@
       "label": "Meaning",
       "show_label": true,
       "order": "original",
-      "display": {
-        "mode": "step"
-      }
+      "display": { "mode": "step" }
     },
     {
       "type": "example_list",
@@ -123,9 +83,7 @@
       "label": "In context",
       "show_label": true,
       "order": "original",
-      "display": {
-        "mode": "step"
-      }
+      "display": { "mode": "step" }
     },
     {
       "type": "mnemonic",
@@ -133,10 +91,7 @@
       "label": "Memory cue",
       "show_label": true,
       "order": "original",
-      "display": {
-        "mode": "expand",
-        "initial_visible": 1
-      }
+      "display": { "mode": "expand", "initial_visible": 1 }
     },
     {
       "type": "rich_content",
