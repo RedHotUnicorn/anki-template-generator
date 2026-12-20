@@ -579,3 +579,18 @@ The next prototype should therefore validate the information-card direction usin
 ### Audit conclusion
 
 **Keep one visual language, not one universal layout.** No new architecture, generic Activity Engine, nested component grouping, or broad configuration surface is justified by this audit. Record a concrete failing use case before proposing any such extension.
+
+
+### Concept A section rhythm and active state — owner direction, 2026-12-20
+
+The first Anki implementation prototype has been reviewed by the owner. The next isolated refinement follows these rules:
+
+- Every Back information section begins with a thin horizontal divider.
+- Directly below the divider, the left side contains the component-role label and the optional field title. The right side is reserved for local controls only (step navigation or `Show more`).
+- When a component has no local controls, its field title remains on the left; it must not be pushed to the far right to fill an empty action area.
+- On narrow screens, left-side labels may wrap, but the control column remains on the right and keeps its touch targets.
+- The active Back information section is indicated by a very subtle full-section tint bounded by horizontal rules. Replace the vertical left rail for this Concept A reading interface; do not remove the underlying active-section behavior.
+- Use one consistent vertical rhythm. Avoid stacking outer section margins with heading margins, list margins, and Rich Content element margins.
+- Use existing semantic palette tokens so the active state has Light/Night Mode parity. Do not add a new token or configuration option for this prototype.
+
+These rules refine the **informational reading sections in Concept A**. They are not a universal layout mandate for Collection, Categorize, Sequence, or other component families; those retain task-appropriate compositions and state affordances.
