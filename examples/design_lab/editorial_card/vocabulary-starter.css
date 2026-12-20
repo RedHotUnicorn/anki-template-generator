@@ -106,6 +106,16 @@ not change packaged Editorial theme or runtime assets.
   overflow-wrap: anywhere;
 }
 
+/*
+The packaged Editorial theme adds a high-specificity top margin to the first
+component after Term. Reset that exact rule for this open-reading composition;
+otherwise Definition starts noticeably lower than all following sections.
+*/
+.anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
+  > .anki-component--term + .anki-component {
+  margin-top: 0;
+}
+
 /* One shared section rhythm: divider, heading row, then the content. */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--definition-list,
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component--example-list,
@@ -114,7 +124,7 @@ not change packaged Editorial theme or runtime assets.
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 0.4rem 0 0.48rem;
+  padding: 0.35rem 0 0.35rem;
   border: 0;
   border-top: 1px solid var(--atg-color-border);
   border-radius: 0;
@@ -135,7 +145,7 @@ touch target cannot make its controls look like a second heading line.
   grid-template-areas: "copy controls";
   align-items: center;
   column-gap: 0.65rem;
-  margin: 0 0 0.12rem;
+  margin: 0;
   padding: 0;
   border: 0;
 }
