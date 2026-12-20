@@ -1,0 +1,108 @@
+name: Wheel smoke
+
+on:
+  pull_request:
+    paths:
+      - "pyproject.toml"
+      - "requirements.txt"
+      - "generator.py"
+      - "src/**"
+      - "examples/component_mode/**"
+      - "examples/activity_categorize/**"
+      - "examples/activity_sequence/**"
+      - ".github/workflows/wheel-smoke.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "pyproject.toml"
+      - "requirements.txt"
+      - "generator.py"
+      - "src/**"
+      - "examples/component_mode/**"
+      - "examples/activity_categorize/**"
+      - "examples/activity_sequence/**"
+      - ".github/workflows/wheel-smoke.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: wheel-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wheel-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build wheel
+        run: |
+          mkdir -p "$RUNNER_TEMP/atg-wheelhouse"
+          python -m pip wheel . --no-deps --wheel-dir "$RUNNER_TEMP/atg-wheelhouse"
+      - name: Install wheel into a clean virtual environment
+        run: |
+          python -m venv "$RUNNER_TEMP/atg-wheel-venv"
+          "$RUNNER_TEMP/atg-wheel-venv/bin/python" -m pip install --no-deps "$RUNNER_TEMP"/atg-wheelhouse/*.whl
+      - name: Generate templates from the installed wheel outside the checkout
+        run: |
+          set -eu
+          SMOKE_DIR="$RUNNER_TEMP/atg-wheel-smoke"
+          VENV_DIR="$RUNNER_TEMP/atg-wheel-venv"
+          mkdir -p "$SMOKE_DIR"
+          cd "$SMOKE_DIR"
+
+          for example in component_mode activity_categorize activity_sequence; do
+            "$VENV_DIR/bin/anki-template-generator" generate \
+              "$GITHUB_WORKSPACE/examples/$example/template.json" \
+              --output "$SMOKE_DIR/output/$example"
+          done
+
+          "$VENV_DIR/bin/python" - <<'PY'
+          import importlib.util
+          import json
+          import os
+          import sys
+          from importlib.resources import files
+          from pathlib import Path
+
+          workspace = Path(os.environ["GITHUB_WORKSPACE"]).resolve()
+          package_spec = importlib.util.find_spec("anki_template_generator")
+          assert package_spec is not None and package_spec.origin, "Installed package was not found"
+          package_file = Path(package_spec.origin).resolve()
+          assert Path(sys.prefix).resolve() in package_file.parents, (
+              f"Package did not load from the clean virtual environment: {package_file}"
+          )
+          assert workspace not in package_file.parents, (
+              f"Package unexpectedly loaded from the repository checkout: {package_file}"
+          )
+
+          runtime_assets = files("anki_template_generator").joinpath("assets", "runtime")
+          for asset in ("activity.js", "sequence.js", "attempt_persistence.js", "table_tokenizer.js"):
+              assert runtime_assets.joinpath(asset).is_file(), f"Wheel is missing runtime asset: {asset}"
+
+          examples = (
+              ("component_mode", "Vocabulary Starter", None),
+              ("activity_categorize", "Activity Categorize", "AnkiTemplateActivityUi"),
+              ("activity_sequence", "Activity Sequence", "AnkiTemplateSequenceUi"),
+          )
+          output_root = Path(os.environ["RUNNER_TEMP"]) / "atg-wheel-smoke" / "output"
+          for slug, template_name, runtime_marker in examples:
+              config = json.loads(
+                  (workspace / "examples" / slug / "template.json").read_text(encoding="utf-8")
+              )
+              assert config["name"] == template_name, f"Unexpected example name for {slug}"
+              bundle = output_root / slug / template_name
+              for filename in ("front.html", "back.html", "styling.css", "javascript.js", "INSTALL.txt"):
+                  assert (bundle / filename).is_file(), f"{slug} wheel generation did not create {filename}"
+              if runtime_marker:
+                  javascript = (bundle / "javascript.js").read_text(encoding="utf-8")
+                  assert runtime_marker in javascript, f"{slug} bundle is missing {runtime_marker}"
+                  assert "AnkiTemplateTableTokenizer" in javascript, (
+                      f"{slug} bundle is missing the shared table tokenizer"
+                  )
+          print(f"Installed wheel smoke passed from {package_file}")
+          PY
