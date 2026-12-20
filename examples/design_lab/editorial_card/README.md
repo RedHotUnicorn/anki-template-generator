@@ -91,7 +91,7 @@ B2
 
 ## 3. What this iteration changes
 
-- Section headings use a shared three-column rhythm: role label on the left, field title on a fixed common start line near the middle, and controls on the right. Rich Content reserves the same right column even though it has no control.
+- Section headings use a shared three-column rhythm: role label on the left, field title on a fixed common start line near the middle, and controls on the right. The right column remains reserved even when a repeatable list has no control, so titles never shift horizontally.
 - Repeatable controls use a 32px visual row; transparent hit areas extend 6px above and below each button. The 44px touch target is preserved. Step-button margins are explicitly reset to defeat Anki Desktop's global `button` margin.
 - Rich Content emits its role label and field title as direct siblings; its heading reserves the same right column as repeatable sections, so the field title begins at the same aligned position.
 - Active-section tint is reduced further and remains bounded by the section's horizontal rules, with a matching Night Mode value.
