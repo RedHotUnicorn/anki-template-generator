@@ -689,3 +689,15 @@ This is specific to the Concept A information-card composition and does not impo
 
 
 Alignment guard: keep the repeatable heading's right grid track at `minmax(8rem, max-content)`, not plain `max-content`. The runtime hides an empty controls host with `:empty { display: none; }`; a non-zero grid-track minimum is therefore required to keep field-title alignment stable when a repeatable list has no visible controls.
+
+### Concept A post-#107 owner review — 2026-12-20
+
+The owner reports that the Anki Desktop step-button sizing is now acceptable. The next isolated refinement addresses four remaining visual/interaction observations:
+
+- Add a small amount of vertical breathing room between Back information sections; do not reduce the 44px action targets or change prose line-height.
+- Make the active section easier to identify while keeping the Concept A treatment as a full-width tint with horizontal boundaries, not a vertical rail. Reuse existing selected/active semantic tokens and retain Night Mode parity.
+- Keep the final visible component selected when the card reaches its bottom. The viewport-center heuristic cannot always center the last section at the scroll limit; the interaction runtime must recognize the card-bottom boundary.
+- Suppress the generic vertical active rail on the Back Term. It is an identity anchor in Concept A, not one of the open information sections.
+
+Heading semantics need one explicit distinction before changing markup: the current repeatable renderer puts the component role (for example, `DEFINITION`) in the eyebrow, and the configured `label` (for example, `Meaning`) in the title. The underlying Anki field name (for example, `Definitions`) is hidden whenever a custom label is supplied. Do not swap these until the owner confirms whether the desired middle title is the configured display label or the literal Anki field name.
+

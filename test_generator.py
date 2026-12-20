@@ -3506,8 +3506,10 @@ const examples = makeSection(180, 280, "examples", "one|two|three");
 const mnemonics = makeSection(400, 500, "mnemonics", "memory one|memory two");
 mnemonics.list.attributes["data-display-mode"] = "expand";
 mnemonics.list.attributes["data-initial-visible"] = "1";
+const richContent = makeSection(520, 620, null, null);
+richContent.section.className = "anki-component anki-component--rich-content";
 const frontCard = makeCard("front", [front]);
-const backCard = makeCard("back", [term, definitions, examples, mnemonics]);
+const backCard = makeCard("back", [term, definitions, examples, mnemonics, richContent]);
 document.replaceChildren(frontCard, backCard);
 
 vm.runInThisContext(__RUNTIME__);
@@ -3622,14 +3624,30 @@ term.section.rect = { top: -700, bottom: -600, height: 100, width: 320 };
 definitions.section.rect = { top: -500, bottom: -400, height: 100, width: 320 };
 examples.section.rect = { top: -300, bottom: -200, height: 100, width: 320 };
 mnemonics.section.rect = { top: 200, bottom: 300, height: 100, width: 320 };
+richContent.section.rect = { top: 520, bottom: 620, height: 100, width: 320 };
+backCard.rect = { top: -700, bottom: 620, height: 1320, width: 320 };
 api.refreshInteractionDebug(true);
 assert.match(debugPanel.textContent, /Active section: Mnemonics/);
 assert.equal(mnemonics.section.getAttribute("data-atg-active-section"), "true");
-assert.equal(api.dispatchAction("card.section_next"), false, "last visible component is selected and has no next section");
+assert.equal(window.userJs3(), true, "next navigation reaches the final Rich Content section");
+assert.equal(richContent.section.scrollOptions.block, "center");
+
+// At the actual bottom of the card, the last section cannot be centered. It
+// must remain active instead of snapping back to the penultimate section.
+mnemonics.section.rect = { top: 100, bottom: 210, height: 110, width: 320 };
+richContent.section.rect = { top: 400, bottom: 500, height: 100, width: 320 };
+backCard.rect = { top: -700, bottom: 500, height: 1200, width: 320 };
+api.refreshInteractionDebug(true);
+assert.match(debugPanel.textContent, /Active section: Rich Content/);
+assert.equal(richContent.section.getAttribute("data-atg-active-section"), "true");
+assert.equal(mnemonics.section.getAttribute("data-atg-active-section"), null);
+assert.equal(api.dispatchAction("card.section_next"), false, "the final Rich Content section has no next section");
 
 // A visible component near the top edge remains selectable when no component crosses the center line.
+backCard.rect = { top: 0, bottom: 1200, height: 1200, width: 320 };
 term.section.rect = { top: 12, bottom: 84, height: 72, width: 320 };
 mnemonics.section.rect = { top: 560, bottom: 640, height: 80, width: 320 };
+richContent.section.rect = { top: 560, bottom: 640, height: 80, width: 320 };
 api.refreshInteractionDebug(true);
 assert.match(debugPanel.textContent, /Active section: Term/);
 assert.equal(term.section.getAttribute("data-atg-active-section"), "true");
