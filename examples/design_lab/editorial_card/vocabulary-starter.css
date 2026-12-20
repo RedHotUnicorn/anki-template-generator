@@ -141,7 +141,7 @@ leaving a little breathing room on both sides.
 */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back .anki-component__heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
   grid-template-rows: minmax(32px, auto);
   grid-template-areas: "copy controls";
   align-items: center;
@@ -264,11 +264,11 @@ repeatable sections. This keeps every field title on the same vertical line.
   text-align: center;
 }
 
-/* Hidden labels remove only the left copy, not the right-hand action column. */
+/* Hidden labels remove only the left copy; the right action column stays reserved. */
 .anki-component-card.atg-scope-c239643ab401d1f0.anki-component-card--back
   .anki-component[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
   grid-template-rows: minmax(44px, auto);
   grid-template-areas: "copy controls";
   align-items: center;
