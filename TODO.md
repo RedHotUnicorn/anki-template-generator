@@ -18,30 +18,29 @@ The Visual Redesign target brief and research-backed principles were documented 
 
 PR #86's shared repeatable-list control rail is already merged. Treat it as the first implementation experiment, not as the final approved design.
 
-**Current milestone: finish the focused Concept A composition review, then define a reusable visual foundation that supports multiple themes and distinct task-specific compositions.**
+**Delivery goal: finish with a coherent set of generated, usable Anki card types—not a collection of design prototypes.** Concept A is the first production target. Each family is completed as a working card before moving on; shared visual rules are applied incrementally, without forcing a universal composition.
 
-- [x] Record the first whole-card Editorial Design Lab and its observed limitations (PRs #92–#96).
-- [x] Preserve Anki/community/design references and evidence-aware learning-science findings with explicit inspection/transfer limits.
-- [x] Replace the previous surface-only A/B task with an updated Vocabulary Card Redesign brief.
-- [x] Create three materially different static Front/Back concepts using the same sample values (Lexicographic Entry, Context in Use, Lexical Study Record).
-- [x] Owner selected **A — Lexicographic Entry** as the preferred visual direction, conditional on generic data mapping and extensible composition; this is not approval of a hardcoded renderer.
-- [x] Document the configuration boundary: Anki fields provide values; template JSON maps generic components and metadata positions; the theme owns presentation defaults; optional CardConfig remains a narrow per-note override.
-- [x] Draft Concept A with configurable metadata slots and representative flat Front/Back component arrays (PR #98).
-- [x] Map the initial composition to existing Header and component arrays; record the remaining proof points: metadata empty states and theme-level grouping of adjacent Definition/Example components (PR #98).
-- [x] Record role-based prominence defaults as a design hypothesis, independent of component order and without a new schema option (PR #98).
-- [x] Owner accepts the overall Concept A / shared-foundation direction; remaining active-section visual defects are parked for a separate focused follow-up.
-- [ ] Complete the focused Concept A proof points: metadata empty states, role-derived prominence, and theme-level grouping of adjacent Definition/Example components.
-- [ ] Verify missing metadata behavior and whether adjacent Definition/Example components can form a coherent lexical core through theme-level styling alone.
-- [ ] Stress-test the composition with alternative metadata fields, missing metadata, short/long terms, independent Definition/Example lists, optional Rich Content, and narrow-screen layout.
-- [ ] Decide whether any concrete reusable grouping requirement justifies a minimal generic structural extension. Do not introduce a dictionary-specific component or nested layout DSL without proof.
-- [ ] Finish the representative Concept A data/content stress test and contained Anki review; do not reopen accepted checks without a concrete defect.
-- [ ] Define the theme-agnostic visual contract separately from Editorial's concrete visual decisions.
-- [ ] Refine semantic tokens and reusable CSS patterns within the existing theme architecture; keep Editorial typography, surfaces, and composition choices in the Editorial theme.
-- [ ] Apply the shared foundation incrementally to content, structured, and interactive component families while preserving each family's task-specific composition and behavior.
-- [ ] Validate only representative affected scenarios after each visual slice, including narrow-screen and Light/Night Mode behavior.
+### Delivery roadmap
 
+- [ ] **Phase 0 — Close Concept A composition proof points.** Verify metadata empty states, role-derived prominence, and whether adjacent Definition/Example components can form a coherent lexical core through theme-level styling. Stress-test alternative/missing metadata, short and long Terms, independent Definition/Example lists, optional Rich Content, and narrow screens. Add no structural extension unless a concrete failure proves it necessary. Finish with one contained Anki review.
+- [ ] **Phase 1 — Deliver Vocabulary Starter.** Move the accepted Lexicographic Entry composition from the Design Lab into the supported production theme/generation path. Use existing components, schema, and composition mechanisms wherever possible. Acceptance: generated Front/Back work with representative real Anki fields; optional/missing content behaves correctly; existing interactions and answer-scroll behavior remain intact; phone/desktop and Light/Night Mode receive targeted review.
+- [ ] **Phase 2 — Consolidate the shared visual foundation.** Refine semantic tokens and reusable CSS patterns in the existing theme architecture, separating portable semantic roles/states from Editorial-specific typography, surfaces, and composition. Apply only patterns demonstrated by the first production card; do not build a new theme runtime or plugin API. Acceptance: Vocabulary Starter remains visually and behaviorally stable.
+- [ ] **Phase 3 — Deliver Collection.** Design its structured, scan-friendly composition using the shared foundation while preserving row/value relationships and existing parsing. Acceptance: generated Collection card works with representative structured data and narrow-screen layout.
+- [ ] **Phase 4 — Deliver Categorize.** Design the interactive workspace around categories, available items, selection/placement, and result states. Keep its existing implementation distinct. Acceptance: generated card preserves current interaction behavior and has clear touch, focus, selected, and result states.
+- [ ] **Phase 5 — Deliver Sequence.** Design the ordered-list composition around order, move affordances, active/dragged states, and usable scrolling. Keep its existing implementation distinct. Acceptance: generated card preserves sequence behavior and remains usable on narrow screens.
+- [ ] **Phase 6 — Complete supporting components.** Review Hint, Regex Input/answer checking, and Rich Content in their actual card contexts. Avoid inventing one composition for all three: Hint is progressive disclosure, Regex Input is answer entry/feedback, Rich Content is a host for user-supplied HTML/media. Acceptance: each supported scenario is usable and does not disrupt its containing card.
+- [ ] **Phase 7 — Integrated release review.** Review the completed card families together for visual consistency and regressions. Confirm generation, representative real-field content, desktop/mobile, and Light/Night Mode. Run only relevant automated/manual checks; do not make the full client matrix a prerequisite for unrelated changes.
 
-Preserve established component behavior, schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them. The detailed specification and references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
+### Delivery rules
+
+- Work one production family at a time. A phase is not complete when a mockup looks good; it is complete when the generated Anki card works against its acceptance criteria.
+- Each implementation PR should have a narrow scope, identify affected families/behaviors, and include targeted automated checks. The owner performs the contained Anki review when runtime rendering or interaction is involved.
+- Preserve established schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them.
+- Reuse the shared visual contract, not Concept A's reading layout. Collection, Categorize, and Sequence retain task-specific compositions.
+- Do not combine visual delivery with configuration cleanup, broad refactors, or speculative abstractions.
+- **Immediate next implementation milestone after this roadmap:** Phase 0, Concept A proof-point closure. Phase 1 follows directly; do not start a broad shared-CSS rewrite first.
+
+The detailed behavior-preservation requirements and design references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
 
 ## Targeted QA — only when relevant
 
