@@ -634,3 +634,20 @@ The latest screenshot and source CSS review exposed one remaining cascade issue:
 - No changes are made to HTML structure, renderers, runtime, shared Editorial theme, or User Action mappings.
 
 The remaining visual review should compare the distance from the Term divider to Definition with the equivalent spacing before subsequent sections.
+
+
+### Concept A compact repeatable controls — confirmed layout cause, 2026-12-20
+
+Review of the generated HTML, bundled CSS, and runtime from the owner's ZIP confirmed:
+
+- Runtime inserts step navigation into the existing `.anki-field-list__controls` host inside each repeatable `.anki-component__heading`; the HTML structure is correct.
+- The Concept A overlay forced `grid-template-rows: minmax(44px, auto)`. This made every visible heading row at least 44px tall, even though its labels are much shorter.
+- The step buttons also had a 44px box height. The visual row and the interaction target were therefore the same dimension, leaving no way to tune editorial rhythm separately.
+
+The next isolated CSS experiment separates these two concerns:
+- Use a 32px visual row for repeatable navigation and expansion.
+- Keep a 44px vertical touch area by extending each transparent button pseudo-element 6px above and below the visible button.
+- Use the section's 6px top padding and the heading's 6px bottom gap to contain that extension, so it does not overlap the text content or neighboring section divider.
+- Keep the label-hidden case at a full 44px row because it has no visible heading text to align against.
+
+No HTML, renderer, runtime, shared theme, schema, or User Action changes are proposed.
