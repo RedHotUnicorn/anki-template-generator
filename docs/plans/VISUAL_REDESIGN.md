@@ -621,3 +621,16 @@ The latest Anki screenshot confirmed that the `Additional material` field title 
 - Further soften the active-section overlay, with separate Light/Night values.
 
 No markup, renderer, runtime, schema, shared Editorial CSS, or User Action changes are required.
+
+
+### Concept A first-section spacing correction — owner screenshot, 2026-12-20
+
+The latest screenshot and source CSS review exposed one remaining cascade issue:
+
+- The shared Editorial `components.css` adds `margin-top: 0.65rem` to the first Back component immediately following Term using a high-specificity adjacent-sibling selector.
+- The existing Concept A component reset had lower specificity, so Definition retained this extra top margin even though the overlay set the component's margin to zero.
+- The Design Lab overlay now resets the same adjacent-sibling relationship at matching specificity, then keeps the standard divider/padding rhythm for Definition.
+- Section top/bottom padding and heading bottom margin are reduced slightly and consistently. Repeatable controls keep their existing 44px minimum targets and remain in the same heading row.
+- No changes are made to HTML structure, renderers, runtime, shared Editorial theme, or User Action mappings.
+
+The remaining visual review should compare the distance from the Term divider to Definition with the equivalent spacing before subsequent sections.
