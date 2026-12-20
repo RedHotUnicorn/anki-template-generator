@@ -3644,8 +3644,10 @@ assert.equal(mnemonics.section.getAttribute("data-atg-active-section"), null);
 assert.equal(api.dispatchAction("card.section_next"), false, "the final Rich Content section has no next section");
 
 // A visible component near the top edge remains selectable when no component crosses the center line.
+backCard.rect = { top: 0, bottom: 1200, height: 1200, width: 320 };
 term.section.rect = { top: 12, bottom: 84, height: 72, width: 320 };
 mnemonics.section.rect = { top: 560, bottom: 640, height: 80, width: 320 };
+richContent.section.rect = { top: 560, bottom: 640, height: 80, width: 320 };
 api.refreshInteractionDebug(true);
 assert.match(debugPanel.textContent, /Active section: Term/);
 assert.equal(term.section.getAttribute("data-atg-active-section"), "true");
