@@ -39,6 +39,8 @@ class LexicographicThemeTests(unittest.TestCase):
             front_html = (output_dir / "front.html").read_text(encoding="utf-8")
             stylesheet = (output_dir / "styling.css").read_text(encoding="utf-8")
 
+        normalized_stylesheet = re.sub(r"\\s+", " ", stylesheet)
+
         match = re.search(
             r'<main class="anki-component-card anki-component-card--front (atg-scope-[0-9a-f]{16})">',
             front_html,
@@ -49,11 +51,11 @@ class LexicographicThemeTests(unittest.TestCase):
         self.assertIn(scope + ".anki-component-card--front", stylesheet)
         self.assertIn(
             scope + '.anki-component-card--front .anki-component--term[data-atg-font-size="medium"] h1',
-            stylesheet,
+            normalized_stylesheet,
         )
         self.assertIn(
             scope + ".anki-component-card--back .anki-component--definition-list .anki-field-list__item--definition",
-            stylesheet,
+            normalized_stylesheet,
         )
         self.assertIn(
             scope + ".anki-component-card--back .anki-component--definition-list",
