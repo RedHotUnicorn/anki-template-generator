@@ -46,6 +46,7 @@ EDITORIAL_CSS_ASSETS = (
     ("assets", "themes", "editorial", "components-metadata.css"),
     ("assets", "themes", "editorial", "night-mode.css"),
     ("assets", "themes", "editorial", "rich-content.css"),
+    ("assets", "themes", "editorial", "lexicographic.css"),
 )
 
 
