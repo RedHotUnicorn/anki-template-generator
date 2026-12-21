@@ -36,6 +36,10 @@ class LexicographicThemeTests(unittest.TestCase):
             stylesheet,
         )
         self.assertIn("font-family: Georgia, \"Times New Roman\", serif;", stylesheet)
+        self.assertIn(
+            scope + ".anki-component-card--back .anki-component--rich-content .anki-component__title",
+            stylesheet,
+        )
         self.assertNotIn("__ATG_CARD_SCOPE__", stylesheet)
         self.assertNotIn("33263f78ff52b268", stylesheet)
 
