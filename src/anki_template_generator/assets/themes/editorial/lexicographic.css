@@ -158,7 +158,8 @@ __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-com
 
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__heading-copy,
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__heading-copy,
-__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__heading-copy {
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content .anki-component__heading-copy {
   display: flex;
   grid-area: copy;
   flex-wrap: wrap;
@@ -182,7 +183,8 @@ __ATG_CARD_SCOPE__.anki-component-card--back
 
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__title,
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__title,
-__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__title {
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__title,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content .anki-component__title {
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
@@ -198,7 +200,8 @@ __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-com
 
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__field-name,
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__field-name,
-__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__field-name {
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__field-name,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content .anki-component__field-name {
   flex: 0 1 auto;
   min-width: 0;
   color: var(--atg-color-text-muted);
@@ -215,6 +218,8 @@ __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list
   .anki-component__field-name:not(.anki-component__field-name--standalone)::before,
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic
+  .anki-component__field-name:not(.anki-component__field-name--standalone)::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content
   .anki-component__field-name:not(.anki-component__field-name--standalone)::before {
   content: "·";
   margin-right: 0.45rem;
@@ -462,13 +467,37 @@ __ATG_CARD_SCOPE__.anki-component-card--back
 }
 
 __ATG_CARD_SCOPE__.anki-component-card--back
-  .anki-component--definition-list[data-atg-active-section="true"] + .anki-component,
+  .anki-component--definition-list[data-atg-active-section="true"] + .anki-component--definition-list,
 __ATG_CARD_SCOPE__.anki-component-card--back
-  .anki-component--example-list[data-atg-active-section="true"] + .anki-component,
+  .anki-component--definition-list[data-atg-active-section="true"] + .anki-component--example-list,
 __ATG_CARD_SCOPE__.anki-component-card--back
-  .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component,
+  .anki-component--definition-list[data-atg-active-section="true"] + .anki-component--mnemonic,
 __ATG_CARD_SCOPE__.anki-component-card--back
-  .anki-component--rich-content[data-atg-active-section="true"] + .anki-component {
+  .anki-component--definition-list[data-atg-active-section="true"] + .anki-component--rich-content,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--example-list[data-atg-active-section="true"] + .anki-component--definition-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--example-list[data-atg-active-section="true"] + .anki-component--example-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--example-list[data-atg-active-section="true"] + .anki-component--mnemonic,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--example-list[data-atg-active-section="true"] + .anki-component--rich-content,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component--definition-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component--example-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component--mnemonic,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component--rich-content,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--rich-content[data-atg-active-section="true"] + .anki-component--definition-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--rich-content[data-atg-active-section="true"] + .anki-component--example-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--rich-content[data-atg-active-section="true"] + .anki-component--mnemonic,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  .anki-component--rich-content[data-atg-active-section="true"] + .anki-component--rich-content {
   border-top: 0;
 }
 
@@ -508,7 +537,8 @@ __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-com
 
   __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__heading-copy,
 __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__heading-copy,
-__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__heading-copy {
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content .anki-component__heading-copy {
     gap: 0.2rem 0.45rem;
   }
 
