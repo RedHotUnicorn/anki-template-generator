@@ -1,9 +1,11 @@
 /*
-Concept A — editorial section alignment and compact rhythm.
+Historical Design Lab overlay snapshot.
 
-Append AFTER the normal generate-all output's combined.css.
-This overlay is isolated to the current Concept A generated scope and does
-not change packaged Editorial theme or runtime assets.
+Its approved rules now live in the packaged Editorial theme
+(src/anki_template_generator/assets/themes/editorial/lexicographic.css).
+Do not append this file to generated CSS; it is retained only as a review
+artifact. Its scope selector stays synchronized with this fixture for
+historical comparison and regression coverage.
 */
 
 .anki-component-card.atg-scope-33263f78ff52b268 {
