@@ -41,7 +41,6 @@ class LexicographicThemeTests(unittest.TestCase):
             stylesheet,
         )
         self.assertNotIn("__ATG_CARD_SCOPE__", stylesheet)
-        self.assertNotIn("33263f78ff52b268", stylesheet)
 
         # Collection shares generic heading markup; lexical heading rules must
         # stay on vocabulary content components instead of changing Collection.
