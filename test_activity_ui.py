@@ -901,5 +901,37 @@ process.stdout.write(JSON.stringify({
         self.assertIn("border-radius: var(--atg-radius-control);", css)
 
 
+    def test_categorize_styles_follow_lexicographic_editorial_language(self):
+        css = (
+            ROOT
+            / "src"
+            / "anki_template_generator"
+            / "assets"
+            / "themes"
+            / "editorial"
+            / "activity.css"
+        ).read_text(encoding="utf-8")
+        # Match the approved Concept A type scale and open-section composition.
+        self.assertIn(
+            "font-size: clamp(1.5rem, 3.8vw, 2.2rem);",
+            css,
+        )
+        self.assertIn(
+            "font-size: clamp(1.16rem, 2.35vw, 1.45rem);",
+            css,
+        )
+        self.assertIn('font-family: Georgia, "Times New Roman", serif;', css)
+        self.assertIn(
+            "border-top: 1px solid var(--atg-color-active-marker);",
+            css,
+        )
+        self.assertIn("min-height: var(--atg-control-min-height);", css)
+        # Activity rows are open reading/list surfaces, not nested app cards.
+        self.assertNotIn("border-radius: var(--atg-radius-card);", css)
+        self.assertNotIn("border-radius: var(--atg-radius-panel);", css)
+        self.assertNotIn("background: var(--atg-color-surface-card);", css)
+        self.assertNotIn("inset 3px 0 0", css)
+
+
 if __name__ == "__main__":
     unittest.main()
