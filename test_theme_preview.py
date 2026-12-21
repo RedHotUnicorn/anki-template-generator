@@ -1,0 +1,71 @@
+import unittest
+
+from scripts.theme_preview import render_anki_template
+
+
+class ThemePreviewTests(unittest.TestCase):
+    def test_renders_raw_html_and_text_filter(self):
+        template = "<div>{{Term}}</div><p>{{text:Meaning}}</p>"
+        rendered = render_anki_template(
+            template,
+            {
+                "Term": "<em>Entscheidung</em>",
+                "Meaning": "<strong>choice</strong> & selection",
+            },
+        )
+        self.assertEqual(
+            rendered,
+            "<div><em>Entscheidung</em></div><p>choice &amp; selection</p>",
+        )
+
+    def test_renders_nested_positive_and_inverted_field_guards(self):
+        template = (
+            "{{#Present}}<b>{{Present}}</b>"
+            "{{#Nested}}<i>{{Nested}}</i>{{/Nested}}"
+            "{{/Present}}"
+            "{{#Missing}}<i>hidden</i>{{/Missing}}"
+            "{{^Missing}}<span>fallback</span>{{/Missing}}"
+            "{{^Present}}<span>not shown</span>{{/Present}}"
+        )
+        rendered = render_anki_template(
+            template,
+            {"Present": "ready", "Nested": "inside", "Missing": ""},
+        )
+        self.assertEqual(
+            rendered,
+            "<b>ready</b><i>inside</i><span>fallback</span>",
+        )
+
+    def test_renders_frontside_and_special_card_fields(self):
+        rendered = render_anki_template(
+            "<section>{{FrontSide}}</section>"
+            "<small>{{Card}} / {{Type}} / {{Deck}}</small>",
+            {},
+            front_side="<h1>Front</h1>",
+        )
+        self.assertEqual(
+            rendered,
+            "<section><h1>Front</h1></section>"
+            "<small>Preview / Basic / </small>",
+        )
+
+    def test_empty_fields_suppress_generated_component_markup(self):
+        template = (
+            "{{#Term}}<h1>{{Term}}</h1>{{/Term}}"
+            "{{#Definitions}}<section>{{Definitions}}</section>{{/Definitions}}"
+        )
+        rendered = render_anki_template(
+            template, {"Term": "Hund", "Definitions": ""}
+        )
+        self.assertEqual(rendered, "<h1>Hund</h1>")
+
+    def test_rejects_mismatched_closing_conditional(self):
+        with self.assertRaises(ValueError):
+            render_anki_template(
+                "{{#Term}}<b>{{Term}}</i>{{/Other}}",
+                {"Term": "Hund", "Other": ""},
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
