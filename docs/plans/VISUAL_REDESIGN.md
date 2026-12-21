@@ -826,9 +826,15 @@ The hierarchy and matrix must be derived from the same existing attempt/evaluato
 
 ### Phase 5 — Deliver Sequence in Editorial
 
-Design around order, row relationships, move affordances, active/dragged states, and scrolling. Preserve the existing Sequence behavior and implementation; do not merge it with Categorize into a generic Activity Engine.
+Apply the visual rules in [Sequence — Editorial visual harmonization](SEQUENCE_EDITORIAL_HARMONIZATION.md). Sequence keeps its task-specific ordinal reorder model:
 
-**Exit condition:** a generated Sequence card preserves ordering and movement behavior and remains usable on narrow screens, including when the card content must scroll.
+- **Front:** one open ordered list, with the selected row clearly identified as the current move target. Keep the drag grip separate from the text selection/scroll surface. Use the same quiet serif hierarchy, paper canvas, and horizontal row dividers as Concept A.
+- **Back:** open position rows comparing submitted and canonical items. Use compact sans-serif role labels, serif values, and restrained correctness symbols. Stack the two values on narrow screens.
+- **Focus / drag states:** selected and focused rows use a soft surface between horizontal rules, not a left-side accent stripe. The insertion target remains visually distinct while dragging. Preserve the 44px grip target and AnkiMobile result scroll clearance.
+
+Share the Editorial visual language with Lexicographic Entry and Categorize, but do not copy Categorize's checkbox / hierarchy semantics or introduce a generic Activity layout.
+
+**Exit condition:** a generated Sequence card preserves ordering, drag-only handle behavior, controller navigation, persistence, and AnkiMobile scrolling while visually belonging to the same Editorial theme on wide and narrow screens.
 
 ### Phase 6 — Complete supporting components in Editorial
 
