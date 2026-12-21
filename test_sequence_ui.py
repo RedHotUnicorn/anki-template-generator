@@ -481,5 +481,29 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(result["selectedAfterPublicFocus"], "row-2")
 
 
+    def test_sequence_editorial_styles_keep_ordering_affordances_and_open_rows(self):
+        css = (
+            ROOT
+            / "src"
+            / "anki_template_generator"
+            / "assets"
+            / "themes"
+            / "editorial"
+            / "sequence.css"
+        ).read_text(encoding="utf-8")
+        self.assertIn("font-size: var(--atg-font-size-body-large);", css)
+        self.assertIn('font-family: Georgia, "Times New Roman", serif;', css)
+        self.assertIn("flex: 0 0 44px;", css)
+        self.assertIn("touch-action: none;", css)
+        self.assertIn("border-top: 1px solid var(--atg-color-active-marker);", css)
+        self.assertIn(".atg-sequence__row.is-drop-target", css)
+        self.assertIn(".atg-sequence__result.is-focused", css)
+        self.assertNotIn("border-radius: var(--atg-radius-card);", css)
+        self.assertNotIn("border-radius: var(--atg-radius-panel);", css)
+        self.assertNotIn("inset 3px 0 0", css)
+        self.assertNotIn("border-left: 3px solid", css)
+        self.assertIn("height: 8rem;", css)
+
+
 if __name__ == "__main__":
     unittest.main()
