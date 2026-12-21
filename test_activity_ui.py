@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parent
 INTERACTION_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "interactions.js"
 ATTEMPT_PERSISTENCE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "attempt_persistence.js"
 STATE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_state.js"
+TABLE_TOKENIZER_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "table_tokenizer.js"
+ACTIVITY_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity.js"
 UI_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_ui.js"
 ACTIVITY_EXAMPLE_CONFIG = ROOT / "examples" / "activity_categorize" / "template.json"
 
@@ -777,6 +779,7 @@ eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
 eval(fs.readFileSync(process.argv[3], "utf8"));
 eval(fs.readFileSync(process.argv[4], "utf8"));
+eval(fs.readFileSync(process.argv[5], "utf8"));
 const ui = globalThis.AnkiTemplateActivityUi;
 const controller = host._atgActivityController;
 
@@ -842,6 +845,7 @@ process.stdout.write(JSON.stringify({
                 "-e",
                 script,
                 str(ATTEMPT_PERSISTENCE_RUNTIME),
+                str(TABLE_TOKENIZER_RUNTIME),
                 str(STATE_RUNTIME),
                 str(ACTIVITY_RUNTIME),
                 str(UI_RUNTIME),
