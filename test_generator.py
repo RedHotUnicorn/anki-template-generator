@@ -1025,19 +1025,17 @@ class GeneratorTests(unittest.TestCase):
             for stylesheet, scope_selector in (
                 (first_css, first_scope), (second_css, second_scope)
             ):
-                for line in stylesheet.splitlines():
-                    selector_line = line.strip()
-                    if (
-                        not selector_line
-                        or selector_line.startswith("@")
-                        or selector_line.startswith("/*")
-                        or selector_line == "}"
-                    ):
+                css_without_comments = re.sub(
+                    r"/\*.*?\*/", "", stylesheet, flags=re.DOTALL
+                )
+                for prelude in re.findall(r"([^{}]+)\{", css_without_comments):
+                    prelude = prelude.strip()
+                    if not prelude or prelude.startswith("@"):
                         continue
-                    if selector_line.endswith("{") or selector_line.endswith(","):
+                    for selector in prelude.split(","):
                         self.assertIn(
                             scope_selector,
-                            selector_line,
+                            selector,
                             "every generated CSS selector must be scoped to its card root",
                         )
 
