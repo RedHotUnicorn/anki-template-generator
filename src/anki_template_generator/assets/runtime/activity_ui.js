@@ -599,9 +599,7 @@
       return;
     }
     var environment = makeEnvironment(host, config);
-    var restored = stateApi.restore(
-      environment.identity, environment.context
-    );
+    var restored = stateApi.restore(environment.identity, environment.context);
     if (!restored.ok) {
       showMessage(
         mount,
@@ -621,82 +619,132 @@
     clear(mount);
     var doc = mount.ownerDocument;
     var summary = evaluated.summary;
-    var summaryPanel = makeElement(doc, "section", "atg-activity__result-summary");
-    summaryPanel.appendChild(makeElement(doc, "h2", "", "Results"));
+    var groupCount = restored.state.groups.length;
+    var results = makeElement(doc, "section", "atg-activity__results");
+    // A compact per-question relation list is easier to scan than a very wide
+    // matrix once the category set no longer fits into readable columns.
+    if (groupCount > 8) results.className += " atg-activity__results--many-groups";
+    results.setAttribute("data-atg-group-count", String(groupCount));
+
+    var summaryPanel = makeElement(doc, "header", "atg-activity__result-summary");
+    summaryPanel.appendChild(makeElement(doc, "h2", "atg-activity__results-title", "Results"));
     summaryPanel.appendChild(makeElement(
-      doc, "p", "",
+      doc, "p", "atg-activity__result-summary-copy",
       summary.correctItems + " correct · " + summary.partialItems + " partial · " +
       summary.incorrectItems + " incorrect · " + summary.unansweredItems + " unanswered"
     ));
-    mount.appendChild(summaryPanel);
+    results.appendChild(summaryPanel);
 
-    var groupMap = Object.create(null);
-    restored.state.groups.forEach(function (group) { groupMap[group.id] = group; });
-    var resultPanels = [];
+    var legend = makeElement(doc, "div", "atg-activity__result-legend");
+    legend.setAttribute("aria-label", "Result markers");
+    [
+      ["✓", "is-matched", "Selected · correct"],
+      ["＋", "is-missed", "Missed · correct"],
+      ["×", "is-extra", "Selected · extra"],
+      ["·", "is-neutral", "Not selected"]
+    ].forEach(function (entry) {
+      var item = makeElement(doc, "span", "atg-activity__legend-item");
+      item.appendChild(makeElement(
+        doc, "span", "atg-activity__legend-marker " + entry[1], entry[0]
+      ));
+      item.appendChild(makeElement(doc, "span", "atg-activity__legend-label", entry[2]));
+      legend.appendChild(item);
+    });
+    results.appendChild(legend);
+
+    var matrix = makeElement(doc, "table", "atg-activity__result-matrix");
+    matrix.setAttribute("aria-label", "Results by " + (config.group_label || "category"));
+    var caption = makeElement(
+      doc, "caption", "atg-activity__sr-only",
+      "Each row is a question. Each column is a category and shows the submitted relation state."
+    );
+    matrix.appendChild(caption);
+
+    var head = makeElement(doc, "thead", "");
+    var headerRow = makeElement(doc, "tr", "");
+    var questionHeader = makeElement(
+      doc, "th", "atg-activity__matrix-question-heading",
+      config.item_label || "Question"
+    );
+    questionHeader.setAttribute("scope", "col");
+    headerRow.appendChild(questionHeader);
+    restored.state.groups.forEach(function (group) {
+      var groupHeader = makeElement(doc, "th", "atg-activity__matrix-group-heading");
+      groupHeader.setAttribute("scope", "col");
+      groupHeader.setAttribute("aria-label", group.display);
+      appendPresentation(groupHeader, group);
+      headerRow.appendChild(groupHeader);
+    });
+    head.appendChild(headerRow);
+    matrix.appendChild(head);
+
+    var body = makeElement(doc, "tbody", "");
+    var resultRows = [];
     evaluated.items.forEach(function (itemResult, index) {
       var item = restored.state.items[index];
-      var panel = makeElement(doc, "section", "atg-activity__result-item status-" + itemResult.status);
-      var itemHeading = makeElement(doc, "h3", "");
-      appendPresentation(itemHeading, item);
-      panel.appendChild(itemHeading);
-      panel.appendChild(makeElement(
-        doc, "div", "atg-activity__result-status", resultLabel(itemResult.status)
+      var row = makeElement(
+        doc,
+        "tr",
+        "atg-activity__result-item atg-activity__result-row status-" + itemResult.status
+      );
+      row.setAttribute("data-atg-result-item", item.id);
+
+      var questionCell = makeElement(doc, "th", "atg-activity__matrix-question");
+      questionCell.setAttribute("scope", "row");
+      var questionName = makeElement(doc, "span", "atg-activity__result-question-name");
+      appendPresentation(questionName, item);
+      questionCell.appendChild(questionName);
+      questionCell.appendChild(makeElement(
+        doc, "span", "atg-activity__result-status", resultLabel(itemResult.status)
       ));
+      row.appendChild(questionCell);
 
-      var yourAnswer = makeElement(doc, "div", "atg-activity__result-group");
-      yourAnswer.appendChild(makeElement(doc, "strong", "", "Your answers"));
-      var yourList = makeElement(doc, "div", "atg-activity__chips");
-      if (!itemResult.selectedGroupIds.length) {
-        yourList.appendChild(makeElement(doc, "span", "atg-activity__empty", "None"));
-      } else {
-        itemResult.selectedGroupIds.forEach(function (id) {
-          var matched = itemResult.matchedGroupIds.indexOf(id) !== -1;
-          var chip = makeElement(
-            doc,
-            "span",
-            "atg-activity__result-chip " + (matched ? "is-matched" : "is-incorrect")
-          );
-          chip.appendChild(makeElement(
-            doc, "span", "atg-activity__result-chip-marker", matched ? "✓" : "×"
-          ));
-          appendPresentation(chip, groupMap[id] || { display: id });
-          yourList.appendChild(chip);
-        });
-      }
-      yourAnswer.appendChild(yourList);
-      panel.appendChild(yourAnswer);
+      restored.state.groups.forEach(function (group) {
+        var relation;
+        var marker;
+        var stateLabel;
+        if (itemResult.matchedGroupIds.indexOf(group.id) !== -1) {
+          relation = "matched";
+          marker = "✓";
+          stateLabel = "Selected and correct";
+        } else if (itemResult.missingGroupIds.indexOf(group.id) !== -1) {
+          relation = "missed";
+          marker = "＋";
+          stateLabel = "Correct relation, not selected";
+        } else if (itemResult.incorrectGroupIds.indexOf(group.id) !== -1) {
+          relation = "extra";
+          marker = "×";
+          stateLabel = "Selected but extra";
+        } else {
+          relation = "neutral";
+          marker = "·";
+          stateLabel = "Not selected";
+        }
 
-      var correctAnswer = makeElement(doc, "div", "atg-activity__result-group");
-      correctAnswer.appendChild(makeElement(doc, "strong", "", "Correct answers"));
-      var correctList = makeElement(doc, "div", "atg-activity__chips");
-      itemResult.correctGroupIds.forEach(function (id) {
-        var missing = itemResult.missingGroupIds.indexOf(id) !== -1;
-        var chip = makeElement(
-          doc,
-          "span",
-          "atg-activity__result-chip " + (missing ? "is-missing" : "is-matched")
-        );
-        chip.appendChild(makeElement(
-          doc, "span", "atg-activity__result-chip-marker", missing ? "＋" : "✓"
+        var cell = makeElement(doc, "td", "atg-activity__result-cell is-" + relation);
+        cell.setAttribute("data-group-label", group.display);
+        cell.setAttribute("data-state", relation);
+        cell.setAttribute("aria-label", group.display + ": " + stateLabel);
+        cell.appendChild(makeElement(
+          doc, "span", "atg-activity__result-cell-marker", marker
         ));
-        appendPresentation(chip, groupMap[id] || { display: id });
-        correctList.appendChild(chip);
+        row.appendChild(cell);
       });
-      if (!itemResult.correctGroupIds.length) {
-        correctList.appendChild(makeElement(doc, "span", "atg-activity__empty", "No correct groups defined"));
-      }
-      correctAnswer.appendChild(correctList);
-      panel.appendChild(correctAnswer);
-      mount.appendChild(panel);
-      resultPanels.push(panel);
+
+      body.appendChild(row);
+      resultRows.push(row);
     });
-    // Add real document height so the final panel can be lifted above
-    // AnkiMobile's overlaid Bottom Bar even when it is the last card on the page.
+    matrix.appendChild(body);
+    results.appendChild(matrix);
+    mount.appendChild(results);
+
+    // Keep the existing document-height allowance for AnkiMobile's native
+    // Bottom Bar. Result navigation focuses rows, not nested result cards.
     var scrollClearance = makeElement(doc, "div", "atg-activity__result-scroll-clearance");
     scrollClearance.setAttribute("aria-hidden", "true");
     mount.appendChild(scrollClearance);
 
-    var resultsController = createResultController(resultPanels, {
+    var resultsController = createResultController(resultRows, {
       bottomInset: RESULT_SCROLL_BOTTOM_INSET
     });
     if (resultsController.valid) host._atgActivityResultsController = resultsController;

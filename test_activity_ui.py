@@ -344,5 +344,268 @@ process.stdout.write(JSON.stringify(trace));
         )
 
 
+    def test_back_renderer_builds_matrix_and_falls_back_for_many_categories(self):
+        script = r"""
+const fs = require("fs");
+
+class FakeElement {
+  constructor(tagName, ownerDocument) {
+    this.tagName = String(tagName).toUpperCase();
+    this.ownerDocument = ownerDocument;
+    this.children = [];
+    this.attributes = {};
+    this.className = "";
+    this.textContent = "";
+    this.innerHTML = "";
+  }
+  get firstChild() { return this.children.length ? this.children[0] : null; }
+  appendChild(child) { this.children.push(child); return child; }
+  removeChild(child) {
+    const index = this.children.indexOf(child);
+    if (index >= 0) this.children.splice(index, 1);
+    return child;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) {
+    return Object.prototype.hasOwnProperty.call(this.attributes, name)
+      ? this.attributes[name] : null;
+  }
+  addEventListener() {}
+}
+
+class FakeDocument {
+  constructor() { this.hosts = []; }
+  createElement(tagName) { return new FakeElement(tagName, this); }
+  querySelectorAll(selector) {
+    if (selector === "[data-atg-categorize-reveal]") return this.hosts;
+    return [];
+  }
+}
+
+function createFixture(groupCount) {
+  const config = {
+    id: "city_categories",
+    item_label: "Cities",
+    group_label: "Categories",
+    facts_field: "CityCategories",
+    source: { label: "Cities", dimension_field: "Cities" },
+    target: {
+      label: "Categories",
+      dimension_field: "Categories",
+      distractors_field: "CategoryDistractors"
+    }
+  };
+  const fields = [
+    { name: "CityCategories", value: "facts" },
+    { name: "Cities", value: "city rows" },
+    { name: "Categories", value: "category rows" },
+    { name: "CategoryDistractors", value: "distractors" }
+  ].map(field => {
+    const node = new FakeElement("input", null);
+    node.value = field.value;
+    node.getAttribute = name =>
+      name === "data-atg-activity-field" ? field.name : null;
+    return node;
+  });
+  const carrierFields = {};
+  fields.forEach(node => {
+    carrierFields[node.getAttribute("data-atg-activity-field")] = node.value;
+  });
+  const context = {
+    version: 1,
+    activity: config,
+    fields: carrierFields,
+    cardType: ""
+  };
+  const scope = "atg-scope-render-test";
+  const identity = {
+    cardId: scope + ":" + globalThis.AnkiTemplateActivityState.signature(context),
+    activityId: config.id
+  };
+
+  const groups = [
+    { id: "germany", display: "Germany", isDistractor: false },
+    { id: "europe", display: "Europe", isDistractor: false },
+    { id: "bavaria", display: "Bavaria", isDistractor: false },
+    { id: "france", display: "France", isDistractor: false },
+    { id: "spain", display: "Spain", isDistractor: true }
+  ];
+  for (let index = groups.length; index < groupCount; index += 1) {
+    groups.push({
+      id: "extra-" + (index + 1),
+      display: "Extra category " + (index + 1),
+      isDistractor: true
+    });
+  }
+
+  const selection = {
+    valid: true,
+    direction: "source_to_target",
+    itemSide: "source",
+    groupSide: "target",
+    mode: "all",
+    count: 3,
+    items: [
+      { id: "berlin", display: "Berlin", correctGroupIds: ["germany", "europe"] },
+      { id: "munich", display: "Munich", correctGroupIds: ["germany", "europe", "bavaria"] },
+      { id: "paris", display: "Paris", correctGroupIds: ["france", "europe"] }
+    ],
+    groups: groups
+  };
+  const created = globalThis.AnkiTemplateActivityState.create(selection, {
+    activityId: config.id,
+    attemptId: "attempt-render-test",
+    contextSignature: globalThis.AnkiTemplateActivityState.signature(context)
+  });
+  if (!created.valid) throw new Error(JSON.stringify(created.errors));
+  const state = created.state;
+  state.answers.berlin = ["germany", "bavaria"];
+  state.answers.munich = ["germany", "europe", "bavaria"];
+  state.answers.paris = [];
+  const stored = {};
+  const storage = {
+    setItem: (key, value) => { stored[key] = value; },
+    getItem: key => Object.prototype.hasOwnProperty.call(stored, key) ? stored[key] : null,
+    removeItem: key => { delete stored[key]; }
+  };
+  const storageKey = globalThis.AnkiTemplateActivityState.storageKey(identity);
+  const saved = globalThis.AnkiTemplateActivityState.save(storageKey, state, storage);
+  if (!saved.ok) throw new Error("Could not save result fixture.");
+
+  const document = new FakeDocument();
+  const mount = new FakeElement("div", document);
+  const cardRoot = { className: "anki-component-card " + scope };
+  const host = new FakeElement("div", document);
+  host.getAttribute = name =>
+    name === "data-atg-activity-config" ? JSON.stringify(config) : null;
+  host.querySelector = selector =>
+    selector === "[data-atg-activity-mount]" ? mount : null;
+  host.querySelectorAll = selector =>
+    selector === "[data-atg-activity-field]" ? fields : [];
+  host.closest = selector => selector === ".anki-component-card" ? cardRoot : null;
+  document.hosts.push(host);
+  return { document, storage, mount };
+}
+
+function findByClass(node, className) {
+  if (String(node.className || "").split(/\s+/).includes(className)) return node;
+  for (const child of node.children || []) {
+    const found = findByClass(child, className);
+    if (found) return found;
+  }
+  return null;
+}
+
+function hasClass(node, className) {
+  return String(node.className || "").split(/\s+/).includes(className);
+}
+
+eval(fs.readFileSync(process.argv[1], "utf8"));
+eval(fs.readFileSync(process.argv[2], "utf8"));
+globalThis.AnkiTemplate = {};
+globalThis.AnkiTemplateActivity = {};
+
+const small = createFixture(5);
+globalThis.document = small.document;
+globalThis.localStorage = small.storage;
+eval(fs.readFileSync(process.argv[3], "utf8"));
+const ui = globalThis.AnkiTemplateActivityUi;
+
+function inspect(fixture) {
+  const results = findByClass(fixture.mount, "atg-activity__results");
+  const matrix = findByClass(fixture.mount, "atg-activity__result-matrix");
+  const head = matrix.children.find(node => node.tagName === "THEAD");
+  const body = matrix.children.find(node => node.tagName === "TBODY");
+  const rows = body.children;
+  return {
+    manyGroups: hasClass(results, "atg-activity__results--many-groups"),
+    groupCount: results.getAttribute("data-atg-group-count"),
+    headerGroupCount: head.children[0].children.length - 1,
+    rowCount: rows.length,
+    berlinStates: rows[0].children.slice(1).map(cell => cell.getAttribute("data-state")),
+    munichStates: rows[1].children.slice(1).map(cell => cell.getAttribute("data-state")),
+    parisStates: rows[2].children.slice(1).map(cell => cell.getAttribute("data-state")),
+    berlinGermanyLabel: rows[0].children[1].getAttribute("aria-label"),
+    firstRowFocused: hasClass(rows[0], "is-focused") &&
+      rows[0].getAttribute("aria-current") === "true",
+    everyRowContainsEveryGroup: rows.every(row => row.children.length - 1 === Number(results.getAttribute("data-atg-group-count")))
+  };
+}
+
+const smallResult = inspect(small);
+const large = createFixture(20);
+globalThis.document = large.document;
+globalThis.localStorage = large.storage;
+ui.initialize();
+const largeResult = inspect(large);
+process.stdout.write(JSON.stringify({ small: smallResult, large: largeResult }));
+"""
+        result = subprocess.run(
+            [
+                shutil.which("node"),
+                "-e",
+                script,
+                str(ATTEMPT_PERSISTENCE_RUNTIME),
+                str(STATE_RUNTIME),
+                str(UI_RUNTIME),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        rendered = json.loads(result.stdout)
+        small = rendered["small"]
+        self.assertFalse(small["manyGroups"])
+        self.assertEqual(small["groupCount"], "5")
+        self.assertEqual(small["headerGroupCount"], 5)
+        self.assertEqual(small["rowCount"], 3)
+        self.assertEqual(
+            small["berlinStates"],
+            ["matched", "missed", "extra", "neutral", "neutral"],
+        )
+        self.assertEqual(
+            small["munichStates"],
+            ["matched", "matched", "matched", "neutral", "neutral"],
+        )
+        self.assertEqual(
+            small["parisStates"],
+            ["neutral", "missed", "neutral", "missed", "neutral"],
+        )
+        self.assertEqual(
+            small["berlinGermanyLabel"],
+            "Germany: Selected and correct",
+        )
+        self.assertTrue(small["firstRowFocused"])
+        self.assertTrue(small["everyRowContainsEveryGroup"])
+
+        large = rendered["large"]
+        self.assertTrue(large["manyGroups"])
+        self.assertEqual(large["groupCount"], "20")
+        self.assertEqual(large["headerGroupCount"], 20)
+        self.assertEqual(large["rowCount"], 3)
+        self.assertEqual(len(large["berlinStates"]), 20)
+        self.assertEqual(
+            large["berlinStates"][:5],
+            ["matched", "missed", "extra", "neutral", "neutral"],
+        )
+        self.assertTrue(large["firstRowFocused"])
+        self.assertTrue(large["everyRowContainsEveryGroup"])
+
+
+    def test_categorize_focus_has_no_left_rail(self):
+        css = (
+            ROOT
+            / "src"
+            / "anki_template_generator"
+            / "assets"
+            / "themes"
+            / "editorial"
+            / "activity.css"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn("inset 3px 0 0", css)
+        self.assertIn(".atg-activity__result-row.is-focused > th", css)
+        self.assertIn(".atg-activity__option.is-focused", css)
+
+
 if __name__ == "__main__":
     unittest.main()

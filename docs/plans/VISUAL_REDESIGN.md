@@ -803,7 +803,9 @@ PR #119 completed the source-organization part of this phase: the Lexicographic 
 
 Design around structured data, scanability, alignment, and the relationship between values and labels/actions. Reuse shared Editorial typography, spacing, semantic states, and responsive rules where appropriate, but do not copy the Lexicographic Entry layout or its heading grid.
 
-Begin with static SVG mockups rather than a browser preview. Use the existing Structured Choices and SQL Clause Order examples to show the actual Front/Back data transformations: text-only values on Front, correctness markers or numeric positions on Back, and the same selected rows restored across the pair. Include both a wide card and a narrow-phone composition, plus long cell text to test wrapping. The SVGs document layout only; they do not simulate Anki parsing, selection, persistence, or interaction.
+Treat Collection, Categorize, and Sequence as related members of an interactive-item family: they share recognizable item, focus/selection, and result-state semantics, but they must retain task-appropriate compositions. Collection presents typed data; Categorize maps choices to one or more categories; Sequence compares ordered positions. A Multiple Choice pattern is a useful related reference for single- or multi-answer selection, but it does not imply a new component or runtime in this phase. The shared visual language should distinguish neutral, selected/focused, correct, incorrect, and missed-correct states without relying on color alone. Categorize is a many-to-many assignment task: the Front edits one question against a flat, multi-select category pool; Overview is a separate read-only view of every question and its current assignments; Back shows the results for every question together. Keep category focus distinct from selection, question navigation distinct from category navigation, and do not invent tabs or nested category groups. The Back concept should make matched links, missed correct links, and extra selected links explicit; show the category pool once rather than repeating neutral distractors under every question.
+
+Begin with static SVG mockups rather than a browser preview. Use the existing Structured Choices and SQL Clause Order examples to show the actual Collection Front/Back transformations. For Categorize, use a dedicated three-view study: Front editing one question, Front Overview showing every question with its current selections, and Back showing every question's result. Include both a wide card and a narrow-phone composition. The SVGs document layout only; they do not simulate Anki parsing, selection, persistence, or interaction.
 
 Keep this phase presentation-focused. Do not change Collection parsing, selection, ordering, schema, rendered markup, runtime, or User Action behavior unless a separate defect is discovered and approved. Once the composition is accepted, implement it in Editorial CSS and verify the generated result in the relevant Anki clients.
 
@@ -811,9 +813,15 @@ Keep this phase presentation-focused. Do not change Collection parsing, selectio
 
 ### Phase 4 — Deliver Categorize in Editorial
 
-Design the task workspace around categories, available items, selection, placement, and result feedback. Preserve the existing Categorize behavior and implementation.
+Implement the approved three-view Categorize composition while preserving the existing many-to-many assignment behavior.
 
-**Exit condition:** a generated Categorize card retains its interaction behavior and makes available, selected, placed, and result states understandable with touch and keyboard input.
+- **Front editing:** show one current question, its selected answers, and the complete flat category pool. Category focus navigation and selected state remain independent; question navigation is a separate control path.
+- **Front Overview:** show every question and all of its current assignments in a read-only list. Selecting a row returns to editing that question; the Overview control returns to the previously active question.
+- **Back results:** show the overall result summary and every question result together. Make selected-correct, missed-correct, and selected-extra links explicit. The category pool may be shown once for reference; neutral distractors need not be repeated in every question result. The same category may have a different result state for different questions.
+
+The combined Back list is a presentation-only renderer change based on existing attempt/evaluator data. Do not change the schema, answer model, evaluator, persistence, or User Action mappings. Preserve the existing Front/Back lifecycle and AnkiMobile scroll clearance.
+
+**Exit condition:** a generated Categorize card preserves the existing controller behavior and makes the three views, current assignments, and result states understandable on desktop and narrow mobile screens.
 
 ### Phase 5 — Deliver Sequence in Editorial
 
@@ -881,7 +889,7 @@ Review both themes side by side across Vocabulary Starter, Collection, Categoriz
 - Keep the first theme focused: finish Editorial before starting Retro / Brutalist.
 - Do not bundle visual delivery with configuration cleanup, broad refactors, or speculative architecture.
 - Phase 0 was closed by the owner's representative Anki review on **2026-12-21**. The initial Vocabulary Starter / Concept A production visual baseline was accepted by the owner on **2026-12-21** after PR #116 corrected the CSS scope selectors. This does not imply exhaustive cross-client or stress-case QA.
-- Phase 2 — Consolidate the Editorial foundation — was completed on **2026-12-21** after PR #119 split Lexicographic Entry CSS into ordered source modules without changing the generated stylesheet behavior. The active milestone is **Phase 3 — Deliver Collection in Editorial**, beginning with static SVG concepts for Front/Back and narrow-screen layouts.
+- Phase 2 — Consolidate the Editorial foundation — was completed on **2026-12-21** after PR #119 split Lexicographic Entry CSS into ordered source modules without changing the generated stylesheet behavior. The active milestone is **Phase 3 — Deliver Collection in Editorial**, supported by the Collection Front/Back study and a dedicated Categorize three-view study (Front editing, Front Overview, and Back results) in wide and narrow SVG layouts.
 - The planned second theme is **Retro / Brutalist**, inspired by selected principles in [Obsidian Aubade](https://github.com/DuckTapeKiller/obsidian-aubade). It is a separate future theme, not a variant of Editorial. The project reuses component markup and runtime, while each theme owns its CSS and visual language.
 - The generator currently supports only `theme: "editorial"`. Add a second theme identifier only when the Retro / Brutalist design is ready to implement; do not build a speculative theme framework in advance.
 - Keep the shared Editorial layer distinct from Lexicographic-specific composition; do not copy the vocabulary heading/control layout onto Collection, Categorize, or Sequence.
