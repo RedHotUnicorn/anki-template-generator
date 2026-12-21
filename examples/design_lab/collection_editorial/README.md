@@ -11,8 +11,9 @@ This is a static composition study for Phase 3 of the Visual Redesign. It is int
 
 - Treat Collection as a structured reading list, not as a stack of nested cards.
 - Use open rows with quiet horizontal dividers; reserve surfaces for meaningful states rather than every row.
+- The displayed “Options” / “Answer key” captions are optional component labels, enabled only for the concept; they are not automatic headings or column headers.
 - Keep typed values in a stable narrow gutter: correctness markers for boolean columns and tabular numeric positions for number columns.
-- Let long text wrap naturally in the content column without pushing the typed-value gutter out of alignment.
+- Let long text wrap naturally in the content column without pushing the typed-value gutter out of alignment. The narrow SVG includes an explicitly illustrative long-cell stress row.
 - Keep the list itself task-specific. Do not copy the Lexicographic Entry heading grid or its prose-section composition.
 - Do not invent column headers: the current Collection renderer emits only the configured visible cell values.
 - Preserve the existing Front/Back data contract: Front may hide correctness/position values, Back reveals or sorts them, and the same selected rows are restored across the pair.
