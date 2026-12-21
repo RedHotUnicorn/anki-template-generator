@@ -3,6 +3,7 @@
 import re
 import tempfile
 import unittest
+from importlib.resources import files
 from pathlib import Path
 
 from anki_template_generator.cli import generate_config
@@ -13,11 +14,32 @@ CONCEPT_A_CONFIG = ROOT / "examples" / "design_lab" / "editorial_card" / "templa
 
 
 class LexicographicThemeTests(unittest.TestCase):
+
+    def test_each_lexicographic_selector_has_one_scope_placeholder(self):
+        css = (
+            files("anki_template_generator")
+            .joinpath("assets", "themes", "editorial", "lexicographic.css")
+            .read_text(encoding="utf-8")
+        )
+        css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+        for prelude in re.findall(r"([^{}]+)\{", css):
+            prelude = prelude.strip()
+            if prelude.startswith("@"):
+                continue
+            for selector in prelude.split(","):
+                self.assertEqual(
+                    selector.count("__ATG_CARD_SCOPE__"),
+                    1,
+                    selector.strip(),
+                )
+
     def test_lexicographic_styles_are_packaged_and_scoped(self):
         with tempfile.TemporaryDirectory() as directory:
             output_dir, _ = generate_config(CONCEPT_A_CONFIG, Path(directory))
             front_html = (output_dir / "front.html").read_text(encoding="utf-8")
             stylesheet = (output_dir / "styling.css").read_text(encoding="utf-8")
+
+        normalized_stylesheet = re.sub(r"\s+", " ", stylesheet)
 
         match = re.search(
             r'<main class="anki-component-card anki-component-card--front (atg-scope-[0-9a-f]{16})">',
@@ -27,6 +49,14 @@ class LexicographicThemeTests(unittest.TestCase):
         scope = ".anki-component-card." + match.group(1)
 
         self.assertIn(scope + ".anki-component-card--front", stylesheet)
+        self.assertIn(
+            scope + '.anki-component-card--front .anki-component--term[data-atg-font-size="medium"] h1',
+            normalized_stylesheet,
+        )
+        self.assertIn(
+            scope + ".anki-component-card--back .anki-component--definition-list .anki-field-list__item--definition",
+            normalized_stylesheet,
+        )
         self.assertIn(
             scope + ".anki-component-card--back .anki-component--definition-list",
             stylesheet,
