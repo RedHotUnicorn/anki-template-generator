@@ -70,7 +70,7 @@ __ATG_CARD_SCOPE__ .atg-activity__pool h3 {
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__question-text {
-  max-width: 24ch;
+  max-width: 40ch;
   margin: 0;
   color: var(--atg-color-text-strong);
   font-family: Georgia, "Times New Roman", serif;
@@ -601,6 +601,14 @@ __ATG_CARD_SCOPE__ .atg-activity__message p {
   }
 }
 
+
+/* Rounded focus rings are limited to keyboard focus; the default rows stay open. */
+__ATG_CARD_SCOPE__ .atg-activity__option:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__nav-button:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__overview-button:focus-visible,
+__ATG_CARD_SCOPE__ .atg-activity__overview-row:focus-visible {
+  border-radius: var(--atg-radius-control);
+}
 
 /* The Back focus belongs to the individual question row, never the outer activity. */
 __ATG_CARD_SCOPE__ .anki-component--categorize-reveal[data-atg-active-section="true"] {
