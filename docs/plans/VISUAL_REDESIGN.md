@@ -787,6 +787,8 @@ Prefer existing Header, component arrays, renderers, schema, and runtime behavio
 - Narrow-screen and desktop layouts are reviewed; Light and Night Mode remain legible.
 - The owner confirms the generated card works in Anki.
 
+**Owner review checkpoint — 2026-12-21:** The owner confirmed that the production Editorial CSS now visually matches the approved Concept A composition after the scoped-selector repair in PR #116. Treat this as acceptance of the initial Vocabulary Starter visual baseline. It is not a claim that every content stress case or Anki client combination has been exhaustively checked; preserve targeted manual checks for scenarios affected by later changes.
+
 ### Phase 2 — Consolidate the shared visual foundation
 
 Use the production Vocabulary Starter as the first implementation proof. Refine semantic token roles and reusable CSS patterns within the current scoped theme assets and generation pipeline.
@@ -838,4 +840,6 @@ Review all delivered families together for consistency and regressions. Confirm 
 - Preserve established schema, field parsing, Front/Back order, User Action mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless separately agreed.
 - Reuse the shared visual contract, not Concept A's reading layout.
 - Do not bundle visual delivery with configuration cleanup, broad refactors, or speculative architecture.
-- Phase 0 was closed by the owner's representative Anki review on **2026-12-21**. The active milestone is **Phase 1 — Deliver Vocabulary Starter**; do not start a broad shared-CSS rewrite before the first production card is in place.
+- Phase 0 was closed by the owner's representative Anki review on **2026-12-21**. The initial Vocabulary Starter / Concept A production visual baseline was accepted by the owner on **2026-12-21** after PR #116 corrected the CSS scope selectors. This does not imply exhaustive cross-client or stress-case QA.
+- The active milestone is **Phase 2 — Consolidate the shared visual foundation**. Keep the shared Editorial layer distinct from Lexicographic-specific composition; do not copy the vocabulary heading/control layout onto Collection, Categorize, or Sequence.
+- The Theme Preview Lab is a development-only aid. Its initial implementation is present, but further development is parked; it is not part of the normal generator or its runtime dependencies.

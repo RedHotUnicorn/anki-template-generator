@@ -38,6 +38,14 @@ JAVASCRIPT_ASSETS = (
     ("SEQUENCE_UI_RUNTIME_JS", ("assets", "runtime", "sequence_ui.js")),
 )
 
+LEXICOGRAPHIC_CSS_ASSETS = (
+    ("assets", "themes", "editorial", "lexicographic-shell.css"),
+    ("assets", "themes", "editorial", "lexicographic-sections.css"),
+    ("assets", "themes", "editorial", "lexicographic-controls.css"),
+    ("assets", "themes", "editorial", "lexicographic-content.css"),
+    ("assets", "themes", "editorial", "lexicographic-responsive.css"),
+)
+
 EDITORIAL_CSS_ASSETS = (
     ("assets", "themes", "editorial", "base.css"),
     ("assets", "themes", "editorial", "components.css"),
@@ -46,7 +54,7 @@ EDITORIAL_CSS_ASSETS = (
     ("assets", "themes", "editorial", "components-metadata.css"),
     ("assets", "themes", "editorial", "night-mode.css"),
     ("assets", "themes", "editorial", "rich-content.css"),
-    ("assets", "themes", "editorial", "lexicographic.css"),
+    *LEXICOGRAPHIC_CSS_ASSETS,
 )
 
 
