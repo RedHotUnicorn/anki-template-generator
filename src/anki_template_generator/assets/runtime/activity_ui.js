@@ -336,33 +336,55 @@
       doc, "div", "atg-activity__eyebrow",
       config.item_label + " → " + config.group_label
     ));
-    header.appendChild(makeElement(
-      doc, "div", "atg-activity__counter",
-      "Question " + (questionIndex + 1) + " / " + state.items.length
-    ));
+    var overviewButton = makeButton(
+      doc, "Overview", "atg-activity__overview-button", false,
+      function () { controller.toggleOverview(); }
+    );
+    overviewButton.setAttribute("aria-label", "Show overview of all assignments");
+    header.appendChild(overviewButton);
     mount.appendChild(header);
 
     var prompt = makeElement(doc, "section", "atg-activity__question");
-    prompt.appendChild(makeElement(doc, "div", "atg-activity__label", config.item_label));
+    var promptMeta = makeElement(doc, "div", "atg-activity__question-meta");
+    promptMeta.appendChild(makeElement(
+      doc, "div", "atg-activity__label", config.item_label
+    ));
+
+    var questionNavigation = makeElement(doc, "nav", "atg-activity__question-navigation");
+    questionNavigation.setAttribute("aria-label", "Question navigation");
+    var previousQuestion = makeButton(
+      doc, "‹", "atg-activity__question-nav-button", questionIndex === 0,
+      function () { controller.moveQuestion(-1); }
+    );
+    previousQuestion.setAttribute("aria-label", "Previous question");
+    questionNavigation.appendChild(previousQuestion);
+
+    var currentPosition = ("0" + (questionIndex + 1)).slice(-2);
+    var totalPosition = ("0" + state.items.length).slice(-2);
+    var position = makeElement(
+      doc, "span", "atg-activity__question-position",
+      currentPosition + " / " + totalPosition
+    );
+    position.setAttribute(
+      "aria-label",
+      "Question " + (questionIndex + 1) + " of " + state.items.length
+    );
+    questionNavigation.appendChild(position);
+
+    var nextQuestion = makeButton(
+      doc, "›", "atg-activity__question-nav-button",
+      questionIndex >= state.items.length - 1,
+      function () { controller.moveQuestion(1); }
+    );
+    nextQuestion.setAttribute("aria-label", "Next question");
+    questionNavigation.appendChild(nextQuestion);
+    promptMeta.appendChild(questionNavigation);
+    prompt.appendChild(promptMeta);
+
     var questionTitle = makeElement(doc, "h2", "atg-activity__question-text");
     appendPresentation(questionTitle, question);
     prompt.appendChild(questionTitle);
     mount.appendChild(prompt);
-
-    var selected = makeElement(doc, "section", "atg-activity__selected");
-    selected.appendChild(makeElement(doc, "h3", "", "Selected answers"));
-    var selectedList = makeElement(doc, "div", "atg-activity__chips");
-    if (!selectedIds.length) {
-      selectedList.appendChild(makeElement(doc, "span", "atg-activity__empty", "None selected"));
-    } else {
-      selectedIds.forEach(function (id) {
-        var chip = makeElement(doc, "span", "atg-activity__chip");
-        appendPresentation(chip, groupForId(state, id));
-        selectedList.appendChild(chip);
-      });
-    }
-    selected.appendChild(selectedList);
-    mount.appendChild(selected);
 
     var pool = makeElement(doc, "section", "atg-activity__pool");
     pool.appendChild(makeElement(doc, "h3", "", config.group_label));
@@ -382,34 +404,21 @@
         function () { controller.toggleGroup(group.id); }
       );
       button.appendChild(makeElement(
-        doc, "span", "atg-activity__option-marker", isSelected ? "✓" : "○"
+        doc, "span", "atg-activity__option-marker", isSelected ? "✓" : ""
       ));
       appendPresentation(button, group);
       button.setAttribute("aria-pressed", isSelected ? "true" : "false");
       button.setAttribute("aria-current", isFocused ? "true" : "false");
+      button.setAttribute(
+        "aria-label",
+        group.display + (isSelected ? ", selected" : ", not selected")
+      );
       if (isFocused) focusedOption = button;
       poolList.appendChild(button);
     });
     pool.appendChild(poolList);
     mount.appendChild(pool);
     scrollFocusedElementIntoView(focusedOption);
-
-    var controls = makeElement(doc, "nav", "atg-activity__controls");
-    controls.appendChild(makeButton(
-      doc, "Previous question", "atg-activity__nav-button",
-      questionIndex === 0,
-      function () { controller.moveQuestion(-1); }
-    ));
-    controls.appendChild(makeButton(
-      doc, "Next question", "atg-activity__nav-button",
-      questionIndex >= state.items.length - 1,
-      function () { controller.moveQuestion(1); }
-    ));
-    controls.appendChild(makeButton(
-      doc, "Overview", "atg-activity__overview-button", false,
-      function () { controller.toggleOverview(); }
-    ));
-    mount.appendChild(controls);
   }
 
   function renderOverview(controller, mount, config) {
@@ -417,13 +426,25 @@
     var doc = mount.ownerDocument;
     var state = controller.getState();
     var activeIndex = controller.getQuestionIndex();
+
     var header = makeElement(doc, "header", "atg-activity__header");
-    header.appendChild(makeElement(doc, "h2", "atg-activity__title", "Overview"));
     header.appendChild(makeElement(
-      doc, "div", "atg-activity__counter",
-      state.items.length + " questions"
+      doc, "div", "atg-activity__eyebrow",
+      config.item_label + " → " + config.group_label
+    ));
+    header.appendChild(makeButton(
+      doc, "Back to editing", "atg-activity__overview-button", false,
+      function () { controller.toggleOverview(); }
     ));
     mount.appendChild(header);
+
+    var titleRow = makeElement(doc, "div", "atg-activity__overview-title-row");
+    titleRow.appendChild(makeElement(doc, "h2", "atg-activity__title", "Overview"));
+    titleRow.appendChild(makeElement(
+      doc, "span", "atg-activity__counter",
+      state.items.length + " questions"
+    ));
+    mount.appendChild(titleRow);
 
     var list = makeElement(doc, "div", "atg-activity__overview-list");
     state.items.forEach(function (item, index) {
@@ -434,32 +455,36 @@
         false,
         function () { controller.selectQuestion(index); }
       );
+      row.setAttribute("aria-current", index === activeIndex ? "true" : "false");
+      row.setAttribute("aria-label", "Edit question " + item.display);
+
+      var questionLine = makeElement(doc, "span", "atg-activity__overview-question-line");
+      questionLine.appendChild(makeElement(
+        doc, "span", "atg-activity__overview-index",
+        ("0" + (index + 1)).slice(-2)
+      ));
       var questionContent = makeElement(doc, "span", "atg-activity__overview-question");
       appendPresentation(questionContent, item);
-      row.appendChild(questionContent);
+      questionLine.appendChild(questionContent);
+      row.appendChild(questionLine);
 
       var answerList = makeElement(doc, "span", "atg-activity__overview-answers");
       if (ids.length) {
         ids.forEach(function (id) {
-          var answer = makeElement(doc, "span", "atg-activity__chip");
+          var answer = makeElement(doc, "span", "atg-activity__overview-answer");
+          answer.appendChild(makeElement(doc, "span", "atg-activity__overview-answer-marker", "↳"));
           appendPresentation(answer, groupForId(state, id));
           answerList.appendChild(answer);
         });
       } else {
         answerList.appendChild(makeElement(
-          doc, "span", "atg-activity__empty", "No answers selected"
+          doc, "span", "atg-activity__empty", "No categories assigned"
         ));
       }
       row.appendChild(answerList);
-      row.setAttribute("aria-current", index === activeIndex ? "true" : "false");
       list.appendChild(row);
     });
     mount.appendChild(list);
-
-    mount.appendChild(makeButton(
-      doc, "Back to editing", "atg-activity__overview-button", false,
-      function () { controller.toggleOverview(); }
-    ));
     mount.setAttribute("data-atg-activity-view", "overview");
   }
 
@@ -621,8 +646,6 @@
     var summary = evaluated.summary;
     var groupCount = restored.state.groups.length;
     var results = makeElement(doc, "section", "atg-activity__results");
-    // A compact per-question relation list is easier to scan than a very wide
-    // matrix once the category set no longer fits into readable columns.
     if (groupCount > 8) results.className += " atg-activity__results--many-groups";
     results.setAttribute("data-atg-group-count", String(groupCount));
 
@@ -652,6 +675,105 @@
     });
     results.appendChild(legend);
 
+    var hierarchy = makeElement(doc, "div", "atg-activity__result-hierarchy");
+    var resultRows = [];
+    evaluated.items.forEach(function (itemResult, index) {
+      var item = restored.state.items[index];
+      var panel = makeElement(
+        doc,
+        "section",
+        "atg-activity__result-item status-" + itemResult.status
+      );
+      panel.setAttribute("data-atg-result-item", item.id);
+
+      var heading = makeElement(doc, "div", "atg-activity__result-heading");
+      var questionName = makeElement(doc, "h3", "atg-activity__result-question-name");
+      appendPresentation(questionName, item);
+      heading.appendChild(questionName);
+      heading.appendChild(makeElement(
+        doc, "span", "atg-activity__result-status", resultLabel(itemResult.status)
+      ));
+      panel.appendChild(heading);
+
+      var relations = makeElement(doc, "div", "atg-activity__result-relations");
+      var neutralGroups = [];
+
+      function appendRelation(group, relation, marker, label) {
+        var row = makeElement(
+          doc, "div", "atg-activity__relation is-" + relation
+        );
+        row.setAttribute("data-state", relation);
+        row.setAttribute("aria-label", group.display + ": " + label);
+        row.appendChild(makeElement(
+          doc, "span", "atg-activity__relation-marker", marker
+        ));
+        var name = makeElement(doc, "span", "atg-activity__relation-name");
+        appendPresentation(name, group);
+        row.appendChild(name);
+        row.appendChild(makeElement(
+          doc, "span", "atg-activity__relation-state", label
+        ));
+        relations.appendChild(row);
+      }
+
+      restored.state.groups.forEach(function (group) {
+        if (itemResult.matchedGroupIds.indexOf(group.id) !== -1) {
+          appendRelation(group, "matched", "✓", "Selected · correct");
+        } else if (itemResult.missingGroupIds.indexOf(group.id) !== -1) {
+          appendRelation(group, "missed", "＋", "Missed · correct");
+        } else if (itemResult.incorrectGroupIds.indexOf(group.id) !== -1) {
+          appendRelation(group, "extra", "×", "Selected · extra");
+        } else {
+          neutralGroups.push(group);
+        }
+      });
+
+      if (neutralGroups.length) {
+        var neutralRow = makeElement(
+          doc, "div", "atg-activity__relation is-neutral"
+        );
+        neutralRow.setAttribute("data-state", "neutral");
+        neutralRow.appendChild(makeElement(
+          doc, "span", "atg-activity__relation-marker", "·"
+        ));
+        neutralRow.appendChild(makeElement(
+          doc, "span", "atg-activity__relation-name", "Not selected"
+        ));
+        var neutralValues = makeElement(
+          doc, "span", "atg-activity__neutral-values"
+        );
+        neutralGroups.forEach(function (group, groupIndex) {
+          if (groupIndex > 0) {
+            neutralValues.appendChild(makeElement(
+              doc, "span", "atg-activity__neutral-separator", ", "
+            ));
+          }
+          var value = makeElement(doc, "span", "atg-activity__neutral-value");
+          appendPresentation(value, group);
+          neutralValues.appendChild(value);
+        });
+        neutralRow.appendChild(neutralValues);
+        neutralRow.setAttribute(
+          "aria-label",
+          neutralGroups.map(function (group) { return group.display; }).join(", ") +
+            ": Not selected"
+        );
+        relations.appendChild(neutralRow);
+      }
+
+      panel.appendChild(relations);
+      hierarchy.appendChild(panel);
+      resultRows.push(panel);
+    });
+    results.appendChild(hierarchy);
+
+    // Matrix is useful for cross-question comparison, but remains secondary.
+    var disclosure = makeElement(doc, "details", "atg-activity__matrix-disclosure");
+    disclosure.appendChild(makeElement(
+      doc, "summary", "atg-activity__matrix-disclosure-summary",
+      "Matrix overview"
+    ));
+
     var matrix = makeElement(doc, "table", "atg-activity__result-matrix");
     matrix.setAttribute("aria-label", "Results by " + (config.group_label || "category"));
     var caption = makeElement(
@@ -679,23 +801,22 @@
     matrix.appendChild(head);
 
     var body = makeElement(doc, "tbody", "");
-    var resultRows = [];
     evaluated.items.forEach(function (itemResult, index) {
       var item = restored.state.items[index];
       var row = makeElement(
-        doc,
-        "tr",
-        "atg-activity__result-item atg-activity__result-row status-" + itemResult.status
+        doc, "tr", "atg-activity__matrix-row status-" + itemResult.status
       );
-      row.setAttribute("data-atg-result-item", item.id);
+      row.setAttribute("data-atg-matrix-item", item.id);
 
       var questionCell = makeElement(doc, "th", "atg-activity__matrix-question");
       questionCell.setAttribute("scope", "row");
-      var questionName = makeElement(doc, "span", "atg-activity__result-question-name");
-      appendPresentation(questionName, item);
-      questionCell.appendChild(questionName);
+      var questionCellName = makeElement(
+        doc, "span", "atg-activity__matrix-question-name"
+      );
+      appendPresentation(questionCellName, item);
+      questionCell.appendChild(questionCellName);
       questionCell.appendChild(makeElement(
-        doc, "span", "atg-activity__result-status", resultLabel(itemResult.status)
+        doc, "span", "atg-activity__matrix-status", resultLabel(itemResult.status)
       ));
       row.appendChild(questionCell);
 
@@ -730,16 +851,15 @@
         ));
         row.appendChild(cell);
       });
-
       body.appendChild(row);
-      resultRows.push(row);
     });
     matrix.appendChild(body);
-    results.appendChild(matrix);
+    disclosure.appendChild(matrix);
+    results.appendChild(disclosure);
     mount.appendChild(results);
 
     // Keep the existing document-height allowance for AnkiMobile's native
-    // Bottom Bar. Result navigation focuses rows, not nested result cards.
+    // Bottom Bar. Result navigation focuses the primary question hierarchy.
     var scrollClearance = makeElement(doc, "div", "atg-activity__result-scroll-clearance");
     scrollClearance.setAttribute("aria-hidden", "true");
     mount.appendChild(scrollClearance);
@@ -750,7 +870,6 @@
     if (resultsController.valid) host._atgActivityResultsController = resultsController;
     mount.setAttribute("data-atg-activity-view", "results");
   }
-
   function initialize() {
     if (!root.document || !stateApi || !activityApi) return;
     root.document.querySelectorAll("[data-atg-categorize]").forEach(initializeFront);
