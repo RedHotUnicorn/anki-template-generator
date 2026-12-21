@@ -2,8 +2,8 @@
 
 import re
 import tempfile
-from importlib.resources import files
 import unittest
+from importlib.resources import files
 from pathlib import Path
 
 from anki_template_generator.cli import generate_config
