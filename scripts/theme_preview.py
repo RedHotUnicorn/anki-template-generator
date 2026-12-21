@@ -632,7 +632,7 @@ def main() -> int:
     parser.add_argument(
         "--manifest",
         type=Path,
-        default=Path("examples/design_lab/theme-preview.json"),
+        default=Path("preview/theme-preview.json"),
         help="JSON preview manifest; config paths inside it are relative to the repository root",
     )
     parser.add_argument(
