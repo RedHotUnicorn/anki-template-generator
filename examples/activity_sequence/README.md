@@ -43,6 +43,19 @@ Slots 2/3 are view-aware: on Front they move focus between rows; on Back they mo
 
 Back restores the exact order submitted on Front. Each position shows the learner's item beside the correct item; the summary reports how many positions are correct. No Anki grade or scheduler state is changed.
 
+## Editorial visual language
+
+Sequence uses the same Editorial visual foundation as Vocabulary Starter and Categorize, while keeping its own ordering semantics.
+
+- Front is an open vertical list with horizontal separators, not a stack of rounded cards.
+- The selected row is the current move target and is highlighted between horizontal rules. It is not a checkbox state.
+- The grip remains the dedicated drag target with its own 44px touch width. The value/text area remains independently tappable and scrollable.
+- Back uses open position rows: position number, submitted item, correct item, and a correctness symbol. Values use the serif content style; the comparison labels remain secondary metadata.
+- On narrow screens the two comparison values stack rather than becoming cramped columns.
+- Selected/focused rows use a soft paper tint and horizontal rules. There are no coloured left-side rails.
+
+The design intentionally shares typography, spacing, paper canvas, and state clarity with the other Editorial components. It does not reuse Categorize's multi-select controls or hierarchy.
+
 ## Manual Anki checks
 
 Generate the example:
