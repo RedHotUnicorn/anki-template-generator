@@ -23,7 +23,7 @@ From the repository root:
 
     python3 scripts/theme_preview.py
 
-The default manifest is examples/design_lab/theme-preview.json. Config paths in the manifest are relative to the repository root. To use another fixture matrix:
+The default manifest is `preview/theme-preview.json`. It is kept outside `examples/` because `generate-all` treats every JSON file below its source directory as a generator configuration. Config paths in the manifest are relative to the repository root. To use another fixture matrix:
 
     python3 scripts/theme_preview.py --manifest path/to/preview.json --output .preview-lab
 
