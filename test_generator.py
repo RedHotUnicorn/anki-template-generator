@@ -768,6 +768,7 @@ class GeneratorTests(unittest.TestCase):
             front = (output / "front.html").read_text(encoding="utf-8")
             back = (output / "back.html").read_text(encoding="utf-8")
             css = (output / "styling.css").read_text(encoding="utf-8")
+            self.assertNotIn("Collection — Editorial structured-data composition.", css)
             javascript = (output / "javascript.js").read_text(encoding="utf-8")
             scope_selector = _card_scope_selector(self, front)
             self.assertEqual(scope_selector, _card_scope_selector(self, back))
@@ -1147,8 +1148,8 @@ class GeneratorTests(unittest.TestCase):
 
         for filename in (
             "components.css", "components-metadata.css", "repeatable.css",
-            "hint.css", "regex-input.css", "activity.css", "sequence.css",
-            "rich-content.css",
+            "collection.css", "hint.css", "regex-input.css", "activity.css",
+            "sequence.css", "rich-content.css",
         ):
             stylesheet = (theme / filename).read_text(encoding="utf-8")
             self.assertIn("var(--atg-color-", stylesheet, filename)
@@ -4117,22 +4118,26 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
         with self.assertRaisesRegex(ValueError, "id.*required"):
             generator.validate_component_config(invalid)
 
-    def test_collection_css_uses_compact_status_and_flexible_content_columns(self):
+    def test_collection_css_uses_open_editorial_rows_and_typed_columns(self):
         css = (
-            ROOT / "src/anki_template_generator/assets/themes/editorial/repeatable.css"
+            ROOT / "src/anki_template_generator/assets/themes/editorial/collection.css"
         ).read_text(encoding="utf-8")
+        self.assertIn("Collection — Editorial structured-data composition.", css)
+        self.assertIn(".anki-collection .anki-field-list__item--collection {", css)
+        self.assertIn("align-items: baseline;", css)
+        self.assertIn("border-bottom: 1px solid var(--atg-color-border);", css)
+        self.assertIn("flex: 0 0 2.25rem;", css)
+        self.assertIn('font-family: Georgia, "Times New Roman", serif;', css)
+        self.assertIn("background: transparent;", css)
         self.assertIn(
-            ".anki-collection .anki-field-list__item--collection {", css
+            ".anki-component--collection[data-atg-active-section=\"true\"]", css
         )
-        self.assertIn("display: flex;", css)
-        self.assertIn("flex: 0 0 1.4rem;", css)
-        self.assertIn("flex: 1 1 0;", css)
-        self.assertIn("border-radius: 50%;", css)
+        self.assertNotIn("border-radius: 50%;", css)
         night_mode = (
             ROOT / "src/anki_template_generator/assets/themes/editorial/night-mode.css"
         ).read_text(encoding="utf-8")
-        self.assertIn("--atg-color-success-bg: #254637;", night_mode)
-        self.assertIn("--atg-color-error-bg: #4b302e;", night_mode)
+        self.assertIn("--atg-color-success-text:", night_mode)
+        self.assertIn("--atg-color-error-text:", night_mode)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
 
@@ -4159,6 +4164,11 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
                     )
                     front = (output / "front.html").read_text(encoding="utf-8")
                     back = (output / "back.html").read_text(encoding="utf-8")
+                    stylesheet = (output / "styling.css").read_text(encoding="utf-8")
+                    scope_selector = _card_scope_selector(self, front)
+                    self.assertIn("Collection — Editorial structured-data composition.", stylesheet)
+                    self.assertIn(scope_selector + " .anki-collection", stylesheet)
+                    self.assertNotIn("__ATG_CARD_SCOPE__", stylesheet)
                     self.assertIn('data-anki-collection', front)
                     self.assertIn('data-anki-collection', back)
                     self.assertIn('data-row-separator="&#10;|"', front)

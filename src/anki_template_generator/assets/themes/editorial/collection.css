@@ -1,0 +1,151 @@
+/*
+Collection — Editorial structured-data composition.
+
+Typed records stay open and scannable. Numeric columns form a quiet tabular
+gutter, text carries the reading weight, and boolean values remain compact
+source-data annotations rather than interactive selection controls.
+*/
+
+__ATG_CARD_SCOPE__ .anki-component--collection {
+  margin: 0 0 var(--atg-space-4);
+  padding: 0.5rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Back uses the same open typed-record treatment instead of an inset card. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--collection {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0.65rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Active component treatment is horizontal and restrained, never a left rail. */
+__ATG_CARD_SCOPE__ .anki-component--collection[data-atg-active-section="true"] {
+  border-top: 1px solid var(--atg-color-active-marker);
+  border-bottom: 1px solid var(--atg-color-active-marker);
+  background: var(--atg-color-surface-selected);
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .anki-component--collection[data-atg-active-section="true"]
+   + .anki-component {
+  border-top: 0;
+}
+
+__ATG_CARD_SCOPE__ .anki-component[data-atg-active-section="true"]
+   + .anki-component--collection {
+  border-top: 0;
+}
+
+/* Table rows use quiet rules rather than individual cards. */
+__ATG_CARD_SCOPE__ .anki-collection .anki-field-list__items {
+  gap: 0;
+}
+
+__ATG_CARD_SCOPE__ .anki-collection .anki-field-list__item--collection {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.1rem;
+  border: 0;
+  border-bottom: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .anki-collection .anki-field-list__item--collection:last-child {
+  border-bottom: 0;
+}
+
+__ATG_CARD_SCOPE__ .anki-collection .anki-collection__cell {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Numeric positions stay narrow, right-aligned, and visually secondary. */
+__ATG_CARD_SCOPE__ .anki-collection .anki-collection__cell--number {
+  box-sizing: border-box;
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  min-width: 2.25rem;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-label);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  text-align: right;
+}
+
+/* Boolean values annotate the source row; they are not checkboxes. */
+__ATG_CARD_SCOPE__ .anki-collection .anki-collection__cell--boolean {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 1.05rem;
+  align-items: baseline;
+  justify-content: center;
+  width: 1.05rem;
+  height: auto;
+  max-width: 1.05rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--atg-font-size-label);
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+}
+
+__ATG_CARD_SCOPE__ .anki-collection .anki-collection__cell--true {
+  background: transparent;
+  color: var(--atg-color-success-text);
+}
+
+__ATG_CARD_SCOPE__ .anki-collection .anki-collection__cell--false {
+  background: transparent;
+  color: var(--atg-color-error-text);
+}
+
+/* Typed text is the primary content in both Collection examples. */
+__ATG_CARD_SCOPE__ .anki-collection .anki-collection__cell--text {
+  flex: 1 1 0;
+  color: var(--atg-color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.02rem, 2vw, 1.16rem);
+  font-weight: 400;
+  line-height: 1.42;
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .anki-collection .anki-field-list__item--collection {
+    gap: 0.55rem;
+    padding: 0.5rem 0.05rem;
+  }
+
+  __ATG_CARD_SCOPE__ .anki-collection .anki-collection__cell--number {
+    flex-basis: 1.8rem;
+    width: 1.8rem;
+    min-width: 1.8rem;
+  }
+
+  __ATG_CARD_SCOPE__ .anki-collection .anki-collection__cell--boolean {
+    flex-basis: 0.95rem;
+    width: 0.95rem;
+    max-width: 0.95rem;
+  }
+
+  __ATG_CARD_SCOPE__ .anki-collection .anki-collection__cell--text {
+    font-size: var(--atg-font-size-body);
+  }
+}
