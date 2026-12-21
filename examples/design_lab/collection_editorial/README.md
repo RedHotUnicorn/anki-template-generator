@@ -1,45 +1,43 @@
-# Editorial interactive-item visual concept
+# Editorial Collection and Categorize visual concept
 
-This concept revises the initial Collection-only mockup. It treats Collection, Categorize / choice selection, and Sequence as related members of one **interactive-item family**, while preserving their different information structures and task behavior.
+This revision clarifies the difference between a structured Collection and an interactive Categorize Activity.
 
-## Files
+## The essential distinction
 
-- `collection-editorial-wide.svg` — desktop composition showing three related task patterns.
-- `collection-editorial-narrow.svg` — narrow phone composition with the same feedback states.
+**Collection is a list of typed records.** Its rows display field values (text, boolean, number). The `true/false` markers in the Structured Choices example describe stored row data; they are not the learner's current answer and do not indicate category navigation.
 
-## Revised visual direction
+**Categorize is a question-to-category assignment task.** The learner sees one current question (for example, Berlin) and can assign one or more categories from the available category set. A category may be reused across multiple questions. The categories are a flat set in the current data model; this concept does not invent nested categories or category groups.
 
-The previous draft used white inner panels on a warm canvas. That created a generic nested-card appearance and weakened the approved Concept A / Lexicographic editorial language. This revision uses one continuous warm paper ground (`#f3f0e8`) across the card. It removes white inset panels and individual row cards. Content is structured with typography, open rows, fixed alignment gutters, and fine horizontal rules.
+## Front: make category navigation visible
 
-### Shared visual grammar
+Keep the entire category set in a vertical, scrollable list. Give the currently focused category a clear but restrained focus marker (the existing runtime distinguishes `is-focused` from `is-selected`). Selected categories keep their independent checkmark. This makes it obvious that the learner can move focus through the available categories and toggle each relation separately.
 
-Across task families, an item may have these semantic states:
+Do not turn these categories into content tabs: they are selectable answer options for the current question, not separate content pages. On phones, a vertical list is preferable to a row of tiny horizontal tabs when there may be many or long category names. Keep the existing touch-friendly row targets.
 
-- **Neutral:** available / not selected / no result emphasis.
-- **Selected or focused:** the learner's current interaction target; focus remains distinct from correctness.
-- **Correct:** the submitted choice or position is correct.
-- **Incorrect:** the learner selected an incorrect choice or submitted an item in the wrong position.
-- **Missed correct:** a correct answer was not selected.
+## Back: show the complete category set at once
 
-The Back result uses a marker plus a short visible text status. Color supports the meaning but never carries it alone. For a multi-answer question, distinguish at least:
-- selected correct answer — `Your choice · correct`;
-- selected incorrect answer — `Your choice · incorrect`;
-- correct answer not selected — `Correct · not selected`;
-- unselected distractor — neutral.
+For each question/result panel, show every available category in one list. Do not split the learner's selections and the correct answer set into two separate chip groups. Use one status per category:
+- **Selected · correct** — the learner assigned a valid link.
+- **Missed · correct** — the category belongs here, but the learner did not select it.
+- **Selected · wrong** — the learner assigned an invalid link.
+- **Not selected** — neutral distractor.
 
-Sequence uses the same correctness vocabulary, but keeps its ordinal gutter and compares the submitted item with the expected item. It must not be forced into the choice-list layout.
+This preserves the result view the owner liked: all categories are visible at once, including incorrect choices. Repeated categories such as Europe can appear in the result for multiple cities, reflecting the many-to-many relation.
 
-## Relationship without forced unification
+## Sequence
 
-- **Collection** presents typed, user-authored structured rows. In the Structured Choices example, the Back boolean marker describes the row's stored value; it does not mean Collection currently tracks a learner selection.
-- **Categorize** is an implemented multi-match selection task: a question can have multiple correct categories, a category can be reused, and results distinguish matched, incorrect, and missing choices.
-- **Sequence** is an implemented ordering task: its result compares the submitted item at each position with the canonical item.
-- **Multiple Choice** is a useful related design pattern for a future or separately implemented choice task. This repository does not currently contain a component named `multichoice`; these mockups do not add one.
+Sequence keeps its own ordered list and ordinal gutter. It shares the visual state language (correct / incorrect) but is not made to look like a category selector.
 
-The shared layer is the visual language for items, focus, selection, and result states—not a universal component, schema, runtime, or forced common layout.
+## Visual treatment
 
-## Scope and limits
+Use one continuous warm paper ground (`#f3f0e8`), open rows, fixed alignment gutters, editorial typography, and thin dividers. Avoid white inset panels and nested row cards.
 
-These SVGs are static design artifacts. They do not simulate Anki rendering, answer persistence, selection logic, sorting, or touch interaction. They do not change production CSS, component markup, schema, or JavaScript.
+## References
 
-After the direction is accepted, keep the first implementation presentation-only and apply styles to the existing semantic hooks. Test each affected component in Anki separately, including correct, incorrect, and partially correct attempts.
+- [LINE Design System — expanded category tab list](https://designsystem.line.me/LDSG/components/navigations/tab-expanded-tab-list-en/) — demonstrates how a large category set can remain visible and navigable on mobile.
+- [Visa Product Design System — filters](https://design.visa.com/patterns/filters/) — distinguishes multi-select listboxes and chips, and recommends choosing a layout to fit the task and available space.
+- [Microsoft CoreAI Design System — TabList](https://microsoft.github.io/coreai-design-system/components/TabList/) — defines tabs as navigation between related content categories. This distinction is why the current Categorize options should not be styled as tabs: they are answer choices, not separate content panels.
+
+## Scope
+
+These SVGs are static design artifacts. They do not simulate Anki rendering, answer persistence, selection logic, or touch behavior. They do not change production CSS, component markup, schema, or JavaScript. The only existing behavior represented is question/category focus navigation, independent category selection, and the many-to-many result states already implemented in Categorize.
