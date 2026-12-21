@@ -1,9 +1,37 @@
 import unittest
+from pathlib import Path
 
-from scripts.theme_preview import render_anki_template
+from scripts.theme_preview import (
+    _load_bundle,
+    _load_manifest,
+    render_anki_template,
+)
+
+
+ROOT = Path(__file__).resolve().parent
 
 
 class ThemePreviewTests(unittest.TestCase):
+
+    def test_default_manifest_renders_a_real_generated_card_bundle(self):
+        cases = _load_manifest(ROOT / "examples" / "design_lab" / "theme-preview.json")
+        case = cases[0]
+        bundle = _load_bundle(case["config_path"])
+        front = render_anki_template(bundle["front"], case["fields"])
+        back = render_anki_template(
+            bundle["back"], case["fields"], front_side=front
+        )
+
+        self.assertIn(case["fields"]["Term"], front)
+        self.assertIn("Meaning", back)
+        self.assertIn(
+            "Erst kurz vor dem Termin wurde mir bewusst",
+            back,
+        )
+        self.assertIn("font-family: Georgia", bundle["css"])
+        self.assertIn('class="anki-component-card anki-component-card--front', front)
+        self.assertIn('class="anki-component-card anki-component-card--back', back)
+
     def test_renders_raw_html_and_text_filter(self):
         template = "<div>{{Term}}</div><p>{{text:Meaning}}</p>"
         rendered = render_anki_template(
