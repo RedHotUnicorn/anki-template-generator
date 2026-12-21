@@ -789,33 +789,33 @@ Prefer existing Header, component arrays, renderers, schema, and runtime behavio
 
 **Owner review checkpoint — 2026-12-21:** The owner confirmed that the production Editorial CSS now visually matches the approved Concept A composition after the scoped-selector repair in PR #116. Treat this as acceptance of the initial Vocabulary Starter visual baseline. It is not a claim that every content stress case or Anki client combination has been exhaustively checked; preserve targeted manual checks for scenarios affected by later changes.
 
-### Phase 2 — Consolidate the shared visual foundation
+### Phase 2 — Consolidate the Editorial foundation (first theme)
 
-Use the production Vocabulary Starter as the first implementation proof. Refine semantic token roles and reusable CSS patterns within the current scoped theme assets and generation pipeline.
+Use the production Vocabulary Starter as the first implementation proof. Refine the Editorial theme's own semantic token roles, typography scale, reading measure, spacing rhythm, surfaces, controls, active/focus states, and responsive rules within the existing scoped CSS pipeline.
 
-Keep the portable contract separate from Editorial-specific values and treatments. Do not introduce a theme runtime, plugin API, or generic composition layer.
+This phase is about finishing a coherent **typographic / editorial theme**, not designing a universal visual system for every future theme. Extract only the structural hooks that components genuinely share (markup, semantic classes, and interaction states). Keep Editorial-specific values and composition in Editorial CSS. Do not introduce a theme runtime, plugin API, or generic composition layer.
 
-**Exit condition:** Vocabulary Starter remains correct, and the shared patterns are concrete enough to reuse without making its reading composition mandatory elsewhere.
+**Exit condition:** Vocabulary Starter remains correct, and Editorial has a clear, stable visual language that can be applied to other component families without making its Lexicographic Entry composition mandatory elsewhere.
 
-### Phase 3 — Deliver Collection
+### Phase 3 — Deliver Collection in Editorial
 
 Design around structured data, scanability, alignment, and the relationship between values and labels/actions. Reuse shared typography, spacing, semantic states, and responsive rules where appropriate, but do not copy the Lexicographic Entry layout.
 
 **Exit condition:** a generated Collection card works with representative structured data and remains readable and usable on narrow screens.
 
-### Phase 4 — Deliver Categorize
+### Phase 4 — Deliver Categorize in Editorial
 
 Design the task workspace around categories, available items, selection, placement, and result feedback. Preserve the existing Categorize behavior and implementation.
 
 **Exit condition:** a generated Categorize card retains its interaction behavior and makes available, selected, placed, and result states understandable with touch and keyboard input.
 
-### Phase 5 — Deliver Sequence
+### Phase 5 — Deliver Sequence in Editorial
 
 Design around order, row relationships, move affordances, active/dragged states, and scrolling. Preserve the existing Sequence behavior and implementation; do not merge it with Categorize into a generic Activity Engine.
 
 **Exit condition:** a generated Sequence card preserves ordering and movement behavior and remains usable on narrow screens, including when the card content must scroll.
 
-### Phase 6 — Complete supporting components in context
+### Phase 6 — Complete supporting components in Editorial
 
 Review each component in the card family where it is used:
 
@@ -827,19 +827,56 @@ These components do not need one shared composition merely because they share th
 
 **Exit condition:** each supported scenario works in a generated card and does not disrupt its surrounding content or interaction.
 
-### Phase 7 — Integrated release review
+### Phase 7 — Editorial theme release review
 
-Review all delivered families together for consistency and regressions. Confirm the generator output, representative real-field content, responsive behavior, and Light/Night Mode. Run targeted automated checks and only the manual Anki scenarios affected by the changes.
+Review all delivered families together for consistency and regressions within the first, typographic theme. Confirm generator output, representative real-field content, responsive behavior, and Light/Night Mode. Run targeted automated checks and only the manual Anki scenarios affected by the changes.
 
-**Exit condition:** the repository contains a coherent set of generated card types that the owner has confirmed as working in Anki. A full client matrix is not required unless a concrete compatibility issue calls for it.
+**Exit condition:** the owner confirms the supported card families work in Anki and form a coherent Editorial theme. A full client matrix is not required unless a concrete compatibility issue calls for it.
+
+### Phase 8 — Design the Retro / Brutalist theme
+
+Start this phase only after the Editorial theme is complete and accepted. The owner identified [Obsidian Aubade](https://github.com/DuckTapeKiller/obsidian-aubade) as a reference. Treat it as a source of design principles, not a stylesheet to transplant.
+
+Explore and agree a distinct Anki-card visual direction based on selected principles:
+
+- Strict geometry and square corners rather than rounded, soft surfaces.
+- Strong, deliberate borders and high contrast, with colour used semantically.
+- Tactile controls with offset, hard-edged shadows and a clear pressed state.
+- Monospaced typography for selected interface/meta roles, paired with a body face that remains comfortable for reading.
+- Optional restrained pinstripe / patterned heading details where they reinforce hierarchy rather than decorate every section.
+- Its own coherent Light and Night palettes.
+
+Aubade styles the entire Obsidian application; this project styles only the content region inside an Anki card. Do not reproduce Obsidian panes, tabs, sidebars, workspace chrome, or mobile navigation. Do not copy the full Aubade CSS bundle or embed its entire font collection. Select only suitable typefaces after checking their licence, offline availability, and generated bundle-size cost.
+
+**Deliverable:** an approved Retro / Brutalist card concept using the same representative content and interaction cases as Editorial, before production CSS is changed.
+
+### Phase 9 — Implement the second theme
+
+Add the Retro / Brutalist theme as a separate CSS asset set. Reuse existing component HTML, field parsing, JS runtime, semantic component classes, and interaction-state attributes. The second theme must not inherit Editorial's typography, palette, corner radii, heading layout, or surface decisions accidentally.
+
+Only when its visual design is accepted, extend the existing `theme` selection from the current `editorial` value to a second explicit theme identifier. Keep theme selection simple and validated; do not add a generic theme API, per-component skin DSL, or a proliferation of visual configuration settings.
+
+Deliver the same card families under the second theme, preserving their task-specific compositions and all existing Anki interaction semantics.
+
+**Exit condition:** both themes can generate the same representative card families from the same configs and data, with each theme maintaining its own coherent visual identity.
+
+### Phase 10 — Multi-theme release review
+
+Review both themes side by side across Vocabulary Starter, Collection, Categorize, Sequence, and supporting components. Check Light/Night Mode, narrow and desktop layouts, focus/selected/error states, touch targets, reduced motion, media, and long content. Confirm that shared component/runtime changes do not cause visual regressions in either theme.
+
+**Exit condition:** the owner confirms both distinct theme directions work in Anki and remain recognisably different without diverging in component behavior.
 
 ### Working rules and scope control
 
 - A phase is complete only when its generated Anki card meets its exit conditions; a mockup alone does not count.
 - Work one family at a time, with focused PRs and explicit affected behavior.
 - Preserve established schema, field parsing, Front/Back order, User Action mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless separately agreed.
-- Reuse the shared visual contract, not Concept A's reading layout.
+- Reuse component markup and semantic state hooks across themes, not one theme's visual treatment or composition. Editorial and Retro / Brutalist must remain distinct visual systems.
+- Keep the first theme focused: finish Editorial before starting Retro / Brutalist.
 - Do not bundle visual delivery with configuration cleanup, broad refactors, or speculative architecture.
 - Phase 0 was closed by the owner's representative Anki review on **2026-12-21**. The initial Vocabulary Starter / Concept A production visual baseline was accepted by the owner on **2026-12-21** after PR #116 corrected the CSS scope selectors. This does not imply exhaustive cross-client or stress-case QA.
-- The active milestone is **Phase 2 — Consolidate the shared visual foundation**. Keep the shared Editorial layer distinct from Lexicographic-specific composition; do not copy the vocabulary heading/control layout onto Collection, Categorize, or Sequence.
+- The active milestone is **Phase 2 — Consolidate the Editorial foundation for the first, typographic theme**. Complete Editorial across component families before beginning the second theme.
+- The planned second theme is **Retro / Brutalist**, inspired by selected principles in [Obsidian Aubade](https://github.com/DuckTapeKiller/obsidian-aubade). It is a separate future theme, not a variant of Editorial. The project reuses component markup and runtime, while each theme owns its CSS and visual language.
+- The generator currently supports only `theme: "editorial"`. Add a second theme identifier only when the Retro / Brutalist design is ready to implement; do not build a speculative theme framework in advance.
+- Keep the shared Editorial layer distinct from Lexicographic-specific composition; do not copy the vocabulary heading/control layout onto Collection, Categorize, or Sequence.
 - The Theme Preview Lab is a development-only aid. Its initial implementation is present, but further development is parked; it is not part of the normal generator or its runtime dependencies.
