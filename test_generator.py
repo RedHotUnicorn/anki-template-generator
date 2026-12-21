@@ -1026,9 +1026,9 @@ class GeneratorTests(unittest.TestCase):
                 (first_css, first_scope), (second_css, second_scope)
             ):
                 css_without_comments = re.sub(
-                    r"/\\*.*?\\*/", "", stylesheet, flags=re.DOTALL
+                    r"/\*.*?\*/", "", stylesheet, flags=re.DOTALL
                 )
-                for prelude in re.findall(r"([^{}]+)\\{", css_without_comments):
+                for prelude in re.findall(r"([^{}]+)\{", css_without_comments):
                     prelude = prelude.strip()
                     if not prelude or prelude.startswith("@"):
                         continue
