@@ -600,3 +600,9 @@ __ATG_CARD_SCOPE__ .atg-activity__message p {
     transition: none;
   }
 }
+
+
+/* The Back focus belongs to the individual question row, never the outer activity. */
+__ATG_CARD_SCOPE__ .anki-component--categorize-reveal[data-atg-active-section="true"] {
+  box-shadow: none;
+}
