@@ -758,6 +758,21 @@ Resolve the remaining questions already listed in the follow-up register:
 
 **Exit condition:** the Concept A composition is understood well enough to implement without relying on hardcoded sample data or an unproven layout extension.
 
+
+
+### Initial Editorial theme direction — owner decision, 2026-12-21
+
+The accepted Concept A / Lexicographic Entry visual language becomes the starting implementation of the project's initial **Editorial** theme. It is not a disposable Design Lab overlay and must be included automatically in generated theme CSS.
+
+Keep two levels distinct:
+
+- The shared Editorial language covers the card shell and reading measure, typography roles, metadata treatment, palette and surfaces, spacing rhythm, controls, focus/active states, responsive behavior, and Light/Night Mode.
+- The Lexicographic Entry composition uses the language for its vocabulary content: Term, Hint, Definition, Example, Mnemonic, and Rich Content. Its section-heading and repeatable-control layout rules must remain limited to those lexical components.
+
+Collection, Categorize, and Sequence reuse the shared visual language where appropriate but retain their own task-specific compositions. In particular, do not apply the Lexicographic Entry heading grid to Collection, whose renderer shares generic heading markup.
+
+Implementation stays in the existing package CSS pipeline: theme assets use the generated card-scope placeholder, and the generator includes them automatically. No manual CSS append, per-template style switch, new theme ID, or new schema option is required for this first composition.
+
 ### Phase 1 — Deliver Vocabulary Starter
 
 Move the accepted Lexicographic Entry composition from the isolated Design Lab into the supported production theme and generation path.
@@ -823,4 +838,4 @@ Review all delivered families together for consistency and regressions. Confirm 
 - Preserve established schema, field parsing, Front/Back order, User Action mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless separately agreed.
 - Reuse the shared visual contract, not Concept A's reading layout.
 - Do not bundle visual delivery with configuration cleanup, broad refactors, or speculative architecture.
-- The immediate next implementation milestone after this roadmap is **Phase 0 — close Concept A composition proof points**. Phase 1 follows directly; do not start a broad shared-CSS rewrite first.
+- Phase 0 was closed by the owner's representative Anki review on **2026-12-21**. The active milestone is **Phase 1 — Deliver Vocabulary Starter**; do not start a broad shared-CSS rewrite before the first production card is in place.

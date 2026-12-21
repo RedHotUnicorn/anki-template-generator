@@ -1,0 +1,553 @@
+/*
+Editorial theme — Lexicographic Entry composition.
+
+This is the first production composition built on the Editorial visual
+foundation. Rules for shared shell, metadata, Term and Hint establish the
+theme's reading language. Back section layout is limited to lexical content
+components so Collection and Activity retain their own compositions.
+*/
+
+__ATG_CARD_SCOPE__ {
+  /* Softer than the shared overlay default for this reading-card focus state. */
+  --atg-color-accent-overlay: rgba(82, 115, 101, 0.025);
+}
+
+.nightMode __ATG_CARD_SCOPE__,
+.night_mode __ATG_CARD_SCOPE__ {
+  --atg-color-accent-overlay: rgba(169, 197, 185, 0.04);
+}
+
+/* Shared reading measure and restrained card shell. */
+__ATG_CARD_SCOPE__.anki-component-card--front,
+__ATG_CARD_SCOPE__.anki-component-card--back {
+  box-sizing: border-box;
+  width: min(100%, 50rem);
+  margin: 0 auto;
+  padding: clamp(0.95rem, 3vw, 1.5rem) clamp(1rem, 3.5vw, 2rem) 1.1rem;
+  font-size: clamp(1rem, 1.8vw, 1.1rem);
+  line-height: 1.62;
+  text-align: left;
+}
+
+/* Quiet metadata with the generated theme's single divider. */
+__ATG_CARD_SCOPE__ .anki-component-header {
+  gap: 0.55rem;
+  margin-bottom: 0.62rem;
+  padding-bottom: 0.58rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.035em;
+}
+
+__ATG_CARD_SCOPE__ .anki-component-header__item {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Sentence-length Term stays expressive but reads as prose. */
+__ATG_CARD_SCOPE__.anki-component-card--front .anki-component--term {
+  margin: 0.15rem 0 0.78rem;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--front
+  __ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="medium"] h1 {
+  max-width: 64ch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.5rem, 3.8vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+/* Back Term is a compact identity anchor. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--term {
+  margin: 0.05rem 0 0.42rem;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="small"] h1 {
+  max-width: 68ch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.08rem, 2.4vw, 1.4rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+/* Front Hint fills the available reading width and retains its touch target. */
+__ATG_CARD_SCOPE__.anki-component-card--front .anki-component--hint {
+  width: 100%;
+  margin: 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--front .anki-hint__button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--atg-color-border);
+  border-radius: var(--atg-radius-control);
+  background: var(--atg-color-surface-soft);
+  color: var(--atg-color-accent-strong);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--front .anki-hint__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+The packaged Editorial theme adds a high-specificity top margin to the first
+component after Term. Reset that exact rule for this open-reading composition;
+otherwise Definition starts noticeably lower than all following sections.
+*/
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--term + .anki-component--definition-list,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--term + .anki-component--example-list,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--term + .anki-component--mnemonic,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--term + .anki-component--rich-content {
+  margin-top: 0;
+}
+
+/* One shared section rhythm: divider, heading row, then the content. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0.95rem 0 1.1rem;
+  border: 0;
+  border-top: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/*
+Repeatable headings use a compact 32px visual row.
+The transparent ::before area on each control extends 6px vertically above
+and below the button. The section's 12px top padding and the heading's 12px
+bottom gap contain that extension, preserving a 44px vertical hit area while
+leaving a little breathing room on both sides.
+*/
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__heading,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__heading,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
+  grid-template-rows: minmax(32px, auto);
+  grid-template-areas: "copy controls";
+  align-items: center;
+  column-gap: 0.65rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content .anki-component__heading-copy {
+  display: flex;
+  grid-area: copy;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-self: center;
+  gap: 0.2rem 0.6rem;
+  min-width: 0;
+}
+
+/* The component role remains available in markup/classes, but adds no visual noise. */
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--definition-list .anki-component__heading .anki-component__eyebrow,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--example-list .anki-component__heading .anki-component__eyebrow,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--mnemonic .anki-component__heading .anki-component__eyebrow,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--rich-content .anki-component__heading .anki-component__eyebrow {
+  display: none;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__title,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__title,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__title,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content .anki-component__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.16rem, 2.35vw, 1.45rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__field-name,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__field-name,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__field-name,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content .anki-component__field-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--atg-color-text-muted);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list
+  __ATG_CARD_SCOPE__ .anki-component__field-name:not(.anki-component__field-name--standalone)::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list
+  __ATG_CARD_SCOPE__ .anki-component__field-name:not(.anki-component__field-name--standalone)::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic
+  __ATG_CARD_SCOPE__ .anki-component__field-name:not(.anki-component__field-name--standalone)::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content
+  __ATG_CARD_SCOPE__ .anki-component__field-name:not(.anki-component__field-name--standalone)::before {
+  content: "·";
+  margin-right: 0.45rem;
+  color: var(--atg-color-text-muted);
+}
+
+/*
+Rich Content has no action element, so its heading uses the full available
+width and begins at the same left content edge as repeatable section labels.
+*/
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--rich-content > .anki-component__heading {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+/* Keep navigation and Show more in the right-hand action column. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__controls,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__controls,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__controls {
+  display: inline-flex;
+  grid-area: controls;
+  align-items: center;
+  align-self: center;
+  justify-content: flex-end;
+  justify-self: end;
+  box-sizing: border-box;
+  min-width: 8rem;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__toggle,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__toggle,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__toggle {
+  position: relative;
+  margin: 0;
+  height: 32px;
+  min-height: 32px;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__step-navigation,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__step-navigation,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__step-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  margin: 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__step-button,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__step-button,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__step-button {
+  box-sizing: border-box;
+  position: relative;
+  margin: 0;
+  width: 44px;
+  min-width: 44px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0.15rem 0.3rem;
+  border-radius: var(--atg-radius-control);
+  color: var(--atg-color-accent-strong);
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__step-button::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__step-button::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__step-button::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__toggle::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__toggle::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__toggle::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+  border-radius: inherit;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__step-position,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__step-position,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__step-position {
+  min-width: 2.4rem;
+  color: var(--atg-color-text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Hidden labels remove only the left copy; the right action column stays reserved. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation],
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation],
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
+  grid-template-rows: minmax(44px, auto);
+  grid-template-areas: "copy controls";
+  align-items: center;
+  justify-content: initial;
+  min-height: 44px;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] .anki-component__heading-copy {
+  display: none;
+}
+
+/* Content lists have no incidental top margin; their own section sets the rhythm. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__list,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__list,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__list {
+  margin: 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__items,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__items,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__items {
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+}
+
+/* Definition and Example are open prose, not framed list items. */
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--definition-list .anki-field-list__item--definition {
+  max-width: 64ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atg-color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.08rem, 2vw, 1.24rem);
+  line-height: 1.56;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--example-list .anki-field-list__item--example {
+  max-width: 68ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atg-color-text-secondary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.02rem, 1.9vw, 1.16rem);
+  line-height: 1.58;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__item--example p {
+  margin: 0 0 0.28rem;
+}
+
+/* HTML audio stays next to its content and does not create a wide row. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-field-list__item--example audio,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-rich-content audio {
+  display: block;
+  max-width: min(100%, 22rem);
+  margin: 0.25rem 0;
+}
+
+/* Mnemonic remains recognizable through typography rather than a panel. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__items {
+  gap: 0.4rem;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--mnemonic .anki-field-list__item--mnemonic {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atg-color-text-secondary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.01rem;
+  font-style: italic;
+  line-height: 1.54;
+}
+
+/* Rich Content respects authored HTML but uses compact, predictable paragraph rhythm. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-rich-content {
+  max-width: 68ch;
+  color: var(--atg-color-text-secondary);
+  line-height: 1.58;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-rich-content > :first-child {
+  margin-top: 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-rich-content > :last-child {
+  margin-bottom: 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-rich-content p {
+  margin: 0.45rem 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-rich-content h1,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-rich-content h2,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-rich-content h3 {
+  margin: 0.28rem 0 0.35rem;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--term[data-atg-active-section="true"] {
+  /* Term is an identity anchor, not an open reading section in Concept A. */
+  box-shadow: none;
+  transition: none;
+}
+
+/*
+The active section is softly tinted as one region between horizontal rules.
+Its next sibling gives way to the active section's bottom divider.
+*/
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--definition-list[data-atg-active-section="true"],
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--example-list[data-atg-active-section="true"],
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--mnemonic[data-atg-active-section="true"],
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--rich-content[data-atg-active-section="true"] {
+  border-top-color: var(--atg-color-active-marker);
+  border-bottom: 1px solid var(--atg-color-active-marker);
+  background: var(--atg-color-surface-selected);
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--definition-list[data-atg-active-section="true"] + .anki-component--definition-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--definition-list[data-atg-active-section="true"] + .anki-component--example-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--definition-list[data-atg-active-section="true"] + .anki-component--mnemonic,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--definition-list[data-atg-active-section="true"] + .anki-component--rich-content,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--example-list[data-atg-active-section="true"] + .anki-component--definition-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--example-list[data-atg-active-section="true"] + .anki-component--example-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--example-list[data-atg-active-section="true"] + .anki-component--mnemonic,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--example-list[data-atg-active-section="true"] + .anki-component--rich-content,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component--definition-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component--example-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component--mnemonic,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--mnemonic[data-atg-active-section="true"] + .anki-component--rich-content,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--rich-content[data-atg-active-section="true"] + .anki-component--definition-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--rich-content[data-atg-active-section="true"] + .anki-component--example-list,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--rich-content[data-atg-active-section="true"] + .anki-component--mnemonic,
+__ATG_CARD_SCOPE__.anki-component-card--back
+  __ATG_CARD_SCOPE__ .anki-component--rich-content[data-atg-active-section="true"] + .anki-component--rich-content {
+  border-top: 0;
+}
+
+/* Mobile preserves the right-side controls and the 44px touch targets. */
+@media (max-width: 480px) {
+  __ATG_CARD_SCOPE__.anki-component-card--front,
+  __ATG_CARD_SCOPE__.anki-component-card--back {
+    padding: 0.85rem 0.95rem 0.95rem;
+    font-size: 1rem;
+  }
+
+  __ATG_CARD_SCOPE__ .anki-component-header {
+    margin-bottom: 0.55rem;
+  }
+
+  __ATG_CARD_SCOPE__.anki-component-card--front .anki-component--term {
+    margin-bottom: 0.7rem;
+  }
+
+  __ATG_CARD_SCOPE__.anki-component-card--front
+    __ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="medium"] h1 {
+    font-size: clamp(1.32rem, 5vw, 1.68rem);
+    line-height: 1.34;
+  }
+
+  __ATG_CARD_SCOPE__.anki-component-card--back
+    __ATG_CARD_SCOPE__ .anki-component--term[data-atg-font-size="small"] h1 {
+    font-size: clamp(1.04rem, 4vw, 1.18rem);
+  }
+
+  __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__heading,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__heading,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__heading,
+  __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content > .anki-component__heading {
+    column-gap: 0.4rem;
+  }
+
+  __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--rich-content .anki-component__heading-copy {
+    gap: 0.2rem 0.45rem;
+  }
+
+  __ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__step-button,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__step-button,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__step-button {
+    width: 44px;
+    min-width: 44px;
+    height: 32px;
+    min-height: 32px;
+  }
+}

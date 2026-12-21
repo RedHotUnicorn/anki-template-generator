@@ -1,10 +1,10 @@
 # Concept A — Anki implementation prototype
 
-An isolated, generated Anki card that translates the approved **Lexicographic Entry** composition into the existing Component Mode components. It adds one optional display setting, `show_field_name`, for informational section headings; no new component, runtime, or production Editorial CSS is introduced.
+An isolated, generated Anki card that exercises the approved **Lexicographic Entry** composition with existing Component Mode components. Its visual treatment is now part of the packaged Editorial theme; this example remains a contained Anki review fixture rather than a separate production renderer.
 
 This sample deliberately puts a complete German sentence in `Term`. The Front treats it as readable prose; the Back repeats it as a compact identity anchor before the meaning.
 
-The overlay stylesheet is tied to the exact `template.json` content through the generated card scope class. When the prototype config changes, its scope selector in `vocabulary-starter.css` must be refreshed as well; a regression test checks that they remain aligned.
+The earlier standalone overlay has been promoted into the packaged Editorial theme as a scope-aware stylesheet. It is included automatically in generated `styling.css` and `combined.css`; the archived `vocabulary-starter.css` file is retained only for visual history and must not be appended.
 
 ## 1. Use the existing generation workflow
 
@@ -16,12 +16,9 @@ python3 generator.py generate-all examples
 
 The normal output is `.generated/`; it contains each template bundle and the shared `combined.css`.
 
-In the target Anki note type's shared **Styling** field:
+In the target Anki note type's shared **Styling** field, paste the generated `.generated/combined.css` as usual. The Editorial theme now includes the Lexicographic Entry styling automatically; no additional CSS overlay is required.
 
-1. Paste the generated `.generated/combined.css` as usual.
-2. Append the contents of `examples/design_lab/editorial_card/vocabulary-starter.css` **after the combined CSS**, at the very end.
-
-Do not append this bundle's individual `styling.css` again on top of `combined.css`: its generated theme CSS is already included in the combined file. Keep this overlay last so its scoped design rules take precedence over the shared theme styles. It targets only the generated scope class for the current `template.json`; other bundles in `combined.css` are not restyled.
+Do not append this bundle's individual `styling.css` on top of `combined.css`: its generated theme CSS is already included in the combined file.
 
 Use the generated Front and Back templates for the **Concept A Anki Prototype** card type. Keep it in the isolated test note type; do not install it over the regular Vocabulary Starter note type.
 
@@ -131,7 +128,7 @@ Keep the review to this one card and the exact behavior being prototyped:
 ## 5. Scope and limitations
 
 - The template uses the existing Component Mode v3 schema and existing components only.
-- The CSS is an appended, isolated design layer for this test note type; it does not change packaged Editorial theme assets.
+- The CSS is supplied by the packaged Editorial theme and scoped to the generated card root. No manual overlay is required.
 - The sample is intentionally sentence-length. It does not establish automatic font-size selection for a mix of very short and very long Term values in the same note type.
 - No Anki client rendering has been verified by this PR. The owner review in Anki is the acceptance check for the visual prototype.
 
