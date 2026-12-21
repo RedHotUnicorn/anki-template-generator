@@ -1,46 +1,78 @@
+/*
+Sequence — Editorial ordering composition.
+
+Sequence keeps its task-specific model: the selected row is the move target,
+the grip is the drag target, and Back compares submitted and canonical items
+by position. The visual treatment follows Lexicographic Entry: quiet metadata,
+serif content, open rows, restrained semantic markers, and horizontal focus
+regions rather than nested cards or left-side accent rails.
+*/
+
 __ATG_CARD_SCOPE__ .anki-component--sequence,
 __ATG_CARD_SCOPE__ .anki-component--sequence-reveal {
-  margin: 0 0 var(--atg-space-4);
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence {
+  min-width: 0;
   color: var(--atg-color-text);
-  font-size: var(--atg-font-size-body-large);
-  line-height: var(--atg-line-height-compact);
+  font-size: var(--atg-font-size-body);
+  line-height: var(--atg-line-height-body);
+  text-align: left;
 }
 
+/* Front heading: meaningful task title, quiet count, concise instruction. */
 __ATG_CARD_SCOPE__ .atg-sequence__header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.45rem;
-  color: var(--atg-color-text-muted-strong);
-  font-size: var(--atg-font-size-caption);
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.22rem;
+  padding: 0;
+  border: 0;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__title {
-  font-weight: 650;
-  color: inherit;
+  min-width: 0;
+  margin: 0;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.35rem, 2.8vw, 1.65rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__counter {
   flex: 0 0 auto;
+  color: var(--atg-color-text-muted);
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__instruction {
-  margin: 0 0 0.8rem;
-  color: var(--atg-color-text-muted-strong);
-  font-size: var(--atg-font-size-small);
+  margin: 0 0 0.7rem;
+  color: var(--atg-color-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
 }
 
+/* Front list: open editorial rows, not a stack of draggable cards. */
 __ATG_CARD_SCOPE__ .atg-sequence__list,
 __ATG_CARD_SCOPE__ .atg-sequence__results {
   display: grid;
-  gap: var(--atg-space-2);
+  gap: 0;
   margin: 0;
   padding: 0;
+  border: 0;
   list-style: none;
 }
 
@@ -48,15 +80,36 @@ __ATG_CARD_SCOPE__ .atg-sequence__row {
   display: flex;
   min-width: 0;
   align-items: stretch;
-  gap: 0.45rem;
-  border: 1px solid var(--atg-color-border-strong);
-  border-radius: var(--atg-radius-card);
-  background: var(--atg-color-surface-button);
-  transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 120ms ease, opacity 120ms ease;
 }
 
-__ATG_CARD_SCOPE__ .atg-sequence__row.is-selected {
-  box-shadow: inset 3px 0 0 var(--atg-color-border-selected);
+__ATG_CARD_SCOPE__ .atg-sequence__row:last-child {
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
+/*
+The selected row is the current move target. Like an active Concept A section,
+it is tinted between two quiet horizontal rules. It is not marked by a left rail.
+*/
+__ATG_CARD_SCOPE__ .anki-component--sequence
+   .atg-sequence__row.is-selected {
+  border-top-color: var(--atg-color-active-marker);
+  border-bottom: 1px solid var(--atg-color-active-marker);
+  background: var(--atg-color-surface-selected);
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-sequence__row.is-selected
+   + .atg-sequence__row {
+  border-top: 0;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__row.is-dragging {
@@ -64,13 +117,19 @@ __ATG_CARD_SCOPE__ .atg-sequence__row.is-dragging {
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__row.is-drop-target {
-  border-top: 3px solid var(--atg-color-focus);
+  border-top: 2px solid var(--atg-color-focus);
+  background: var(--atg-color-accent-overlay);
 }
 
+/* The drag handle stays a separate, unmistakable 44px-wide touch target. */
 __ATG_CARD_SCOPE__ .atg-sequence__handle,
 __ATG_CARD_SCOPE__ .atg-sequence__value {
   appearance: none;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
   color: var(--atg-color-text);
   font: inherit;
@@ -78,14 +137,17 @@ __ATG_CARD_SCOPE__ .atg-sequence__value {
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__handle {
+  position: relative;
   display: flex;
-  flex: 0 0 2.8rem;
+  flex: 0 0 44px;
   align-items: center;
   justify-content: center;
   min-height: var(--atg-control-min-height);
-  border-radius: var(--atg-radius-control) 0 0 var(--atg-radius-control);
-  color: var(--atg-color-text-muted);
-  font-size: 1.35rem;
+  padding: 0;
+  color: var(--atg-color-control-muted);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.15rem;
+  line-height: 1;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -94,123 +156,181 @@ __ATG_CARD_SCOPE__ .atg-sequence__handle {
 
 __ATG_CARD_SCOPE__ .atg-sequence__handle:active {
   cursor: grabbing;
+  color: var(--atg-color-accent-strong);
   background: var(--atg-color-accent-overlay);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__value {
+  display: flex;
   flex: 1 1 auto;
-  min-width: 0;
-  padding: 0.55rem 0.85rem 0.55rem 0.2rem;
+  align-items: center;
+  min-height: var(--atg-control-min-height);
+  padding: 0.48rem 0.2rem 0.48rem 0.3rem;
+  color: var(--atg-color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.02rem, 1.9vw, 1.16rem);
+  font-weight: 400;
+  line-height: 1.45;
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
+__ATG_CARD_SCOPE__ .atg-sequence__row.is-selected .atg-sequence__value {
+  color: var(--atg-color-text-strong);
+  font-weight: 500;
+}
+
+__ATG_CARD_SCOPE__ .atg-sequence__handle:focus-visible,
+__ATG_CARD_SCOPE__ .atg-sequence__value:focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: -2px;
+}
+
+/* Back summary uses the same open heading rhythm, not a white inset panel. */
 __ATG_CARD_SCOPE__ .atg-sequence__summary {
-  margin: 0 0 0.8rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--atg-color-border-strong);
-  border-radius: var(--atg-radius-panel);
-  background: var(--atg-color-surface-card);
+  margin: 0 0 0.55rem;
+  padding: 0 0 0.72rem;
+  border: 0;
+  border-bottom: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__summary h2 {
-  margin: 0 0 0.25rem;
-  font-size: var(--atg-font-size-body-large);
+  margin: 0 0 0.12rem;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.35rem, 2.8vw, 1.65rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__summary p {
   margin: 0;
-  color: var(--atg-color-text-muted-strong);
+  color: var(--atg-color-text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
 }
 
+/* Back results: each ordinal position is an open comparison row. */
 __ATG_CARD_SCOPE__ .atg-sequence__result {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) 1.5rem;
   align-items: center;
   gap: 0.65rem;
-  padding: var(--atg-space-3);
-  border: 1px solid var(--atg-color-border-strong);
-  border-radius: var(--atg-radius-card);
-  background: var(--atg-color-surface-card);
+  min-width: 0;
+  margin: 0;
+  padding: 0.72rem 0.2rem 0.78rem;
+  border: 0;
+  border-top: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-__ATG_CARD_SCOPE__ .atg-sequence__result.is-correct {
-  border-left: 3px solid var(--atg-color-success-border);
+__ATG_CARD_SCOPE__ .atg-sequence__result:last-child {
+  border-bottom: 1px solid var(--atg-color-border);
 }
 
+/* Correctness remains explicit in the status glyph; no coloured side stripe. */
+__ATG_CARD_SCOPE__ .atg-sequence__result.is-correct,
 __ATG_CARD_SCOPE__ .atg-sequence__result.is-incorrect {
-  border-left: 3px solid var(--atg-color-error-border);
+  border-left: 0;
 }
 
-/* On Back, focus belongs to the individual result rather than the outer component. */
+__ATG_CARD_SCOPE__ .anki-component--sequence-reveal
+   .atg-sequence__result.is-focused {
+  border-top-color: var(--atg-color-active-marker);
+  border-bottom: 1px solid var(--atg-color-active-marker);
+  background: var(--atg-color-surface-selected);
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-sequence__result.is-focused
+   + .atg-sequence__result {
+  border-top: 0;
+}
+
+/* Keep navigation focus local to the result row, not the outer Sequence block. */
 __ATG_CARD_SCOPE__ .anki-component--sequence-reveal[data-atg-active-section="true"] {
   box-shadow: none;
 }
 
-__ATG_CARD_SCOPE__ .atg-sequence__result.is-focused {
-  box-shadow: inset 3px 0 0 var(--atg-color-active-marker-strong);
-}
-
-__ATG_CARD_SCOPE__ .atg-sequence__result-scroll-clearance {
-  height: 8rem;
-  pointer-events: none;
-}
-
 __ATG_CARD_SCOPE__ .atg-sequence__position {
-  color: var(--atg-color-text-muted-strong);
+  color: var(--atg-color-text-muted);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__comparison {
   display: grid;
-  gap: 0.45rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
   min-width: 0;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__answer {
   display: grid;
-  gap: 0.1rem;
+  gap: 0.12rem;
   min-width: 0;
+  color: var(--atg-color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.98rem;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__answer strong {
-  color: var(--atg-color-text-muted-strong);
-  font-size: var(--atg-font-size-meta);
-  font-weight: 650;
+  color: var(--atg-color-text-muted);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 400;
   letter-spacing: 0.025em;
-  text-transform: uppercase;
+  line-height: 1.35;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__status {
   color: var(--atg-color-text-secondary);
-  font-size: var(--atg-font-size-body-large);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
   font-weight: 700;
   text-align: center;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__result.is-correct .atg-sequence__status {
-  color: var(--atg-color-success-text);
+  color: var(--atg-color-success-soft-text);
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__result.is-incorrect .atg-sequence__status {
-  color: var(--atg-color-error-text);
+  color: var(--atg-color-error-soft-text);
 }
 
+/* Errors use the same open callout grammar as Editorial messages. */
 __ATG_CARD_SCOPE__ .atg-sequence__message {
-  padding: 0.8rem;
-  border-left: 3px solid var(--atg-color-warning-border);
-  background: var(--atg-color-warning-bg);
+  margin: 0.35rem 0;
+  padding: 0.65rem 0;
+  border: 0;
+  border-top: 1px solid var(--atg-color-warning-border);
+  border-bottom: 1px solid var(--atg-color-warning-border);
+  border-radius: 0;
+  background: transparent;
   color: var(--atg-color-warning-text);
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__message h3 {
-  margin: 0 0 0.3rem;
-  font-size: var(--atg-font-size-body);
+  margin: 0 0 0.25rem;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  font-weight: 400;
 }
 
 __ATG_CARD_SCOPE__ .atg-sequence__message p {
@@ -218,10 +338,57 @@ __ATG_CARD_SCOPE__ .atg-sequence__message p {
   font-size: var(--atg-font-size-small);
 }
 
-@media (max-width: 420px) {
+__ATG_CARD_SCOPE__ .atg-sequence__result-scroll-clearance {
+  height: 8rem;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  __ATG_CARD_SCOPE__ .atg-sequence__header {
+    align-items: baseline;
+    gap: 0.2rem 0.5rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-sequence__title,
+  __ATG_CARD_SCOPE__ .atg-sequence__summary h2 {
+    font-size: clamp(1.2rem, 5vw, 1.45rem);
+  }
+
+  __ATG_CARD_SCOPE__ .atg-sequence__row {
+    gap: 0;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-sequence__handle {
+    flex-basis: 44px;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-sequence__value {
+    padding-right: 0.1rem;
+    font-size: 1rem;
+  }
+
   __ATG_CARD_SCOPE__ .atg-sequence__result {
     grid-template-columns: 1.7rem minmax(0, 1fr) 1.2rem;
+    align-items: start;
     gap: 0.45rem;
-    padding: 0.65rem;
+    padding: 0.62rem 0.1rem 0.68rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-sequence__comparison {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-sequence__position,
+  __ATG_CARD_SCOPE__ .atg-sequence__status {
+    padding-top: 0.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ .atg-sequence__row,
+  __ATG_CARD_SCOPE__ .atg-sequence__handle,
+  __ATG_CARD_SCOPE__ .atg-sequence__result {
+    transition: none;
   }
 }
