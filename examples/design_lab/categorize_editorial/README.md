@@ -1,60 +1,98 @@
-# Editorial Categorize — three-view concept
+# Categorize — Editorial implementation (approved concept v4)
 
-This is the authoritative Categorize mockup for the Editorial theme. It supersedes the Categorize portions of the earlier combined `collection_editorial` SVGs; those files remain useful only as Collection / Sequence context.
+The implementation follows the approved **Editorial Concept v4** reviewed on 2026-12-21. The visual reference is the v4 wide/mobile SVG package delivered in the conversation. The earlier SVGs in this directory described the superseded v2 exploration and are removed from this change so they cannot be mistaken for the approved design.
 
-## The interaction has three distinct views
+## Shared Editorial language
 
-### 1. Front — edit the current question
+Categorize is not a miniature app screen. It is an Anki activity expressed through the same visual language as Concept A — Lexicographic Entry:
 
-The learner sees one current question, its selected answers, and the full flat category pool.
+- Warm paper canvas and a shared restrained semantic palette.
+- Serif typography for the question and meaningful section headings.
+- Compact secondary metadata.
+- Open reading sections with quiet horizontal dividers.
+- Soft tint and horizontal rules for focus/selection; no green vertical left rail.
+- No nested white cards or decorative pill collections.
+- Touch-sized controls and natural document scrolling.
 
-- The pool is a set of answer choices, not content tabs or nested categories.
-- More than one category may be selected for the current question.
-- A category may be reused by several questions.
-- Category focus and selection are independent: Previous / Next group actions move focus; the answer-toggle action adds or removes the focused relation.
-- Question navigation is separate from category navigation.
-- On a wide card the current flex layout can show the pool in two columns; on a narrow phone it becomes one full-width column. Keep touch targets at least 44px high.
+The composition is task-specific. It does not copy the Lexicographic Entry heading grid.
 
-### 2. Front — Overview
+## The three existing views
 
-Overview is a separate, read-only view, not another question and not the Back result view.
+### Front — edit one question
 
-- It lists every question in the exercise.
-- Each row shows all current selections for that question, or `No answers selected`.
-- The current question has a quiet current marker.
-- Tapping a question row returns to editing that question; `Back to editing` returns to the previously active question.
-- Opening Overview does not change or discard assignments.
+The current question is the visual anchor. The selected-answer summary and the complete flat category pool remain visible.
 
-This reflects the current `activity_ui.js` controller and renderer.
+- The selection marker stays before the category name, matching the existing DOM order in `activity_ui.js`.
+- A check mark means selected; a hollow marker means not selected.
+- Category focus is independent from selection. Focus uses a light tint and horizontal top/bottom rules.
+- Question navigation, category focus, answer toggle, and Overview keep their existing controls and User Action mappings.
 
-### 3. Back — results for every question
+### Front — Overview
 
-The Back shows the exercise summary and all per-question results together.
+Overview remains read-only and shows all questions with their current assignments.
 
-The mockup makes the learner's selection and the expected relation understandable in one list:
+- Rows are open index rows, not separate cards.
+- The current question uses a light tint and horizontal rules, never a left rail.
+- Tapping a row still returns to editing that question.
+- Existing answers and controller position are preserved.
 
-- **Selected · correct** — the learner selected a valid relation.
-- **Missed · correct** — the relation belongs to the question but was not selected.
-- **Selected · extra** — the learner selected a relation that does not belong to this question.
+### Back — results
 
-The category pool is shown once at the top. Each question then shows every expected relation and every extra selection relevant to that question. Neutral distractors are not repeated under every result. A repeated category can therefore have a different status for different questions: Bavaria is an extra selection for Berlin but a correct relation for Munich.
+The Back now renders one semantic relation matrix:
 
-This combined Back list is a presentation proposal based on the existing attempt and evaluator data (`groups`, `selectedGroupIds`, `matchedGroupIds`, `missingGroupIds`, and `incorrectGroupIds`). It requires a later presentation-only renderer update; it does not require a new schema or a change to answer evaluation.
+- Rows are questions.
+- Columns are the complete category pool, shown once in the normal matrix layout.
+- Each cell represents the relation between that question and category.
+- The legend states the meaning explicitly: selected/correct, missed/correct, selected/extra, or not selected.
+- The row heading retains the overall question status.
+- Result focus remains row-based and works with the existing previous/next result actions.
 
-## Sample state shown
+The matrix uses the evaluator's existing `matchedGroupIds`, `missingGroupIds`, and `incorrectGroupIds`. No answer is re-evaluated in the renderer.
 
-The three mockups use the same consistent example attempt:
+### Responsive and high-cardinality behavior
 
-| Question | Learner selections | Expected relations |
-| --- | --- | --- |
-| Berlin | Germany, Bavaria | Germany, Europe |
-| Munich | Germany, Bavaria, Europe | Germany, Bavaria, Europe |
-| Paris | None | France, Europe |
+- With up to 8 categories, wide screens use a real HTML table with readable fixed columns.
+- On narrow screens, the same table reflows into per-question groups with two columns of category/state pairs. No horizontal scrolling is introduced.
+- With more than 8 categories, all screen sizes use the grouped relation-list presentation instead of squeezing a wide matrix. Wide layouts use two category columns per question; narrow layouts keep the same compact two-column arrangement.
+- Every category remains represented, including neutral distractors. The high-cardinality fallback changes layout only; it does not omit relations.
 
-This produces one correct, one partially correct, and one unanswered question. It also shows why the same category must be evaluated in the context of each question.
+## Implementation boundary
 
-## Visual treatment
+| Area | Change |
+|---|---|
+| Front visual treatment | Editorial CSS only |
+| Overview visual treatment | Editorial CSS only |
+| Back result structure | Presentation-only change in `activity_ui.js` |
+| Responsive layout | CSS only |
+| Python generator | Unchanged |
+| Component schema/configuration | Unchanged |
+| Selection engine and evaluator | Unchanged |
+| Attempt persistence | Unchanged |
+| User Actions/controller semantics | Unchanged |
+| Anki review lifecycle | Unchanged |
 
-Use the existing Editorial foundation rather than inventing a separate theme: warm `#f6f4ef` canvas, white component surfaces, subtle borders, rounded touch controls, Inter/system sans typography, existing green focus/selection language, and explicit text labels for result states. Avoid using colour as the only signal.
+The Back renderer only rearranges values already supplied by the saved attempt and evaluator. It does not modify scoring or persistence.
 
-The SVGs are static layout studies. They do not simulate Anki rendering, answer persistence, focus movement, or touch behavior. No production CSS, markup, schema, or JavaScript is changed by this concept.
+## Automated coverage
+
+Node-backed tests cover:
+
+- The 5-category example matrix and all four relation states.
+- The 20-category fallback, ensuring every category remains in every question row.
+- Accessible cell labels and result-row focus.
+- The removal of the old green left focus rail.
+- Existing controller navigation and AnkiMobile bottom-bar scroll clearance.
+
+## Manual Anki acceptance still required
+
+Automated tests verify the renderer's DOM and relation semantics, not the embedded WebView's final visual layout. Before merging, inspect the generated card in Anki Desktop and AnkiMobile:
+
+1. Five-category matrix on a wide screen.
+2. Five-category reflow on a narrow phone.
+3. Twenty-category fallback with long category names.
+4. Long/rich category labels and rich question content.
+5. Result navigation to the last question and the AnkiMobile bottom-bar clearance.
+6. Front focus versus selected state; Overview current row.
+7. Night Mode and text contrast.
+
+Do not run Anki or modify a personal collection as part of automated validation.
