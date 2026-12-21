@@ -667,8 +667,19 @@ __ATG_CARD_SCOPE__ .atg-activity__matrix-disclosure-summary {
   cursor: pointer;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__matrix-disclosure-summary::marker {
+__ATG_CARD_SCOPE__ .atg-activity__matrix-disclosure-summary::before {
+  content: "›";
+  display: inline-block;
+  flex: 0 0 0.9rem;
   color: var(--atg-color-control-muted);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: transform 120ms ease;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__matrix-disclosure[open] > .atg-activity__matrix-disclosure-summary::before {
+  transform: rotate(90deg);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__matrix-disclosure[open] > .atg-activity__matrix-disclosure-summary {
