@@ -44,7 +44,7 @@ class LexicographicThemeTests(unittest.TestCase):
         self.assertNotIn("33263f78ff52b268", stylesheet)
 
         # Collection shares generic heading markup; lexical heading rules must
-        # stay on the three lexical repeatables instead of changing Collection.
+        # stay on vocabulary content components instead of changing Collection.
         self.assertNotIn(
             scope + ".anki-component-card--back .anki-component__heading {",
             stylesheet,
