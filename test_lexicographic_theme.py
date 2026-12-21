@@ -39,7 +39,7 @@ class LexicographicThemeTests(unittest.TestCase):
             front_html = (output_dir / "front.html").read_text(encoding="utf-8")
             stylesheet = (output_dir / "styling.css").read_text(encoding="utf-8")
 
-        normalized_stylesheet = re.sub(r"\\s+", " ", stylesheet)
+        normalized_stylesheet = re.sub(r"\s+", " ", stylesheet)
 
         match = re.search(
             r'<main class="anki-component-card anki-component-card--front (atg-scope-[0-9a-f]{16})">',
