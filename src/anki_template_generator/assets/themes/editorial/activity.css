@@ -102,7 +102,7 @@ __ATG_CARD_SCOPE__ .atg-activity__question {
   margin: 0;
   padding: 0.12rem 0 0.95rem;
   border: 0;
-  border-bottom: 1px solid var(--atg-color-border);
+  border-top: 1px solid var(--atg-color-border);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -239,7 +239,6 @@ __ATG_CARD_SCOPE__ .atg-activity__options {
   gap: 0;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--atg-color-border);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__option {
@@ -301,6 +300,10 @@ __ATG_CARD_SCOPE__ .atg-activity__option.is-selected .atg-activity__option-marke
 Match Concept A's active-section treatment: the active row is one softly
 tinted region bounded by horizontal rules. Selection remains in the checkbox.
 */
+__ATG_CARD_SCOPE__ .atg-activity__option:last-child {
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
 __ATG_CARD_SCOPE__ .atg-activity__option.is-focused {
   border-top: 1px solid var(--atg-color-active-marker);
   border-bottom: 1px solid var(--atg-color-active-marker);
