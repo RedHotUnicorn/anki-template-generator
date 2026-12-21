@@ -789,17 +789,23 @@ Prefer existing Header, component arrays, renderers, schema, and runtime behavio
 
 **Owner review checkpoint — 2026-12-21:** The owner confirmed that the production Editorial CSS now visually matches the approved Concept A composition after the scoped-selector repair in PR #116. Treat this as acceptance of the initial Vocabulary Starter visual baseline. It is not a claim that every content stress case or Anki client combination has been exhaustively checked; preserve targeted manual checks for scenarios affected by later changes.
 
-### Phase 2 — Consolidate the Editorial foundation (first theme)
+### Phase 2 — Consolidate the Editorial foundation (first theme) — completed 2026-12-21
 
 Use the production Vocabulary Starter as the first implementation proof. Refine the Editorial theme's own semantic token roles, typography scale, reading measure, spacing rhythm, surfaces, controls, active/focus states, and responsive rules within the existing scoped CSS pipeline.
 
 This phase is about finishing a coherent **typographic / editorial theme**, not designing a universal visual system for every future theme. Extract only the structural hooks that components genuinely share (markup, semantic classes, and interaction states). Keep Editorial-specific values and composition in Editorial CSS. Do not introduce a theme runtime, plugin API, or generic composition layer.
 
-**Exit condition:** Vocabulary Starter remains correct, and Editorial has a clear, stable visual language that can be applied to other component families without making its Lexicographic Entry composition mandatory elsewhere.
+PR #119 completed the source-organization part of this phase: the Lexicographic Entry composition is split into five ordered CSS modules, while shared Editorial assets remain separate and the generated stylesheet retains the same cascade and output behavior. Together with the accepted Vocabulary Starter visual baseline, this establishes a stable Editorial foundation without making the Lexicographic layout mandatory for other component families.
 
-### Phase 3 — Deliver Collection in Editorial
+**Exit condition met:** Vocabulary Starter remains visually accepted, and its theme-wide foundation is separated from Lexicographic-specific heading, control, and reading-composition rules.
 
-Design around structured data, scanability, alignment, and the relationship between values and labels/actions. Reuse shared typography, spacing, semantic states, and responsive rules where appropriate, but do not copy the Lexicographic Entry layout.
+### Phase 3 — Deliver Collection in Editorial — active
+
+Design around structured data, scanability, alignment, and the relationship between values and labels/actions. Reuse shared Editorial typography, spacing, semantic states, and responsive rules where appropriate, but do not copy the Lexicographic Entry layout or its heading grid.
+
+Begin with static SVG mockups rather than a browser preview. Use the existing Structured Choices and SQL Clause Order examples to show the actual Front/Back data transformations: text-only values on Front, correctness markers or numeric positions on Back, and the same selected rows restored across the pair. Include both a wide card and a narrow-phone composition, plus long cell text to test wrapping. The SVGs document layout only; they do not simulate Anki parsing, selection, persistence, or interaction.
+
+Keep this phase presentation-focused. Do not change Collection parsing, selection, ordering, schema, rendered markup, runtime, or User Action behavior unless a separate defect is discovered and approved. Once the composition is accepted, implement it in Editorial CSS and verify the generated result in the relevant Anki clients.
 
 **Exit condition:** a generated Collection card works with representative structured data and remains readable and usable on narrow screens.
 
@@ -875,7 +881,7 @@ Review both themes side by side across Vocabulary Starter, Collection, Categoriz
 - Keep the first theme focused: finish Editorial before starting Retro / Brutalist.
 - Do not bundle visual delivery with configuration cleanup, broad refactors, or speculative architecture.
 - Phase 0 was closed by the owner's representative Anki review on **2026-12-21**. The initial Vocabulary Starter / Concept A production visual baseline was accepted by the owner on **2026-12-21** after PR #116 corrected the CSS scope selectors. This does not imply exhaustive cross-client or stress-case QA.
-- The active milestone is **Phase 2 — Consolidate the Editorial foundation for the first, typographic theme**. Complete Editorial across component families before beginning the second theme.
+- Phase 2 — Consolidate the Editorial foundation — was completed on **2026-12-21** after PR #119 split Lexicographic Entry CSS into ordered source modules without changing the generated stylesheet behavior. The active milestone is **Phase 3 — Deliver Collection in Editorial**, beginning with static SVG concepts for Front/Back and narrow-screen layouts.
 - The planned second theme is **Retro / Brutalist**, inspired by selected principles in [Obsidian Aubade](https://github.com/DuckTapeKiller/obsidian-aubade). It is a separate future theme, not a variant of Editorial. The project reuses component markup and runtime, while each theme owns its CSS and visual language.
 - The generator currently supports only `theme: "editorial"`. Add a second theme identifier only when the Retro / Brutalist design is ready to implement; do not build a speculative theme framework in advance.
 - Keep the shared Editorial layer distinct from Lexicographic-specific composition; do not copy the vocabulary heading/control layout onto Collection, Categorize, or Sequence.
