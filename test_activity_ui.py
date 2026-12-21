@@ -569,7 +569,7 @@ process.stdout.write(JSON.stringify({ small: smallResult, large: largeResult }))
         )
         self.assertEqual(
             small["parisStates"],
-            ["missed", "missed", "neutral", "missed", "neutral"],
+            ["neutral", "missed", "neutral", "missed", "neutral"],
         )
         self.assertEqual(
             small["berlinGermanyLabel"],
