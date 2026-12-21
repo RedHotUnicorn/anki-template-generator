@@ -225,6 +225,3 @@ __marimo__/
 # Generated Anki templates
 .generated/
 generated/
-
-# Generated Theme Preview Lab output
-.preview-lab/
