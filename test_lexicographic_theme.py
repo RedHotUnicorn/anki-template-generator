@@ -2,6 +2,7 @@
 
 import re
 import tempfile
+from importlib.resources import files
 import unittest
 from pathlib import Path
 
@@ -13,6 +14,25 @@ CONCEPT_A_CONFIG = ROOT / "examples" / "design_lab" / "editorial_card" / "templa
 
 
 class LexicographicThemeTests(unittest.TestCase):
+
+    def test_each_lexicographic_selector_has_one_scope_placeholder(self):
+        css = (
+            files("anki_template_generator")
+            .joinpath("assets", "themes", "editorial", "lexicographic.css")
+            .read_text(encoding="utf-8")
+        )
+        css = re.sub(r"/\\*.*?\\*/", "", css, flags=re.DOTALL)
+        for prelude in re.findall(r"([^{}]+)\\{", css):
+            prelude = prelude.strip()
+            if prelude.startswith("@"):
+                continue
+            for selector in prelude.split(","):
+                self.assertEqual(
+                    selector.count("__ATG_CARD_SCOPE__"),
+                    1,
+                    selector.strip(),
+                )
+
     def test_lexicographic_styles_are_packaged_and_scoped(self):
         with tempfile.TemporaryDirectory() as directory:
             output_dir, _ = generate_config(CONCEPT_A_CONFIG, Path(directory))
@@ -27,6 +47,14 @@ class LexicographicThemeTests(unittest.TestCase):
         scope = ".anki-component-card." + match.group(1)
 
         self.assertIn(scope + ".anki-component-card--front", stylesheet)
+        self.assertIn(
+            scope + '.anki-component-card--front .anki-component--term[data-atg-font-size="medium"] h1',
+            stylesheet,
+        )
+        self.assertIn(
+            scope + ".anki-component-card--back .anki-component--definition-list .anki-field-list__item--definition",
+            stylesheet,
+        )
         self.assertIn(
             scope + ".anki-component-card--back .anki-component--definition-list",
             stylesheet,
