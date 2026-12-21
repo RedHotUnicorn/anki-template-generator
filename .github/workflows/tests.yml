@@ -89,6 +89,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: theme-preview-gallery
-          path: \${{ runner.temp }}/theme-preview
+          path: ${{ runner.temp }}/theme-preview
           if-no-files-found: error
           retention-days: 7
