@@ -1,0 +1,112 @@
+/* Keep navigation and Show more in the right-hand action column. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__controls,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__controls,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__controls {
+  display: inline-flex;
+  grid-area: controls;
+  align-items: center;
+  align-self: center;
+  justify-content: flex-end;
+  justify-self: end;
+  box-sizing: border-box;
+  min-width: 8rem;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__toggle,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__toggle,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__toggle {
+  position: relative;
+  margin: 0;
+  height: 32px;
+  min-height: 32px;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__step-navigation,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__step-navigation,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__step-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  margin: 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__step-button,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__step-button,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__step-button {
+  box-sizing: border-box;
+  position: relative;
+  margin: 0;
+  width: 44px;
+  min-width: 44px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0.15rem 0.3rem;
+  border-radius: var(--atg-radius-control);
+  color: var(--atg-color-accent-strong);
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__step-button::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__step-button::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__step-button::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__toggle::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__toggle::before,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__toggle::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+  border-radius: inherit;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__step-position,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__step-position,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__step-position {
+  min-width: 2.4rem;
+  color: var(--atg-color-text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Hidden labels remove only the left copy; the right action column stays reserved. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation],
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation],
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
+  grid-template-rows: minmax(44px, auto);
+  grid-template-areas: "copy controls";
+  align-items: center;
+  justify-content: initial;
+  min-height: 44px;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] .anki-component__heading-copy,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic[data-atg-show-label="false"] .anki-component__heading[data-atg-list-navigation] .anki-component__heading-copy {
+  display: none;
+}
+
+/* Content lists have no incidental top margin; their own section sets the rhythm. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-component__list,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-component__list,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-component__list {
+  margin: 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--definition-list .anki-field-list__items,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--example-list .anki-field-list__items,
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--mnemonic .anki-field-list__items {
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+}
+

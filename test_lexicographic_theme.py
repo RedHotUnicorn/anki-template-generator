@@ -7,6 +7,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from anki_template_generator.cli import generate_config
+from anki_template_generator.runtime.resources import LEXICOGRAPHIC_CSS_ASSETS
 
 
 ROOT = Path(__file__).parent
@@ -15,11 +16,24 @@ CONCEPT_A_CONFIG = ROOT / "examples" / "design_lab" / "editorial_card" / "templa
 
 class LexicographicThemeTests(unittest.TestCase):
 
+    def test_lexicographic_module_order_is_explicit(self):
+        self.assertEqual(
+            tuple(asset_path[-1] for asset_path in LEXICOGRAPHIC_CSS_ASSETS),
+            (
+                "lexicographic-shell.css",
+                "lexicographic-sections.css",
+                "lexicographic-controls.css",
+                "lexicographic-content.css",
+                "lexicographic-responsive.css",
+            ),
+        )
+
     def test_each_lexicographic_selector_has_one_scope_placeholder(self):
-        css = (
+        css = "".join(
             files("anki_template_generator")
-            .joinpath("assets", "themes", "editorial", "lexicographic.css")
+            .joinpath(*asset_path)
             .read_text(encoding="utf-8")
+            for asset_path in LEXICOGRAPHIC_CSS_ASSETS
         )
         css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
         for prelude in re.findall(r"([^{}]+)\{", css):

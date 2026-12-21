@@ -1,0 +1,109 @@
+/*
+Editorial theme — Lexicographic Entry composition.
+
+This is the first production composition built on the Editorial visual
+foundation. Rules for shared shell, metadata, Term and Hint establish the
+theme's reading language. Back section layout is limited to lexical content
+components so Collection and Activity retain their own compositions.
+*/
+
+__ATG_CARD_SCOPE__ {
+  /* Softer than the shared overlay default for this reading-card focus state. */
+  --atg-color-accent-overlay: rgba(82, 115, 101, 0.025);
+}
+
+.nightMode __ATG_CARD_SCOPE__,
+.night_mode __ATG_CARD_SCOPE__ {
+  --atg-color-accent-overlay: rgba(169, 197, 185, 0.04);
+}
+
+/* Shared reading measure and restrained card shell. */
+__ATG_CARD_SCOPE__.anki-component-card--front,
+__ATG_CARD_SCOPE__.anki-component-card--back {
+  box-sizing: border-box;
+  width: min(100%, 50rem);
+  margin: 0 auto;
+  padding: clamp(0.95rem, 3vw, 1.5rem) clamp(1rem, 3.5vw, 2rem) 1.1rem;
+  font-size: clamp(1rem, 1.8vw, 1.1rem);
+  line-height: 1.62;
+  text-align: left;
+}
+
+/* Quiet metadata with the generated theme's single divider. */
+__ATG_CARD_SCOPE__ .anki-component-header {
+  gap: 0.55rem;
+  margin-bottom: 0.62rem;
+  padding-bottom: 0.58rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.035em;
+}
+
+__ATG_CARD_SCOPE__ .anki-component-header__item {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Sentence-length Term stays expressive but reads as prose. */
+__ATG_CARD_SCOPE__.anki-component-card--front .anki-component--term {
+  margin: 0.15rem 0 0.78rem;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--front
+   .anki-component--term[data-atg-font-size="medium"] h1 {
+  max-width: 64ch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.5rem, 3.8vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+/* Back Term is a compact identity anchor. */
+__ATG_CARD_SCOPE__.anki-component-card--back .anki-component--term {
+  margin: 0.05rem 0 0.42rem;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--back
+   .anki-component--term[data-atg-font-size="small"] h1 {
+  max-width: 68ch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.08rem, 2.4vw, 1.4rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+/* Front Hint fills the available reading width and retains its touch target. */
+__ATG_CARD_SCOPE__.anki-component-card--front .anki-component--hint {
+  width: 100%;
+  margin: 0;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--front .anki-hint__button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--atg-color-border);
+  border-radius: var(--atg-radius-control);
+  background: var(--atg-color-surface-soft);
+  color: var(--atg-color-accent-strong);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+}
+
+__ATG_CARD_SCOPE__.anki-component-card--front .anki-hint__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
