@@ -21,8 +21,8 @@ __ATG_CARD_SCOPE__ .anki-component--sequence-reveal {
 __ATG_CARD_SCOPE__ .atg-sequence {
   min-width: 0;
   color: var(--atg-color-text);
-  font-size: var(--atg-font-size-body);
-  line-height: var(--atg-line-height-body);
+  font-size: var(--atg-font-size-body-large);
+  line-height: var(--atg-line-height-compact);
   text-align: left;
 }
 
