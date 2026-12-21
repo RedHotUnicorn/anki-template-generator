@@ -4,12 +4,13 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from anki_template_generator.cli import generate_all_configs
 from scripts.theme_preview import (
     _load_bundle,
     _load_manifest,
     render_anki_template,
 )
+
+from anki_template_generator.cli import generate_all_configs
 
 
 ROOT = Path(__file__).resolve().parent
