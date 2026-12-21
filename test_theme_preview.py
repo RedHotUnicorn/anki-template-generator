@@ -1,6 +1,10 @@
+import io
+import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
+from anki_template_generator.cli import generate_all_configs
 from scripts.theme_preview import (
     _load_bundle,
     _load_manifest,
@@ -14,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 class ThemePreviewTests(unittest.TestCase):
 
     def test_default_manifest_renders_a_real_generated_card_bundle(self):
-        cases = _load_manifest(ROOT / "examples" / "design_lab" / "theme-preview.json")
+        cases = _load_manifest(ROOT / "preview" / "theme-preview.json")
         case = cases[0]
         bundle = _load_bundle(case["config_path"])
         front = render_anki_template(bundle["front"], case["fields"])
@@ -31,6 +35,22 @@ class ThemePreviewTests(unittest.TestCase):
         self.assertIn("font-family: Georgia", bundle["css"])
         self.assertIn('class="anki-component-card anki-component-card--front', front)
         self.assertIn('class="anki-component-card anki-component-card--back', back)
+
+    def test_generate_all_examples_succeeds_without_preview_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                succeeded, failed = generate_all_configs(
+                    ROOT / "examples",
+                    Path(directory),
+                    combine_css=False,
+                )
+
+        self.assertEqual(failed, [])
+        generated_configs = [config_path for config_path, _ in succeeded]
+        self.assertIn(
+            ROOT / "examples" / "design_lab" / "editorial_card" / "template.json",
+            generated_configs,
+        )
 
     def test_renders_raw_html_and_text_filter(self):
         template = "<div>{{Term}}</div><p>{{text:Meaning}}</p>"
