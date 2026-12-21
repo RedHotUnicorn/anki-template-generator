@@ -28,7 +28,7 @@
     "enabled": true,
     "show_on": ["front", "back"],
     "items": [
-      { "type": "text", "text": "DEUTSCH", "position": "left" },
+      { "type": "field", "field": "Language", "position": "left" },
       { "type": "field", "field": "POS", "position": "center" },
       { "type": "field", "field": "CEFR", "position": "right", "style": "level" }
     ]
