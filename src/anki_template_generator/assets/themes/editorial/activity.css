@@ -27,8 +27,8 @@ __ATG_CARD_SCOPE__ .anki-component--categorize-reveal {
 __ATG_CARD_SCOPE__ .atg-activity {
   min-width: 0;
   color: var(--atg-color-text);
-  font-size: inherit;
-  line-height: inherit;
+  font-size: var(--atg-font-size-body);
+  line-height: var(--atg-line-height-body);
   text-align: left;
 }
 
