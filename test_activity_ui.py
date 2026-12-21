@@ -592,5 +592,20 @@ process.stdout.write(JSON.stringify({ small: smallResult, large: largeResult }))
         self.assertTrue(large["everyRowContainsEveryGroup"])
 
 
+    def test_categorize_focus_has_no_left_rail(self):
+        css = (
+            ROOT
+            / "src"
+            / "anki_template_generator"
+            / "assets"
+            / "themes"
+            / "editorial"
+            / "activity.css"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn("inset 3px 0 0", css)
+        self.assertIn(".atg-activity__result-row.is-focused > th", css)
+        self.assertIn(".atg-activity__option.is-focused", css)
+
+
 if __name__ == "__main__":
     unittest.main()
