@@ -344,7 +344,9 @@ process.stdout.write(JSON.stringify(trace));
         )
 
 
-    def test_back_renderer_builds_matrix_and_falls_back_for_many_categories(self):
+
+
+    def test_back_renderer_builds_hierarchy_and_secondary_matrix(self):
         script = r"""
 const fs = require("fs");
 
@@ -496,8 +498,23 @@ function findByClass(node, className) {
   return null;
 }
 
+function allByClass(node, className) {
+  const result = [];
+  function visit(current) {
+    if (String(current.className || "").split(/\s+/).includes(className)) result.push(current);
+    (current.children || []).forEach(visit);
+  }
+  visit(node);
+  return result;
+}
+
 function hasClass(node, className) {
   return String(node.className || "").split(/\s+/).includes(className);
+}
+
+function getText(node) {
+  return String(node.textContent || "") +
+    (node.children || []).map(getText).join("");
 }
 
 eval(fs.readFileSync(process.argv[1], "utf8"));
@@ -513,22 +530,46 @@ const ui = globalThis.AnkiTemplateActivityUi;
 
 function inspect(fixture) {
   const results = findByClass(fixture.mount, "atg-activity__results");
-  const matrix = findByClass(fixture.mount, "atg-activity__result-matrix");
+  const hierarchy = findByClass(results, "atg-activity__result-hierarchy");
+  const questionRows = hierarchy.children;
+  const details = findByClass(results, "atg-activity__matrix-disclosure");
+  const matrix = findByClass(details, "atg-activity__result-matrix");
   const head = matrix.children.find(node => node.tagName === "THEAD");
   const body = matrix.children.find(node => node.tagName === "TBODY");
-  const rows = body.children;
+  const matrixRows = body.children;
+  const hierarchyStates = questionRows.map(question => {
+    const relations = findByClass(question, "atg-activity__result-relations").children;
+    return relations.map(relation => relation.getAttribute("data-state"));
+  });
+  const hierarchyCategoryNames = questionRows.map(question => {
+    const relations = findByClass(question, "atg-activity__result-relations").children;
+    const names = [];
+    relations.forEach(relation => {
+      if (hasClass(relation, "is-neutral")) {
+        allByClass(relation, "atg-activity__neutral-value").forEach(value => names.push(getText(value)));
+      } else {
+        names.push(getText(findByClass(relation, "atg-activity__relation-name")));
+      }
+    });
+    return names;
+  });
   return {
     manyGroups: hasClass(results, "atg-activity__results--many-groups"),
     groupCount: results.getAttribute("data-atg-group-count"),
-    headerGroupCount: head.children[0].children.length - 1,
-    rowCount: rows.length,
-    berlinStates: rows[0].children.slice(1).map(cell => cell.getAttribute("data-state")),
-    munichStates: rows[1].children.slice(1).map(cell => cell.getAttribute("data-state")),
-    parisStates: rows[2].children.slice(1).map(cell => cell.getAttribute("data-state")),
-    berlinGermanyLabel: rows[0].children[1].getAttribute("aria-label"),
-    firstRowFocused: hasClass(rows[0], "is-focused") &&
-      rows[0].getAttribute("aria-current") === "true",
-    everyRowContainsEveryGroup: rows.every(row => row.children.length - 1 === Number(results.getAttribute("data-atg-group-count")))
+    hierarchyRowCount: questionRows.length,
+    hierarchyStates: hierarchyStates,
+    hierarchyCategoryNames: hierarchyCategoryNames,
+    matrixInitiallyCollapsed: details.getAttribute("open") === null,
+    matrixHeaderGroupCount: head.children[0].children.length - 1,
+    matrixRowCount: matrixRows.length,
+    matrixBerlinStates: matrixRows[0].children.slice(1).map(cell => cell.getAttribute("data-state")),
+    matrixMunichStates: matrixRows[1].children.slice(1).map(cell => cell.getAttribute("data-state")),
+    matrixParisStates: matrixRows[2].children.slice(1).map(cell => cell.getAttribute("data-state")),
+    matrixBerlinGermanyLabel: matrixRows[0].children[1].getAttribute("aria-label"),
+    firstQuestionFocused: hasClass(questionRows[0], "is-focused") &&
+      questionRows[0].getAttribute("aria-current") === "true",
+    everyHierarchyQuestionAccountsForEveryGroup:
+      hierarchyCategoryNames.every(names => names.length === Number(results.getAttribute("data-atg-group-count")))
   };
 }
 
@@ -557,42 +598,286 @@ process.stdout.write(JSON.stringify({ small: smallResult, large: largeResult }))
         small = rendered["small"]
         self.assertFalse(small["manyGroups"])
         self.assertEqual(small["groupCount"], "5")
-        self.assertEqual(small["headerGroupCount"], 5)
-        self.assertEqual(small["rowCount"], 3)
+        self.assertEqual(small["hierarchyRowCount"], 3)
         self.assertEqual(
-            small["berlinStates"],
+            small["hierarchyStates"],
+            [
+                ["matched", "missed", "extra", "neutral"],
+                ["matched", "matched", "matched", "neutral"],
+                ["missed", "missed", "neutral"],
+            ],
+        )
+        self.assertEqual(
+            small["hierarchyCategoryNames"],
+            [
+                ["Germany", "Europe", "Bavaria", "France", "Spain"],
+                ["Germany", "Europe", "Bavaria", "France", "Spain"],
+                ["Europe", "France", "Germany", "Bavaria", "Spain"],
+            ],
+        )
+        self.assertTrue(small["matrixInitiallyCollapsed"])
+        self.assertEqual(small["matrixHeaderGroupCount"], 5)
+        self.assertEqual(small["matrixRowCount"], 3)
+        self.assertEqual(
+            small["matrixBerlinStates"],
             ["matched", "missed", "extra", "neutral", "neutral"],
         )
         self.assertEqual(
-            small["munichStates"],
+            small["matrixMunichStates"],
             ["matched", "matched", "matched", "neutral", "neutral"],
         )
         self.assertEqual(
-            small["parisStates"],
+            small["matrixParisStates"],
             ["neutral", "missed", "neutral", "missed", "neutral"],
         )
         self.assertEqual(
-            small["berlinGermanyLabel"],
+            small["matrixBerlinGermanyLabel"],
             "Germany: Selected and correct",
         )
-        self.assertTrue(small["firstRowFocused"])
-        self.assertTrue(small["everyRowContainsEveryGroup"])
+        self.assertTrue(small["firstQuestionFocused"])
+        self.assertTrue(small["everyHierarchyQuestionAccountsForEveryGroup"])
 
         large = rendered["large"]
         self.assertTrue(large["manyGroups"])
         self.assertEqual(large["groupCount"], "20")
-        self.assertEqual(large["headerGroupCount"], 20)
-        self.assertEqual(large["rowCount"], 3)
-        self.assertEqual(len(large["berlinStates"]), 20)
+        self.assertEqual(large["hierarchyRowCount"], 3)
+        self.assertTrue(large["matrixInitiallyCollapsed"])
+        self.assertEqual(large["matrixHeaderGroupCount"], 20)
+        self.assertEqual(large["matrixRowCount"], 3)
+        self.assertEqual(len(large["matrixBerlinStates"]), 20)
         self.assertEqual(
-            large["berlinStates"][:5],
+            large["matrixBerlinStates"][:5],
             ["matched", "missed", "extra", "neutral", "neutral"],
         )
-        self.assertTrue(large["firstRowFocused"])
-        self.assertTrue(large["everyRowContainsEveryGroup"])
+        self.assertTrue(large["firstQuestionFocused"])
+        self.assertTrue(large["everyHierarchyQuestionAccountsForEveryGroup"])
 
+    def test_front_has_inline_question_navigation_and_one_answer_surface(self):
+        script = r"""
+const fs = require("fs");
 
-    def test_categorize_focus_has_no_left_rail(self):
+class FakeElement {
+  constructor(tagName, ownerDocument) {
+    this.tagName = String(tagName).toUpperCase();
+    this.ownerDocument = ownerDocument;
+    this.children = [];
+    this.attributes = {};
+    this.listeners = {};
+    this.className = "";
+    this.textContent = "";
+    this.innerHTML = "";
+    this.disabled = false;
+  }
+  get firstChild() { return this.children.length ? this.children[0] : null; }
+  appendChild(child) { this.children.push(child); return child; }
+  removeChild(child) {
+    const index = this.children.indexOf(child);
+    if (index >= 0) this.children.splice(index, 1);
+    return child;
+  }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) {
+    return Object.prototype.hasOwnProperty.call(this.attributes, name)
+      ? this.attributes[name] : null;
+  }
+  addEventListener(name, callback) {
+    (this.listeners[name] || (this.listeners[name] = [])).push(callback);
+  }
+  click() {
+    (this.listeners.click || []).forEach(callback => callback({ type: "click" }));
+  }
+  getBoundingClientRect() { return { top: 0, bottom: 40, height: 40 }; }
+  scrollIntoView() {}
+}
+
+class FakeDocument {
+  constructor() { this.frontHost = null; }
+  createElement(tagName) { return new FakeElement(tagName, this); }
+  querySelectorAll(selector) {
+    if (selector === "[data-atg-categorize]" && this.frontHost) return [this.frontHost];
+    return [];
+  }
+}
+
+function findByClass(node, className) {
+  if (String(node.className || "").split(/\s+/).includes(className)) return node;
+  for (const child of node.children || []) {
+    const found = findByClass(child, className);
+    if (found) return found;
+  }
+  return null;
+}
+
+function allByClass(node, className) {
+  const result = [];
+  function visit(current) {
+    if (String(current.className || "").split(/\s+/).includes(className)) result.push(current);
+    (current.children || []).forEach(visit);
+  }
+  visit(node);
+  return result;
+}
+
+function getText(node) {
+  return String(node.textContent || "") +
+    (node.children || []).map(getText).join("");
+}
+
+const config = {
+  id: "city_categories",
+  item_label: "Cities",
+  group_label: "Categories",
+  facts_field: "CityCategories",
+  source: { label: "Cities", dimension_field: "Cities" },
+  target: {
+    label: "Categories",
+    dimension_field: "Categories",
+    distractors_field: "CategoryDistractors"
+  },
+  direction: "source_to_target",
+  selection: { mode: "all", shuffle_items: false, shuffle_groups: false }
+};
+const rawFields = {
+  CityCategories: "| berlin ~ germany\n| berlin ~ europe\n| munich ~ germany\n| munich ~ bavaria\n| munich ~ europe\n| paris ~ france\n| paris ~ europe",
+  Cities: "| berlin ~ Berlin\n| munich ~ Munich\n| paris ~ Paris",
+  Categories: "| germany ~ Germany\n| europe ~ Europe\n| bavaria ~ Bavaria\n| france ~ France\n| spain ~ Spain",
+  CategoryDistractors: "| spain"
+};
+const fields = Object.keys(rawFields).map(name => {
+  const node = new FakeElement("input", null);
+  node.value = rawFields[name];
+  node.getAttribute = attribute =>
+    attribute === "data-atg-activity-field" ? name : null;
+  return node;
+});
+const mount = new FakeElement("div", null);
+const document = new FakeDocument();
+mount.ownerDocument = document;
+const cardRoot = { className: "anki-component-card atg-scope-front-render-test" };
+const host = new FakeElement("div", document);
+host.getAttribute = name =>
+  name === "data-atg-activity-config" ? JSON.stringify(config) : null;
+host.querySelector = selector =>
+  selector === "[data-atg-activity-mount]" ? mount : null;
+host.querySelectorAll = selector =>
+  selector === "[data-atg-activity-field]" ? fields : [];
+host.closest = selector => selector === ".anki-component-card" ? cardRoot : null;
+document.frontHost = host;
+
+const stored = {};
+globalThis.localStorage = {
+  setItem: (key, value) => { stored[key] = value; },
+  getItem: key => Object.prototype.hasOwnProperty.call(stored, key) ? stored[key] : null,
+  removeItem: key => { delete stored[key]; }
+};
+globalThis.document = document;
+globalThis.window = globalThis;
+globalThis.AnkiTemplate = { registerGlobalAction: () => true };
+eval(fs.readFileSync(process.argv[1], "utf8"));
+eval(fs.readFileSync(process.argv[2], "utf8"));
+eval(fs.readFileSync(process.argv[3], "utf8"));
+eval(fs.readFileSync(process.argv[4], "utf8"));
+const ui = globalThis.AnkiTemplateActivityUi;
+const controller = host._atgActivityController;
+
+function inspect() {
+  const header = findByClass(mount, "atg-activity__header");
+  const question = findByClass(mount, "atg-activity__question");
+  const navigation = findByClass(question, "atg-activity__question-navigation");
+  const pool = findByClass(mount, "atg-activity__options");
+  return {
+    hasSelectedSummary: Boolean(findByClass(mount, "atg-activity__selected")),
+    hasBottomControls: Boolean(findByClass(mount, "atg-activity__controls")),
+    hasOverviewInHeader: Boolean(findByClass(header, "atg-activity__overview-button")),
+    navigationButtonCount: navigation.children.length,
+    currentPosition: getText(navigation.children[1]),
+    previousDisabled: navigation.children[0].disabled,
+    nextDisabled: navigation.children[2].disabled,
+    questionText: getText(findByClass(question, "atg-activity__question-text")),
+    optionCount: pool.children.length
+  };
+}
+
+const initial = inspect();
+const navigation = findByClass(mount, "atg-activity__question-navigation");
+navigation.children[2].click();
+const afterNext = inspect();
+controller.toggleGroup("germany");
+controller.moveGroup(1);
+const pool = findByClass(mount, "atg-activity__options");
+const germany = pool.children.find(option =>
+  option.getAttribute("aria-label").startsWith("Germany")
+);
+const europe = pool.children.find(option =>
+  option.getAttribute("aria-label").startsWith("Europe")
+);
+const separatedStates = {
+  germanySelected: germany.getAttribute("aria-pressed") === "true",
+  germanyFocused: germany.getAttribute("aria-current") === "true",
+  germanyMarker: getText(findByClass(germany, "atg-activity__option-marker")),
+  europeSelected: europe.getAttribute("aria-pressed") === "true",
+  europeFocused: europe.getAttribute("aria-current") === "true",
+  europeMarker: getText(findByClass(europe, "atg-activity__option-marker"))
+};
+const overviewButton = findByClass(findByClass(mount, "atg-activity__header"), "atg-activity__overview-button");
+overviewButton.click();
+const overviewList = findByClass(mount, "atg-activity__overview-list");
+const overview = {
+  rowCount: overviewList.children.length,
+  childAssignmentsForMunich: findByClass(
+    overviewList.children[1], "atg-activity__overview-answers"
+  ).children.length,
+  currentQuestionMarked: overviewList.children[1].getAttribute("aria-current")
+};
+process.stdout.write(JSON.stringify({
+  initial,
+  afterNext,
+  separatedStates,
+  overview
+}));
+"""
+        result = subprocess.run(
+            [
+                shutil.which("node"),
+                "-e",
+                script,
+                str(ATTEMPT_PERSISTENCE_RUNTIME),
+                str(STATE_RUNTIME),
+                str(ACTIVITY_RUNTIME),
+                str(UI_RUNTIME),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        rendered = json.loads(result.stdout)
+        self.assertFalse(rendered["initial"]["hasSelectedSummary"])
+        self.assertFalse(rendered["initial"]["hasBottomControls"])
+        self.assertTrue(rendered["initial"]["hasOverviewInHeader"])
+        self.assertEqual(rendered["initial"]["navigationButtonCount"], 3)
+        self.assertEqual(rendered["initial"]["currentPosition"], "01 / 03")
+        self.assertTrue(rendered["initial"]["previousDisabled"])
+        self.assertFalse(rendered["initial"]["nextDisabled"])
+        self.assertEqual(rendered["initial"]["questionText"], "Berlin")
+        self.assertEqual(rendered["initial"]["optionCount"], 5)
+
+        self.assertEqual(rendered["afterNext"]["currentPosition"], "02 / 03")
+        self.assertEqual(rendered["afterNext"]["questionText"], "Munich")
+        self.assertFalse(rendered["afterNext"]["previousDisabled"])
+        self.assertFalse(rendered["afterNext"]["nextDisabled"])
+
+        self.assertTrue(rendered["separatedStates"]["germanySelected"])
+        self.assertFalse(rendered["separatedStates"]["germanyFocused"])
+        self.assertEqual(rendered["separatedStates"]["germanyMarker"], "✓")
+        self.assertFalse(rendered["separatedStates"]["europeSelected"])
+        self.assertTrue(rendered["separatedStates"]["europeFocused"])
+        self.assertEqual(rendered["separatedStates"]["europeMarker"], "")
+
+        self.assertEqual(rendered["overview"]["rowCount"], 3)
+        self.assertEqual(rendered["overview"]["childAssignmentsForMunich"], 1)
+        self.assertEqual(rendered["overview"]["currentQuestionMarked"], "true")
+
+    def test_categorize_focus_has_no_outer_left_rail(self):
         css = (
             ROOT
             / "src"
@@ -603,8 +888,13 @@ process.stdout.write(JSON.stringify({ small: smallResult, large: largeResult }))
             / "activity.css"
         ).read_text(encoding="utf-8")
         self.assertNotIn("inset 3px 0 0", css)
-        self.assertIn(".atg-activity__result-row.is-focused > th", css)
+        self.assertIn(
+            '.anki-component--categorize[data-atg-active-section="true"]',
+            css,
+        )
+        self.assertIn(".atg-activity__result-item.is-focused", css)
         self.assertIn(".atg-activity__option.is-focused", css)
+        self.assertIn("border-radius: var(--atg-radius-control);", css)
 
 
 if __name__ == "__main__":
