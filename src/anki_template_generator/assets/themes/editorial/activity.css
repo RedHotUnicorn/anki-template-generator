@@ -68,6 +68,7 @@ __ATG_CARD_SCOPE__ .atg-activity__overview-button {
   appearance: none;
   display: inline-flex;
   align-items: center;
+  position: relative;
   justify-content: center;
   min-width: 44px;
   min-height: 32px;
@@ -87,6 +88,13 @@ __ATG_CARD_SCOPE__ .atg-activity__overview-button {
   text-align: right;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__overview-button::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+  border-radius: inherit;
 }
 
 /* Front: question as the reading anchor, with its own local step control. */
@@ -251,7 +259,7 @@ __ATG_CARD_SCOPE__ .atg-activity__option {
   background: transparent;
   color: var(--atg-color-text);
   font: inherit;
-  font-size: 0.94rem;
+  font-size: var(--atg-font-size-body);
   line-height: 1.42;
   text-align: left;
   overflow-wrap: anywhere;
