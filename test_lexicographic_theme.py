@@ -21,8 +21,8 @@ class LexicographicThemeTests(unittest.TestCase):
             .joinpath("assets", "themes", "editorial", "lexicographic.css")
             .read_text(encoding="utf-8")
         )
-        css = re.sub(r"/\\*.*?\\*/", "", css, flags=re.DOTALL)
-        for prelude in re.findall(r"([^{}]+)\\{", css):
+        css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+        for prelude in re.findall(r"([^{}]+)\{", css):
             prelude = prelude.strip()
             if prelude.startswith("@"):
                 continue
