@@ -1,6 +1,6 @@
 # Editorial Collection concept
 
-This is a static composition study for Phase 3 of the Visual Redesign. It is intentionally built as SVG rather than a browser-rendered prototype: no Playwright setup, preview runtime, or generator changes are needed to review spacing and hierarchy.
+This is a static composition study for Phase 3 of the Visual Redesign. It is intentionally built as SVG rather than a browser-rendered prototype: no Playwright setup, preview runtime, or generator changes are needed to review spacing and hierarchy. The sample question wording is illustrative; the SQL prompt and the example Collection values come from the existing examples.
 
 ## Files
 
