@@ -831,3 +831,9 @@ __ATG_CARD_SCOPE__ .atg-activity__sr-only {
     transition: none;
   }
 }
+
+@media (max-width: 680px) {
+  __ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix tbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
