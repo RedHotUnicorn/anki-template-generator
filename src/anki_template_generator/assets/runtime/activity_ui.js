@@ -359,11 +359,13 @@
     previousQuestion.setAttribute("aria-label", "Previous question");
     questionNavigation.appendChild(previousQuestion);
 
-    var currentPosition = ("0" + (questionIndex + 1)).slice(-2);
-    var totalPosition = ("0" + state.items.length).slice(-2);
+    var currentPosition = questionIndex + 1;
+    var totalPosition = state.items.length;
+    var currentPositionText = (currentPosition < 10 ? "0" : "") + currentPosition;
+    var totalPositionText = (totalPosition < 10 ? "0" : "") + totalPosition;
     var position = makeElement(
       doc, "span", "atg-activity__question-position",
-      currentPosition + " / " + totalPosition
+      currentPositionText + " / " + totalPositionText
     );
     position.setAttribute(
       "aria-label",
@@ -461,7 +463,7 @@
       var questionLine = makeElement(doc, "span", "atg-activity__overview-question-line");
       questionLine.appendChild(makeElement(
         doc, "span", "atg-activity__overview-index",
-        ("0" + (index + 1)).slice(-2)
+        (index + 1 < 10 ? "0" : "") + (index + 1)
       ));
       var questionContent = makeElement(doc, "span", "atg-activity__overview-question");
       appendPresentation(questionContent, item);
