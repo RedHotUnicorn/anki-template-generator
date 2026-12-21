@@ -813,15 +813,16 @@ Keep this phase presentation-focused. Do not change Collection parsing, selectio
 
 ### Phase 4 — Deliver Categorize in Editorial
 
-Implement the approved three-view Categorize composition while preserving the existing many-to-many assignment behavior.
+Implement the owner-reviewed information architecture documented in [Categorize — information architecture and cross-activity review](CATEGORIZE_INFORMATION_ARCHITECTURE.md). Preserve the existing many-to-many assignment behavior.
 
-- **Front editing:** show one current question, its selected answers, and the complete flat category pool. Category focus navigation and selected state remain independent; question navigation is a separate control path.
-- **Front Overview:** show every question and all of its current assignments in a read-only list. Selecting a row returns to editing that question; the Overview control returns to the previously active question.
-- **Back results:** show the overall result summary and every question result together. Make selected-correct, missed-correct, and selected-extra links explicit. The category pool may be shown once for reference; neutral distractors need not be repeated in every question result. The same category may have a different result state for different questions.
+- **Front editing:** show one current question and the complete flat category pool. Remove the duplicate “Selected answers” summary. Put Previous / question count / Next beside the current question label; keep Overview in the contextual header. Use a checkbox for the selected relation and a distinct full-row focus treatment for the current category. Suppress the generic outer active-section rail for Categorize only.
+- **Front Overview:** show every question as a parent item and current category assignments as indented child values. It remains read-only; selecting a question returns to editing it, and toggling Overview returns to the prior question.
+- **Back results:** make a question → category hierarchy the primary view. Show selected-correct, missed-correct, and selected-extra categories as individual labelled children; group all neutral unselected categories into a labelled child row without omitting names. Keep the question-by-category matrix as a collapsed secondary “Matrix overview” disclosure.
+- **Cross-family boundary:** Collection remains a typed-record list; its boolean/number cells are stored data, not learner selection. Sequence remains an ordinal reorder task with a drag handle and position comparison. Share Editorial typography, touch/accessibility rules, and semantic clarity, but do not impose Categorize controls or layout on either family.
 
-The combined Back list is a presentation-only renderer change based on existing attempt/evaluator data. Do not change the schema, answer model, evaluator, persistence, or User Action mappings. Preserve the existing Front/Back lifecycle and AnkiMobile scroll clearance.
+The hierarchy and matrix must be derived from the same existing attempt/evaluator arrays. Do not change schema, answer model, Selection Engine, evaluator, persistence, Python generator, Collection, Sequence, or User Action mappings. Preserve the existing Front/Back lifecycle and AnkiMobile scroll clearance.
 
-**Exit condition:** a generated Categorize card preserves the existing controller behavior and makes the three views, current assignments, and result states understandable on desktop and narrow mobile screens.
+**Exit condition:** the generated Categorize card has a concise Front editing view, a useful hierarchical Overview, a hierarchy-first Back with a secondary matrix, and clearly distinguishable selection/focus/result states on desktop and narrow mobile screens.
 
 ### Phase 5 — Deliver Sequence in Editorial
 

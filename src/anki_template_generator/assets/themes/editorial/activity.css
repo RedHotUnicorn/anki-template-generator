@@ -1,7 +1,14 @@
-/* Categorize — Editorial activity composition. */
+/* Categorize — Editorial many-to-many assignment interface. */
 __ATG_CARD_SCOPE__ .anki-component--categorize,
 __ATG_CARD_SCOPE__ .anki-component--categorize-reveal {
   margin: 0 0 var(--atg-space-4);
+}
+
+/* The generic component rail is not the focus model for Categorize.
+   Focus is represented by the actual question/category/result row instead. */
+__ATG_CARD_SCOPE__ .anki-component--categorize[data-atg-active-section="true"],
+__ATG_CARD_SCOPE__ .anki-component--categorize-reveal[data-atg-active-section="true"] {
+  box-shadow: none;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity {
@@ -12,7 +19,7 @@ __ATG_CARD_SCOPE__ .atg-activity {
 
 __ATG_CARD_SCOPE__ .atg-activity__header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.35rem 0.75rem;
@@ -24,49 +31,83 @@ __ATG_CARD_SCOPE__ .atg-activity__header {
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__eyebrow {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__counter {
-  flex: 0 0 auto;
+__ATG_CARD_SCOPE__ .atg-activity__counter,
+__ATG_CARD_SCOPE__ .atg-activity__question-position,
+__ATG_CARD_SCOPE__ .atg-activity__overview-index {
   font-variant-numeric: tabular-nums;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__question,
-__ATG_CARD_SCOPE__ .atg-activity__selected,
-__ATG_CARD_SCOPE__ .atg-activity__pool,
-__ATG_CARD_SCOPE__ .atg-activity__result-summary {
+__ATG_CARD_SCOPE__ .atg-activity__question {
   margin: 0 0 1rem;
-  padding: 0 0 0.9rem;
+  padding: 0 0 1rem;
   border: 0;
   border-bottom: 1px solid var(--atg-color-border);
-  border-radius: 0;
   background: transparent;
-  box-shadow: none;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__result-scroll-clearance {
-  height: 8rem;
-  pointer-events: none;
+__ATG_CARD_SCOPE__ .atg-activity__question-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0 0 0.35rem;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__label {
-  margin: 0 0 0.25rem;
+  min-width: 0;
+  margin: 0;
   color: var(--atg-color-text-muted-strong);
   font-size: var(--atg-font-size-caption);
   font-weight: 500;
   letter-spacing: 0.025em;
+  overflow-wrap: anywhere;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__selected h3,
-__ATG_CARD_SCOPE__ .atg-activity__pool h3 {
-  margin: 0 0 0.45rem;
-  color: var(--atg-color-text-heading);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+__ATG_CARD_SCOPE__ .atg-activity__question-navigation {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__question-nav-button {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--atg-control-min-height);
+  min-width: var(--atg-control-min-height);
+  height: var(--atg-control-min-height);
+  min-height: var(--atg-control-min-height);
+  padding: 0;
+  border: 1px solid var(--atg-color-border-strong);
+  border-radius: var(--atg-radius-control);
+  background: var(--atg-color-surface-subtle);
+  color: var(--atg-color-accent-strong);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__question-nav-button:disabled {
+  color: var(--atg-color-disabled);
+  background: transparent;
+  cursor: default;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__question-position {
+  min-width: 3.2rem;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-caption);
+  text-align: center;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__question-text {
@@ -81,11 +122,90 @@ __ATG_CARD_SCOPE__ .atg-activity__question-text {
   overflow-wrap: anywhere;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__chips,
+/* The pool is the one authoritative answer surface on Front. */
+__ATG_CARD_SCOPE__ .atg-activity__pool {
+  margin: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__pool h3 {
+  margin: 0 0 0.45rem;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
 __ATG_CARD_SCOPE__ .atg-activity__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 0.8rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__option,
+__ATG_CARD_SCOPE__ .atg-activity__overview-button {
+  appearance: none;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--atg-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__option {
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.9rem;
+  align-items: center;
+  width: 100%;
+  min-height: var(--atg-control-min-height);
+  gap: 0.6rem;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid transparent;
+  border-bottom-color: var(--atg-color-border);
+  border-radius: var(--atg-radius-control);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__option-marker {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 1.15rem;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1.5px solid var(--atg-color-border-strong);
+  border-radius: 0.2rem;
+  background: transparent;
+  color: transparent;
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__option.is-selected {
+  background: var(--atg-color-surface-selected);
+  color: var(--atg-color-text-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__option.is-selected .atg-activity__option-marker {
+  border-color: var(--atg-color-success-border);
+  background: var(--atg-color-success-soft-bg);
+  color: var(--atg-color-success-soft-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__option.is-focused {
+  border-color: var(--atg-color-focus);
+  background: var(--atg-color-surface-subtle);
+  box-shadow: 0 0 0 1px var(--atg-color-accent-overlay);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__option.is-selected.is-focused {
+  background: var(--atg-color-surface-selected);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__presentation {
@@ -112,117 +232,22 @@ __ATG_CARD_SCOPE__ .atg-activity__option .atg-activity__presentation--rich img {
   max-height: 3rem;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__chip .atg-activity__presentation--rich img {
-  max-height: 2rem;
+/* The overview is a hierarchy: question first, its assignments beneath it. */
+__ATG_CARD_SCOPE__ .atg-activity__title {
+  margin: 0;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__option-marker {
-  display: inline-flex;
-  flex: 0 0 1.2rem;
-  align-items: center;
-  justify-content: flex-start;
-  color: var(--atg-color-control-muted);
-  font-size: 1rem;
-  line-height: 1;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__chip {
-  display: inline-flex;
-  align-items: baseline;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--atg-color-text-secondary);
-  font-size: var(--atg-font-size-body);
-  overflow-wrap: anywhere;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__empty {
-  color: var(--atg-color-text-muted);
-  font-size: var(--atg-font-size-body);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__option,
-__ATG_CARD_SCOPE__ .atg-activity__nav-button,
-__ATG_CARD_SCOPE__ .atg-activity__overview-button,
-__ATG_CARD_SCOPE__ .atg-activity__overview-row {
-  appearance: none;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--atg-color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__option {
+__ATG_CARD_SCOPE__ .atg-activity__overview-title-row {
   display: flex;
-  align-items: center;
-  min-width: 0;
-  min-height: var(--atg-control-min-height);
-  padding: 0.5rem 0.15rem;
-  border-top: 1px solid var(--atg-color-border);
-  flex: 1 1 calc(50% - 0.75rem);
-  gap: 0.5rem;
-  overflow-wrap: anywhere;
-  text-align: left;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__option.is-selected {
-  border-color: var(--atg-color-border-selected);
-  background: var(--atg-color-surface-selected);
-  color: var(--atg-color-text-strong);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__option.is-selected .atg-activity__option-marker {
-  color: var(--atg-color-success-soft-text);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__option.is-focused:not(:focus-visible) {
-  outline: 0;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__option.is-focused {
-  border-top-color: var(--atg-color-focus);
-  border-bottom: 1px solid var(--atg-color-focus);
-  background: var(--atg-color-accent-overlay);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.25rem 0.8rem;
-  margin-top: 0.7rem;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__nav-button,
-__ATG_CARD_SCOPE__ .atg-activity__overview-button {
-  min-width: 0;
-  min-height: var(--atg-control-min-height);
-  padding: 0.5rem 0.15rem;
-  border-bottom: 1px solid var(--atg-color-border);
-  color: var(--atg-color-accent-strong);
-  font-size: var(--atg-font-size-small);
-  font-weight: 600;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__overview-button {
-  grid-column: 1 / -1;
-  justify-self: end;
-  min-width: 8rem;
-  border-bottom-color: var(--atg-color-accent-border);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__nav-button:disabled,
-__ATG_CARD_SCOPE__ .atg-activity__option:disabled {
-  opacity: 0.4;
-  cursor: default;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.7rem;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__overview-list {
@@ -232,29 +257,38 @@ __ATG_CARD_SCOPE__ .atg-activity__overview-list {
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__overview-row {
+  appearance: none;
   display: grid;
-  grid-template-columns: minmax(7rem, 0.7fr) minmax(0, 1.3fr);
-  align-items: center;
-  gap: 0.45rem 1rem;
+  width: 100%;
   min-width: 0;
-  min-height: 3.5rem;
-  padding: 0.65rem 0.3rem;
+  min-height: 3.7rem;
+  padding: 0.65rem 0.35rem;
+  border: 0;
   border-top: 1px solid var(--atg-color-border);
-  overflow-wrap: anywhere;
+  border-radius: var(--atg-radius-control);
+  background: transparent;
+  color: var(--atg-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__overview-row:last-child {
   border-bottom: 1px solid var(--atg-color-border);
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__overview-row.is-current:not(:focus-visible) {
-  outline: 0;
+__ATG_CARD_SCOPE__ .atg-activity__overview-question-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  min-width: 0;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__overview-row.is-current {
-  border-top-color: var(--atg-color-focus);
-  border-bottom: 1px solid var(--atg-color-focus);
-  background: var(--atg-color-accent-overlay);
+__ATG_CARD_SCOPE__ .atg-activity__overview-index {
+  flex: 0 0 auto;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-meta);
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__overview-question {
@@ -263,21 +297,57 @@ __ATG_CARD_SCOPE__ .atg-activity__overview-question {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.08rem;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__overview-answers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.85rem;
+  display: grid;
+  gap: 0.18rem;
   min-width: 0;
+  margin: 0.3rem 0 0 1.75rem;
 }
 
+__ATG_CARD_SCOPE__ .atg-activity__overview-answer {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.45rem;
+  color: var(--atg-color-text-secondary);
+  font-size: var(--atg-font-size-small);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__overview-answer-marker {
+  flex: 0 0 auto;
+  color: var(--atg-color-text-muted);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__overview-row.is-current {
+  border: 1px solid var(--atg-color-focus);
+  background: var(--atg-color-surface-selected);
+  box-shadow: 0 0 0 1px var(--atg-color-accent-overlay);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__overview-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--atg-control-min-height);
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid var(--atg-color-accent-border);
+  color: var(--atg-color-accent-strong);
+  font-size: var(--atg-font-size-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Back — hierarchical results are primary. */
 __ATG_CARD_SCOPE__ .atg-activity__result-summary {
-  padding-bottom: 0.75rem;
-  margin-bottom: 0.8rem;
+  margin: 0 0 0.8rem;
+  padding: 0 0 0.75rem;
+  border-bottom: 1px solid var(--atg-color-border);
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__result-summary h2,
 __ATG_CARD_SCOPE__ .atg-activity__results-title {
   margin: 0 0 0.2rem;
   color: var(--atg-color-text-heading);
@@ -287,7 +357,6 @@ __ATG_CARD_SCOPE__ .atg-activity__results-title {
   letter-spacing: -0.02em;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__result-summary p,
 __ATG_CARD_SCOPE__ .atg-activity__result-summary-copy {
   margin: 0;
   color: var(--atg-color-text-muted-strong);
@@ -299,8 +368,8 @@ __ATG_CARD_SCOPE__ .atg-activity__result-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 1rem;
-  margin: 0 0 0.8rem;
-  padding: 0 0 0.65rem;
+  margin: 0 0 0.75rem;
+  padding: 0 0 0.6rem;
   border-bottom: 1px solid var(--atg-color-border);
   color: var(--atg-color-text-muted-strong);
   font-size: var(--atg-font-size-meta);
@@ -318,8 +387,167 @@ __ATG_CARD_SCOPE__ .atg-activity__legend-marker {
   text-align: center;
 }
 
+__ATG_CARD_SCOPE__ .atg-activity__legend-marker.is-matched,
+__ATG_CARD_SCOPE__ .atg-activity__relation.is-matched .atg-activity__relation-marker {
+  color: var(--atg-color-success-soft-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__legend-marker.is-missed,
+__ATG_CARD_SCOPE__ .atg-activity__relation.is-missed .atg-activity__relation-marker {
+  color: var(--atg-color-highlight-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__legend-marker.is-extra,
+__ATG_CARD_SCOPE__ .atg-activity__relation.is-extra .atg-activity__relation-marker {
+  color: var(--atg-color-error-soft-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__legend-marker.is-neutral,
+__ATG_CARD_SCOPE__ .atg-activity__relation.is-neutral .atg-activity__relation-marker {
+  color: var(--atg-color-control-muted);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__result-hierarchy {
+  display: grid;
+  gap: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__result-item {
+  min-width: 0;
+  margin: 0;
+  padding: 0.8rem 0.25rem 0.85rem;
+  border-top: 1px solid var(--atg-color-border);
+  border-radius: var(--atg-radius-control);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__result-item:last-child {
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__result-item.is-focused {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--atg-color-focus);
+  padding-right: 0.5rem;
+  padding-left: 0.5rem;
+  background: var(--atg-color-surface-selected);
+  box-shadow: 0 0 0 1px var(--atg-color-accent-overlay);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__result-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  min-width: 0;
+  margin: 0 0 0.35rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__result-question-name {
+  min-width: 0;
+  margin: 0;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.1rem, 2.3vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__result-status {
+  flex: 0 0 auto;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-meta);
+  font-weight: 600;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__result-relations {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+  margin-left: clamp(0.9rem, 3vw, 1.5rem);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__relation {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr) minmax(8rem, max-content);
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+  min-width: 0;
+  padding: 0.18rem 0;
+  color: var(--atg-color-text-secondary);
+  font-size: var(--atg-font-size-small);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__relation-marker {
+  color: var(--atg-color-text-muted);
+  font-weight: 750;
+  text-align: center;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__relation-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__relation-state {
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-meta);
+  text-align: right;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__relation.is-matched .atg-activity__relation-state {
+  color: var(--atg-color-success-soft-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__relation.is-missed .atg-activity__relation-state {
+  color: var(--atg-color-highlight-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__relation.is-extra .atg-activity__relation-state {
+  color: var(--atg-color-error-soft-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__neutral-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  min-width: 0;
+  color: var(--atg-color-text-muted-strong);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__neutral-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The matrix is retained as a secondary, native disclosure. */
+__ATG_CARD_SCOPE__ .atg-activity__matrix-disclosure {
+  margin: 0.9rem 0 0;
+  border-top: 1px solid var(--atg-color-border);
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__matrix-disclosure-summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--atg-control-min-height);
+  padding: 0.35rem 0.1rem;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__matrix-disclosure[open] > .atg-activity__matrix-disclosure-summary {
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
 __ATG_CARD_SCOPE__ .atg-activity__result-matrix {
   width: 100%;
+  margin: 0.6rem 0;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -358,7 +586,7 @@ __ATG_CARD_SCOPE__ .atg-activity__matrix-question {
   overflow-wrap: anywhere;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__result-question-name {
+__ATG_CARD_SCOPE__ .atg-activity__matrix-question-name {
   display: block;
   color: var(--atg-color-text-heading);
   font-family: Georgia, "Times New Roman", serif;
@@ -367,12 +595,11 @@ __ATG_CARD_SCOPE__ .atg-activity__result-question-name {
   line-height: 1.22;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__result-status {
+__ATG_CARD_SCOPE__ .atg-activity__matrix-status {
   display: block;
   margin-top: 0.15rem;
   color: var(--atg-color-text-muted);
   font-size: var(--atg-font-size-meta);
-  font-weight: 500;
 }
 
 __ATG_CARD_SCOPE__ .atg-activity__result-cell {
@@ -390,97 +617,10 @@ __ATG_CARD_SCOPE__ .atg-activity__result-cell-marker {
   line-height: 1;
 }
 
-__ATG_CARD_SCOPE__ .atg-activity__result-cell.is-matched,
-__ATG_CARD_SCOPE__ .atg-activity__legend-marker.is-matched {
-  color: var(--atg-color-success-soft-text);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__result-cell.is-missed,
-__ATG_CARD_SCOPE__ .atg-activity__legend-marker.is-missed {
-  color: var(--atg-color-highlight-text);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__result-cell.is-extra,
-__ATG_CARD_SCOPE__ .atg-activity__legend-marker.is-extra {
-  color: var(--atg-color-error-soft-text);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__result-cell.is-neutral,
-__ATG_CARD_SCOPE__ .atg-activity__legend-marker.is-neutral {
-  color: var(--atg-color-control-muted);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__result-row.is-focused > th,
-__ATG_CARD_SCOPE__ .atg-activity__result-row.is-focused > td {
-  border-top: 1px solid var(--atg-color-focus);
-  border-bottom: 1px solid var(--atg-color-focus);
-  background: var(--atg-color-accent-overlay);
-}
-
-/* Many categories switch to a relation list instead of squeezing table columns. */
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix,
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix thead,
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix tbody,
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix tr,
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix th,
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix td {
-  display: block;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix {
-  table-layout: auto;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix thead {
-  display: none;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix tbody {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem 1.4rem;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  gap: 0.1rem 0.9rem;
-  padding: 0.45rem 0;
-  border-top: 1px solid var(--atg-color-border);
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__matrix-question {
-  grid-column: 1 / -1;
-  padding: 0.3rem 0 0.45rem;
-  border: 0;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-cell {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem;
-  min-width: 0;
-  padding: 0.2rem 0;
-  border: 0;
-  text-align: right;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-cell::before {
-  content: attr(data-group-label);
-  min-width: 0;
-  margin-right: auto;
-  color: var(--atg-color-text-secondary);
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-row.is-focused > th,
-__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-row.is-focused > td {
-  border-top: 1px solid var(--atg-color-focus);
-  border-bottom: 1px solid var(--atg-color-focus);
-}
+__ATG_CARD_SCOPE__ .atg-activity__result-cell.is-matched { color: var(--atg-color-success-soft-text); }
+__ATG_CARD_SCOPE__ .atg-activity__result-cell.is-missed { color: var(--atg-color-highlight-text); }
+__ATG_CARD_SCOPE__ .atg-activity__result-cell.is-extra { color: var(--atg-color-error-soft-text); }
+__ATG_CARD_SCOPE__ .atg-activity__result-cell.is-neutral { color: var(--atg-color-control-muted); }
 
 __ATG_CARD_SCOPE__ .atg-activity__sr-only {
   position: absolute;
@@ -516,9 +656,43 @@ __ATG_CARD_SCOPE__ .atg-activity__message p {
   font-size: var(--atg-font-size-body);
 }
 
+__ATG_CARD_SCOPE__ .atg-activity__result-scroll-clearance {
+  height: 8rem;
+  pointer-events: none;
+}
+
 @media (max-width: 680px) {
-  __ATG_CARD_SCOPE__ .atg-activity__matrix-question-heading {
-    width: 6rem;
+  __ATG_CARD_SCOPE__ .atg-activity__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  __ATG_CARD_SCOPE__ .atg-activity__question-meta {
+    align-items: flex-start;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-activity__question-text {
+    font-size: clamp(1.8rem, 8vw, 2.5rem);
+  }
+
+  __ATG_CARD_SCOPE__ .atg-activity__overview-row {
+    min-height: 0;
+    padding: 0.65rem 0.25rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-activity__relation {
+    grid-template-columns: 1.1rem minmax(0, 1fr);
+    gap: 0.1rem 0.5rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-activity__relation-state,
+  __ATG_CARD_SCOPE__ .atg-activity__neutral-values {
+    grid-column: 2;
+    justify-self: start;
+    text-align: left;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-activity__neutral-values {
+    display: block;
   }
 
   __ATG_CARD_SCOPE__ .atg-activity__result-matrix,
@@ -544,7 +718,7 @@ __ATG_CARD_SCOPE__ .atg-activity__message p {
     gap: 0;
   }
 
-  __ATG_CARD_SCOPE__ .atg-activity__result-row {
+  __ATG_CARD_SCOPE__ .atg-activity__matrix-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.1rem 0.9rem;
@@ -577,21 +751,78 @@ __ATG_CARD_SCOPE__ .atg-activity__message p {
     text-align: left;
     overflow-wrap: anywhere;
   }
+}
 
-  __ATG_CARD_SCOPE__ .atg-activity__overview-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.3rem;
-  }
+/* If the matrix is explicitly opened with many categories, keep the full
+   relation set but render each question as a compact two-column sub-list. */
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix,
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix thead,
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix tbody,
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix tr,
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix th,
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix td {
+  display: block;
+}
 
-  __ATG_CARD_SCOPE__ .atg-activity__options {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix {
+  table-layout: auto;
+}
 
-  __ATG_CARD_SCOPE__ .atg-activity__option {
-    width: 100%;
-    flex-basis: auto;
-  }
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix thead {
+  display: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix tbody {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.4rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__matrix-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 0.1rem 0.9rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__matrix-question {
+  grid-column: 1 / -1;
+  padding: 0.3rem 0 0.45rem;
+  border: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-cell {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.2rem 0;
+  border: 0;
+  text-align: right;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-cell::before {
+  content: attr(data-group-label);
+  min-width: 0;
+  margin-right: auto;
+  color: var(--atg-color-text-secondary);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-activity__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -601,16 +832,8 @@ __ATG_CARD_SCOPE__ .atg-activity__message p {
   }
 }
 
-
-/* Rounded focus rings are limited to keyboard focus; the default rows stay open. */
-__ATG_CARD_SCOPE__ .atg-activity__option:focus-visible,
-__ATG_CARD_SCOPE__ .atg-activity__nav-button:focus-visible,
-__ATG_CARD_SCOPE__ .atg-activity__overview-button:focus-visible,
-__ATG_CARD_SCOPE__ .atg-activity__overview-row:focus-visible {
-  border-radius: var(--atg-radius-control);
-}
-
-/* The Back focus belongs to the individual question row, never the outer activity. */
-__ATG_CARD_SCOPE__ .anki-component--categorize-reveal[data-atg-active-section="true"] {
-  box-shadow: none;
+@media (max-width: 680px) {
+  __ATG_CARD_SCOPE__ .atg-activity__results--many-groups .atg-activity__result-matrix tbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
