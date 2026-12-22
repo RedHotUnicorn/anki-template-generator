@@ -198,7 +198,7 @@ if (input.action === "parse") {
         self.assertTrue(model["groups"][2]["isDistractor"])
 
     def test_single_source_select_is_the_same_relation_model(self):
-        self.fields["source_pool"] = "|c1~Madrid"
+        self.fields["source_pool"] = "|c1~Madrid~"
         self.fields["expected_relations"] = "|c1~t1\n|c1~t2"
         result = self.run_action("build")
         model = result["model"]
@@ -217,7 +217,7 @@ if (input.action === "parse") {
             }
         }
         self.fields["distractors_source"] = "|c3"
-        self.fields["source_pool"] += "\n|c3~Rome"
+        self.fields["source_pool"] += "\n|c3~Rome~"
         result = self.run_action("build")
         model = result["model"]
         self.assertEqual(model["itemSide"], "target")
