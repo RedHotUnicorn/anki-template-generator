@@ -1,6 +1,6 @@
 # Editorial Visual Redesign
 
-**Status:** Concept A / Lexicographic Entry is accepted and in production; shared foundation is consolidated; Categorize and Sequence are visually harmonized; Collection's task-specific Editorial CSS is implemented, with targeted Anki review pending. In Phase 6, Hint's first Editorial CSS slice is merged in PR #128 and the owner manually confirmed its reveal behavior in Anki on 2026-12-22. Regex Input styling was introduced in PR #129; PR #130 corrected Back's question/answer order and prompt typography. The current follow-up removes the decorative active-section marker when a side has only one rendered component, without removing that component as a navigation target, and gives Regex Input / Answer Reveal an open rule-bounded Editorial treatment with restrained role captions. Targeted Anki review remains pending. Rich Content is the next supporting component to review. A possible future reconsideration of Collection is recorded in `TODO.md`; no deprecation is approved.
+**Status:** Concept A / Lexicographic Entry is accepted in production; the shared Editorial foundation is consolidated; Categorize and Sequence have task-specific Editorial compositions. The supporting-component phase is complete: Hint, Regex Input, and Rich Content have owner-confirmed Anki checks. The integrated source-level Editorial review was completed on 2026-12-22 and is recorded in [Integrated Editorial Review](INTEGRATED_EDITORIAL_REVIEW.md). Collection is frozen legacy scope with future deactivation intended; its implementation and schema v3 behavior remain in place during migration planning. No full Anki client matrix is claimed.
 
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
@@ -800,18 +800,13 @@ PR #119 completed the source-organization part of this phase: the Lexicographic 
 
 **Exit condition met:** Vocabulary Starter remains visually accepted, and its theme-wide foundation is separated from Lexicographic-specific heading, control, and reading-composition rules.
 
-### Phase 3 — Deliver Collection in Editorial — CSS implemented; Anki review pending
+### Phase 3 — Freeze Collection as legacy scope
 
-Design around structured data, scanability, alignment, and the relationship between values and labels/actions. Reuse shared Editorial typography, spacing, semantic states, and responsive rules where appropriate, but do not copy the Lexicographic Entry layout or its heading grid.
+Collection's current Editorial CSS and schema v3 implementation remain available for compatibility, but Collection is no longer an active visual-delivery target. The owner intends to deactivate the dedicated component in a future migration. Do not add features, run routine visual QA, remove its example, or change its data/runtime contract before an approved replacement and migration plan exist.
 
-Treat Collection, Categorize, and Sequence as related members of an interactive-item family: they share recognizable item, focus/selection, and result-state semantics, but they must retain task-appropriate compositions. Collection presents typed data; Categorize maps choices to one or more categories; Sequence compares ordered positions. A Multiple Choice pattern is a useful related reference for single- or multi-answer selection, but it does not imply a new component or runtime in this phase. The shared visual language should distinguish neutral, selected/focused, correct, incorrect, and missed-correct states without relying on color alone. Categorize is a many-to-many assignment task: the Front edits one question against a flat, multi-select category pool; Overview is a separate read-only view of every question and its current assignments; Back shows the results for every question together. Keep category focus distinct from selection, question navigation distinct from category navigation, and do not invent tabs or nested category groups. The Back concept should make matched links, missed correct links, and extra selected links explicit; show the category pool once rather than repeating neutral distractors under every question.
+The previous fail-open/no-JavaScript source exposure was fixed in PR #136. Collection reads the field from a separate offscreen source carrier; if that carrier is missing, the visible list remains empty and a diagnostic is reported. Keep the targeted regression procedure for future changes to this legacy component.
 
-Begin with static SVG mockups rather than a browser preview. Use the existing Structured Choices and SQL Clause Order examples to show the actual Collection Front/Back transformations. For Categorize, use a dedicated three-view study: Front editing one question, Front Overview showing every question with its current selections, and Back showing every question's result. Include both a wide card and a narrow-phone composition. The SVGs document layout only; they do not simulate Anki parsing, selection, persistence, or interaction.
-
-Keep this phase presentation-focused. Do not change Collection parsing, selection, ordering, schema, rendered markup, runtime, or User Action behavior unless a separate defect is discovered and approved. The production implementation adds a Collection-only, card-scoped CSS asset with open rows, quiet dividers, a tabular numeric gutter, serif text, and compact boolean source-data markers. The Back-side component is open rather than an inset panel. Collection keeps its task-specific composition and does not inherit the Lexicographic heading grid. Markup and the data/runtime contract are unchanged. The remaining owner check is the targeted Anki procedure: representative Structured Choices and SQL rows, narrow phone width, and Night Mode.
-
-**Exit condition:** a generated Collection card works with representative structured data and remains readable and usable on narrow screens.
-
+**Exit condition:** this phase is closed by scope decision, not by a claim of further Collection visual acceptance. Deactivation is a separate future migration decision.
 ### Phase 4 — Deliver Categorize in Editorial
 
 Implement the owner-reviewed information architecture documented in [Categorize — information architecture and cross-activity review](CATEGORIZE_INFORMATION_ARCHITECTURE.md). Preserve the existing many-to-many assignment behavior.
@@ -837,24 +832,25 @@ Share the Editorial visual language with Lexicographic Entry and Categorize, but
 
 **Exit condition:** a generated Sequence card preserves ordering, drag-only handle behavior, controller navigation, persistence, and AnkiMobile scrolling while visually belonging to the same Editorial theme on wide and narrow screens.
 
-### Phase 6 — Complete supporting components in Editorial
+### Phase 6 — Complete supporting components in Editorial — completed 2026-12-22
 
-Review each component in the card family where it is used:
+The supporting component review is complete:
 
-- **Hint:** progressive disclosure and reveal controls. PR #128 merged the conditional `hint.css` styling: an open, rule-bounded row with a quiet progress count, 44px touch target, subtle next-step cue, and visibly muted terminal disabled state. The focused Anki review remains pending.
-- **Regex Input / answer checking:** PR #129 introduced reading-style prompts, an open underline input with visible focus, and three distinct answer-underline styles (solid, dashed, dotted). PR #130 corrects the Back example to question → answer, strengthens typography on the actual question-list wrappers, and applies the same horizontal active-section treatment used by Hint. Input persistence, prompt selection, comparison, and no-status-text behavior remain unchanged. Targeted Anki review remains pending.
-- **Rich Content:** user-supplied HTML, images, and audio without unnecessary framing or destructive global styling.
+- **Hint:** its open, rule-bounded progressive reveal row, 44px action target, counter, and terminal disabled state were manually confirmed by the owner in Anki on 2026-12-22.
+- **Regex Input / Answer Reveal:** the owner has confirmed the Front input/prompt and Back feedback behavior in Anki. The open underline input and distinct correctness decorations remain as implemented.
+- **Rich Content:** the owner has confirmed the component in its actual Anki card context. It preserves user-authored HTML and Anki media handling without parsing or transforming field contents.
 
-These components do not need one shared composition merely because they share the visual foundation.
+The detailed procedures remain in [Testing](../TESTING.md) as regression references. They are not pending QA and should not be repeated unless their implementation changes or a concrete defect is reported.
 
-**Exit condition:** each supported scenario works in a generated card and does not disrupt its surrounding content or interaction.
+**Exit condition met:** the owner has confirmed the supported scenarios in Anki; the generator's role remains wrapping/providing template structure, not processing user-authored rich content or media.
 
-### Phase 7 — Editorial theme release review
+### Phase 7 — Editorial theme integrated release review — source review completed 2026-12-22
 
-Review all delivered families together for consistency and regressions within the first, typographic theme. Confirm generator output, representative real-field content, responsive behavior, and Light/Night Mode. Run targeted automated checks and only the manual Anki scenarios affected by the changes.
+Review the retained families together for consistency and regressions within the first, typographic theme. The source-level review covered `01-basic-text`, `02-cloze-native`, `03-text-rich`, `04-answer-regex`, `06-categorize`, and `07-reorder`: example configuration, Python renderers, conditional runtime assembly, scoped Editorial CSS, Light/Night semantic tokens, focus/selection states, responsive rules, accessibility hooks, and the corresponding tests.
 
-**Exit condition:** the owner confirms the supported card families work in Anki and form a coherent Editorial theme. A full client matrix is not required unless a concrete compatibility issue calls for it.
+The review found no source-level release blocker and no justified immediate CSS/runtime patch. The shared typography and semantic palette remain coherent; Categorize and Sequence retain distinct interaction models and compositions rather than being forced into a generic Activity layout. Owner-confirmed client checks and known limits are listed in [Integrated Editorial Review](INTEGRATED_EDITORIAL_REVIEW.md).
 
+**Exit condition met for source review:** the retained card families are internally consistent at the implementation level, with focused owner Anki checks recorded. This does not claim that an assistant independently ran Anki or that every client/version combination has passed a full matrix.
 ### Phase 8 — Design the Retro / Brutalist theme
 
 Start this phase only after the Editorial theme is complete and accepted. The owner identified [Obsidian Aubade](https://github.com/DuckTapeKiller/obsidian-aubade) as a reference. Treat it as a source of design principles, not a stylesheet to transplant.
@@ -896,8 +892,10 @@ Review both themes side by side across Vocabulary Starter, Collection, Categoriz
 - Reuse component markup and semantic state hooks across themes, not one theme's visual treatment or composition. Editorial and Retro / Brutalist must remain distinct visual systems.
 - Keep the first theme focused: finish Editorial before starting Retro / Brutalist.
 - Do not bundle visual delivery with configuration cleanup, broad refactors, or speculative architecture.
-- Phase 0 was closed by the owner's representative Anki review on **2026-12-21**. The initial Vocabulary Starter / Concept A production visual baseline was accepted by the owner on **2026-12-21** after PR #116 corrected the CSS scope selectors. This does not imply exhaustive cross-client or stress-case QA.
-- Phase 2 — Consolidate the Editorial foundation — was completed on **2026-12-21** after PR #119 split Lexicographic Entry CSS into ordered source modules without changing the generated stylesheet behavior. Categorize's information architecture and Editorial harmonization were delivered in PRs #123 and #124; Sequence's Editorial harmonization was delivered in PR #125. Phase 3 — Collection's current visual pass — has its production CSS implementation; targeted Anki review remains pending. The Structured Choices treatment preserves booleans as source-record properties, not learner checkboxes; SQL ordering uses a quiet numeric position gutter. Collection does not inherit the Lexicographic heading grid. The owner recorded a future idea to reconsider Collection as a first-class component; this does not approve removal or migration. Supporting components (Hint, Regex Input/Answer Reveal, and Rich Content) are the active Phase 6 work.
+- Phase 0 closed with the owner's representative Anki review on **2026-12-21**; the Vocabulary Starter / Concept A production baseline was accepted after PR #116 corrected CSS scope selectors. This is focused acceptance, not exhaustive cross-client QA.
+- Phase 2 — Consolidate the Editorial foundation — completed on **2026-12-21** after PR #119 split Lexicographic Entry CSS into ordered source modules without changing generated stylesheet behavior. Categorize's information architecture and Editorial harmonization were delivered in PRs #123/#124; Sequence's Editorial harmonization was delivered in PR #125.
+- Phase 3 — Collection legacy freeze — closed by scope decision on **2026-12-22**. Its current implementation remains available; future deactivation requires a separate approved replacement/migration plan. PR #136 fixed the no-JavaScript source exposure.
+- Phases 6 and 7 — supporting components and integrated Editorial source review — completed on **2026-12-22**. The owner confirmed Hint, Regex Input, and Rich Content in Anki; Activity/client-specific checks are recorded in [Integrated Editorial Review](INTEGRATED_EDITORIAL_REVIEW.md). No full client matrix is claimed.
 - The planned second theme is **Retro / Brutalist**, inspired by selected principles in [Obsidian Aubade](https://github.com/DuckTapeKiller/obsidian-aubade). It is a separate future theme, not a variant of Editorial. The project reuses component markup and runtime, while each theme owns its CSS and visual language.
 - The generator currently supports only `theme: "editorial"`. Add a second theme identifier only when the Retro / Brutalist design is ready to implement; do not build a speculative theme framework in advance.
 - Keep the shared Editorial layer distinct from Lexicographic-specific composition; do not copy the vocabulary heading/control layout onto Collection, Categorize, or Sequence.
