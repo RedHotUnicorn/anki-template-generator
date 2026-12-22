@@ -231,7 +231,7 @@ if (input.action === "parse") {
 
     def test_parser_rejects_duplicate_pool_ids_and_unresolved_or_duplicate_pairs(self):
         duplicate_ids = dict(self.fields)
-        duplicate_ids["source_pool"] += "\n|c1~Duplicate"
+        duplicate_ids["source_pool"] += "\n|c1~Duplicate~"
         self.assertFalse(self.run_runtime({
             "action": "parse",
             "config": self.config,
@@ -319,7 +319,7 @@ if (input.action === "parse") {
         self.assertEqual(result["different"]["reason"], "missing")
 
     def test_front_controller_toggles_a_single_source_option(self):
-        self.fields["source_pool"] = "|c1~Madrid"
+        self.fields["source_pool"] = "|c1~Madrid~"
         self.fields["expected_relations"] = "|c1~t1"
         result = self.run_action("controller")
         self.assertTrue(result["valid"])
