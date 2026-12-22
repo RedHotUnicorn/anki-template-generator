@@ -1,6 +1,6 @@
 # Editorial Visual Redesign
 
-**Status:** Concept A / Lexicographic Entry is accepted and in production; shared foundation is consolidated; Categorize and Sequence are visually harmonized; Collection's task-specific Editorial CSS is implemented, with targeted Anki review pending. Phase 6 supporting components is the active implementation milestone, followed by integrated Editorial review. A possible future reconsideration of Collection is recorded in `TODO.md`; no deprecation is approved.  
+**Status:** Concept A / Lexicographic Entry is accepted and in production; shared foundation is consolidated; Categorize and Sequence are visually harmonized; Collection's task-specific Editorial CSS is implemented, with targeted Anki review pending. In Phase 6, Hint's first Editorial CSS slice is merged in PR #128 and Regex Input / Answer Reveal styling is proposed in PR #129; targeted Anki review remains pending. Rich Content is the next supporting component to review. A possible future reconsideration of Collection is recorded in `TODO.md`; no deprecation is approved.  
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
 **First implementation experiment:** PR #86 (merged 2026-12-19)
@@ -840,8 +840,8 @@ Share the Editorial visual language with Lexicographic Entry and Categorize, but
 
 Review each component in the card family where it is used:
 
-- **Hint:** progressive disclosure and reveal controls. PR #128 consolidates its styling in the conditional `hint.css` asset and changes the reveal to an open, rule-bounded row with a quiet progress count, 44px touch target, subtle next-step cue, and visibly muted terminal disabled state. The focused Anki review remains pending.
-- **Regex Input / answer checking:** prompt, input, answer comparison, and quiet but legible correctness feedback.
+- **Hint:** progressive disclosure and reveal controls. PR #128 merged the conditional `hint.css` styling: an open, rule-bounded row with a quiet progress count, 44px touch target, subtle next-step cue, and visibly muted terminal disabled state. The focused Anki review remains pending.
+- **Regex Input / answer checking:** PR #129 proposes reading-style prompts, an open underline input with a visible focus state, and three distinct answer-underline styles (solid, dashed, dotted) so correctness is not communicated by color alone. Input persistence, prompt selection, comparison, and no-status-text behavior are unchanged. Targeted Anki review remains pending.
 - **Rich Content:** user-supplied HTML, images, and audio without unnecessary framing or destructive global styling.
 
 These components do not need one shared composition merely because they share the visual foundation.

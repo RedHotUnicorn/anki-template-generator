@@ -18,7 +18,7 @@ Questions: What is the German word for dog? | Translate “dog” into German. |
 Term: Hund
 ```
 
-The Front shows one randomly selected question and a single text input; it deliberately does not show Term, because Term is the correct answer. There is no submit button: the entered text is saved as it is typed. Use Anki's normal Show Answer action to move to Back. Back displays the compact Term and marks it with a colored underline: green for a matching answer, orange for a non-matching or empty answer, and muted gray if the regular expression is invalid. No status text is shown. The same question prompt is repeated on Back.
+The Front shows one randomly selected question and a single text input; it deliberately does not show Term, because Term is the correct answer. There is no submit button: the entered text is saved as it is typed. The prompt uses reading typography, while the answer field is an open underline with a visible focus state. Use Anki's normal Show Answer action to move to Back. Back displays the compact Term and marks it with a solid green underline for a matching answer, a dashed orange underline for a non-matching or empty answer, and a dotted muted-gray underline if the regular expression is invalid. No visible status text is shown. The same question prompt is repeated on Back.
 
 The current implementation supports one connected Regex Input / Answer Reveal pair per template. When using Answer Reveal, place exactly one Regex Input on Front and exactly one Term component on Back.
 
