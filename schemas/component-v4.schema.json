@@ -324,8 +324,7 @@
           },
           "then": {
             "required": [
-              "restore_on",
-              "mode"
+              "restore_on"
             ],
             "properties": {
               "restore_on": {
@@ -334,6 +333,11 @@
             },
             "not": {
               "anyOf": [
+                {
+                  "required": [
+                    "mode"
+                  ]
+                },
                 {
                   "required": [
                     "limit"
@@ -347,6 +351,16 @@
                 {
                   "required": [
                     "display_limit"
+                  ]
+                },
+                {
+                  "required": [
+                    "order"
+                  ]
+                },
+                {
+                  "required": [
+                    "show_columns"
                   ]
                 }
               ]
@@ -366,8 +380,42 @@
           },
           "then": {
             "not": {
-              "required": [
-                "restore_on"
+              "anyOf": [
+                {
+                  "required": [
+                    "restore_on"
+                  ]
+                },
+                {
+                  "required": [
+                    "mode"
+                  ]
+                },
+                {
+                  "required": [
+                    "limit"
+                  ]
+                },
+                {
+                  "required": [
+                    "initial_visible"
+                  ]
+                },
+                {
+                  "required": [
+                    "display_limit"
+                  ]
+                },
+                {
+                  "required": [
+                    "order"
+                  ]
+                },
+                {
+                  "required": [
+                    "show_columns"
+                  ]
+                }
               ]
             }
           }
