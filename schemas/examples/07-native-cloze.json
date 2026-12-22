@@ -1,0 +1,14 @@
+{
+  "schema_version": 4,
+  "name": "Native Cloze",
+  "field_content": {
+    "Text": { "shape": "scalar" }
+  },
+  "front": [
+    {
+      "kind": "anki_cloze",
+      "source": { "field": "Text" }
+    }
+  ],
+  "back": []
+}
