@@ -49,7 +49,7 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - [x] **Phase 0 — Close Concept A composition proof points.** Verified generic metadata states, role-derived prominence, and the lexical core using existing independent Definition/Example arrays and theme styling. The owner completed the contained Anki review on 2026-12-21; no structural extension was needed.
 - [x] **Phase 1 — Deliver Vocabulary Starter.** The accepted Lexicographic Entry composition is in the production Editorial CSS and generated card path. The owner accepted the generated vocabulary card after PR #116 corrected CSS scope selectors.
 - [x] **Phase 2 — Consolidate the shared visual foundation.** PR #119 separated Lexicographic Entry into ordered CSS modules while preserving shared Editorial assets and generated stylesheet behavior.
-- [x] **Phase 3 — Freeze Collection as legacy scope.** Its current schema v3 implementation, visual CSS, runtime, and example remain available for compatibility, but no further feature or visual work is planned before the future deactivation/migration decision. The no-JavaScript source exposure was fixed in PR #136. Collection is excluded from the retained-family release review.
+- [x] **Phase 3 — Retire Collection from active product scope.** The v3 implementation is legacy only; Collection is excluded from all v4 design and examples. The previous no-JavaScript exposure issue was fixed in PR #136.
 - [x] **Phase 4 — Deliver Categorize.** Information architecture and Editorial visual harmonization are complete in PRs #123 and #124. The hierarchy, multi-select relation semantics, distinct focus/selection states, and existing runtime behavior are preserved.
 - [x] **Phase 5 — Deliver Sequence.** Editorial visual harmonization is complete in PR #125. Open ordered rows, the distinct drag handle, horizontal focus treatment, position comparison, and mobile result clearance are preserved.
 - [x] **Hint manual QA.** The owner confirmed in Anki on 2026-12-22 that the Editorial reveal row, navigation, and final disabled state work normally.
@@ -62,7 +62,7 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - Work one production family at a time. A phase is not complete when a mockup looks good; it is complete when the generated Anki card works against its acceptance criteria.
 - Each implementation PR should have a narrow scope, identify affected families/behaviors, and include targeted automated checks. The owner performs the contained Anki review when runtime rendering or interaction is involved.
 - Preserve established schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them.
-- Reuse the shared visual contract, not Concept A's reading layout. Categorize and Sequence retain task-specific compositions. Collection is frozen legacy scope and is excluded from new design work.
+- Reuse the shared visual contract, not Concept A's reading layout. Relation and Reorder remain distinct task models with their own UI compositions. Collection is retired and excluded.
 - Do not combine visual delivery with configuration cleanup, broad refactors, or speculative abstractions.
 - **Closure:** the source-level Editorial integration review is complete and recorded in [Integrated Editorial Review](docs/plans/INTEGRATED_EDITORIAL_REVIEW.md). The first Editorial theme is a completed direction. Retro / Brutalist remains a separate future theme and does not block the v4 schema work.
 
@@ -79,6 +79,6 @@ The Collection procedures are retained only for targeted maintenance of the froz
 
 - Extract duplicated Activity/Sequence DOM helpers only when a third concrete caller or a clear maintenance benefit appears.
 - Split large modules only at demonstrated responsibility seams, not by line count.
-- Keep Categorize and Sequence as distinct Activity implementations; do not introduce a generic Activity Engine.
+- Keep Relation and Reorder as distinct task models; do not introduce a universal Activity Engine.
 - Multiple Sequence lists, richer Sequence rows, localization, additional Activity types, and a Preview Engine remain product decisions for a later prioritization pass.
 
