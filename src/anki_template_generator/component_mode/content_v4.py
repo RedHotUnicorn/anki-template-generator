@@ -123,6 +123,11 @@ def render_content_node(node, field_content):
             or config["column_separator"] in config["row_separator"]
         ):
             raise ContentRenderError("Table row and column separators must not overlap.")
+        config["presentation"] = _presentation_config(
+            presentation, shape, seen_names
+        )
+    else:
+        config["presentation"] = _presentation_config(presentation, shape)
 
     label = node.get("label")
     if label is not None and not isinstance(label, str):
