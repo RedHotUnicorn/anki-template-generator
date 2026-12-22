@@ -91,10 +91,12 @@ V4 defines four task kinds:
 
 A Relation task references:
 
-- `source_pool`: a Table of source records;
-- `target_pool`: a Table of target records;
-- `expected_relations`: a Table with `source_id` and `target_id` columns;
-- optional source- or target-side distractor Tables.
+- `source_pool`: a Table with a unique text `id`, a text `short` display value, and an optional text `rich` display value;
+- `target_pool`: the same Table structure;
+- `expected_relations`: a Table with text columns `source_id` and `target_id`;
+- optional source- or target-side distractor Tables, each a one-column text-ID pool.
+
+The optional `rich` column contains trusted Anki HTML. Normal Table cells remain text and are not interpreted as HTML.
 
 The expected answer is a set of pairs:
 
@@ -189,14 +191,16 @@ The JSON Schema cannot verify every cross-reference. The v4 validator must addit
 1. Every field reference resolves to a declared Anki field shape; every declared `field_content` entry is used.
 2. A consumer receives the correct Shape: Content accepts a declared field shape; Reveal and Answer Prompt require List; Relation pools and relation pairs require Table; Reorder requires Table; native Cloze requires Scalar.
 3. Table column names are unique. Table row values match the declared number of columns and their declared types.
-4. Relation source and target record IDs are unique within each pool. Every expected pair references an existing source and target. Duplicate expected pairs are rejected.
-5. A one-record Relation source pool uses the Select presentation; multiple source records use the multi-question Relation presentation. The task name remains `relation` in both cases.
-6. Relation attempts compare sets of pairs. No Boolean answer-key column or separate Select evaluator is used.
-7. Reorder has exactly one `position:number` and one `value:text` column, with unique finite positions.
-8. Task IDs are unique. Every `task_result.for` points to one Front task; task results cannot point to content or another result.
-9. Randomized Cloze uses a matching ID on Front and Back; Front selects one alternative and Back restores it.
-10. List/Table separators are non-empty, and Table row/column separators do not contain one another.
-11. `local_config.field` is separate from all referenced data fields.
+4. Relation pools require `id:text` and `short:text`; `rich:text` is optional. Relation pairs require exactly `source_id:text` and `target_id:text`. Distractor pools contain one text ID column.
+5. Relation source and target record IDs are unique within each pool. Every expected pair references an existing source and target. Duplicate expected pairs are rejected.
+6. A one-record Relation source pool uses the Select presentation; multiple source records use the multi-question Relation presentation. The task name remains `relation` in both cases.
+7. Relation attempts compare sets of pairs. No Boolean answer-key column or separate Select evaluator is used.
+8. Reorder requires `position:number` and `value:text`, with unique finite positions.
+9. Task IDs are unique. Every `task_result.for` points to one Front task; task results cannot point to content or another result. A Back result cannot be declared for a Front-only Reveal.
+10. Randomized Cloze uses a matching ID on Front and Back; Front selects one alternative and Back restores it.
+11. List/Table separators are non-empty, and Table row/column separators do not contain one another. Presentation options are valid only for their selected mode (`limit` only with `mode: "limit"`; `initial_visible` and `display_limit` only with `mode: "expand"`).
+12. `name` is a safe single output-directory name; field references contain only valid Anki field names; `javascript`, when present, is a relative path.
+13. `local_config.field` is separate from all referenced data fields.
 
 ## 10. Explicitly excluded from v4
 
