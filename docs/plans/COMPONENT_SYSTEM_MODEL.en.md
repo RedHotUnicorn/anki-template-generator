@@ -835,36 +835,40 @@ This is a conceptual combination of List, Anki Cloze rendering, Random one, and 
 
 ## 11. How to choose a building block
 
-> **ELI5 —** Start with the data structure, then ask what the learner must do. The answer should point to a small, recognizable pattern.
+> **ELI5 —** Start with the data structure, then ask what the generator should show and what the learner should do.
 
 ~~~mermaid
 flowchart TD
-    A["Start with an Anki field"] --> B{"Does Anki need to generate native Cloze cards?"}
-    B -->|Yes| C["Anki Cloze adapter"]
-    B -->|No| D{"What is the field Shape?"}
-    D -->|One value| E["Scalar"]
-    D -->|Records separated by delimiter| F["List"]
-    D -->|Rows and columns| G["Table"]
-    E --> H{"What does the learner do?"}
-    F --> H
-    G --> H
-    H -->|Nothing| I["Content View + Presentation"]
-    H -->|Reveal hidden content| J["Reveal, including Progressive Cloze"]
-    H -->|Choose options| K["Assign: Select profile"]
-    H -->|Assign categories| L["Assign: Categorize profile"]
-    H -->|Change item order| M["Reorder"]
-    H -->|Enter a response| N["Answer"]
+    A["Start with an Anki field"] --> B{"What is the Shape?"}
+    B -->|One value| C["Scalar"]
+    B -->|Set of records| D["List"]
+    B -->|Rows and columns| E["Table"]
+    C --> F["Presentation / Role"]
+    D --> G{"Choose one alternate context at random?"}
+    G -->|Yes, Cloze variants| H["Randomized Cloze: random_one + persisted index"]
+    G -->|No| F
+    E --> F
+    H --> I["Render with Anki Cloze"]
+    I --> J["Front / Back use the same selected wording"]
+    F --> K{"What does the learner do?"}
+    J --> K
+    K -->|Nothing| L["View"]
+    K -->|Uncover hints| M["Reveal"]
+    K -->|Select or connect| N["Assign: Select / Categorize"]
+    K -->|Change item order| O["Reorder"]
+    K -->|Enter a response| P["Answer"]
 ~~~
 
 A useful diagnostic is:
 
-- If only the **meaning** changes, consider a Role.
+- If only the **educational function** changes, consider a Role.
 - If only the visible heading changes, use a Label.
-- If only the **visible prominence** changes, consider an Emphasis override.
-- If only the **visible subset of columns/records** changes, use Presentation.
-- If the learner's **action or saved answer model** changes, it may be a different Task or Task profile.
-- If only the **visual language** changes, change the Theme, not the content model.
-- If the way a field is split changes, first check whether that is already described by a different Shape.
+- If only the number of visible records changes, use All / Limit / Expand / Step.
+- If one alternate wording of the same knowledge must be selected, use List + Randomized Cloze; this is not Reveal and not a new Task.
+- If only the visible set of columns changes, use optional show_columns; without it, show all columns.
+- If the learner's action or saved answer model changes, it may be a different Task or Task profile.
+- If only the visual language changes, change CSS in Anki Styling, not the content JSON.
+- If one note needs a different separator, use CardConfig rather than a new Shape.
 
 ## 12. Mapping the current components to the proposed model
 
@@ -872,60 +876,63 @@ A useful diagnostic is:
 
 | Current component | Proposed conceptual home | Initial recommendation |
 |---|---|---|
-| term | Scalar Content View, role term | Keep its semantic treatment |
-| definition_list | List Content View, role definition | Candidate to merge at public-config level |
-| example_list | List Content View, role example | Candidate to merge at public-config level |
-| mnemonic | List Content View, role mnemonic | Candidate to merge at public-config level; Reveal may be a separate task |
-| rich_content | Native field/document Content View | Keep as a way to render a complete field, not a separate media system |
-| hint | Reveal task over a List | Keep behavior distinct from Step navigation |
-| regex_input + answer_reveal | Answer task + task result | One public task contract may have separate Front/Back renderers |
-| categorize + categorize_reveal | Assign: Categorize profile + task result | Preserve the many-to-many model |
-| sequence + sequence_reveal | Reorder task + task result | Preserve the ordered-ID model |
-| collection | Table Content View with projection, sampling, and ordering | Reassess; current row sampling is not learner selection |
-| cloze | Anki-native Cloze generation + optional Progressive Reveal profile | Keep native card generation and interactive reveal as distinct behaviors |
+| term | Scalar Content View, role Focus | Keep its semantic status as the card's main subject |
+| definition_list | List Content View, role Recall | Candidate to merge at public-config level with other lists |
+| example_list | List Content View, role Context | Candidate to merge at public-config level |
+| mnemonic | List Content View, role Hint | Candidate to merge at public-config level |
+| rich_content | Native field/document View, role Context | Keep as a renderer for a complete Anki field |
+| hint | Reveal interaction, role Hint | Keep as distinct behavior; do not conflate with Step |
+| regex_input + answer_reveal | Answer + Prompt source | Keep Regex as the sufficient current validator |
+| categorize + categorize_reveal | Assign: Categorize profile | Preserve the many-to-many contract |
+| sequence + sequence_reveal | Reorder | Preserve the separate ordering and evaluation model |
+| collection | Table/Matrix View | Keep; Selection, Order, and optional column projection remain separate operations |
+| cloze | Native Anki Cloze + Randomized Cloze presentation pattern | Native card generation remains separate; random alternate selection is List + saved index |
 
 This table is a classification hypothesis, not a removal or migration decision. Internal renderers may remain separate even when public configuration is unified.
 
-Select is not a separate top-level Task here: it is an Assign profile. The selection interface and categorization interface do not need to be identical.
+Select is not a separate top-level Task here: it is an Assign profile. The selection interface and categorization interface may differ.
 
 ## 13. Architecture implications and implementation boundaries
 
-> **ELI5 —** Share data and rules where they genuinely match. Do not force different learner actions through one universal interface.
+> **ELI5 —** Share data and boring infrastructure where they genuinely match. Different learner actions and different restoration rules should remain explicit.
 
 A possible implementation boundary is:
 
 ~~~mermaid
 flowchart LR
-    A["Anki Fields"] --> B["Shape-aware field interpretation"]
+    A["Anki Fields"] --> B["Shape-aware parsing"]
     B --> C["Normalized Scalar / List / Table"]
-    C --> D["Presentation Projection"]
-    D --> E["Theme Renderer"]
-    C --> F["Task-specific Controller"]
-    F --> G["Task-specific Attempt State"]
-    G --> H["Task-specific Evaluator"]
-    H --> I["Back Result Renderer"]
+    C --> D["Presentation / Role"]
+    D --> E["Theme CSS in Anki Styling"]
+    C --> F["Task-specific runtime"]
+    F --> G["Attempt state"]
+    G --> H["Task-specific evaluation"]
+    H --> I["Back result"]
     E --> J["Generated Anki Card"]
     I --> J
-    K["Anki Cloze Adapter"] --> J
-    L["Progressive Reveal Controller"] --> F
+    K["Anki Cloze filter"] --> L["Rendered Cloze HTML"]
+    L --> M["Randomized Cloze selector"]
+    M --> G
 ~~~
 
 Possible responsibilities:
 
-- **Python configuration layer:** validate field references, Shape, optional column definitions, task pairing, and allowed options. It does not read the user's actual note values.
-- **Field/Shape layer:** generate Anki replacements and, where needed, invoke Scalar/List/Table parsers. A separate public Serialization axis is not needed.
+- **Python configuration layer:** validate field references, Shape, optional column metadata, local configuration, task pairing, and allowed options. It does not read the user's actual note values.
+- **Field/Shape layer:** generate Anki replacements and invoke Scalar/List/Table parsers. A separate public Serialization axis is not needed.
+- **CardConfig resolver:** merge template defaults with allowed per-note overrides before parsing the field. It does not change Shape or become an arbitrary JSON patch.
 - **Normalized data contract:** describe scalar values, list records, and table rows/columns consistently.
-- **Presentation layer:** project columns, choose record visibility, and declare automatic ordering.
+- **Presentation layer:** manage All/Limit/Expand/Step, subset or random_one selection, optional column visibility, and sorting.
+- **Randomized Cloze selector:** choose one List alternative on Front and persist its index; Back restores the same variant. This is a small selection/restoration mechanism, not a separate Task Engine.
 - **Task runtimes:** own only the interaction and state they require. Read-only content should not need JavaScript.
 - **Assign profiles:** may share a selected-relation model, but Select and Categorize keep different controls and constraints.
-- **Reorder runtime:** keeps its own ordered-ID contract and evaluation.
+- **Reorder runtime:** keeps its own submitted-order contract and comparison against numeric canonical position.
 - **Evaluators:** remain specialized to the semantics of each task or profile.
-- **Theme assets:** map roles and states to visual composition without taking ownership of task logic.
-- **Cloze adapter:** emits Anki's native replacement. Progressive Reveal separately controls staged uncovering and must not reproduce Anki's card generation.
+- **Theme assets:** map Roles and states to visual composition through CSS applied in Anki Styling.
+- **Cloze adapter:** emits Anki's native replacement. The generator should not reimplement Cloze card generation.
 
 Do not infer that every box must become a new Python package or JavaScript module. The diagram describes responsibilities, not a mandatory file tree.
 
-Do not merge Categorize, Select, and Sequence into a universal Activity Engine just because their answers can be represented with relations or IDs. A shared data model is useful where it removes real duplication; different invariants and learner actions should remain explicit.
+Do not merge Categorize, Select, and Sequence into a universal Activity Engine just because their answers can be represented with relations or indexes. Shared infrastructure is useful where it removes real duplication; different invariants and learner actions should remain explicit.
 
 ## 14. Remaining questions before architecture work
 
@@ -952,17 +959,19 @@ Decisions already reflected in this model:
 
 ## 15. Suggested validation and delivery sequence
 
-> **ELI5 —** Agree on the rules first, draw the intended cards second, and only then redesign the code.
+> **ELI5 —** Agree on the model and verify existing contracts first. Then draw the cards, and only after that change the code.
 
-1. **Validate vocabulary:** agree on Source, Shape, optional Column metadata, Role, Label, Presentation, Task, Evaluation, and Theme. Do not introduce Serialization as a separate user-facing axis.
-2. **Validate data shapes:** use real Anki examples for Scalar, List, and Table, including HTML in a value and delimiters inside content.
-3. **Validate Column metadata:** confirm simple tables work with column1...columnN, and explicit schemas are needed only for meaning, types, or identity.
-4. **Validate Presentation:** draw one List in All and Step, and one Table projected to one, two, and all columns.
-5. **Validate task contracts:** draw Front, attempt state, and Back for Reveal (including Progressive Cloze), Assign (Select and Categorize profiles), Answer, and Reorder.
-6. **Create the SVG atlas:** one SVG per functional pattern, showing Front, Back, key states, and responsive composition. SVG explains the visual contract; Markdown specifies data and behavior.
-7. **Write task/content contracts:** define input, output/attempt state, evaluation, empty state, and failure behavior for each pattern.
-8. **Propose the public JSON shape:** check the examples in this document against real card authoring. Remove settings that do not solve a concrete use case.
-9. **Only then prepare implementation slices:** first data/presentation foundations, then one content family or task profile at a time. Do not combine a conceptual rewrite with a broad CSS rewrite.
+1. **Validate vocabulary:** agree on Source, Shape, optional Column metadata, Role, Label, Presentation, Task, Evaluation, CardConfig, and Theme. Do not introduce Serialization as a separate user-facing axis.
+2. **Validate real Shapes:** Scalar, List, and Table; test current escaping rules, HTML inside List, and text-only Table cells.
+3. **Validate CardConfig:** test one template-level separator and one per-note override; do the same for Table row/column separators. Confirm empty or invalid CardConfig returns to template defaults.
+4. **Validate column types:** a Table without metadata uses column1...columnN and text by default; test Number sorting/Sequence and Boolean Collection selection.
+5. **Validate Presentation:** All, Limit, Expand, and Step on short and long Lists; test Hint Reveal separately; test Matrix with optional column projection.
+6. **Validate state restoration:** recheck the known localStorage paths for Regex Input, Collection, Categorize, and Sequence. Do not collapse them into one unproven generic behavior.
+7. **Prototype Randomized Cloze:** use several alternate sentences with matching c1/c2 mappings; randomly select on Front; save the index; restore the exact variant on Back. Test Desktop and AnkiMobile — the reference implementation warns that AnkiMobile may behave differently.
+8. **Create the SVG atlas:** Front, Back, key states, and narrow composition for View/Reveal, Matrix, Assign Select/Categorize, Reorder, Answer, and Randomized Cloze.
+9. **Write contracts:** define input, output/attempt state, evaluation, empty state, and failure behavior for each interactive pattern.
+10. **Propose the public JSON shape:** check the examples in this document against real card-authoring scenarios. Remove settings that do not solve a concrete use case.
+11. **Only then prepare implementation slices:** first data/Presentation/CardConfig foundations, then one content family or task profile at a time. Do not combine a conceptual rewrite with a broad CSS rewrite.
 
 A phase is validated only when the owner accepts the model and representative SVGs. No code change is authorized by this discussion draft.
 
@@ -974,25 +983,27 @@ A phase is validated only when the owner accepts the model and representative SV
 |---|---|
 | Source | Physical Anki field or other declared input |
 | Shape | Scalar, List, or Table; also defines the standard parsing grammar |
-| Column metadata | Optional names, types, and properties for Table columns |
-| Role | Semantic meaning of content |
+| Column metadata | Optional names/types for Table columns |
+| Role | Educational function of content: Focus, Prompt, Recall, Hint, or Context |
 | Label | Literal visible heading |
-| Emphasis | Visual prominence |
-| Presentation | Projection, record visibility, and automatic ordering |
+| Presentation | Data visibility, sampling, ordering, and projection |
 | Task | Learner-facing action pattern |
 | Assign profile | Relation-building variant: Select or Categorize |
-| Attempt | Saved learner response and required task context |
+| Attempt | Saved learner action and required context |
 | Evaluation | Comparison of an attempt with expected data |
-| Theme | Visual language for the card |
-| Anki Cloze adapter | Bridge to Anki's native Cloze card generation |
-| Progressive Reveal | Stepwise uncovering of fragments on one card |
+| CardConfig | Constrained per-note overrides stored in an Anki field |
+| Theme | Visual language selected through CSS in Anki Styling |
+| Anki Cloze | Native Cloze markers and Anki card generation |
+| Randomized Cloze | List of alternate wordings + random selection of one with Back restoration |
+| Reveal | Stepwise uncovering of hints without evaluation |
 
 References:
 
 - [Anki Manual — Field Replacements](https://docs.ankiweb.net/manual/templates/fields)
 - [Anki Manual — Cloze Deletion](https://docs.ankiweb.net/manual/editing#cloze-deletion)
+- [Expertium — Note Types to Avoid Pattern Matching](https://expertium.github.io/Avoid_Pattern_Matching.html)
+- [Randomized Cloze implementation](https://github.com/Vilhelm-Ian/Interactive_And_Randomize_Anki_Note_Types)
 - [Anki Manual — Adding and Editing Notes](https://docs.ankiweb.net/manual/editing)
-- [Anki Forums — Cloze deletion in successive order](https://forums.ankiweb.net/t/how-to-cloze-deletion-in-successive-order/29847)
 - [Current project architecture](../ARCHITECTURE.md)
 - [Current implementation status](../STATUS.md)
 - [Historical field-content research](UNIVERSAL_CONTENT_MODEL.md)
