@@ -110,6 +110,8 @@ The distinction comes from the source data cardinality, not from a separate task
 
 A Relation attempt stores the submitted pairs. Evaluation compares the submitted set with the expected set; missing and extra pairs remain distinguishable for feedback.
 
+The standalone v4 Relation renderer/runtime is now implemented in `component_mode/relation_v4.py` and `assets/runtime/relation_v4.js`. It builds the prompt/option pools from expected relation rows, adds optional distractor IDs after resolving them through the corresponding pool, supports both directions, saves canonical Source/Target pairs for Back, and reports matched, missing, and extra links. A one-row Source pool naturally produces the Select view; multiple Source rows produce a question-by-question Relation view. This component-level implementation is covered by Python and Node tests but is not yet connected to full v4 generation or the CLI.
+
 ### 5.2 Reorder
 
 > **ELI5 —** Reorder asks the learner to rearrange records. It is not the same as sorting the data automatically.
