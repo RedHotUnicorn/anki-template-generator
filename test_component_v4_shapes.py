@@ -309,6 +309,16 @@ class ReorderDataValidationTests(unittest.TestCase):
             "REORDER_POSITION_DUPLICATE",
         )
 
+
+    def test_reorder_requires_text_value(self):
+        rows = [{"position": Decimal("1"), "value": 123}]
+        with self.assertRaises(ShapeDataError) as caught:
+            validate_reorder_data(rows)
+        self.assertEqual(
+            caught.exception.diagnostics[0].code,
+            "REORDER_VALUE_INVALID",
+        )
+
     def test_reorder_rejects_non_finite_positions(self):
         rows = [{"position": Decimal("NaN"), "value": "bad"}]
         with self.assertRaises(ShapeDataError) as caught:
