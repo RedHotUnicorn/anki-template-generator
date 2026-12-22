@@ -68,11 +68,11 @@ Welche Schritte gehören zu einer guten Entscheidung?
 
 ### Choices (Boolean ~ Text)
 ~~~text
-| true ~ die Entscheidung
-| false ~ entscheiden
-| false ~ entscheidend
-| false ~ der Entscheider
-| false ~ entscheidungsfreudig
+| true ~ Problem und Ziel klären
+| true ~ Informationen sammeln
+| false ~ Die erste Möglichkeit ungeprüft wählen
+| true ~ Vor- und Nachteile abwägen
+| false ~ Ausschließlich zufällig auswählen
 ~~~
 
 ### Cities
