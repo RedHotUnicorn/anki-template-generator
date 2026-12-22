@@ -73,6 +73,14 @@ class ComponentV4SchemaTests(unittest.TestCase):
         self.assertTrue(limit_rules)
         self.assertIn("limit", limit_rules[0]["then"]["required"])
 
+        random_one_rules = [
+            rule for rule in rules
+            if rule.get("if", {}).get("properties", {}).get("select", {}).get("const") == "random_one"
+        ]
+        self.assertEqual(len(random_one_rules), 1)
+        self.assertNotIn("mode", random_one_rules[0]["then"].get("required", []))
+        self.assertIn("restore_on", random_one_rules[0]["then"]["required"])
+
         content_rules = self.schema["$defs"]["contentNode"]["allOf"]
         self.assertEqual(len(content_rules), 1)
         self.assertIn("id", content_rules[0]["then"]["required"])
