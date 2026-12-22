@@ -266,7 +266,7 @@ Hint is included in `examples/03-text-rich/template.json` and was manually teste
 
 ## Manual Rich Content check
 
-Use the separate [Rich Content example](../examples/rich_content/README.md) to create a note type with `Term` and `Explanation`. Test a field containing ordinary text, HTML, an image inserted by Anki's editor, and an Anki audio reference inserted by Anki. Confirm on Back that the field is wrapped as expected and that Anki handles media references. To check Front manually, also place a `rich_content` component in the example's `front` array. The generator itself does not inspect, convert, or manage this content. Record the Anki client/version and results; Python and Node checks do not verify image or audio rendering in Anki.
+Use the `DecisionMedia` field in [the rich-text example](../examples/README.md#03-text-rich) to check Rich Content. Test a field containing ordinary text, HTML, an image inserted by Anki's editor, and an Anki audio reference inserted by Anki. Confirm on Back that the field is wrapped as expected and that Anki handles media references. To check Front manually, also place a `rich_content` component in the example's `front` array. The generator itself does not inspect, convert, or manage this content. Record the Anki client/version and results; Python and Node checks do not verify image or audio rendering in Anki.
 
 ## Manual Activity Dimension rich-content check
 
