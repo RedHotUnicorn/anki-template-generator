@@ -8,26 +8,27 @@
 
 > **ELI5 —** We want a small set of building blocks that can describe many cards without turning JSON into a programming language.
 
-The current component set grew incrementally as concrete use cases appeared. That was appropriate for a proof of concept, but similar responsibilities now appear under different names. Definition, Example, and Mnemonic use a shared list renderer; Questions is a list of prompts embedded inside Answer Input; Collection selects records for display but does not ask the learner to select an answer; Categorize and Sequence are distinct tasks with their own attempt models.
+The current component set grew incrementally as concrete use cases appeared. That was appropriate for a proof of concept, but similar responsibilities now appear under different names. Definition, Example, and Mnemonic use a shared list renderer; Questions are a Prompt source for Answer Input; Collection displays tabular data but does not ask the learner to choose an answer; Categorize and Sequence remain distinct tasks with their own rules.
 
 The next step should be a **functional model review**, not an immediate code rewrite.
 
 Guiding principles:
 
-1. **One data structure should support multiple meanings.** A list can contain definitions, examples, prompts, options, or hints.
-2. **Meaning is not behavior.** A semantic role may influence visual defaults, but it must not silently change parsing, persistence, or evaluation.
-3. **Presentation is not data shape.** A table can be shown as one column, several columns, or a full record.
-4. **Automatic transformations are not learner actions.** Sorting or sampling records differs from asking a learner to select or reorder them.
-5. **Tasks own their answer model.** Assigning relations and reordering items are different problems and should not be forced into one generic Activity engine.
-6. **Theme is visual, not content data.** Colors, fonts, spacing, surfaces, and control appearance belong to the rendering theme.
-7. **Native Anki generation and template interaction are different responsibilities.** Native Cloze creates Anki cards; Progressive Cloze can be a Reveal profile on one card.
-8. **No speculative universal engine.** Share parsing and low-level helpers only when their contracts genuinely match.
+1. **One data structure should support multiple meanings.** A list can contain definitions, examples, questions, alternate contexts, or hints.
+2. **Meaning is not behavior.** A Role may influence visual defaults, but it must not silently change parsing, persistence, or evaluation.
+3. **Presentation is not data shape.** The same table can be shown in full, as a limited number of rows, or as a selected subset.
+4. **Automatic transformations are not learner actions.** Selection, random order, and sorting are performed by the program; Reorder is performed by the learner.
+5. **Tasks own their answer model.** Assigning relations and reordering items should not be forced into one generic Activity engine.
+6. **Theme is visual, not content data.** The visual style is applied through CSS in Anki Styling.
+7. **Native Cloze and Randomized Cloze are different responsibilities.** Anki generates Cloze cards; Randomized Cloze selects one of several alternate contexts for the same knowledge and preserves that choice for Back.
+8. **Local configuration is part of the model.** CardConfig allows separators and a constrained set of settings to be overridden for an individual note.
+9. **No speculative universal engine.** Share parsing and low-level helpers only when their contracts genuinely match.
 
 The intended outcome is a model that is easier to explain, configure, render, test, and extend.
 
 ## 2. The model as a whole
 
-> **ELI5 —** First define the field's structure. Then decide what to show. Only after that decide what the learner should do.
+> **ELI5 —** First define the field's structure. Then decide which data to show. After that, determine whether the learner needs to do anything.
 
 The proposed conceptual layers are:
 
@@ -35,46 +36,48 @@ The proposed conceptual layers are:
 |---|---|---|
 | Source | Where does the value come from? | Anki note field |
 | Shape | How is the logical data organized? | Scalar, List, Table |
-| Column metadata (optional) | Does the table need meaningful column names or special properties? | column1, short, id |
-| Role | What does the content mean? | Term, Definition, Example, Prompt |
-| Presentation | Which data is visible and in what order? | Column projection, All, Step, Limit, source/random/sorted order |
+| Column metadata (optional) | Does the table need explicit column information? | Number, Boolean, column names |
+| Role | What educational function does the content serve? | Focus, Prompt, Recall, Hint, Context |
+| Presentation | Which records are visible and how? | All, Limit, Expand, Step, Random one, sort |
 | Task / Interaction | What does the learner do? | View, Reveal, Assign, Reorder, Answer |
 | Evaluation | How is the response checked? | Regex, selected-ID comparison, relation or order comparison |
+| Local overrides | What can one note override? | CardConfig: separators, labels, font size, selection/order |
 
-**Serialization is no longer treated as an independent model layer.** Shape defines both the logical structure and its standard parsing grammar. A parser still implements that grammar, but the configuration should not repeat information already implied by Shape.
+**Serialization is not a separate layer.** Shape defines the logical structure and its standard parsing grammar. Separators remain configurable field-level parameters and can be overridden through CardConfig.
 
-Theme sits alongside these layers. It turns semantic information and component state into typography, composition, colors, spacing, and controls. Theme is not a property of note content.
+Theme sits outside the content model. It maps Roles and component states to typography, composition, colors, spacing, and controls. The theme is selected by applying CSS in the Anki note type's Styling field.
 
 ~~~mermaid
 flowchart TD
-    A["Anki note field"] --> B{"Does Anki need to generate native Cloze cards?"}
-    B -->|Yes| C["Anki Cloze adapter"]
-    B -->|No| D{"What is the field Shape?"}
-    D -->|Scalar| E["Read the whole field"]
-    D -->|List| F["Parse records using List rules"]
-    D -->|Table| G["Parse rows and columns using Table rules"]
-    E --> H["Normalized data"]
-    F --> H
-    G --> H
-    H --> I["Role + Presentation"]
-    I --> J{"What does the learner do?"}
-    J -->|Nothing| K["View"]
-    J -->|Reveal content progressively| L["Reveal"]
-    J -->|Choose options| M["Assign: Select profile"]
-    J -->|Assign categories| N["Assign: Categorize profile"]
-    J -->|Change order| O["Reorder"]
-    J -->|Enter a response| P["Answer"]
-    M --> Q["Task-specific state and evaluation"]
-    N --> Q
-    O --> Q
-    P --> Q
-    K --> R["Theme renders the result"]
-    L --> R
+    A["Anki note field"] --> B{"What is the field Shape?"}
+    B -->|Scalar| C["Read the whole field"]
+    B -->|List| D["Parse List records"]
+    B -->|Table| E["Parse Table rows and columns"]
+    C --> F["Normalized data"]
+    D --> F
+    E --> F
+    F --> G{"Is Randomized Cloze required?"}
+    G -->|Yes| H["Select one alternative"]
+    H --> I["Persist selected index for Back"]
+    G -->|No| J["Ordinary Presentation"]
+    I --> K["Render / Anki Cloze filter"]
+    J --> K
+    K --> L{"What does the learner do?"}
+    L -->|Nothing| M["View"]
+    L -->|Reveal a hint| N["Reveal"]
+    L -->|Select or connect| O["Assign: Select / Categorize"]
+    L -->|Change order| P["Reorder"]
+    L -->|Enter a response| Q["Answer"]
+    M --> R["CSS / Theme"]
+    N --> R
+    O --> R
+    P --> R
     Q --> R
-    C --> R
 ~~~
 
-This is a conceptual map, not a one-to-one mapping to Python modules. Select is shown as an Assign profile, not a separate top-level Task.
+CardConfig is not a new data layer or an arbitrary schema override. It is a constrained set of per-note overrides applied before the relevant parser or behavior.
+
+This is a conceptual map, not a one-to-one mapping to Python modules. Randomized Cloze is shown as a list-presentation variant, not as a separate learning task.
 
 ## 3. Anki fields, Shape, and CardConfig
 
@@ -346,15 +349,15 @@ Random order and selecting one item are not equivalent. For Randomized Cloze, th
 
 ## 6. Tasks and learner interaction
 
-> **ELI5 —** A Task describes what the learner does. Different interaction variants can share an answer model while using different controls and constraints.
+> **ELI5 —** A Task describes what the learner does. Randomly choosing an example by the program is not itself a Task.
 
 The proposed top-level vocabulary is:
 
 | Pattern | Learner action | Evaluation |
 |---|---|---|
 | View | Read content; no answer | None |
-| Reveal | Progressively uncover hints or fragments | None |
-| Assign | Select items or connect sources to targets | Compare selected IDs or expected relations |
+| Reveal | Progressively uncover hints | None |
+| Assign | Select options or connect sources to targets | Compare selected IDs or expected relations |
 | Reorder | Move records into a sequence | Compare with canonical order |
 | Answer | Enter a response to a prompt | Apply a validator |
 
@@ -362,44 +365,46 @@ The proposed top-level vocabulary is:
 
 > **ELI5 —** View shows information but does not ask the learner to submit an answer.
 
-View is passive content display. It may still use All, Step, Limit, and automatic ordering. Those controls do not turn it into an evaluated exercise.
+View is passive content display. It may use All, Limit, Expand, Step, random sampling, and sorting. These controls do not turn it into an evaluated exercise.
 
 ### 6.2 Reveal
 
-> **ELI5 —** Reveal lets the learner uncover hints or hidden fragments in stages without grading an answer.
+> **ELI5 —** Reveal lets the learner uncover hints in stages without grading an answer.
 
-Reveal is a non-evaluative interaction. The learner advances through a sequence of hints or information levels. The current Hint component is the concrete starting point. Progressive Cloze can also be represented as Reveal: individual marked fragments are opened while previously revealed fragments remain visible.
+Reveal is a non-evaluative interaction. The learner advances through a sequence of hints or information levels. The current Hint component is the concrete starting point.
 
 Step and Reveal must not be conflated:
 
 - Step navigates among peer records (for example, Example 1, Example 2, Example 3).
-- Reveal advances through deliberately staged information (for example, ? → partial clue → fuller clue).
+- Reveal uncovers hint levels (for example, ? → partial clue → fuller clue).
 
 Neither requires correctness evaluation.
 
+Randomized Cloze is not Reveal. It selects one context from several alternatives before showing the card.
+
 ### 6.3 Select — a restricted Assign profile
 
-> **ELI5 —** Choosing from options can be represented as assigning each option the state “selected”. It is a special case of Assign, not necessarily a separate Task.
+> **ELI5 —** Choosing from options can be represented as assigning each option the state “selected”. It is a special case of Assign, not a separate top-level Task.
 
-Select means the learner chooses a subset from one pool of options. In a relation model, this can be represented by assigning each option to an implicit target **selected**. Single-select adds the constraint “exactly one”; multi-select adds an allowed cardinality range.
+Select means the learner chooses a subset from one pool of options. In a relation model, this can be represented by assigning each option to an implicit target **selected**. Single-select requires exactly one; multi-select allows a defined cardinality range.
 
 The minimal attempt state is the set of selected option IDs. Evaluation compares it with the expected set and checks the cardinality constraint.
 
-This is an Assign profile with a dedicated selection interface (for example, radio/checkbox-style controls), not full categorization with two pools.
+This is an Assign profile with a dedicated selection interface (for example, radio/checkbox-style controls), not categorization with two pools.
 
-Do not confuse this with the current Collection **selection** option. Collection selection samples which source records are displayed; it is not the learner selecting an answer.
+Do not confuse this with the current Collection **selection** option. Collection automatically samples source records for display; it is not learner answer selection.
 
 ### 6.4 Assign — explicit relations between pools
 
-> **ELI5 —** Assign connects items from one pool to items in another. Categorize is an Assign profile with explicit targets.
+> **ELI5 —** Assign connects items from one pool to items in another. Categorize is an Assign profile with explicit categories.
 
-Assign is the broader pattern for building relations:
+Assign is a relation-building pattern:
 
 - there is a source pool;
-- there may be an explicit target/category pool;
+- there is an explicit target/category pool;
 - the learner creates relations between sources and targets;
 - expected relations define correctness;
-- many-to-many relations are allowed when the profile permits them.
+- many-to-many links are allowed when the profile permits them.
 
 The current Categorize component is an Assign profile with two explicit pools. Formally, expected relations can be represented as a subset of the Cartesian product:
 
@@ -407,31 +412,29 @@ The current Categorize component is an Assign profile with two explicit pools. F
 
 This is not generic graph editing. The initial Categorize contract should preserve its current many-to-many semantics.
 
-Select uses the same general idea of a relation, but with one pool and an implicit selected target. The controls and constraints differ between these profiles.
-
 ### 6.5 Reorder
 
 > **ELI5 —** Reorder asks the learner to rearrange items; it is not automatic sorting.
 
-Reorder means the learner changes the order of records. The task needs stable item identities and a canonical order for evaluation.
+Reorder means the learner changes the order of records. Current Sequence uses IDs generated from original row indexes and a separate canonical order derived from a numeric position column. A user-provided ID column is not required for every row.
 
-This is the current Sequence pattern. It must remain distinct from automatic sorting. Although order can also be modeled mathematically as an item-to-position mapping, its rules and evaluation differ from Assign; we should not merge them merely because their mathematical representations look similar.
+Reorder remains a separate task: its contract and evaluation differ from Assign, even though order can be represented mathematically as an item-to-position mapping.
 
 ### 6.6 Answer
 
 > **ELI5 —** Answer asks the learner to enter a response that can be checked.
 
-Answer means the learner enters a response to a prompt. The task owns:
+Answer means the learner enters a response to a Prompt. The task owns:
 
-- an optional prompt source, often a List of alternative questions;
+- an optional Prompt source, often a List of alternative questions;
 - prompt-selection behavior;
 - a response control (initially text input);
 - a validator;
-- an attempt record sufficient to restore the same prompt and response on Back.
+- an attempt record sufficient to restore the same Prompt and response on Back.
 
-Regex Input is one implementation of Answer, not necessarily a permanent top-level component name. Regex is one validator, not the whole Answer model.
+Regex Input is one implementation of Answer, not necessarily a permanent top-level component name. Regex is sufficient as the current validator. The chosen question and typed response are already persisted through guarded localStorage.
 
-Candidate validators include exact string, normalized string, and regex. More complex linguistic evaluation is outside the initial proposal.
+Randomized Cloze with type-in can reuse the same Answer/Regex model. It does not need a separate task type just for that combination.
 
 ## 7. Evaluation and attempt state
 
