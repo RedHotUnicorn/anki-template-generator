@@ -6,7 +6,7 @@
 
 Назови его `ATG Test Bench` и добавь поля в точности с такими именами:
 
-`Term`, `Definitions`, `Examples`, `Mnemonics`, `Hints`, `POS`, `CEFR`, `DecisionMedia`, `CardConfig`, `AnswerRegex`, `Questions`, `Question`, `Rows`, `Cities`, `Categories`, `CityCategories`, `CategoryDistractors`, `Clauses`.
+`Term`, `Definitions`, `Examples`, `Mnemonics`, `Hints`, `POS`, `CEFR`, `DecisionMedia`, `CardConfig`, `AnswerRegex`, `Questions`, `Question`, `Choices`, `Cities`, `Categories`, `CityCategories`, `CategoryDistractors`, `Clauses`.
 
 
 ## 2. Пример значений полей
@@ -66,14 +66,13 @@ Wie heißt „decision“ auf Deutsch? | Welches Substantiv passt zu „eine Wah
 Welche Schritte gehören zu einer guten Entscheidung?
 ~~~
 
-### Rows (Boolean ~ Number ~ Text)
+### Choices (Boolean ~ Text)
 ~~~text
-| true ~ 1 ~ Ziel und Problem klären
-| true ~ 2 ~ Informationen sammeln
-| false ~ 3 ~ Die erste Möglichkeit ungeprüft wählen
-| true ~ 4 ~ Kriterien festlegen
-| false ~ 5 ~ Ausschließlich zufällig auswählen
-| true ~ 6 ~ Vor- und Nachteile abwägen
+| true ~ die Entscheidung
+| false ~ entscheiden
+| false ~ entscheidend
+| false ~ der Entscheider
+| false ~ entscheidungsfreudig
 ~~~
 
 ### Cities
@@ -121,12 +120,12 @@ Welche Schritte gehören zu einer guten Entscheidung?
 }
 ~~~
 
-Для отдельной проверки Collection ID `matrix` в примере 05:
+Для отдельной проверки Collection ID `choices` в примере 05:
 
 ~~~json
 {
   "components": {
-    "matrix": {
+    "choices": {
       "selection": {"mode": "random", "count": 4},
       "front": {"order": "original"},
       "back": {"order": "random"}
