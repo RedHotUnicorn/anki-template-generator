@@ -76,21 +76,26 @@ Welche Schritte gehören zu einer guten Entscheidung?
 | true ~ 6 ~ Vor- und Nachteile abwägen
 ~~~
 
-### Cities / Categories / CityCategories / CategoryDistractors
+### Cities
 ~~~text
-Cities:
 | berlin ~ Berlin
 | munich ~ München
+~~~
 
-Categories:
+### Categories
+~~~text
 | city ~ Stadt
 | river ~ Fluss
+~~~
 
-CityCategories:
+### CityCategories
+~~~text
 | berlin ~ city
 | munich ~ city
+~~~
 
-CategoryDistractors:
+### CategoryDistractors
+~~~text
 | river
 ~~~
 
