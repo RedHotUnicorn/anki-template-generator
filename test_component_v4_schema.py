@@ -105,7 +105,7 @@ class ComponentV4SchemaTests(unittest.TestCase):
         )
 
     def test_examples_are_v4_and_use_kind_discriminator(self):
-        self.assertGreaterEqual(len(self.examples), 7)
+        self.assertEqual(len(self.examples), 8)
         for filename, config in self.examples.items():
             with self.subTest(filename=filename):
                 self.assertEqual(config["schema_version"], 4)
@@ -142,6 +142,15 @@ class ComponentV4SchemaTests(unittest.TestCase):
                 )
                 self.assertEqual(set(values), set(config.get("field_content", {})))
                 self.assertTrue(all(isinstance(value, str) for value in values.values()))
+
+    def test_reorder_example_keeps_focus_and_move_actions_separate(self):
+        actions = self.examples["04-reorder"]["interaction"]["user_actions"]
+        self.assertEqual(actions, {
+            "2": "reorder.item_focus_previous",
+            "3": "reorder.item_focus_next",
+            "4": "reorder.item_move_up",
+            "5": "reorder.item_move_down",
+        })
 
     def test_v4_examples_do_not_use_legacy_collection_or_task_names(self):
         forbidden_tasks = {"collection", "select", "categorize"}

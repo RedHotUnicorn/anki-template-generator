@@ -153,7 +153,7 @@ if (input.action === "actions") {
     def test_parser_uses_numeric_canonical_order_not_source_row_order(self):
         result = self.run_runtime("parse")
         self.assertTrue(result["valid"], result["errors"])
-        self.assertEqual(result["canonicalIds"], ["row-1", "row-3", "row-2"])
+        self.assertEqual(result["canonicalIds"], ["row-2", "row-3", "row-1"])
         self.assertEqual(
             [item["display"] for item in result["items"]],
             ["FETCH FIRST", "SELECT name", "FROM accounts"],
@@ -169,7 +169,7 @@ if (input.action === "actions") {
     def test_attempt_shuffles_ids_and_evaluation_checks_each_position(self):
         result = self.run_runtime("attempt")
         self.assertTrue(result["created"]["valid"])
-        self.assertEqual(result["created"]["state"]["orderIds"], ["row-2", "row-3", "row-1"])
+        self.assertEqual(result["created"]["state"]["orderIds"], ["row-1", "row-3", "row-2"])
         self.assertFalse(result["evaluation"]["allCorrect"])
         self.assertEqual(
             [entry["status"] for entry in result["evaluation"]["positions"]],

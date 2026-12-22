@@ -15,15 +15,18 @@ from anki_template_generator.config.component_v4 import (
 )
 
 
-EXAMPLES = ROOT / "schemas" / "examples"
+EXAMPLES = ROOT / "examples" / "v4"
 
 
 class ComponentV4SemanticValidationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.example_dirs = sorted(path for path in EXAMPLES.iterdir() if path.is_dir())
         cls.examples = {
-            path.name: json.loads(path.read_text(encoding="utf-8"))
-            for path in sorted(EXAMPLES.glob("*.json"))
+            path.name + ".json": json.loads(
+                (path / "template.json").read_text(encoding="utf-8")
+            )
+            for path in cls.example_dirs
         }
 
     def config(self, filename):
