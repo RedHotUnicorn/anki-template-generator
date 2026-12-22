@@ -1,0 +1,19 @@
+{
+  "schema_version": 4,
+  "name": "Progressive Hint",
+  "field_content": {
+    "Hints": { "shape": "list" }
+  },
+  "front": [
+    {
+      "kind": "task",
+      "task": "reveal",
+      "id": "progressive-hint",
+      "source": { "field": "Hints" },
+      "placeholder": "?",
+      "behavior": "stop",
+      "order": "original"
+    }
+  ],
+  "back": []
+}

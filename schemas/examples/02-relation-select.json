@@ -1,0 +1,61 @@
+{
+  "schema_version": 4,
+  "name": "Relation Select",
+  "field_content": {
+    "Prompt": {
+      "shape": "table",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "short"
+        }
+      ]
+    },
+    "Options": {
+      "shape": "table",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "short"
+        }
+      ]
+    },
+    "CorrectRelations": {
+      "shape": "table",
+      "columns": [
+        {
+          "name": "source_id"
+        },
+        {
+          "name": "target_id"
+        }
+      ]
+    }
+  },
+  "front": [
+    {
+      "kind": "task",
+      "task": "relation",
+      "id": "capital-select",
+      "source_pool": {
+        "field": "Prompt"
+      },
+      "target_pool": {
+        "field": "Options"
+      },
+      "expected_relations": {
+        "field": "CorrectRelations"
+      }
+    }
+  ],
+  "back": [
+    {
+      "kind": "task_result",
+      "for": "capital-select"
+    }
+  ]
+}

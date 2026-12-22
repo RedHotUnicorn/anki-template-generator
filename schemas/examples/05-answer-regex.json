@@ -1,0 +1,38 @@
+{
+  "schema_version": 4,
+  "name": "Question and Answer",
+  "field_content": {
+    "Questions": { "shape": "list" },
+    "AnswerRegex": { "shape": "scalar" },
+    "Term": { "shape": "scalar" }
+  },
+  "front": [
+    {
+      "kind": "task",
+      "task": "answer",
+      "id": "main-qa",
+      "prompt": {
+        "source": { "field": "Questions" },
+        "choose": "random_one"
+      },
+      "response": {
+        "kind": "text"
+      },
+      "evaluation": {
+        "kind": "regex",
+        "pattern_source": { "field": "AnswerRegex" }
+      }
+    }
+  ],
+  "back": [
+    {
+      "kind": "task_result",
+      "for": "main-qa"
+    },
+    {
+      "kind": "content",
+      "source": { "field": "Term" },
+      "role": "focus"
+    }
+  ]
+}

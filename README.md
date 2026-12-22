@@ -36,11 +36,12 @@ python3 generator.py generate-all path/to/templates --output /tmp/anki-template-
 
 Канонические примеры карточек, отсортированные от простого к насыщенному: [каталог примеров](examples/README.md). Для ручной проверки нескольких шаблонов одной заметкой используйте [универсальную тестовую заметку](docs/testing/UNIVERSAL_TEST_NOTE.md). Старые визуальные макеты больше не входят в runnable examples.
 
-Конфигурации Component Mode используют обязательное поле `"schema_version": 3`; массивы `front` и `back` задают независимые композиции.
+Текущий генератор принимает Component Mode с обязательным `"schema_version": 3`. Новый breaking-контракт v4 описан отдельно в [Schema v4](docs/SCHEMA_V4.md) и [`schemas/component-v4.schema.json`](schemas/component-v4.schema.json); v4 generation support ещё не включён.
 
 ## Документация
 
 - [Назначение и границы продукта](docs/PRODUCT.md)
+- [Component Mode — schema v4](docs/SCHEMA_V4.md)
 - [Архитектура текущей реализации](docs/ARCHITECTURE.md)
 - [Статус и непроверенные возможности](docs/STATUS.md)
 - [Исследование дизайна Vocabulary Card](docs/research/VOCABULARY_CARD_DESIGN_RESEARCH.md)

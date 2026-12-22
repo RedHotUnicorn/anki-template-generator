@@ -1,0 +1,51 @@
+{
+  "schema_version": 4,
+  "name": "Vocabulary",
+  "field_content": {
+    "Term": {
+      "shape": "scalar"
+    },
+    "Definitions": {
+      "shape": "list"
+    },
+    "Examples": {
+      "shape": "list"
+    },
+    "Mnemonics": {
+      "shape": "list"
+    }
+  },
+  "front": [
+    {
+      "kind": "content",
+      "source": { "field": "Term" },
+      "role": "focus"
+    }
+  ],
+  "back": [
+    {
+      "kind": "content",
+      "source": { "field": "Definitions" },
+      "role": "recall",
+      "presentation": { "mode": "step" }
+    },
+    {
+      "kind": "content",
+      "source": { "field": "Examples" },
+      "role": "context",
+      "presentation": {
+        "mode": "expand",
+        "initial_visible": 1
+      }
+    },
+    {
+      "kind": "content",
+      "source": { "field": "Mnemonics" },
+      "role": "hint",
+      "presentation": {
+        "mode": "expand",
+        "initial_visible": 1
+      }
+    }
+  ]
+}

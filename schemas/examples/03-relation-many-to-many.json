@@ -1,0 +1,55 @@
+{
+  "schema_version": 4,
+  "name": "City Categorization",
+  "field_content": {
+    "Cities": {
+      "shape": "table",
+      "columns": [
+        { "name": "id" },
+        { "name": "short" },
+        { "name": "rich" }
+      ]
+    },
+    "Categories": {
+      "shape": "table",
+      "columns": [
+        { "name": "id" },
+        { "name": "short" },
+        { "name": "rich" }
+      ]
+    },
+    "CityCategories": {
+      "shape": "table",
+      "columns": [
+        { "name": "source_id" },
+        { "name": "target_id" }
+      ]
+    },
+    "CategoryDistractors": {
+      "shape": "table",
+      "columns": [
+        { "name": "id" }
+      ]
+    }
+  },
+  "front": [
+    {
+      "kind": "task",
+      "task": "relation",
+      "id": "city-categories",
+      "source_pool": { "field": "Cities" },
+      "target_pool": { "field": "Categories" },
+      "expected_relations": { "field": "CityCategories" },
+      "distractors": {
+        "target": { "field": "CategoryDistractors" }
+      },
+      "direction": "source_to_target"
+    }
+  ],
+  "back": [
+    {
+      "kind": "task_result",
+      "for": "city-categories"
+    }
+  ]
+}
