@@ -13,6 +13,7 @@ The Vocabulary Starter / Concept A composition was accepted by the owner on 2026
 **Collection is frozen legacy scope, with future deactivation intended.** Its current behavior, schema v3 contract, implementation, and example remain available during the migration-planning period; no new feature or visual work is planned. The previous no-JavaScript source exposure was fixed in PR #136: the raw field value is held in an offscreen source carrier, and a missing carrier fails closed with an empty visible list and a diagnostic. Do not treat this as an outstanding defect or remove Collection before an approved replacement/migration plan.
 
 The Editorial source review does not claim a fresh full Anki client matrix. Focused owner-confirmed checks are listed below; broader client/version coverage remains intentionally targeted to concrete compatibility risks. The next separate design direction is the proposed Retro / Brutalist theme, not a new theme runtime or generic styling framework.
+
 ## Implemented
 
 - The modular Python Core migration (Stages A–D) is complete. The implementation uses the `src/anki_template_generator/` package; the root `generator.py` remains a compatibility wrapper. The CLI also supports recursive `generate-all`, preserving source subdirectories under the output root and continuing after per-file errors.
