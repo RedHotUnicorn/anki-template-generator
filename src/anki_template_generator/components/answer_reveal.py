@@ -16,6 +16,7 @@ def render_answer_reveal_component(component):
     question_markup = (
         "{{#" + questions_field + "}}"
         '<section class="anki-answer-reveal__question">'
+        '<span class="anki-answer-reveal__caption">Question</span>'
         '<div class="anki-field-list anki-answer-reveal__question-list" '
         'data-anki-list data-anki-answer-question-list '
         'data-order="original" data-display-mode="all" '

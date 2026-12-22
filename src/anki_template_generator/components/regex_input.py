@@ -18,6 +18,7 @@ def render_regex_input_component(component):
         questions_markup = (
             "{{#" + questions_field + "}}"
             '<section class="anki-regex-input__questions">'
+            '<span class="anki-regex-input__caption">Question</span>'
             '<div class="anki-field-list anki-regex-input__questions-list" '
             'data-anki-list data-anki-random-question '
             'data-anki-field="' + html.escape(questions_field, quote=True) + '" '
@@ -42,10 +43,11 @@ def render_regex_input_component(component):
         '<section class="anki-component anki-component--regex-input" '
         'data-anki-regex-input' + state_attributes + '>'
         + questions_markup
-        + '<div class="anki-regex-input__form">'
+        + '<label class="anki-regex-input__form">'
+        '<span class="anki-regex-input__caption">Your answer</span>'
         '<input class="anki-regex-input__answer" type="text" '
-        'data-anki-regex-answer aria-label="Ответ" placeholder="' + placeholder + '" '
+        'data-anki-regex-answer placeholder="' + placeholder + '" '
         'autocomplete="off" autocapitalize="off" spellcheck="false">'
-        '</div></section>'
+        '</label></section>'
     )
     return _component_field_guard(component["field"], markup)

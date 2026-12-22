@@ -1,10 +1,49 @@
+/*
+Regex Input — an open Editorial exercise section.
+
+The prompt and response remain one reading flow. Quiet labels establish the
+roles; rules and the answer underline provide structure without a nested card.
+*/
+
 __ATG_CARD_SCOPE__ .anki-component--regex-input {
+  box-sizing: border-box;
   margin: var(--atg-space-4) 0;
+  padding: 0.75rem 0 0.85rem;
+  border-top: 1px solid var(--atg-color-border);
+  border-bottom: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .anki-component--answer-reveal {
+  margin: var(--atg-space-4) 0;
+}
+
+__ATG_CARD_SCOPE__ .anki-answer-reveal__question {
+  box-sizing: border-box;
+  max-width: 64ch;
+  padding: 0.75rem 0 0.85rem;
+  border-top: 1px solid var(--atg-color-border);
+  border-bottom: 1px solid var(--atg-color-border);
 }
 
 __ATG_CARD_SCOPE__ .anki-regex-input__questions {
   max-width: 64ch;
-  margin: 0 0 0.85rem;
+  margin: 0 0 1rem;
+}
+
+__ATG_CARD_SCOPE__ .anki-regex-input__caption,
+__ATG_CARD_SCOPE__ .anki-answer-reveal__caption {
+  display: block;
+  margin: 0 0 0.42rem;
+  color: var(--atg-color-text-muted);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: var(--atg-font-size-label);
+  font-weight: 650;
+  letter-spacing: 0.11em;
+  line-height: 1.35;
+  text-transform: uppercase;
 }
 
 __ATG_CARD_SCOPE__ .anki-regex-input__questions-list,
@@ -41,8 +80,10 @@ __ATG_CARD_SCOPE__ .anki-answer-reveal__question-list .anki-field-list__item--qu
 
 __ATG_CARD_SCOPE__ .anki-regex-input__form {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   max-width: 36rem;
+  cursor: text;
 }
 
 __ATG_CARD_SCOPE__ .anki-regex-input__answer {
@@ -50,7 +91,7 @@ __ATG_CARD_SCOPE__ .anki-regex-input__answer {
   box-sizing: border-box;
   width: 100%;
   min-height: var(--atg-control-min-height);
-  padding: 0.55rem 0.15rem 0.65rem;
+  padding: 0.55rem 0.1rem 0.65rem;
   border: 0;
   border-bottom: 1px solid var(--atg-color-border-input);
   border-radius: 0;
@@ -93,14 +134,26 @@ __ATG_CARD_SCOPE__ .anki-component--term[data-answer-state="error"] h1 {
   text-decoration-style: dotted;
 }
 
-/* Regex Input uses a horizontal active-section treatment, never the global left rail. */
+/* Regex Input and its Back answer use horizontal focus, never the global left rail. */
 __ATG_CARD_SCOPE__ .anki-component--regex-input[data-atg-active-section="true"],
-__ATG_CARD_SCOPE__ .anki-component--answer-reveal[data-atg-active-section="true"] {
+__ATG_CARD_SCOPE__.anki-component-card--back > .anki-component--term[data-atg-active-section="true"] {
   border-top: 1px solid var(--atg-color-active-marker);
   border-bottom: 1px solid var(--atg-color-active-marker);
   background: var(--atg-color-surface-selected);
   box-shadow: none;
   transition: none;
+}
+
+/* The Back wrapper also owns hidden feedback state; decorate only its real prompt. */
+__ATG_CARD_SCOPE__ .anki-component--answer-reveal[data-atg-active-section="true"] {
+  box-shadow: none;
+  transition: none;
+}
+
+__ATG_CARD_SCOPE__ .anki-component--answer-reveal[data-atg-active-section="true"] .anki-answer-reveal__question {
+  border-top: 1px solid var(--atg-color-active-marker);
+  border-bottom: 1px solid var(--atg-color-active-marker);
+  background: var(--atg-color-surface-selected);
 }
 
 __ATG_CARD_SCOPE__.anki-component-card--back > .anki-component--term + .anki-component--answer-reveal,
@@ -113,4 +166,16 @@ __ATG_CARD_SCOPE__ .anki-answer-reveal__question-list img {
   max-width: 100%;
   height: auto;
   vertical-align: middle;
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .anki-component--regex-input,
+  __ATG_CARD_SCOPE__ .anki-component--answer-reveal {
+    padding-top: 0.65rem;
+    padding-bottom: 0.7rem;
+  }
+
+  __ATG_CARD_SCOPE__ .anki-regex-input__questions {
+    margin-bottom: 0.85rem;
+  }
 }
