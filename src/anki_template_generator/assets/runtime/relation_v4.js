@@ -590,6 +590,7 @@
     if (!checked.valid) return { valid: false, errors: checked.errors };
     var current = clone(state);
     var itemIndex = 0;
+    var groupIndex = 0;
     var view = "edit";
 
     function notify() {
@@ -606,17 +607,31 @@
     }
 
     function moveQuestion(delta) {
-      if ((delta !== -1 && delta !== 1) || !current.items.length) return false;
+      if (view !== "edit" || (delta !== -1 && delta !== 1) || !current.items.length) return false;
       var next = itemIndex + delta;
       if (next < 0 || next >= current.items.length) return false;
       itemIndex = next;
+      groupIndex = Math.min(groupIndex, Math.max(current.groups.length - 1, 0));
+      notify();
+      return true;
+    }
+
+    function moveGroup(delta) {
+      if (view !== "edit" || (delta !== -1 && delta !== 1) || !current.groups.length) return false;
+      var next = groupIndex + delta;
+      if (next < 0 || next >= current.groups.length) return false;
+      groupIndex = next;
       notify();
       return true;
     }
 
     function toggleGroup(groupId) {
       var item = current.items[itemIndex];
-      if (!item) return false;
+      var nextGroupIndex = current.groups.findIndex(function (group) {
+        return group.id === groupId;
+      });
+      if (!item || nextGroupIndex === -1) return false;
+      groupIndex = nextGroupIndex;
       var changed = togglePair(current, item.id, groupId);
       if (!changed.valid) {
         warn(changed.errors[0].code, changed.errors[0].message);
@@ -624,6 +639,11 @@
       }
       persist(changed.state);
       return true;
+    }
+
+    function toggleFocusedGroup() {
+      var group = current.groups[groupIndex];
+      return group ? toggleGroup(group.id) : false;
     }
 
     function toggleOverview() {
@@ -637,6 +657,7 @@
         return false;
       }
       itemIndex = index;
+      groupIndex = 0;
       view = "edit";
       notify();
       return true;
@@ -645,15 +666,19 @@
     return {
       valid: true,
       moveQuestion: moveQuestion,
+      moveGroup: moveGroup,
       toggleGroup: toggleGroup,
+      toggleFocusedGroup: toggleFocusedGroup,
       toggleOverview: toggleOverview,
       selectQuestion: selectQuestion,
       getState: function () { return clone(current); },
       getQuestion: function () { return current.items[itemIndex] || null; },
       getQuestionIndex: function () { return itemIndex; },
+      getGroupIndex: function () { return groupIndex; },
       getView: function () { return view; },
       getSelectedGroupIds: function (item) {
-        return selectedGroupIds(current, item ? item.id : current.items[itemIndex].id);
+        var question = item || current.items[itemIndex];
+        return question ? selectedGroupIds(current, question.id) : [];
       }
     };
   }
@@ -722,10 +747,12 @@
 
     var list = makeElement(doc, "div", "atg-v4-relation__overview-list");
     state.items.forEach(function (item, index) {
+      var current = index === controller.getQuestionIndex();
       var row = makeButton(
-        doc, "", "atg-v4-relation__overview-row", false,
+        doc, "", "atg-v4-relation__overview-row" + (current ? " is-current" : ""), false,
         function () { controller.selectQuestion(index); }
       );
+      row.setAttribute("aria-current", current ? "true" : "false");
       var prompt = makeElement(doc, "span", "atg-v4-relation__overview-prompt");
       prompt.appendChild(makeElement(
         doc, "span", "atg-v4-relation__overview-index", String(index + 1)
@@ -753,7 +780,7 @@
     mount.setAttribute("data-atg-v4-relation-view", "overview");
   }
 
-  function renderEdit(controller, mount, config, onChange) {
+  function renderEdit(controller, mount, config) {
     clear(mount);
     var doc = mount.ownerDocument;
     var state = controller.getState();
@@ -817,13 +844,20 @@
       "Choose related " + groupLabel.toLowerCase() + "s"
     ));
     var options = makeElement(doc, "div", "atg-v4-relation__options");
-    state.groups.forEach(function (group) {
+    var focusedOption = null;
+    var groupIndex = controller.getGroupIndex();
+    state.groups.forEach(function (group, index) {
       var selected = selectedIds.indexOf(group.id) !== -1;
+      var focused = index === groupIndex;
+      var classes = "atg-v4-relation__option";
+      if (selected) classes += " is-selected";
+      if (focused) classes += " is-focused";
       var button = makeButton(
-        doc, "", "atg-v4-relation__option" + (selected ? " is-selected" : ""),
-        false,
+        doc, "", classes, false,
         function () { controller.toggleGroup(group.id); }
       );
+      button.setAttribute("aria-current", focused ? "true" : "false");
+      if (focused) focusedOption = button;
       button.appendChild(makeElement(
         doc, "span", "atg-v4-relation__option-marker", selected ? "\u2713" : ""
       ));
@@ -835,6 +869,9 @@
       );
       options.appendChild(button);
     });
+    if (focusedOption && typeof focusedOption.scrollIntoView === "function") {
+      focusedOption.scrollIntoView({ block: "nearest", behavior: "auto" });
+    }
     if (!state.groups.length) {
       options.appendChild(makeElement(
         doc, "p", "atg-v4-relation__empty", "No options available."
