@@ -807,6 +807,7 @@ Collection's current Editorial CSS and schema v3 implementation remain available
 The previous fail-open/no-JavaScript source exposure was fixed in PR #136. Collection reads the field from a separate offscreen source carrier; if that carrier is missing, the visible list remains empty and a diagnostic is reported. Keep the targeted regression procedure for future changes to this legacy component.
 
 **Exit condition:** this phase is closed by scope decision, not by a claim of further Collection visual acceptance. Deactivation is a separate future migration decision.
+
 ### Phase 4 — Deliver Categorize in Editorial
 
 Implement the owner-reviewed information architecture documented in [Categorize — information architecture and cross-activity review](CATEGORIZE_INFORMATION_ARCHITECTURE.md). Preserve the existing many-to-many assignment behavior.
@@ -851,6 +852,7 @@ Review the retained families together for consistency and regressions within the
 The review found no source-level release blocker and no justified immediate CSS/runtime patch. The shared typography and semantic palette remain coherent; Categorize and Sequence retain distinct interaction models and compositions rather than being forced into a generic Activity layout. Owner-confirmed client checks and known limits are listed in [Integrated Editorial Review](INTEGRATED_EDITORIAL_REVIEW.md).
 
 **Exit condition met for source review:** the retained card families are internally consistent at the implementation level, with focused owner Anki checks recorded. This does not claim that an assistant independently ran Anki or that every client/version combination has passed a full matrix.
+
 ### Phase 8 — Design the Retro / Brutalist theme
 
 Start this phase only after the Editorial theme is complete and accepted. The owner identified [Obsidian Aubade](https://github.com/DuckTapeKiller/obsidian-aubade) as a reference. Treat it as a source of design principles, not a stylesheet to transplant.
