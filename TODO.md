@@ -3,11 +3,18 @@
 ## Active phase — Component Mode v4
 
 - [x] Publish the machine-readable v4 JSON Schema and canonical examples.
-- [x] Model Select as the one-source case of Relation; remove Collection, Select, and Categorize as separate v4 task types.
+- [x] Model Select as the one-source case of Relation; keep legacy Collection and standalone Select/Categorize out of v4.
 - [x] Restore automatic GitHub Actions triggers for pushes and pull requests targeting `dev` after the repository became public.
-- [ ] Implement v4 semantic validation and generation against [`Schema v4`](docs/SCHEMA_V4.md), then add focused parser/runtime tests.
+- [x] Add standard-library configuration-time semantic validation for field references, Shape compatibility, Table descriptors, task/result pairing, Randomized Cloze pairing, Presentation references, and CardConfig field separation.
+- [ ] Formally validate the Draft 2020-12 schema against its meta-schema and all canonical fixtures using approved tooling. Keep `jsonschema` optional; do not add a dependency without approval.
+- [ ] Implement the Shape-aware Scalar/List/Table parser and note-data validation: Table row widths and typed values, Relation ID/pair integrity, and finite unique Reorder positions.
+- [ ] Define the normalized field-data model and CardConfig resolver; invalid per-note overrides must fall back to template defaults with diagnostics.
+- [ ] Implement generic Content rendering and Presentation over the normalized data model.
+- [ ] Implement task-specific runtimes: Relation, Reorder, Answer/Regex, Reveal, Native Cloze adapter, and Randomized Cloze selection/restoration.
+- [ ] Integrate v4 validation and generation into the CLI/package output, with focused parser, runtime, generation, and packaging tests.
+- [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
 
-The v4 contract is intentionally breaking. The current generator remains v3 until the v4 implementation replaces it; old Collection is not part of v4.
+The v4 contract is intentionally breaking. The current generator remains v3 until v4 generation replaces it; old Collection is retired legacy and is not part of v4.
 
 The post-Activity technical stabilization audit was closed on 2026-12-19. This file tracks the work that remains; completed stabilization items are recorded in [the audit](docs/plans/POST_ACTIVITY_ARCHITECTURE_AUDIT.md).
 
