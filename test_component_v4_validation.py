@@ -2,15 +2,19 @@
 
 import copy
 import json
+import sys
 import unittest
 from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
 
 from anki_template_generator.config.component_v4 import (
     validate_component_v4_semantics,
 )
 
 
-ROOT = Path(__file__).resolve().parent
 EXAMPLES = ROOT / "schemas" / "examples"
 
 
