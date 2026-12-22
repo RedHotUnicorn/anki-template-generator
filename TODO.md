@@ -32,11 +32,11 @@ The code review found all 55 semantic color tokens have Night Mode overrides, co
 
 ## Legacy/frozen component — Collection
 
-Collection is retained temporarily for compatibility, but its future deactivation is now the intended direction. Do not add features, extend its visual design, or include it in the integrated Editorial release target. Keep the current schema v3 behavior and example available until a replacement/migration plan is approved.
+Collection is retired from active product scope. Its old v3 implementation is legacy only; it is not part of v4 and does not require a replacement component. Relation covers the Select/Categorize interaction family.
 
 The previously reported no-JavaScript source exposure was fixed in PR #136: the field value is carried separately from the visible list, and a missing source carrier leaves the Collection view empty while reporting a diagnostic. There is no outstanding high-priority fail-open fix from that issue. Run Collection checks only when changing or investigating this legacy component.
 
-## Active phase — Visual Redesign
+## Completed phase — Visual Redesign / Editorial
 
 The Visual Redesign target brief and research-backed principles were documented and merged in PR #88. The agreed direction is **Editorial / Reading Interface with selective soft surfaces**: open reading sections by default, stronger surfaces only for meaningful groups and interactions, and one shared hierarchy across Front and Back.
 
@@ -64,7 +64,7 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - Preserve established schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them.
 - Reuse the shared visual contract, not Concept A's reading layout. Categorize and Sequence retain task-specific compositions. Collection is frozen legacy scope and is excluded from new design work.
 - Do not combine visual delivery with configuration cleanup, broad refactors, or speculative abstractions.
-- **Immediate next milestone:** the source-level Editorial integration review is complete and recorded in [Integrated Editorial Review](docs/plans/INTEGRATED_EDITORIAL_REVIEW.md). Do not start a broad CSS/runtime refactor from this review; no blocking issue was found. The next design milestone is the separately planned Retro / Brutalist theme, which should begin only after the owner chooses to prioritize it.
+- **Closure:** the source-level Editorial integration review is complete and recorded in [Integrated Editorial Review](docs/plans/INTEGRATED_EDITORIAL_REVIEW.md). The first Editorial theme is a completed direction. Retro / Brutalist remains a separate future theme and does not block the v4 schema work.
 
 The detailed behavior-preservation requirements and design references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
 
@@ -74,7 +74,7 @@ The Collection procedures are retained only for targeted maintenance of the froz
 
 ## Deliberately deferred
 
-- **Planned future deactivation — Collection.** The owner intends to deactivate the dedicated `collection` component in a future migration. This is a direction, not permission to remove it now: keep its current schema v3 contract, implementation, and example functioning until a replacement and migration are designed and explicitly approved. SQL ordering is already represented by Sequence. Structured Choices needs a separate learner-facing Select task design (single-/multi-choice answer model, Front interaction, persisted attempt, and Back evaluation); do not assume Categorize is automatically the replacement. Shared typed-table parsing may remain useful independently of the Collection component.
+- **Retired legacy component — Collection.** It is excluded from active work and from v4. Do not design a one-to-one replacement for it. A v3 legacy implementation may remain in the repository temporarily, but it does not constrain the breaking v4 model. Relation, not Collection, is the v4 model for Select and multi-source categorization.
 - Audit and simplify the configuration surface after the visual composition is established. Look for redundant or derivable options (for example, whether `show_label` can be inferred from the presence of `label`). Preserve an option only when it supports a distinct, real use case; do not combine this cleanup with the current design-composition review.
 
 - Extract duplicated Activity/Sequence DOM helpers only when a third concrete caller or a clear maintenance benefit appears.
