@@ -1164,7 +1164,7 @@ flowchart TD
     J --> K
     K -->|Ничего| L["View"]
     K -->|Открывает подсказки| M["Reveal"]
-    K -->|Выбирает из одного пула / связывает пары| N["Collection Select / Categorize"]
+    K -->|Связывает Source и Target| N["Collection Select / Categorize"]
     K -->|Меняет порядок| O["Reorder"]
     K -->|Вводит ответ| P["Answer"]
 ~~~
