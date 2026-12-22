@@ -826,6 +826,9 @@ Role — семантический сигнал для CSS, а не настр�
 {
   "schema_version": 4,
   "name": "Simple vocabulary",
+  "field_content": {
+    "Term": { "shape": "scalar" }
+  },
   "front": [
     {
       "kind": "content",
@@ -933,6 +936,11 @@ Role определяется компонентом: Definition → Recall, Exa
 {
   "schema_version": 4,
   "name": "Question and Answer",
+  "field_content": {
+    "Questions": { "shape": "list" },
+    "AnswerRegex": { "shape": "scalar" },
+    "Term": { "shape": "scalar" }
+  },
   "front": [
     {
       "kind": "task",
@@ -992,9 +1000,7 @@ Regex остаётся достаточным валидатором для те
       "source_pool": { "field": "Cities" },
       "target_pool": { "field": "Categories" },
       "expected_relations": {
-        "field": "CityCategoryRelations",
-        "shape": "table",
-        "profile": "fact"
+        "field": "CityCategoryRelations"
       },
       "distractors": {
         "target": { "field": "CategoryDistractors" }
@@ -1093,6 +1099,9 @@ Regex остаётся достаточным валидатором для те
 {
   "schema_version": 4,
   "name": "Native Cloze",
+  "field_content": {
+    "Text": { "shape": "scalar" }
+  },
   "front": [
     {
       "kind": "anki_cloze",
@@ -1254,7 +1263,7 @@ flowchart LR
 
 Не нужно объединять Categorize, Select и Sequence в универсальный Activity Engine только потому, что их ответы можно представить через отношения или индексы. Общая инфраструктура полезна там, где она устраняет реальное дублирование; разные инварианты и пользовательские действия должны остаться явными.
 
-## 14. Оставшиеся решения Select и Dimensions
+## 14. Оставшиеся решения JSON-контракта v4
 
 > **ELI5 —** Основные профили таблиц описаны, но нужно убедиться, что новая схема не потеряет полезную функциональность Collection и корректно задаст формат Select.
 
