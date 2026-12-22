@@ -840,7 +840,7 @@ Share the Editorial visual language with Lexicographic Entry and Categorize, but
 
 Review each component in the card family where it is used:
 
-- **Hint:** progressive disclosure and reveal controls.
+- **Hint:** progressive disclosure and reveal controls. PR #128 consolidates its styling in the conditional `hint.css` asset and changes the reveal to an open, rule-bounded row with a quiet progress count, 44px touch target, subtle next-step cue, and visibly muted terminal disabled state. The focused Anki review remains pending.
 - **Regex Input / answer checking:** prompt, input, answer comparison, and quiet but legible correctness feedback.
 - **Rich Content:** user-supplied HTML, images, and audio without unnecessary framing or destructive global styling.
 

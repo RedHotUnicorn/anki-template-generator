@@ -2,9 +2,10 @@
 Editorial theme — Lexicographic Entry composition.
 
 This is the first production composition built on the Editorial visual
-foundation. Rules for shared shell, metadata, Term and Hint establish the
-theme's reading language. Back section layout is limited to lexical content
-components so Collection and Activity retain their own compositions.
+foundation. Rules for shared shell, metadata and Term establish the reading
+language. Hint owns its conditional reveal styling in hint.css. Back section
+layout is limited to lexical content components so Collection and Activity
+retain their own compositions.
 */
 
 __ATG_CARD_SCOPE__ {
@@ -76,34 +77,5 @@ __ATG_CARD_SCOPE__.anki-component-card--back
   overflow-wrap: anywhere;
 }
 
-/* Front Hint fills the available reading width and retains its touch target. */
-__ATG_CARD_SCOPE__.anki-component-card--front .anki-component--hint {
-  width: 100%;
-  margin: 0;
-}
-
-__ATG_CARD_SCOPE__.anki-component-card--front .anki-hint__button {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  max-width: 100%;
-  min-height: 44px;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--atg-color-border);
-  border-radius: var(--atg-radius-control);
-  background: var(--atg-color-surface-soft);
-  color: var(--atg-color-accent-strong);
-  font-size: 0.95rem;
-  line-height: 1.35;
-  white-space: normal;
-  text-align: left;
-}
-
-__ATG_CARD_SCOPE__.anki-component-card--front .anki-hint__value {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+/* Hint reveal styling is conditional and owned by hint.css. */
 

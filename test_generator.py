@@ -2480,6 +2480,25 @@ assert.equal(document.listeners.keydown.length, 1);
         with self.assertRaisesRegex(ValueError, r"field_content"):
             generator.validate_component_config(missing_descriptor)
 
+    def test_hint_uses_open_editorial_reveal_row_and_clear_terminal_state(self):
+        theme = ROOT / "src/anki_template_generator/assets/themes/editorial"
+        hint_css = (theme / "hint.css").read_text(encoding="utf-8")
+        lexical_shell = (theme / "lexicographic-shell.css").read_text(encoding="utf-8")
+
+        self.assertIn("border-top: 1px solid var(--atg-color-border);", hint_css)
+        self.assertIn("border-bottom: 1px solid var(--atg-color-border);", hint_css)
+        self.assertIn("background: transparent;", hint_css)
+        self.assertIn("min-height: var(--atg-control-min-height);", hint_css)
+        self.assertIn('font-family: Georgia, "Times New Roman", serif;', hint_css)
+        self.assertIn('content: "›";', hint_css)
+        self.assertIn(".anki-hint__button:disabled {", hint_css)
+        self.assertIn("color: var(--atg-color-text-muted);", hint_css)
+        self.assertIn("opacity: 1;", hint_css)
+        self.assertIn(
+            '.anki-component--hint[data-atg-active-section="true"]', hint_css
+        )
+        self.assertNotIn(".anki-hint__button", lexical_shell)
+
     def test_hint_runtime_handles_empty_single_stop_and_cycle_modes(self):
         if not shutil.which("node"):
             self.skipTest("node is not installed")
