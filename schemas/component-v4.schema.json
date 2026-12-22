@@ -20,12 +20,12 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^(?!\\\\.{1,2}$)[^/\\\\\\\\\\\\u0000-\\\\u001F]+$"
+      "pattern": "^(?!\\.{1,2}$)[^/\\\\\\u0000-\\u001F]+$"
     },
     "field_content": {
       "type": "object",
       "propertyNames": {
-        "pattern": "^[^{}<>\\\\u0000-\\\\u001F]+$"
+        "pattern": "^[^{}<>\\u0000-\\u001F]+$"
       },
       "additionalProperties": {
         "$ref": "#/$defs/fieldShape"
@@ -898,7 +898,7 @@
     "fieldName": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^[^{}<>\\\\u0000-\\\\u001F]+$"
+      "pattern": "^[^{}<>\\u0000-\\u001F]+$"
     }
   }
 }
