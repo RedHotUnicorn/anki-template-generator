@@ -3375,7 +3375,7 @@ Math.random = originalRandom;
         with tempfile.TemporaryDirectory() as directory:
             self._generate(rich_config, directory, config_path=rich_config_path)
 
-        regex_config_path = ROOT / "examples" / "04-answer-regex" / "template.json"
+        regex_config_path = ROOT / "examples" / "v3" / "04-answer-regex" / "template.json"
         regex_config = json.loads(regex_config_path.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as directory:
             output = self._generate(regex_config, directory, config_path=regex_config_path)

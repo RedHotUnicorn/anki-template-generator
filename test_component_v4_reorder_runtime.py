@@ -156,7 +156,7 @@ if (input.action === "actions") {
         self.assertEqual(result["canonicalIds"], ["row-2", "row-3", "row-1"])
         self.assertEqual(
             [item["display"] for item in result["items"]],
-            ["FETCH FIRST", "SELECT name", "FROM accounts"],
+            ["FETCH FIRST 10 ROWS ONLY", "SELECT name", "FROM accounts"],
         )
 
     def test_parser_rejects_duplicate_and_invalid_numeric_positions(self):
