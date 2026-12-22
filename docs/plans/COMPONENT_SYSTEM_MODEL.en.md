@@ -81,6 +81,8 @@ This is a conceptual map, not a one-to-one mapping to Python modules.
 
 ### 3.1 Anki field content is HTML-capable
 
+> **ELI5 —** Plain-looking text and formatted markup are both content of the same Anki field.
+
 Anki stores field content in an HTML-capable form. A plain value such as **Hund** and formatted content such as **&lt;b&gt;Hund&lt;/b&gt;** are both values of the same field. Normal field replacement preserves formatting; the Anki **text:** filter strips formatting when plain text is needed.
 
 Therefore, **Text and HTML should not be two competing storage formats** in our conceptual model.
@@ -96,6 +98,8 @@ The generator should not guess whether a string is HTML by inspecting angle brac
 Reference: [Anki Manual — Field Replacements and HTML Stripping](https://docs.ankiweb.net/manual/templates/fields).
 
 ### 3.2 Serialization: native field content versus delimited structure
+
+> **ELI5 —** Serialization tells the generator whether to leave the field alone or split it into structured records.
 
 Serialization describes how the generator interprets structure within a field.
 
@@ -202,6 +206,8 @@ Presentation should be independent of Shape. The same Table may be displayed in 
 
 ### 5.1 Field projection
 
+> **ELI5 —** A table can contain many columns while one view shows only the useful few.
+
 For a Table, Presentation may choose a subset and order of columns:
 
 ~~~text
@@ -227,6 +233,8 @@ For Scalar, projection is normally unnecessary. For List, the record itself is t
 
 ### 5.2 Record visibility
 
+> **ELI5 —** A list can show every record, one record at a time, or only a limited slice.
+
 Candidate modes:
 
 | Mode | Meaning |
@@ -242,6 +250,8 @@ Candidate modes:
 > ❓ **Open question —** Should **limit** mean a hard truncation, an initial visible count with “Show more”, or both as separate modes? The current product has several related historical settings; the redesigned contract should use one clear vocabulary.
 
 ### 5.3 Record ordering and sampling
+
+> **ELI5 —** The program may preserve, shuffle, or sort data; asking the learner to reorder it is a different task.
 
 | Operation | Owner | Meaning |
 |---|---|---|
@@ -273,9 +283,13 @@ The proposed task vocabulary is intentionally small:
 
 ### 6.1 View
 
+> **ELI5 —** View shows information but does not ask the learner to submit an answer.
+
 View is passive content display. It may still use All, Step, Limit, and automatic ordering. Those controls do not turn it into an evaluated exercise.
 
 ### 6.2 Reveal
+
+> **ELI5 —** Reveal lets the learner uncover clues in stages without grading an answer.
 
 Reveal is a non-evaluative interaction. The learner advances through a sequence of hints or information levels. The current Hint component is the concrete starting point.
 
@@ -288,6 +302,8 @@ Neither requires correctness evaluation.
 
 ### 6.3 Select
 
+> **ELI5 —** Select asks the learner to choose one or more options from a pool.
+
 Select means the learner chooses an option from a pool. It may be single-select or multi-select. A genuine Multiple Choice task needs its own answer state and evaluation contract.
 
 Do not confuse this with the current Collection **selection** option. Collection selection samples which source records are displayed; it is not the learner selecting an answer.
@@ -295,6 +311,8 @@ Do not confuse this with the current Collection **selection** option. Collection
 > ❓ **Open question —** Multiple Choice is a useful possible task pattern, but it is not yet a delivered first-class task. Define single/multi-select behavior, correct-answer data, attempt persistence, and Back evaluation before adding it.
 
 ### 6.4 Assign
+
+> **ELI5 —** Assign asks the learner to connect items from one pool to categories in another.
 
 Assign is the precise name for the current Categorize model:
 
@@ -312,11 +330,15 @@ This is not generic graph editing. The initial contract should remain the existi
 
 ### 6.5 Reorder
 
+> **ELI5 —** Reorder asks the learner to rearrange items; it is not automatic sorting.
+
 Reorder means the learner changes the order of records. The task needs stable item identities and a canonical order for evaluation.
 
 This is the current Sequence pattern. It must remain distinct from automatic sorting.
 
 ### 6.6 Answer
+
+> **ELI5 —** Answer asks the learner to enter a response that can be checked.
 
 Answer means the learner enters a response to a prompt. The task owns:
 
@@ -402,6 +424,8 @@ The examples deliberately use a small vocabulary. Exact property names, nesting,
 
 ### 10.1 Scalar content
 
+> **ELI5 —** Show one value from one Anki field.
+
 ~~~json
 {
   "name": "Simple vocabulary",
@@ -420,6 +444,8 @@ The examples deliberately use a small vocabulary. Exact property names, nesting,
 A single Anki field is displayed as a Term. No custom parser or learner task is required.
 
 ### 10.2 List content with different semantic roles
+
+> **ELI5 —** The same List structure can mean definitions, examples, or mnemonics.
 
 ~~~json
 {
@@ -482,6 +508,8 @@ One List shape and one content-view mechanism serve three roles. Their default v
 
 ### 10.3 Table projected into two visible fields
 
+> **ELI5 —** Keep the full table as data, but show only two columns in this view.
+
 ~~~json
 {
   "field_content": {
@@ -489,7 +517,7 @@ One List shape and one content-view mechanism serve three roles. Their default v
       "shape": "table",
       "serialization": {
         "kind": "delimited",
-        "row_separator": "\\n|",
+        "row_separator": "\n|",
         "column_separator": "~"
       },
       "columns": [
@@ -517,6 +545,8 @@ One List shape and one content-view mechanism serve three roles. Their default v
 The Table remains N × M. Presentation projects **short** and **rich** for every row. The theme decides whether **short** looks like a heading and **rich** like supporting text. The candidate **render** property is illustrative; it may be unnecessary if native Anki HTML behavior is sufficient.
 
 ### 10.4 Answer task with a prompt list
+
+> **ELI5 —** Pick one question from a list, collect the learner's response, and check it.
 
 ~~~json
 {
@@ -558,6 +588,8 @@ Questions are a prompt source for the Answer task, not a separate visual compone
 
 ### 10.5 Assign task with two pools and expected relations
 
+> **ELI5 —** The learner links source items to target categories; a relation table describes the correct links.
+
 ~~~json
 {
   "front": [
@@ -591,6 +623,8 @@ The example makes the two pools and expected relation table explicit. It is a co
 
 ### 10.6 Reorder task over a Table
 
+> **ELI5 —** The learner moves table records into the expected order.
+
 ~~~json
 {
   "field_content": {
@@ -598,7 +632,7 @@ The example makes the two pools and expected relation table explicit. It is a co
       "shape": "table",
       "serialization": {
         "kind": "delimited",
-        "row_separator": "\\n|",
+        "row_separator": "\n|",
         "column_separator": "~"
       },
       "columns": [
@@ -633,6 +667,8 @@ The example makes the two pools and expected relation table explicit. It is a co
 The learner changes the order; the canonical order is retained for evaluation. This is not a request for the program to sort the Front automatically.
 
 ### 10.7 Anki-native Cloze adapter
+
+> **ELI5 —** Let Anki handle its own cloze markers and card generation.
 
 ~~~json
 {
