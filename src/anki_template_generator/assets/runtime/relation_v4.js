@@ -283,7 +283,8 @@
       return fail("RELATION_ATTEMPT_CONTEXT_MISMATCH", "Saved attempt belongs to different Relation data.");
     }
     if (DIRECTIONS.indexOf(state.direction) === -1 ||
-        !Array.isArray(state.items) || !Array.isArray(state.groups) ||
+        !Array.isArray(state.items) || !state.items.length ||
+        !Array.isArray(state.groups) || !state.groups.length ||
         !Array.isArray(state.pairs)) {
       return fail("RELATION_ATTEMPT_SHAPE_INVALID", "Attempt direction, items, groups, or pairs are invalid.");
     }
@@ -336,7 +337,7 @@
     metadata = metadata || {};
     if (!model || model.valid !== true ||
         !Array.isArray(model.items) || !model.items.length ||
-        !Array.isArray(model.groups)) {
+        !Array.isArray(model.groups) || !model.groups.length) {
       return fail("RELATION_ATTEMPT_MODEL_INVALID", "A valid Relation model with at least one prompt is required.");
     }
     if (typeof metadata.taskId !== "string" || !metadata.taskId ||
@@ -599,11 +600,14 @@
 
     function persist(next) {
       var result = save(key, next, storage);
-      if (!result.ok) warn("RELATION_ATTEMPT_SAVE_FAILED",
-        "The current Relation selection could not be saved for Back.", { reason: result.reason });
+      if (!result.ok) {
+        warn("RELATION_ATTEMPT_SAVE_FAILED",
+          "The current Relation selection could not be saved for Back.", { reason: result.reason });
+        return false;
+      }
       current = next;
       notify();
-      return result;
+      return true;
     }
 
     function moveQuestion(delta) {
@@ -637,8 +641,7 @@
         warn(changed.errors[0].code, changed.errors[0].message);
         return false;
       }
-      persist(changed.state);
-      return true;
+      return persist(changed.state);
     }
 
     function toggleFocusedGroup() {
