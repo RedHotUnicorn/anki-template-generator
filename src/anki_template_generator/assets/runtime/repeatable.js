@@ -882,9 +882,19 @@
       );
     }
 
-    var source = typeof container.innerText === "string" && container.innerText !== ""
-      ? container.innerText
-      : container.textContent || "";
+    var sourceNode = container.querySelector("[data-anki-collection-source]");
+    if (!sourceNode) {
+      reportCollectionDiagnostic(
+        "ERROR",
+        "COLLECTION_SOURCE_MISSING",
+        "The structured field source is missing; the collection is left empty.",
+        { field: fieldName }
+      );
+      return { rows: [], schema: schema, visibleColumns: visibleColumns };
+    }
+    var source = typeof sourceNode.innerText === "string" && sourceNode.innerText !== ""
+      ? sourceNode.innerText
+      : sourceNode.textContent || "";
     var rowSeparator = container.getAttribute("data-row-separator") || "\n|";
     var columnSeparator = container.getAttribute("data-column-separator") || "~";
     var rawRows = splitStructuredTable(source, rowSeparator, columnSeparator);
