@@ -20,7 +20,7 @@ Guiding principles:
 4. **Automatic transformations are not learner actions.** Sorting or sampling records differs from asking a learner to select or reorder them.
 5. **Tasks own their answer model.** Assigning relations and reordering items are different problems and should not be forced into one generic Activity engine.
 6. **Theme is visual, not content data.** Colors, fonts, spacing, surfaces, and control appearance belong to the rendering theme.
-7. **Anki-native features remain Anki-native.** Cloze is an Anki card-generation mechanism, not another ordinary content shape.
+7. **Native Anki generation and template interaction are different responsibilities.** Native Cloze creates Anki cards; Progressive Cloze can be a Reveal profile on one card.
 8. **No speculative universal engine.** Share parsing and low-level helpers only when their contracts genuinely match.
 
 The intended outcome is a model that is easier to explain, configure, render, test, and extend.
