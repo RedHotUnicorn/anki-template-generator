@@ -1,7 +1,7 @@
 {
   "component_example": {
     "INSTALL.txt": "e274ef75a04b304b826cb016ffd2093965c0cfde10f16375e846a509fae874c8",
-    "back.html": "5b2e05dc58c9e411a0f526d53df9ac00b05fe7c302417dd0d892855482c4dfe1",
+    "back.html": "7f99299e8994d0e8f0d0ce5ac2c8567c387f3de0a13c58824ded32b6c5fb7373",
     "front.html": "77220d56abe1b7e838aa854192620c761a1347567bedb55d69564bd9f8212f00",
     "javascript.js": "2e5350c6da0e2ea8731d70f31f9aba89a396c84fadfa67c0c67f683e3c63dadb",
     "styling.css": "486ed9748c8a94efb294016807914b7566ad5c598e634dad7f2b08190bb03ddf"
@@ -10,18 +10,18 @@
     "INSTALL.txt": "4c178deaf8f38b9da11b98189f58554712b90e2267e104d2e959ff562b3d0524",
     "back.html": "4f1b40aa82d26053888a13dc006dee5a72445ddae3592d79fce86951af2a2f65",
     "front.html": "e0dd8635a0dae44fb09d06418d90108eb91c59651d5f11f593e68d14d0f59456",
-    "styling.css": "e1100756aeded5d4f3af561d42638e624163123dd2486982ff815a64dd846c4d"
+    "styling.css": "2596a7058ffe3e9ff1cc8cd38908492b654cf2577f81ea1af2cfd99352647a8e"
   },
   "custom_html_repeatable": {
     "INSTALL.txt": "517fdff14ede8441b834ed6b6b682fa6235f8b213b18e0b20c1c9460a722401d",
-    "back.html": "4f3e7116a4ed563423fcf66075428f85e0240a85351283718c50a02516c754eb",
+    "back.html": "6918a21b69c1c7980c342dd6fb6963e08382f070cc2f3c394b13a5210c7e67c0",
     "front.html": "1e89870043d91b6a8a7865609faf53c6c4eebc8554ee9ede9ac07bac1b8c083e",
     "javascript.js": "2162c645cfe3abf45d5cd60ebf7477154a8b4a806ed60f8ee91f9ce114b2d866",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   },
   "custom_html_repeatable_no_source_js": {
     "INSTALL.txt": "1ebe95e96438ede1730912fa8b306196c6abfbfabe98479a9c59573263bb4e83",
-    "back.html": "ef4ffeaf6dbd50c496bbe4ccac8e99faae8765fdc0ad731f7c9b6ab63b9e76cf",
+    "back.html": "00e5151d7c41a697673f98df91599151da5127a2339eb812bcbc1f49896ea58b",
     "front.html": "68188f8f81cc3678b38ffcddb80e447725e7643f464b809608854e7407a13f17",
     "styling.css": "29cb170cfecca97c5cc8599e31992568d757c7bf8ccaa1845c39d7b9d1e49009"
   }
