@@ -12,6 +12,7 @@ def load_component_v4_relation_runtime():
     package = files("anki_template_generator")
     assets = (
         package.joinpath("assets", "runtime", "table_tokenizer.js"),
+        package.joinpath("assets", "runtime", "attempt_persistence.js"),
         package.joinpath("assets", "runtime", "content_v4.js"),
         package.joinpath("assets", "runtime", "relation_v4.js"),
     )
