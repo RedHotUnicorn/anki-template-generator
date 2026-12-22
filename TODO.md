@@ -9,7 +9,7 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 - [x] Correct the Regex test-note patterns and the renamed `CityCategories` reference.
 - [x] Remove the obsolete duplicate lowercase `todo.md`; this `TODO.md` is the single follow-up register.
 - [x] Close the old native-Cloze follow-up: the `cloze` component emits Anki's native `{{cloze:Field}}` filter, and canonical example `02-cloze-native` exercises it.
-- [ ] Confirm step-level CI execution on the updated workflows. The PR #134 run ended before any job step started and did not provide a test result.
+- [ ] Restore/confirm step-level GitHub Actions execution. The PR #134 run, PR #135 attempts, and PR #136 runs all ended before any job step started; job logs are unavailable (404). The actual test suites have not reported pass/fail results. The cause remains unknown.
 
 ## Completed phase — Visual Polish
 
