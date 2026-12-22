@@ -212,7 +212,7 @@ For one reusable Basic note that exercises every Basic example, use the field va
 Use a separate Anki profile. Record the Anki Desktop version and OS.
 
 1. Generate the example with the command above.
-2. Create a test note type and add fields in the generated `INSTALL.txt` order: `Term`, `Definitions`, `Examples`, `Mnemonics`, `POS`, `CEFR`.
+2. Create a Basic test note type and add every field listed in the generated `INSTALL.txt`, preserving its order. For reuse across other Basic examples, the complete field-value fixture is in [Universal Test Note](testing/UNIVERSAL_TEST_NOTE.md).
 3. In the Cards editor, copy the contents of `front.html`, `back.html`, and `styling.css` into their corresponding slots. Do not install `javascript.js` separately; JavaScript is embedded in the HTML.
 4. Add a note with these values:
 
