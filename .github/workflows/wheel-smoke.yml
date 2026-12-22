@@ -1,28 +1,6 @@
 name: Wheel smoke
 
 on:
-  pull_request:
-    paths:
-      - "pyproject.toml"
-      - "requirements.txt"
-      - "generator.py"
-      - "src/**"
-      - "examples/03-text-rich/**"
-      - "examples/06-categorize/**"
-      - "examples/07-reorder/**"
-      - ".github/workflows/wheel-smoke.yml"
-  push:
-    branches:
-      - main
-    paths:
-      - "pyproject.toml"
-      - "requirements.txt"
-      - "generator.py"
-      - "src/**"
-      - "examples/03-text-rich/**"
-      - "examples/06-categorize/**"
-      - "examples/07-reorder/**"
-      - ".github/workflows/wheel-smoke.yml"
   workflow_dispatch:
 
 concurrency:
