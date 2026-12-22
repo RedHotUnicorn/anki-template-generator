@@ -84,6 +84,95 @@ CardConfig — не новый слой данных и не произволь�
 
 Это концептуальная схема, а не обязательное соответствие один-к-одному с Python-модулями. Randomized Cloze показан как вариант отображения списка, а не отдельная учебная задача.
 
+### 2.1 Корневая структура JSON и версии схемы
+
+> **ELI5 —** Каждый файл конфигурации должен сообщать, по какой версии правил его читать, как он называется и что находится на Front и Back.
+
+Важно различать **текущий контракт Component Mode v3** и **предлагаемый breaking redesign v4**.
+
+#### Что требует текущая схема v3
+
+В репозитории сейчас определено `COMPONENT_SCHEMA_VERSION = 3`. Для Component Mode поле `schema_version` обязательно и должно быть целым числом `3`. Это отдельная версия от Custom HTML Mode, у которого собственная константа `SCHEMA_VERSION = 1`.
+
+Минимальный корневой объект v3:
+
+~~~json
+{
+  "schema_version": 3,
+  "name": "Example",
+  "front": [],
+  "back": []
+}
+~~~
+
+В v3 обязательны:
+
+- `schema_version` — ровно `3`;
+- `name` — непустое имя, одновременно используемое как имя выходной папки;
+- `front` и `back` — независимые массивы компонентов. Пустой массив допустим.
+
+Необязательные корневые поля v3:
+
+| Поле | Назначение |
+|---|---|
+| `mode` | Может быть опущено; если задано, должно быть `"component"` |
+| `theme` | Сейчас допускается только `"editorial"`; по умолчанию Editorial |
+| `field_content` | Декларации формата, Shape и парсинга Anki-полей |
+| `header` | Дополнительные метаданные карточки |
+| `interaction` | Keyboard, User Actions и debug |
+| `javascript` | Путь к пользовательскому JavaScript относительно template.json |
+| `local_config` | Поле заметки, в котором хранится CardConfig |
+
+Поле `fields` в v3 явно запрещено валидатором. Список полей Anki выводится из ссылок компонентов, Header и local_config.
+
+Текущая структура `field_content` строже, чем упрощённые v4-примеры:
+
+- `format` обязателен: `anki_html` или `delimited`;
+- `shape` обязателен: `single`, `document`, `list` или `table`;
+- для `anki_html` разрешены только `single` и `document`;
+- для delimited List обязателен `separator`;
+- для delimited Table обязателен массив `columns` минимум из двух колонок; у каждой колонки обязательное уникальное `name`, а `type` по умолчанию `text` и может быть `text`, `boolean` или `number`;
+- разделители Table по умолчанию — `row_separator: "\\n|"` и `column_separator: "~"`.
+
+Компоненты v3 используют ключ `type` и текущий реестр: например, `term`, `collection`, `categorize`, `sequence`. `front` и `back` задают независимые композиции; компоненты не копируются автоматически с одной стороны на другую.
+
+#### Целевой корневой контракт v4
+
+Предлагаю сохранить узнаваемую иерархию корневого файла, но поднять версию до **`schema_version: 4`**, потому что меняются Shape, field_content и модель компонентов.
+
+~~~json
+{
+  "schema_version": 4,
+  "name": "Vocabulary Starter",
+  "local_config": {
+    "field": "CardConfig"
+  },
+  "field_content": {},
+  "header": {},
+  "interaction": {},
+  "javascript": "javascript.js",
+  "front": [],
+  "back": []
+}
+~~~
+
+В этом каркасе `local_config`, `field_content`, `header`, `interaction` и `javascript` показаны как необязательные возможности. `name`, `front`, `back` и `schema_version` — обязательные. `mode` можно оставить необязательным, поскольку отдельный файл уже описывает Component Mode.
+
+Предлагаемые изменения относительно v3:
+
+| Сейчас в v3 | Предлагается для v4 |
+|---|---|
+| `schema_version: 3` | `schema_version: 4` |
+| Компонент определяется через `type` | Унифицированные узлы используют `kind` (как в концептуальных примерах) |
+| `format` + `shape` | Только `shape`: Scalar, List или Table |
+| `single` / `document` | Объединяются в Scalar |
+| Произвольный `columns`-массив в Collection | Семантические Table-контракты; совместимость Collection ещё нужно решить |
+| `theme: "editorial"` | Не включать в модель содержимого; CSS по-прежнему применяется в Anki Styling |
+
+Это **breaking change**, а не совместимая мелочь. Примеры с `schema_version: 4` ниже показывают целевую модель и не должны запускаться текущим валидатором v3. Пример 10.3 намеренно показывает реальную конфигурацию v3 для сравнения.
+
+**Важный нерешённый вопрос:** текущий Collection поддерживает универсальные таблицы с именованными колонками типов text/boolean/number. Если v4 оставляет только Dimensions, Fact и Oriented List, нужно решить, как Collection будет показывать произвольную Matrix-структуру и Boolean/Text options для Select. Нельзя молча считать, что три профиля полностью заменяют всю функциональность текущего Collection.
+
 ## 3. Поля Anki, Shape и CardConfig
 
 > **ELI5 —** Поля Anki уже поддерживают HTML. Shape говорит, читать ли поле целиком, как список или как таблицу. Разделители задают на уровне поля и при необходимости переопределяют для конкретной заметки.
@@ -725,9 +814,9 @@ Role — семантический сигнал для CSS, а не настр�
 
 ## 10. Примерная JSON-модель — от простого к сложному
 
-> **ELI5 —** Примеры показывают, как могла бы выглядеть будущая конфигурация. Это учебные эскизы, а не конфигурации, которые текущий генератор уже принимает.
+> **ELI5 —** Ниже сравнивается реальная конфигурация v3 с целевыми конфигурациями v4. Версия у каждого полного примера указана явно.
 
-Точные имена свойств, вложенность и версия схемы остаются открытыми. Примеры показывают концептуальные границы, а не утверждённый API.
+Пример 10.3 — реальный срез текущего Component Mode v3. Примеры 10.1–10.2 и 10.4–10.9 иллюстрируют предлагаемый breaking redesign v4. Примеры CardConfig в начале документа — только содержимое отдельного Anki-поля, а не полные файлы template.json. Точные имена свойств v4 всё ещё являются предложением, а не принятым API.
 
 ### 10.1 Scalar-содержимое
 
@@ -735,6 +824,7 @@ Role — семантический сигнал для CSS, а не настр�
 
 ~~~json
 {
+  "schema_version": 4,
   "name": "Simple vocabulary",
   "front": [
     {
@@ -756,6 +846,9 @@ Term получает Role Focus по умолчанию. В обычной ко
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "Vocabulary lists",
+  "front": [],
   "field_content": {
     "Definitions": { "shape": "list" },
     "Examples": { "shape": "list" },
@@ -783,31 +876,54 @@ Term получает Role Focus по умолчанию. В обычной ко
 
 Role определяется компонентом: Definition → Recall, Example → Context, Mnemonic → Hint. Разделитель List задаётся на уровне поля и может быть переопределён через CardConfig.
 
-### 10.3 Общая Table-форма без профиля (текущая реализация)
+### 10.3 Текущая Collection Table в schema v3
 
-> **ELI5 —** Таблицу можно использовать, не объявляя имена и типы колонок.
+> **ELI5 —** В текущей v3 Collection не может читать Table без описания колонок: имена и типы колонок объявляются в field_content.
 
 ~~~json
 {
+  "schema_version": 3,
+  "name": "Structured Choices (v3)",
   "field_content": {
-    "VocabularyRows": {
-      "shape": "table"
+    "Choices": {
+      "format": "delimited",
+      "shape": "table",
+      "row_separator": "\\n|",
+      "column_separator": "~",
+      "columns": [
+        { "name": "correct", "type": "boolean" },
+        { "name": "value", "type": "text" }
+      ]
     }
   },
+  "front": [
+    {
+      "type": "collection",
+      "id": "choices",
+      "field": "Choices",
+      "selection": { "mode": "balanced", "count": 5 },
+      "show_columns": ["value"],
+      "order": "random",
+      "display": { "mode": "all" }
+    }
+  ],
   "back": [
     {
-      "kind": "content",
-      "source": { "field": "VocabularyRows" },
-      "presentation": {
-        "show_columns": ["column2", "column3"],
-        "mode": "all"
-      }
+      "type": "collection",
+      "id": "choices",
+      "field": "Choices",
+      "selection": { "mode": "balanced", "count": 5 },
+      "show_columns": ["correct", "value"],
+      "order": "original",
+      "display": { "mode": "all" }
     }
   ]
 }
 ~~~
 
-Этот пример показывает текущую общую Table-форму без дополнительных метаданных: используются имена column1, column2, column3 и значения text. В финальной публичной схеме конкретный профиль Table должен будет задавать смысл колонок и их типы. show_columns остаётся отдельной необязательной настройкой отображения; если её нет, показываются все колонки.
+Это намеренно реальный пример v3: у Collection есть обязательный `columns`-массив, `format: "delimited"`, `shape: "table"`, а компоненты используют `type`, не `kind`. Boolean-колонка здесь нужна Selection Engine режима balanced; это не Boolean-ключ для проверки ответа учащегося.
+
+Для v4 нельзя просто удалить `columns` и оставить `shape: "table"`: текущий валидатор такую конфигурацию не примет, а новая модель пока не решила, как представить произвольные Matrix-таблицы без универсального конструктора колонок. Это отдельное решение для Collection, а не повод объявлять предыдущий пример поддерживаемым generic Table без метаданных.
 
 ### 10.4 Answer task со списком вопросов
 
@@ -815,6 +931,8 @@ Role определяется компонентом: Definition → Recall, Exa
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "Question and Answer",
   "front": [
     {
       "kind": "task",
@@ -857,6 +975,14 @@ Regex остаётся достаточным валидатором для те
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "City Categorization",
+  "field_content": {
+    "Cities": { "shape": "table", "profile": "dimensions" },
+    "Categories": { "shape": "table", "profile": "dimensions" },
+    "CityCategoryRelations": { "shape": "table", "profile": "fact" },
+    "CategoryDistractors": { "shape": "list" }
+  },
   "front": [
     {
       "kind": "task",
@@ -867,8 +993,13 @@ Regex остаётся достаточным валидатором для те
       "target_pool": { "field": "Categories" },
       "expected_relations": {
         "field": "CityCategoryRelations",
-        "shape": "table"
+        "shape": "table",
+        "profile": "fact"
       },
+      "distractors": {
+        "target": { "field": "CategoryDistractors" }
+      },
+      "direction": "source_to_target",
       "cardinality": "many_to_many"
     }
   ],
@@ -889,9 +1020,12 @@ Regex остаётся достаточным валидатором для те
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "City Select",
   "field_content": {
     "CityOptions": {
-      "shape": "table"
+      "shape": "table",
+      "contract": "select_options"
     }
   },
   "front": [
@@ -916,7 +1050,7 @@ Regex остаётся достаточным валидатором для те
 }
 ~~~
 
-Здесь не нужен отдельный пул категорий: учащийся формирует выбранное подмножество одного пула вариантов. Для Select-поля CityOptions первая колонка таблицы — Boolean правильности, вторая — текст варианта; строки true образуют ожидаемый набор. Single-select задаёт min/max = 1; multi-select допускает несколько правильных вариантов. Свойства JSON-примера иллюстративны.
+Здесь не нужен отдельный пул категорий: учащийся формирует выбранное подмножество одного пула вариантов. Для Select-поля CityOptions первая колонка таблицы — Boolean правильности, вторая — текст варианта; строки true образуют ожидаемый набор. `contract: "select_options"` — предварительное имя task-specific контракта, а не ещё один универсальный Table profile. Single-select задаёт min/max = 1; multi-select допускает несколько правильных вариантов. Свойства JSON-примера иллюстративны.
 
 ### 10.7 Reorder task на основе Table
 
@@ -924,6 +1058,8 @@ Regex остаётся достаточным валидатором для те
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "SQL Clause Order",
   "field_content": {
     "Clauses": {
       "shape": "table",
@@ -955,12 +1091,15 @@ Regex остаётся достаточным валидатором для те
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "Native Cloze",
   "front": [
     {
       "kind": "anki_cloze",
       "source": { "field": "Text" }
     }
-  ]
+  ],
+  "back": []
 }
 ~~~
 
@@ -972,6 +1111,8 @@ Regex остаётся достаточным валидатором для те
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "Randomized Cloze",
   "field_content": {
     "ClozeVariants": {
       "shape": "list"
@@ -1097,6 +1238,7 @@ flowchart LR
 
 - **Python configuration layer:** проверяет ссылки на поля, Shape, выбранные Table profiles, локальный конфиг, пары задач и допустимые параметры. Не читает реальные значения пользовательских заметок.
 - **Field/Shape layer:** генерирует подстановки Anki и вызывает парсеры Scalar/List/Table. Отдельная публичная ось Serialization для этого не нужна.
+- **Schema adapter:** читает целевую v4-конфигурацию. Ключ `kind` в концептуальных примерах намеренно отличается от текущего v3 ключа `type`; это часть breaking schema migration, а не совместимый alias.
 - **CardConfig resolver:** объединяет template defaults с разрешёнными per-note overrides до разбора поля. Он не меняет Shape и не становится произвольным JSON patch.
 - **Normalized data contract:** единообразно описывает scalar values, list records и table rows/columns.
 - **Presentation layer:** управляет All/Limit/Expand/Step, выбором subset или random_one, optional column visibility и сортировкой.
@@ -1114,12 +1256,14 @@ flowchart LR
 
 ## 14. Оставшиеся решения Select и Dimensions
 
-> **ELI5 —** Основные контракты таблиц и разделителей определены. Остались два небольших решения по обязательности long и cardinality Select.
+> **ELI5 —** Основные профили таблиц описаны, но нужно убедиться, что новая схема не потеряет полезную функциональность Collection и корректно задаст формат Select.
 
-Открытые детали, которые остаются за пределами текущего контракта:
+Открытые детали перед фиксацией v4 JSON-контракта:
 
-1. Нужно ли в новой схеме требовать long для каждой Dimensions-записи или оставить его необязательным. Текущая реализация принимает запись из двух ячеек и использует short как fallback; поэтому предлагается сохранить long необязательным.
-2. Нужен ли Select в будущем только с одиночным выбором или также с несколькими правильными вариантами. Формат Boolean ~ Text поддерживает оба случая; cardinality задаёт ограничение конкретной задачи.
+1. **Collection / Matrix:** как сохранить текущие произвольные именованные колонки типов text/boolean/number, если публичная модель ограничивается Dimensions, Fact и Oriented List? Нужен ли ограниченный generic Records profile или Collection будет показывать только именованные профили?
+2. **Select input:** оставить ли `contract: "select_options"` как task-specific интерпретацию Boolean ~ Text или представить options другим способом. Этот контракт не должен превращаться в универсальный четвёртый Table profile без необходимости.
+3. **Dimensions.long:** предлагается оставить необязательным, потому что текущая Activity уже принимает две ячейки и использует short как fallback.
+4. **Select cardinality:** Boolean ~ Text поддерживает один или несколько правильных вариантов; cardinality конкретной задачи должна согласовываться с числом строк true.
 
 Решения, которые уже принимаются в этой модели:
 
@@ -1138,16 +1282,22 @@ flowchart LR
 - Select остаётся профилем Assign; Categorize сохраняет текущую модель many-to-many; Reorder остаётся отдельной задачей.
 - Regex остаётся достаточным валидатором Answer для текущих потребностей.
 - Theme выбирается применением CSS в Anki Styling, а не per-note JSON.
-- Для следующего breaking redesign POC может использовать чистую schema v4 после принятия модели; текущая schema v3 пока не меняется.
+- Целевая схема для обсуждаемых примеров — `schema_version: 4`; текущая реализация остаётся на Component Mode `schema_version: 3`.
+- v4 намеренно меняет компонентный discriminator с `type` на `kind` и field_content с `format + shape` на `shape/profile`; это breaking change.
+- `name`, `schema_version`, `front` и `back` входят в обязательный корневой контракт.
+- `header`, `interaction`, `javascript` и `local_config` сохраняются как необязательные корневые возможности, если их контракт не требует отдельного пересмотра.
+- v3 `theme: editorial` не переносится в содержимое v4: пользователь применяет CSS в Anki Styling.
+- v4 не должен вводить `fields`: поля продолжают выводиться из ссылок компонентов и заголовка.
+- Для следующего breaking redesign POC может использовать schema v4 после принятия модели; текущая schema v3 пока не меняется.
 
 ## 15. Предлагаемая последовательность проверки и реализации
 
 > **ELI5 —** Сначала согласуем модель и проверяем существующие контракты. Затем рисуем карточки и только после этого меняем код.
 
-1. **Согласовать словарь:** Source, Shape, Table profile, Role, Label, Presentation, Task, Evaluation, CardConfig и Theme. Serialization/input format не вводить как отдельную публичную ось.
+1. **Зафиксировать version boundary:** v3 остаётся текущим исполняемым контрактом; v4 — целевой breaking redesign. Утвердить обязательный root envelope и карту переименования `type → kind`, `format + shape → shape/profile`.
 2. **Проверить Shape и parser:** Scalar, List и Table; покрыть escaping тестами. Для List проверить separator внутри HTML-атрибутов в кавычках, внутри текстовых узлов, escaping обычного текста, literal backslash и повторное открытие HTML-тегов. Для Table проверить literal column/row separators, backslash, кавычки в HTML-похожем тексте и max-split для Dimensions/Fact/Oriented List.
 3. **Проверить CardConfig:** один template-level separator и одно per-note переопределение; то же для row/column separators Table. Убедиться, что пустой и некорректный CardConfig возвращает template defaults.
-4. **Проверить Table-профили:** Dimensions с ID/short/optional long; Fact с парой ID; Oriented List с уникальным числовым position и текстом. Проверить разрешение ID через Dimensions и независимый Distractors pool.
+4. **Проверить Table-контракты:** Dimensions с ID/short/optional long; Fact с парой ID; Oriented List с уникальным числовым position и текстом; отдельно решить generic Collection Matrix и Select Boolean/Text contract.
 5. **Проверить Select и Categorize:** Select с true/false option rows и single/multi cardinality; Categorize с many-to-many Fact и отдельными Source/Target Distractors. Проверить, что один ID может быть правильным для одного вопроса и лишним для другого.
 6. **Проверить восстановление состояния:** повторно проверить известные localStorage-пути Regex Input, Collection, Categorize и Sequence; не объединять их в одно неподтверждённое общее поведение. Randomized Cloze с localStorage уже вручную проверен пользователем.
 7. **Сохранить путь к JSON:** определить parser boundary так, чтобы будущий JSON parser выдавал те же нормализованные Scalar/List/Table структуры. Не добавлять JSON формат в текущую реализацию без отдельного сценария.
@@ -1166,6 +1316,7 @@ flowchart LR
 |---|---|
 | Source | Поле Anki или другой объявленный источник |
 | Shape | Scalar, List или Table; нормализованная логическая форма данных |
+| Schema version | Версия корневого JSON-контракта; Component Mode v3 сейчас, v4 предлагается для breaking redesign |
 | Table profile | Семантическая схема Table: Dimensions, Fact или Oriented List |
 | Distractors | Дополнительный одноколоночный пул кандидатов, не создающий правильных отношений |
 | Parser | Преобразует исходный текст или будущий JSON во внутреннюю форму Shape |
