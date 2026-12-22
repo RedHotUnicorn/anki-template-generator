@@ -232,6 +232,40 @@
     return rect;
   }
 
+  function isRenderedComponent(element, root) {
+    if (!element || !root) return false;
+    for (var node = element; node; node = node.parentNode) {
+      if (node.hidden ||
+          (typeof node.getAttribute === "function" &&
+            (node.getAttribute("hidden") !== null ||
+             node.getAttribute("aria-hidden") === "true"))) {
+        return false;
+      }
+      if (typeof window.getComputedStyle === "function") {
+        try {
+          var style = window.getComputedStyle(node);
+          if (style && (
+              style.display === "none" ||
+              style.visibility === "hidden" ||
+              style.visibility === "collapse"
+          )) return false;
+        } catch (error) {
+          // A detached or client-specific node may not have computed style.
+        }
+      }
+      if (node === root) return Boolean(elementRect(element));
+    }
+    return false;
+  }
+
+  function renderedComponents(root) {
+    if (!root || typeof root.querySelectorAll !== "function") return [];
+    return Array.prototype.filter.call(
+      root.querySelectorAll(".anki-component"),
+      function (element) { return isRenderedComponent(element, root); }
+    );
+  }
+
   function nearestElementIndex(elements, root) {
     var viewportHeight = window.innerHeight || 600;
     var rootRect = elementRect(root);
@@ -267,10 +301,7 @@
   function scrollToAdjacentSection(direction) {
     var root = currentCardRoot();
     if (!root || typeof root.querySelectorAll !== "function") return false;
-    var sections = Array.prototype.filter.call(
-      root.querySelectorAll(".anki-component"),
-      function (element) { return Boolean(elementRect(element)); }
-    );
+    var sections = renderedComponents(root);
     var activeSection = activeSectionElement();
     var currentIndex = sections.indexOf(activeSection);
     var targetIndex = currentIndex < 0
@@ -533,8 +564,7 @@
       activeSectionSelectionInitialized = false;
     }
     if (!activeSectionSelectionInitialized || recalculate) {
-      var sections = root && typeof root.querySelectorAll === "function"
-        ? Array.prototype.slice.call(root.querySelectorAll(".anki-component")) : [];
+      var sections = renderedComponents(root);
       var activeIndex = nearestElementIndex(sections, root);
       selectedActiveSection = activeIndex < 0 ? null : sections[activeIndex];
       activeSectionSelectionInitialized = true;
@@ -544,11 +574,16 @@
 
   function refreshActiveSectionIndicator(recalculate) {
     var activeSection = activeSectionElement(Boolean(recalculate));
-    if (activeSectionIndicator && activeSectionIndicator !== activeSection) {
+    // Keep a single section usable for navigation, but do not decorate it as active.
+    var nextIndicator = renderedComponents(currentCardRoot()).length > 1
+      ? activeSection
+      : null;
+    if (activeSectionIndicator && activeSectionIndicator !== nextIndicator) {
       removeDebugAttribute(activeSectionIndicator, "data-atg-active-section");
     }
-    activeSectionIndicator = activeSection;
-    if (activeSectionIndicator && typeof activeSectionIndicator.setAttribute === "function") {
+    activeSectionIndicator = nextIndicator;
+    if (activeSectionIndicator &&
+        typeof activeSectionIndicator.setAttribute === "function") {
       activeSectionIndicator.setAttribute("data-atg-active-section", "true");
     }
     return activeSection;

@@ -2719,8 +2719,14 @@ class ClozeAndRegexInputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = self._generate(config, directory)
             front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
             stylesheet = (output / "styling.css").read_text(encoding="utf-8")
             scope_selector = _card_scope_selector(self, front)
+
+            self.assertIn('<span class="anki-regex-input__caption">Question</span>', front)
+            self.assertIn('<label class="anki-regex-input__form">', front)
+            self.assertIn('<span class="anki-regex-input__caption">Your answer</span>', front)
+            self.assertIn('<span class="anki-answer-reveal__caption">Question</span>', back)
 
             self.assertIn(
                 scope_selector + " .anki-regex-input__questions-list "
@@ -2772,6 +2778,21 @@ class ClozeAndRegexInputTests(unittest.TestCase):
                 stylesheet,
             )
             self.assertIn("box-shadow: none;", stylesheet)
+            self.assertIn(
+                scope_selector
+                + '.anki-component-card--back > .anki-component--term[data-atg-active-section="true"]',
+                stylesheet,
+            )
+            self.assertIn(".anki-regex-input__caption", stylesheet)
+            self.assertIn(
+                scope_selector
+                + ' .anki-component--answer-reveal[data-atg-active-section="true"] .anki-answer-reveal__question',
+                stylesheet,
+            )
+            self.assertIn(
+                "border-bottom: 1px solid var(--atg-color-border);",
+                stylesheet,
+            )
             self.assertIn(
                 "font-family: Georgia, \"Times New Roman\", serif;",
                 stylesheet,
