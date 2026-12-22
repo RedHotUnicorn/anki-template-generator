@@ -1,0 +1,16 @@
+{
+  "schema_version": 3,
+  "name": "02 Native Cloze",
+  "front": [
+    {
+      "type": "cloze",
+      "field": "Text"
+    }
+  ],
+  "back": [
+    {
+      "type": "cloze",
+      "field": "Text"
+    }
+  ]
+}
