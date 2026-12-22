@@ -980,7 +980,7 @@ Regex остаётся достаточным валидатором для те
         { "name": "rich", "type": "text" }
       ]
     },
-    "CityCategoryRelations": {
+    "CityCategories": {
       "shape": "table",
       "columns": [
         { "name": "source_id", "type": "text" },
@@ -1001,7 +1001,7 @@ Regex остаётся достаточным валидатором для те
       "id": "city-categories",
       "source_pool": { "field": "Cities" },
       "target_pool": { "field": "Categories" },
-      "expected_relations": { "field": "CityCategoryRelations" },
+      "expected_relations": { "field": "CityCategories" },
       "distractors": {
         "target": { "field": "CategoryDistractors" }
       },
