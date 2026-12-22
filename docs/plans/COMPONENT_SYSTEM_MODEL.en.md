@@ -475,22 +475,34 @@ A single Anki field is displayed as a Term. No custom parser or learner task is 
 ~~~json
 {
   "field_content": {
-    "Definitions": {
-      "shape": "list",
-            "columns": [
-        { "name": "id", "type": "text", "key": true },
-        { "name": "short", "type": "text" },
-        { "name": "rich", "type": "text", "render": "rich" }
-      ]
-    }
+    "Definitions": { "shape": "list" },
+    "Examples": { "shape": "list" },
+    "Mnemonics": { "shape": "list" }
   },
   "back": [
     {
       "kind": "content",
-      "source": { "field": "VocabularyRows" },
+      "source": { "field": "Definitions" },
+      "role": "definition",
+      "presentation": {
+        "rows": "step",
+        "order": "source"
+      }
+    },
+    {
+      "kind": "content",
+      "source": { "field": "Examples" },
       "role": "example",
       "presentation": {
-        "fields": ["short", "rich"],
+        "rows": "step",
+        "order": "source"
+      }
+    },
+    {
+      "kind": "content",
+      "source": { "field": "Mnemonics" },
+      "role": "mnemonic",
+      "presentation": {
         "rows": "all",
         "order": "source"
       }
@@ -499,7 +511,35 @@ A single Anki field is displayed as a Term. No custom parser or learner task is 
 }
 ~~~
 
-The Table remains N × M. Presentation projects **short** and **rich** for every row. The theme decides whether **short** looks like a heading and **rich** like supporting text. The candidate **render** property is illustrative; it may be unnecessary if native Anki HTML behavior is sufficient.
+One List shape and one Content View mechanism serve three roles. The List separator convention is part of the Shape and is not repeated in each configuration entry.
+
+### 10.3 Table without Column metadata
+
+> **ELI5 —** A table can be used without declaring column names and types.
+
+~~~json
+{
+  "field_content": {
+    "VocabularyRows": {
+      "shape": "table"
+    }
+  },
+  "back": [
+    {
+      "kind": "content",
+      "source": { "field": "VocabularyRows" },
+      "role": "example",
+      "presentation": {
+        "fields": ["column2", "column3"],
+        "rows": "all",
+        "order": "source"
+      }
+    }
+  ]
+}
+~~~
+
+When Column metadata is omitted, columns are named column1, column2, column3, and so on. Here Presentation shows the second and third columns of each row. When meaningful names, types, or keys are needed, column definitions can be added explicitly.
 
 ### 10.4 Answer task with a prompt list
 
@@ -543,9 +583,9 @@ The Table remains N × M. Presentation projects **short** and **rich** for every
 
 Questions are a prompt source for the Answer task, not a separate visual component. The same selected prompt and submitted response must be restored on Back.
 
-### 10.5 Assign task with two pools and expected relations
+### 10.5 Assign: Categorize profile
 
-> **ELI5 —** The learner links source items to target categories; a relation table describes the correct links.
+> **ELI5 —** The learner links source items to explicit categories; a relation table describes the correct links.
 
 ~~~json
 {
@@ -577,7 +617,7 @@ Questions are a prompt source for the Answer task, not a separate visual compone
 }
 ~~~
 
-The example makes the two pools and expected relation table explicit. It is a conceptual normalization of the current Categorize use case, not a proposal to replace its working data layout without review.
+This is an Assign profile with two explicit pools and many-to-many relations. The example does not require all interaction types to share one universal interface.
 
 ### 10.6 Assign: Select profile
 
@@ -610,7 +650,7 @@ The example makes the two pools and expected relation table explicit. It is a co
 }
 ~~~
 
-No explicit category pool is required: the learner forms a selected subset. Single-select uses min: 1 and max: 1; multi-select permits more than one ID. The exact properties in this sketch are illustrative.
+No explicit category pool is required: the learner forms a selected subset. Single-select sets the minimum and maximum number of selected items to one; multi-select permits more than one ID. The exact properties in this sketch are illustrative.
 
 ### 10.7 Reorder task over a Table
 
@@ -621,7 +661,7 @@ No explicit category pool is required: the learner forms a selected subset. Sing
   "field_content": {
     "Clauses": {
       "shape": "table",
-            "columns": [
+      "columns": [
         { "name": "position", "type": "number", "key": true },
         { "name": "clause", "type": "text" }
       ]
@@ -650,11 +690,11 @@ No explicit category pool is required: the learner forms a selected subset. Sing
 }
 ~~~
 
-The learner changes the order; the canonical order is retained for evaluation. This is not a request for the program to sort the Front automatically.
+Explicit column names are useful here: the task needs a value field, a canonical position field, and stable record identity. The learner changes the order; the canonical order is retained for evaluation.
 
-### 10.8 Anki-native Cloze adapter
+### 10.8 Native Anki Cloze adapter
 
-> **ELI5 —** Let Anki handle its own cloze markers and card generation.
+> **ELI5 —** In native mode, Anki generates cards from Cloze markers itself.
 
 ~~~json
 {
@@ -667,7 +707,7 @@ The learner changes the order; the canonical order is retained for evaluation. T
 }
 ~~~
 
-This only illustrates the generator's responsibility to emit Anki's cloze replacement. The note must use an Anki Cloze note type. The exact public config shape is not decided.
+The note must use an Anki Cloze note type. The generator is responsible for the correct Anki replacement, not for reimplementing card generation.
 
 ### 10.9 Progressive Cloze through Reveal
 
