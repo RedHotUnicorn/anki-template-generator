@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "name": "05 Collection",
+  "field_content": {
+    "Choices": {
+      "format": "delimited",
+      "shape": "table",
+      "row_separator": "\n|",
+      "column_separator": "~",
+      "columns": [
+        {"name": "correct", "type": "boolean"},
+        {"name": "value", "type": "text"}
+      ]
+    }
+  },
+  "front": [
+    {"type": "term", "field": "Question"},
+    {
+      "type": "collection",
+      "id": "choices",
+      "field": "Choices",
+      "selection": {"mode": "balanced", "count": 5},
+      "show_columns": ["value"],
+      "order": "random",
+      "display": {"mode": "all"}
+    }
+  ],
+  "back": [
+    {"type": "term", "field": "Question", "appearance": "compact"},
+    {
+      "type": "collection",
+      "id": "choices",
+      "field": "Choices",
+      "selection": {"mode": "balanced", "count": 5},
+      "show_columns": ["correct", "value"],
+      "order": "original",
+      "display": {"mode": "all"}
+    }
+  ]
+}

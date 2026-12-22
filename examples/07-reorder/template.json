@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "name": "Activity Sequence",
+  "name": "07 Reorder",
   "field_content": {
     "Clauses": {
       "format": "delimited",
@@ -8,8 +8,14 @@
       "row_separator": "\n|",
       "column_separator": "~",
       "columns": [
-        { "name": "position", "type": "number" },
-        { "name": "clause", "type": "text" }
+        {
+          "name": "position",
+          "type": "number"
+        },
+        {
+          "name": "clause",
+          "type": "text"
+        }
       ]
     }
   },

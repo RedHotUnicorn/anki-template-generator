@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "name": "Cloze Example",
+  "name": "02 Native Cloze",
   "front": [
     {
       "type": "cloze",

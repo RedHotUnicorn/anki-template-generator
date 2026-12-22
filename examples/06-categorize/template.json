@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "name": "Activity Categorize",
+  "name": "06 Categorize",
   "local_config": {
     "field": "CardConfig"
   },

@@ -1,0 +1,31 @@
+{
+  "schema_version": 3,
+  "name": "04 Regex Answer",
+  "field_content": {
+    "Questions": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": "|"
+    }
+  },
+  "front": [
+    {
+      "type": "regex_input",
+      "id": "main_qa",
+      "field": "AnswerRegex",
+      "questions_field": "Questions",
+      "placeholder": "Введите ответ"
+    }
+  ],
+  "back": [
+    {
+      "type": "answer_reveal",
+      "for": "main_qa"
+    },
+    {
+      "type": "term",
+      "field": "Term",
+      "appearance": "compact"
+    }
+  ]
+}

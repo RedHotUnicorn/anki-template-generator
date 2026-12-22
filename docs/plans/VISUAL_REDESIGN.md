@@ -1,6 +1,6 @@
 # Editorial Visual Redesign
 
-**Status:** Concept A / Lexicographic Entry is accepted and in production; shared foundation is consolidated; Categorize and Sequence are visually harmonized; Collection's task-specific Editorial CSS is implemented, with targeted Anki review pending. In Phase 6, Hint's first Editorial CSS slice is merged in PR #128. Regex Input styling was introduced in PR #129; PR #130 corrected Back's question/answer order and prompt typography. The current follow-up removes the decorative active-section marker when a side has only one rendered component, without removing that component as a navigation target, and gives Regex Input / Answer Reveal an open rule-bounded Editorial treatment with restrained role captions. Targeted Anki review remains pending. Rich Content is the next supporting component to review. A possible future reconsideration of Collection is recorded in `TODO.md`; no deprecation is approved.
+**Status:** Concept A / Lexicographic Entry is accepted and in production; shared foundation is consolidated; Categorize and Sequence are visually harmonized; Collection's task-specific Editorial CSS is implemented, with targeted Anki review pending. In Phase 6, Hint's first Editorial CSS slice is merged in PR #128 and the owner manually confirmed its reveal behavior in Anki on 2026-12-22. Regex Input styling was introduced in PR #129; PR #130 corrected Back's question/answer order and prompt typography. The current follow-up removes the decorative active-section marker when a side has only one rendered component, without removing that component as a navigation target, and gives Regex Input / Answer Reveal an open rule-bounded Editorial treatment with restrained role captions. Targeted Anki review remains pending. Rich Content is the next supporting component to review. A possible future reconsideration of Collection is recorded in `TODO.md`; no deprecation is approved.
 
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
@@ -295,7 +295,7 @@ The text specification and research review were completed in PR #88. The next de
 
 #### Vocabulary Starter whole-card concept — PR #92
 
-The isolated Editorial Design Lab now includes a complete Front/Back composition proposal in `examples/design_lab/editorial_card/vocabulary-starter.css`. The stylesheet is appended only to the generated lab bundle and does not change the production theme.
+The archived Editorial Design Lab retains a historical Front/Back composition proposal in `docs/design/archive/design_lab/editorial_card/vocabulary-starter.css`. It is kept for reference only and is not part of the production theme.
 
 The concept applies the agreed reading-first direction to one real vocabulary card:
 

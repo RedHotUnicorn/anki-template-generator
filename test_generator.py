@@ -265,7 +265,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_component_front_embeds_verbatim_source_json_and_html_comments(self):
         config = json.loads(
-            (ROOT / "examples/component_mode/template.json").read_text(encoding="utf-8")
+            (ROOT / "tests/fixtures/component_mode/template.json").read_text(encoding="utf-8")
         )
         marker = 'Preserve </template> & <markup> exactly'
         config["javascript"] = "custom-{{Anki}}.js"
@@ -586,7 +586,7 @@ class GeneratorTests(unittest.TestCase):
         )
         custom_dir = BASELINE_DIR / "custom_html"
         configs = {
-            "component_example": ROOT / "examples/component_mode/template.json",
+            "component_example": ROOT / "tests/fixtures/component_mode/template.json",
             "component_term_only": BASELINE_DIR / "component_term_only.json",
             "custom_html_repeatable": custom_dir / "template.json",
             "custom_html_repeatable_no_source_js": custom_dir / "template_plain.json",
@@ -641,12 +641,12 @@ class GeneratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             component_output = generator.generate_component_template(
                 json.loads(
-                    (ROOT / "examples/component_mode/template.json").read_text(
+                    (ROOT / "tests/fixtures/component_mode/template.json").read_text(
                         encoding="utf-8"
                     )
                 ),
                 Path(directory, "component"),
-                ROOT / "examples/component_mode/template.json",
+                ROOT / "tests/fixtures/component_mode/template.json",
             )
             component_js = (component_output / "javascript.js").read_text(
                 encoding="utf-8"
@@ -2040,7 +2040,7 @@ assert.equal(navA.listeners.keydown.length, 1);
             self.skipTest("node is not installed")
         runtime = generator.ANKI_TEMPLATE_JS_BOOTSTRAP + generator.INTERACTION_RUNTIME_JS
         custom_javascript = (
-            ROOT / "examples/component_mode/javascript.js"
+            ROOT / "tests/fixtures/component_mode/javascript.js"
         ).read_text(encoding="utf-8")
         node_program = r"""
 const assert = require("node:assert/strict");
@@ -2806,7 +2806,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             self.assertNotIn("Проверить", front)
 
     def test_regex_input_example_places_question_before_back_answer(self):
-        config_path = ROOT / "examples/regex_input/template.json"
+        config_path = ROOT / "tests/fixtures/regex_input/template.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
         self.assertEqual(
             [component["type"] for component in config["back"]],
@@ -4150,7 +4150,7 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
 
     def test_local_config_field_is_validated_and_inferred(self):
         config = json.loads(
-            (ROOT / "examples/local_config/template.json").read_text(encoding="utf-8")
+            (ROOT / "tests/fixtures/local_config/template.json").read_text(encoding="utf-8")
         )
         field_names, _, _, _, _ = generator.validate_component_config(config)
         self.assertEqual(field_names, ["Term", "LocalExamples", "LocalChoices", "CardConfig"])
@@ -4173,7 +4173,7 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
             generator.validate_component_config(invalid)
 
     def test_local_config_example_generates_hidden_field_on_front_and_back(self):
-        config_path = ROOT / "examples/local_config/template.json"
+        config_path = ROOT / "tests/fixtures/local_config/template.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as directory:
             output = generator.generate_component_template(
@@ -4288,8 +4288,8 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
 
     def test_collection_examples_validate_and_generate_both_sides(self):
         for relative_path in (
-            "examples/collections/choices/template.json",
-            "examples/collections/sql-order/template.json",
+            "tests/fixtures/collections/choices/template.json",
+            "tests/fixtures/collections/sql-order/template.json",
         ):
             with self.subTest(example=relative_path):
                 config_path = ROOT / relative_path
