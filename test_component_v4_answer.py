@@ -44,7 +44,7 @@ class AnswerRendererTests(unittest.TestCase):
         self.assertIn("data-atg-v4-answer-mount", markup)
         self.assertIn("{{Questions}}", markup)
         self.assertIn("{{AnswerRegex}}", markup)
-        self.assertIn("{{CardId}}", markup)
+        self.assertIn("{{CardID}}", markup)
 
     def test_back_result_resolves_front_answer_task(self):
         markup = render_task_result_node(

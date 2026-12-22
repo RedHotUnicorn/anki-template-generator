@@ -103,5 +103,5 @@ def _render_answer_host(config, result):
     mount_attr = "data-atg-v4-answer-result-mount" if result else "data-atg-v4-answer-mount"
     fields = ([config["prompt"]["field"]] if config["prompt"] else []) + [config["pattern"]["field"]]
     fallback = '<noscript><div class="atg-v4-answer__noscript"><p>JavaScript is required for this interactive task.</p>' + "".join("<p>{{" + html.escape(field) + "}}</p>" for field in fields) + "</div></noscript>"
-    card_id = '<span data-atg-v4-answer-card-id hidden>{{CardId}}</span>'
+    card_id = '<span data-atg-v4-answer-card-id hidden>{{CardID}}</span>'
     return '<section class="atg-v4-answer" {} data-atg-v4-answer-config="{}">'.format(root_attr, config_attribute) + "".join(carriers) + card_id + '<div class="atg-v4-answer__mount" {}>'.format(mount_attr) + fallback + "</div></section>"
