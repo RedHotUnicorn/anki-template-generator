@@ -1,0 +1,136 @@
+"""Contract checks for the machine-readable Component Mode v4 schema."""
+
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SCHEMA_PATH = ROOT / "schemas" / "component-v4.schema.json"
+EXAMPLES_DIR = ROOT / "schemas" / "examples"
+
+
+class ComponentV4SchemaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        cls.examples = {
+            path.name: json.loads(path.read_text(encoding="utf-8"))
+            for path in sorted(EXAMPLES_DIR.glob("*.json"))
+        }
+
+    def test_schema_is_draft_2020_12_and_requires_v4_envelope(self):
+        self.assertEqual(
+            self.schema["$schema"],
+            "https://json-schema.org/draft/2020-12/schema",
+        )
+        self.assertEqual(
+            self.schema["required"],
+            ["schema_version", "name", "front", "back"],
+        )
+        self.assertEqual(
+            self.schema["properties"]["schema_version"]["const"],
+            4,
+        )
+        self.assertFalse(self.schema["additionalProperties"])
+
+    def test_v4_does_not_reintroduce_v3_root_options(self):
+        properties = self.schema["properties"]
+        self.assertNotIn("theme", properties)
+        self.assertNotIn("fields", properties)
+
+    def test_table_shape_accepts_single_column_tables(self):
+        table = self.schema["$defs"]["tableShape"]
+        self.assertEqual(table["properties"]["shape"]["const"], "table")
+        self.assertEqual(table["properties"]["columns"]["minItems"], 1)
+
+    def test_relation_is_the_only_linking_task(self):
+        relation = self.schema["$defs"]["relationTask"]
+        self.assertEqual(relation["properties"]["task"]["const"], "relation")
+        self.assertIn("source_pool", relation["required"])
+        self.assertIn("target_pool", relation["required"])
+        self.assertIn("expected_relations", relation["required"])
+        self.assertNotIn("selection", relation["properties"])
+        self.assertNotIn("cardinality", relation["properties"])
+
+        task_refs = {
+            alternative["$ref"].rsplit("/", 1)[-1]
+            for alternative in self.schema["$defs"]["taskNode"]["oneOf"]
+        }
+        self.assertEqual(
+            task_refs,
+            {"relationTask", "reorderTask", "answerTask", "revealTask"},
+        )
+
+    def test_examples_are_v4_and_use_kind_discriminator(self):
+        self.assertGreaterEqual(len(self.examples), 7)
+        for filename, config in self.examples.items():
+            with self.subTest(filename=filename):
+                self.assertEqual(config["schema_version"], 4)
+                self.assertNotIn("theme", config)
+                self.assertNotIn("fields", config)
+                for side in ("front", "back"):
+                    self.assertIsInstance(config[side], list)
+                    for node in config[side]:
+                        self.assertIn("kind", node)
+                        self.assertNotIn("type", node)
+
+    def test_select_and_multi_source_examples_share_relation_task(self):
+        select = self.examples["02-relation-select.json"]
+        multiple = self.examples["03-relation-many-to-many.json"]
+        self.assertEqual(select["front"][0]["task"], "relation")
+        self.assertEqual(multiple["front"][0]["task"], "relation")
+        self.assertEqual(
+            select["front"][0]["source_pool"]["field"],
+            "Prompt",
+        )
+        self.assertEqual(
+            multiple["front"][0]["source_pool"]["field"],
+            "Cities",
+        )
+
+    def test_v4_examples_do_not_use_legacy_collection_or_task_names(self):
+        forbidden_tasks = {"collection", "select", "categorize"}
+        for filename, config in self.examples.items():
+            with self.subTest(filename=filename):
+                for side in ("front", "back"):
+                    for node in config[side]:
+                        if node.get("kind") == "task":
+                            self.assertNotIn(node.get("task"), forbidden_tasks)
+
+
+try:
+    from jsonschema import Draft202012Validator
+except ImportError:  # Keep jsonschema a validation-tooling option, not a dependency.
+    Draft202012Validator = None
+
+
+@unittest.skipUnless(
+    Draft202012Validator is not None,
+    "The optional jsonschema package is not installed",
+)
+class ComponentV4JsonSchemaValidationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        cls.validator = Draft202012Validator(cls.schema)
+
+    def test_schema_is_valid_against_its_meta_schema(self):
+        Draft202012Validator.check_schema(self.schema)
+
+    def test_all_canonical_examples_validate(self):
+        for path in sorted(EXAMPLES_DIR.glob("*.json")):
+            with self.subTest(example=path.name):
+                config = json.loads(path.read_text(encoding="utf-8"))
+                errors = sorted(
+                    self.validator.iter_errors(config),
+                    key=lambda error: list(error.absolute_path),
+                )
+                self.assertEqual(
+                    errors,
+                    [],
+                    "\\n".join(error.message for error in errors),
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
