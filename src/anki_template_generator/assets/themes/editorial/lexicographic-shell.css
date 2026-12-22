@@ -2,9 +2,10 @@
 Editorial theme — Lexicographic Entry composition.
 
 This is the first production composition built on the Editorial visual
-foundation. Rules for shared shell, metadata, Term and Hint establish the
-theme's reading language. Back section layout is limited to lexical content
-components so Collection and Activity retain their own compositions.
+foundation. Rules for shared shell, metadata and Term establish the reading
+language. Hint owns its conditional reveal styling in hint.css. Back section
+layout is limited to lexical content components so Collection and Activity
+retain their own compositions.
 */
 
 __ATG_CARD_SCOPE__ {
