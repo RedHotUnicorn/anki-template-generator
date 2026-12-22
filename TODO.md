@@ -10,7 +10,8 @@
 - [x] Implement the standalone Shape-aware Scalar/List/Table parser and note-data validation: strict Table row widths and typed values, Relation pool ID uniqueness and expected-pair integrity, and finite unique Reorder positions. The API is not yet integrated into CLI generation.
 - [x] Define the normalized field-data model and CardConfig resolver. V4 supports per-field List/Table parser-separator overrides only; invalid entries fall back to template defaults with diagnostics. Component-specific overrides remain unsupported until their v4 contracts are defined.
 - [x] Implement the generic Content template renderer and standalone Presentation runtime for regular Anki HTML: Scalar pass-through, HTML-aware List rendering, typed text-output Tables, List All/Limit/Expand/Step, and Table sorting/show_columns. Component-level Python/Node tests are in place; full v4 CLI/generation integration remains separate.
-- [ ] Implement task-specific runtimes: Relation, Reorder, Answer/Regex, Reveal, Native Cloze adapter, and Randomized Cloze selection/restoration.
+- [x] Implement the standalone Component Mode v4 Relation renderer/runtime: single-source Select and multi-source many-to-many, both directions, ID-resolved distractors, persisted pair attempts, and set-based Back evaluation. Component-level Python/Node tests are in place; CLI integration remains separate.
+- [ ] Implement remaining task-specific runtimes: Reorder, Answer/Regex, Reveal, Native Cloze adapter, and Randomized Cloze selection/restoration.
 - [ ] Integrate v4 validation and generation into the CLI/package output, with focused parser, runtime, generation, and packaging tests.
 - [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
 
