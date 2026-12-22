@@ -53,7 +53,7 @@ B1
 
 ### AnswerRegex
 ~~~text
-/(die\\s+)?Entscheidung/i
+/(die\s+)?Entscheidung/i
 ~~~
 
 ### Questions
