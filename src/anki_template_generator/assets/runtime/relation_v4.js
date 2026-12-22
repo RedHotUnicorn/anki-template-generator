@@ -3,6 +3,8 @@
   "use strict";
 
   var api = root.AnkiTemplateV4Relation = root.AnkiTemplateV4Relation || {};
+  var persistence = root.AnkiTemplateAttemptPersistence;
+  if (!persistence) throw new Error("Shared attempt persistence runtime is required.");
   var DIRECTIONS = ["source_to_target", "target_to_source"];
 
   function hasOwn(value, key) {
@@ -249,51 +251,6 @@
     };
   }
 
-  function stableStringify(value) {
-    if (Array.isArray(value)) {
-      return "[" + value.map(stableStringify).join(",") + "]";
-    }
-    if (isObject(value)) {
-      return "{" + Object.keys(value).sort().map(function (key) {
-        return JSON.stringify(key) + ":" + stableStringify(value[key]);
-      }).join(",") + "}";
-    }
-    return JSON.stringify(value);
-  }
-
-  function signature(value) {
-    var source = stableStringify(value);
-    var high = 0xcbf29ce4;
-    var low = 0x84222325;
-    for (var index = 0; index < source.length; index += 1) {
-      low = (low ^ source.charCodeAt(index)) >>> 0;
-      // 0x100000001b3 = 0x1b3 + 2^40; products remain exactly representable.
-      var product = low * 435;
-      var nextLow = product >>> 0;
-      var carry = Math.floor(product / 4294967296);
-      high = (high * 435 + low * 256 + carry) >>> 0;
-      low = nextLow;
-    }
-    function hex32(word) {
-      return ("00000000" + (word >>> 0).toString(16)).slice(-8);
-    }
-    return "fnv1a64-u16:" + hex32(high) + hex32(low);
-  }
-
-  function createAttemptId(options) {
-    options = options || {};
-    var timestamp = hasOwn(options, "now") ? options.now : Date.now();
-    var randomValue = typeof options.random === "function"
-      ? options.random() : Math.random();
-    if (typeof timestamp !== "number" || !isFinite(timestamp) ||
-        typeof randomValue !== "number" || !isFinite(randomValue) ||
-        randomValue < 0 || randomValue >= 1) {
-      return null;
-    }
-    return "attempt-" + Math.floor(timestamp).toString(36) + "-" +
-      Math.floor(randomValue * 4294967296).toString(36);
-  }
-
   function storageKey(identity, contextSignature) {
     if (!isObject(identity) ||
         typeof identity.taskId !== "string" || !identity.taskId ||
@@ -302,17 +259,10 @@
     }
     var scope = typeof identity.scope === "string" && identity.scope
       ? identity.scope : "default";
-    return "atg:relation:v4:" + encodeURIComponent(scope) + ":" +
-      encodeURIComponent(identity.taskId) + ":" + contextSignature;
-  }
-
-  function resolveStorage(storage) {
-    if (storage) return storage;
-    try {
-      return root.localStorage || null;
-    } catch (error) {
-      return null;
-    }
+    return persistence.storageKey("atg:relation:v4:", {
+      cardId: scope + ":" + contextSignature,
+      activityId: identity.taskId
+    });
   }
 
   function validateAttempt(state, expected) {
@@ -573,69 +523,26 @@
   }
 
   function save(key, state, storage) {
-    if (typeof key !== "string" || !key) {
-      return { ok: false, reason: "invalid_key" };
-    }
-    var target = resolveStorage(storage);
-    if (!target || typeof target.setItem !== "function") {
-      return { ok: false, reason: "unavailable" };
-    }
-    var checked = validateAttempt(state);
-    if (!checked.valid) return { ok: false, reason: "invalid_state", errors: checked.errors };
-    try {
-      target.setItem(key, JSON.stringify(state));
-      return { ok: true };
-    } catch (error) {
-      return { ok: false, reason: "write_failed" };
-    }
+    return persistence.save(key, state, validateAttempt, storage);
   }
 
   function load(key, expected, storage) {
-    if (typeof key !== "string" || !key) {
-      return { ok: false, reason: "invalid_key" };
-    }
-    var target = resolveStorage(storage);
-    if (!target || typeof target.getItem !== "function") {
-      return { ok: false, reason: "unavailable" };
-    }
-    var raw;
-    try {
-      raw = target.getItem(key);
-    } catch (error) {
-      return { ok: false, reason: "read_failed" };
-    }
-    if (raw === null || raw === undefined) return { ok: false, reason: "missing" };
-
-    var state;
-    try {
-      state = JSON.parse(raw);
-    } catch (error) {
-      return { ok: false, reason: "invalid_json" };
-    }
-    var checked = validateAttempt(state, expected);
-    if (!checked.valid) {
-      return {
-        ok: false,
-        reason: checked.errors[0].code === "RELATION_ATTEMPT_CONTEXT_MISMATCH" ||
-          checked.errors[0].code === "RELATION_ATTEMPT_TASK_MISMATCH"
-          ? "context_mismatch" : "invalid_state",
-        errors: checked.errors
-      };
-    }
-    return { ok: true, state: state };
+    return persistence.load(
+      key,
+      expected,
+      validateAttempt,
+      ["RELATION_ATTEMPT_CONTEXT_MISMATCH", "RELATION_ATTEMPT_TASK_MISMATCH"],
+      storage
+    );
   }
 
   function begin(model, identity, context, storage, idOptions) {
     identity = identity || {};
-    var contextHash;
-    try {
-      contextHash = signature(context);
-    } catch (error) {
-      return { ok: false, reason: "invalid_context" };
-    }
+    var contextHash = persistence.contextSignature(context);
+    if (!contextHash) return { ok: false, reason: "invalid_context" };
     var key = storageKey(identity, contextHash);
     if (!key) return { ok: false, reason: "invalid_identity" };
-    var attemptId = createAttemptId(idOptions);
+    var attemptId = persistence.createAttemptId(idOptions);
     if (!attemptId) return { ok: false, reason: "attempt_id_failed" };
 
     var created = createAttempt(model, {
@@ -659,12 +566,8 @@
 
   function restore(identity, context, storage) {
     identity = identity || {};
-    var contextHash;
-    try {
-      contextHash = signature(context);
-    } catch (error) {
-      return { ok: false, reason: "invalid_context" };
-    }
+    var contextHash = persistence.contextSignature(context);
+    if (!contextHash) return { ok: false, reason: "invalid_context" };
     var key = storageKey(identity, contextHash);
     if (!key) return { ok: false, reason: "invalid_identity" };
     var loaded = load(key, {
@@ -1158,7 +1061,7 @@
 
   api.parseData = parseData;
   api.buildModel = buildModel;
-  api.signature = signature;
+  api.signature = persistence.signature;
   api.storageKey = storageKey;
   api.validate = validateAttempt;
   api.create = createAttempt;
