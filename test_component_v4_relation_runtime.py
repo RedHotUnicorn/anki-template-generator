@@ -316,7 +316,7 @@ if (input.action === "parse") {
         self.assertTrue(result["restored"]["ok"])
         self.assertEqual(result["restored"]["pairs"], [["c1", "t1"]])
         self.assertFalse(result["different"]["ok"])
-        self.assertEqual(result["different"]["reason"], "context_mismatch")
+        self.assertEqual(result["different"]["reason"], "missing")
 
     def test_front_controller_toggles_a_single_source_option(self):
         self.fields["source_pool"] = "|c1~Madrid"
