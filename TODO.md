@@ -2,6 +2,15 @@
 
 The post-Activity technical stabilization audit was closed on 2026-12-19. This file tracks the work that remains; completed stabilization items are recorded in [the audit](docs/plans/POST_ACTIVITY_ARCHITECTURE_AUDIT.md).
 
+## Post-PR #134 maintenance — 2026-12-22
+
+- [x] Update Wheel Smoke to use the canonical numbered examples `03-text-rich`, `06-categorize`, and `07-reorder`.
+- [x] Point Theme Preview to the archived Concept A configuration and remove the obsolete Design Lab path ignore.
+- [x] Correct the Regex test-note patterns and the renamed `CityCategories` reference.
+- [x] Remove the obsolete duplicate lowercase `todo.md`; this `TODO.md` is the single follow-up register.
+- [x] Close the old native-Cloze follow-up: the `cloze` component emits Anki's native `{{cloze:Field}}` filter, and canonical example `02-cloze-native` exercises it.
+- [x] Temporarily disable automatic GitHub Actions triggers because the repository's Actions minutes are exhausted. Unit tests and Wheel Smoke remain available through manual `workflow_dispatch`; restore automatic `pull_request` / `push` triggers when the quota is available.
+
 ## Completed phase — Visual Polish
 
 - [x] Align Sequence row/handle proportions and unify selected/focus treatment (PRs #75 and #76).
@@ -11,6 +20,10 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 - [x] Owner visual spot-check: Component Mode looks normal; Night Mode and narrow-screen layout work (owner confirmation, 2026-12-19).
 
 The code review found all 55 semantic color tokens have Night Mode overrides, component styles contain no standalone palette literals, and responsive overrides are limited to the card shell, Activity, and Sequence. Visual Polish was closed after the owner's confirmation of Component Mode, Night Mode, and narrow-screen appearance. This was a focused visual review, not a claim that the full Anki client matrix has passed.
+
+## High-priority maintenance follow-up
+
+- [ ] **Make Collection fail closed when JavaScript does not execute.** The current renderer places the raw delimited field value inside the visible Collection container and JavaScript replaces it only after parsing. If JavaScript is disabled or fails before initialization, Front can expose the source table, including Boolean answer flags. Move the source into an inert carrier, render only after successful parsing, and leave the visible area empty or neutral on failure. Preserve schema v3, the current passive Collection contract, selection/order behavior, and `show_columns` semantics.
 
 ## Active phase — Visual Redesign
 
@@ -29,8 +42,8 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - [x] **Phase 4 — Deliver Categorize.** Information architecture and Editorial visual harmonization are complete in PRs #123 and #124. The hierarchy, multi-select relation semantics, distinct focus/selection states, and existing runtime behavior are preserved.
 - [x] **Phase 5 — Deliver Sequence.** Editorial visual harmonization is complete in PR #125. Open ordered rows, the distinct drag handle, horizontal focus treatment, position comparison, and mobile result clearance are preserved.
 - [x] **Hint manual QA.** The owner confirmed in Anki on 2026-12-22 that the Editorial reveal row, navigation, and final disabled state work normally.
-- [ ] **Phase 6 — Complete supporting components.** Verify Regex Input's Front input/focus state and Back answer/correctness patterns in Anki. Then review Rich Content as a host for user-supplied HTML/media. Avoid forcing one composition on either. Acceptance: each supported scenario is usable and does not disrupt its containing card.
-- [ ] **Phase 7 — Integrated Editorial release review.** Review all retained component families together for consistency and regressions. Confirm generation, representative real-field content, desktop/mobile, and Light/Night Mode. Resolve the future Collection direction before declaring its long-term design settled. Run only relevant automated/manual checks; do not make the full client matrix a prerequisite for unrelated changes.
+- [ ] **Phase 6 — Complete supporting components.** Hint's Editorial styling and targeted Anki QA are complete. Remaining work: verify Regex Input's Front input/focus state and Back answer/correctness patterns in Anki, then review Rich Content as a host for user-supplied HTML/media. Avoid forcing one composition on either. Acceptance: each supported scenario is usable and does not disrupt its containing card.
+- [ ] **Phase 7 — Integrated Editorial release review.** Review all retained component families together for consistency and regressions. Confirm generation, representative real-field content, desktop/mobile, and Light/Night Mode. Include a focused accessibility pass for heading order, visible focus, contrast, and control labels. Resolve the future Collection direction before declaring its long-term design settled. Run only relevant automated/manual checks; do not make the full client matrix a prerequisite for unrelated changes.
 
 ### Delivery rules
 
@@ -39,7 +52,7 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - Preserve established schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them.
 - Reuse the shared visual contract, not Concept A's reading layout. Collection, Categorize, and Sequence retain task-specific compositions.
 - Do not combine visual delivery with configuration cleanup, broad refactors, or speculative abstractions.
-- **Immediate next implementation milestone:** Phase 6, supporting components — Hint, Regex Input / Answer Reveal, and Rich Content. Collection's production CSS is implemented; its targeted Anki visual review remains open in Phase 3. Do not remove Collection or change its data/runtime contract.
+- **Immediate next technical milestone:** fix Collection's no-JavaScript source exposure as described above. Preserve schema v3 and the current Collection behavior. Then resume Phase 6 with Regex Input Anki QA and Rich Content review; Hint is already accepted. Collection's targeted visual review remains open in Phase 3. Do not remove Collection or change its data/runtime contract.
 
 The detailed behavior-preservation requirements and design references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
 
@@ -58,3 +71,4 @@ Collection parsing/appearance, the Diagnostics overlay, and Hint behavior retain
 - Split large modules only at demonstrated responsibility seams, not by line count.
 - Keep Categorize and Sequence as distinct Activity implementations; do not introduce a generic Activity Engine.
 - Multiple Sequence lists, richer Sequence rows, localization, additional Activity types, and a Preview Engine remain product decisions for a later prioritization pass.
+
