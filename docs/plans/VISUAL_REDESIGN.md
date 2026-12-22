@@ -295,7 +295,7 @@ The text specification and research review were completed in PR #88. The next de
 
 #### Vocabulary Starter whole-card concept — PR #92
 
-The isolated Editorial Design Lab now includes a complete Front/Back composition proposal in `examples/design_lab/editorial_card/vocabulary-starter.css`. The stylesheet is appended only to the generated lab bundle and does not change the production theme.
+The archived Editorial Design Lab retains a historical Front/Back composition proposal in `docs/design/archive/design_lab/editorial_card/vocabulary-starter.css`. It is kept for reference only and is not part of the production theme.
 
 The concept applies the agreed reading-first direction to one real vocabulary card:
 
