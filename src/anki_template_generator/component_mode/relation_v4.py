@@ -45,9 +45,9 @@ def render_task_result_node(node, front_tasks, field_content):
         raise RelationRenderError(
             "Task result references unknown Front task {!r}.".format(task_id)
         )
-    if task.get("task") != "relation":
+    if task.get("id") != task_id or task.get("task") != "relation":
         raise RelationRenderError(
-            "Task result {!r} does not reference a Relation task.".format(task_id)
+            "Task result {!r} does not reference the matching Relation task.".format(task_id)
         )
 
     config = _relation_config(task, field_content)
@@ -84,7 +84,7 @@ def _relation_config(node, field_content):
         raise RelationRenderError("Relation task must have a valid ID.")
 
     direction = node.get("direction", "source_to_target")
-    if direction not in _ALLOWED_DIRECTIONS:
+    if not isinstance(direction, str) or direction not in _ALLOWED_DIRECTIONS:
         raise RelationRenderError("Relation direction is not supported.")
 
     if not isinstance(field_content, Mapping):
@@ -154,7 +154,7 @@ def _table_ref(reference, field_content, path, purpose):
             raise RelationRenderError(
                 "Relation {} columns must have unique identifier names.".format(path)
             )
-        if column_type not in _ALLOWED_TYPES:
+        if not isinstance(column_type, str) or column_type not in _ALLOWED_TYPES:
             raise RelationRenderError(
                 "Relation {} column {!r} has an unsupported type.".format(path, name)
             )
