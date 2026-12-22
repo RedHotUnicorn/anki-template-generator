@@ -183,15 +183,14 @@ def _table_ref(reference, field_content, path, purpose):
                 "Relation {} optional rich column must be text.".format(path)
             )
     elif purpose == "relations":
-        if columns != [
-            {"name": "source_id", "type": "text"},
-            {"name": "target_id", "type": "text"},
-        ]:
+        column_types = {column["name"]: column["type"] for column in columns}
+        if column_types != {"source_id": "text", "target_id": "text"}:
             raise RelationRenderError(
                 "Relation expected_relations must have source_id:text and target_id:text."
             )
     elif purpose == "distractor":
-        if columns != [{"name": "id", "type": "text"}]:
+        column_types = {column["name"]: column["type"] for column in columns}
+        if column_types != {"id": "text"}:
             raise RelationRenderError(
                 "Relation distractors must be a one-column id:text Table."
             )
