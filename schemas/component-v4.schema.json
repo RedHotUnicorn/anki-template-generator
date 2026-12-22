@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Anki Template Generator — Component Mode v4",
-  "description": "Machine-readable contract for the breaking Component Mode v4 configuration. This schema is not yet accepted by the v3 generator.",
+  "description": "Machine-readable contract for the breaking Component Mode v4 configuration. Relation is the single Source-to-Target task model; one Source record is the Select case.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -433,84 +433,8 @@
             "target_to_source"
           ],
           "default": "source_to_target"
-        },
-        "selection": {
-          "$ref": "#/$defs/relationSelection"
         }
       }
-    },
-    "relationSelection": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "mode": {
-          "type": "string",
-          "enum": [
-            "all",
-            "random",
-            "balanced"
-          ],
-          "default": "all"
-        },
-        "count": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "min_per_group": {
-          "type": "integer",
-          "minimum": 0,
-          "default": 0
-        },
-        "shuffle_items": {
-          "type": "boolean",
-          "default": false
-        },
-        "shuffle_groups": {
-          "type": "boolean",
-          "default": false
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "mode": {
-                "enum": [
-                  "random",
-                  "balanced"
-                ]
-              }
-            },
-            "required": [
-              "mode"
-            ]
-          },
-          "then": {
-            "required": [
-              "count"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "mode": {
-                "const": "all"
-              }
-            },
-            "required": [
-              "mode"
-            ]
-          },
-          "then": {
-            "not": {
-              "required": [
-                "count"
-              ]
-            }
-          }
-        }
-      ]
     },
     "reorderTask": {
       "type": "object",
