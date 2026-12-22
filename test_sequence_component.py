@@ -165,7 +165,7 @@ class SequenceComponentTests(unittest.TestCase):
         self.assertIn("var(--atg-color-active-marker)", css)
         self.assertIn(".atg-sequence__result-scroll-clearance", css)
         self.assertIn("height: 8rem;", css)
-        self.assertIn("padding: 0.55rem 0.85rem 0.55rem 0.2rem;", css)
+        self.assertIn("padding: 0.48rem 0.2rem 0.48rem 0.3rem;", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
     def test_example_config_is_valid(self):
