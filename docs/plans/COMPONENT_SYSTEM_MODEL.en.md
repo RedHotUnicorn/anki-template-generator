@@ -76,191 +76,273 @@ flowchart TD
 
 This is a conceptual map, not a one-to-one mapping to Python modules. Select is shown as an Assign profile, not a separate top-level Task.
 
-## 3. Anki fields and data structure
+## 3. Anki fields, Shape, and CardConfig
 
-> **ELI5 —** Anki fields already support HTML. We need to decide whether to read a field as one value, a list of records, or a table.
+> **ELI5 —** Anki fields already support HTML. Shape says whether to read a field as one value, a list, or a table. Separators belong to the field and can be overridden for an individual note.
 
 ### 3.1 Anki fields already support HTML
 
-> **ELI5 —** Plain text and formatted markup are content in the same Anki field.
+> **ELI5 —** Plain text and HTML markup are content in the same Anki field.
 
-Anki stores field content in an HTML representation. A simple value such as **Hund** and a formatted value such as **&lt;b&gt;Hund&lt;/b&gt;** are content in the same kind of field. Normal field replacement preserves formatting; Anki's **text:** filter strips HTML when plain text is needed.
+Anki stores field content in an HTML representation. A simple value such as **Hund** and formatted content such as **&lt;b&gt;Hund&lt;/b&gt;** do not require different physical data formats.
 
-Therefore, **Text and HTML should not be competing storage formats** in our conceptual model. Rich rendering and plain-text extraction are ways to consume content, not different physical field types.
+Therefore, the future conceptual model should not describe Text and HTML as competing storage formats. Normal Anki field replacement preserves markup; the Anki text: filter intentionally extracts plain text.
 
-The generator should not guess that content is HTML based on angle brackets. It should use Anki's native field behavior by default; stripping formatting should be explicit and justified by a real use case.
+Rule for the generator: do not guess the content type from angle brackets. Preserve Anki's native field behavior by default. Use plain-text extraction only when a specific consumer requires it.
 
 Source: [Anki Manual — Field Replacements and HTML Stripping](https://docs.ankiweb.net/manual/templates/fields).
 
-### 3.2 Shape defines structure and parsing rules
+### 3.2 Shape defines the data structure
 
-> **ELI5 —** Shape says how many records are in the field and which standard separators divide them.
+> **ELI5 —** Instead of two settings called format and shape, one structural setting called Shape is enough.
 
-Shape is the only public structural choice:
+The proposal keeps three Shapes:
 
-| Shape | Logical structure | Standard parsing rule |
+| Shape | Logical structure | Interpretation |
 |---|---|---|
-| Scalar | One logical value | The whole field, without splitting |
-| List | N ordered records | **\|** separates records |
-| Table | N records × M columns | **\n\|** separates rows; **~** separates columns |
+| Scalar | One value or whole document | Read the entire field without splitting |
+| List | N ordered records | Split the field into records |
+| Table | N rows × M columns | Split the field into rows and columns |
 
-Examples:
+Separate Serialization and format: anki_html/delimited concepts duplicate Shape:
 
-~~~text
-Scalar:
-<b>Hund</b>
+- Scalar already means that the field is not split.
+- List means that a record parser is used.
+- Table means that a row-and-column parser is used.
 
-List:
-dog | Hund | canine
+This is a proposal for the next schema, not a description of current schema v3: the current field_content configuration still requires format. Once the model is accepted, the POC can move to a cleaner contract without the duplicate format property.
 
-Table:
-| dog ~ Hund ~ der Hund ist ein Tier
-| cat ~ Katze ~ die Katze ist ein Tier
-~~~
+### 3.3 Separators are Shape parameters, not a separate Serialization layer
 
-A separate **serialization: native/delimited** setting adds no useful information: **shape: scalar** already means “do not split the field”, **shape: list** means “use List grammar”, and **shape: table** means “use Table grammar”.
+> **ELI5 —** The structure is one thing, but users must be able to customize the characters that separate records.
 
-The physical representation does not disappear. The parser still needs an exact grammar. It simply belongs to the definition of Shape rather than being duplicated as a separate configuration axis.
+Initial defaults:
 
-These three forms are an intentionally small starting set. Nested arrays, arbitrary trees, and generic JSON documents are not needed for the current use cases.
-
-### 3.3 Column metadata is optional
-
-> **ELI5 —** A simple table can be parsed without describing its columns. Add names and types only when they are actually needed.
-
-When column metadata is absent, the generator assigns positional names: **column1**, **column2**, **column3**, and so on. Values are treated as text by default; cells may contain HTML.
-
-Explicit column definitions are useful when we need:
-
-| Property | When to declare it |
+| Shape | Default separator |
 |---|---|
-| name | When configuration must refer to a column by a meaningful name |
-| type | When a value really needs to be treated as a number or Boolean rather than text |
-| key / identity | When an interactive task needs a stable identifier |
-| semantic role | When a column has a specific meaning: label, detail, prompt, expected position |
-| rendering hint | Only when Anki's native HTML behavior is not enough |
+| Scalar | None |
+| List | Vertical bar |
+| Table | Newline + vertical bar for rows; tilde for columns |
 
-**Do not infer types automatically.** A value such as **001** should not unexpectedly become the number **1**, and an HTML fragment should not become a special data type. Keeping values as text by default is safer.
+Separators are parser parameters for the selected Shape. They can be declared in the template configuration and overridden for an individual note through CardConfig. This does not reintroduce a separate Serialization layer: Shape still determines which parser is used.
 
-For example, a table without Column metadata:
+### 3.4 Column metadata is optional
 
-~~~text
-| 001 ~ Hund ~ der Hund ist ein Tier
-| 002 ~ Katze ~ die Katze ist ein Tier
-~~~
+> **ELI5 —** A normal table does not need to describe every column. By default, columns are numbered and treated as text.
 
-is available as **column1**, **column2**, and **column3**. A simple projection can select **column2** and **column3**. When meaningful names such as **id**, **short**, and **rich** are needed, they can be declared explicitly.
+When column metadata is absent:
 
-**Column identity and row identity are different questions.** Automatic column names do not create stable row IDs. Tasks such as Reorder or Categorize still need a reliable way to identify records; row text is not always suitable because it may repeat or change.
+- names are generated as **column1**, **column2**, **column3**, and so on;
+- the default value type is text;
+- Collection cells are rendered as text, not executable HTML.
 
-### 3.4 Delimiter grammar
+Metadata is needed only for operations that actually depend on the type:
 
-> **ELI5 —** Each Shape has standard separators. We need to define what happens when the same character appears inside content.
-
-The proposed initial grammar:
-
-- Scalar does not use structural separators.
-- List uses **\|** between records.
-- Table uses **\n\|** between rows and **~** between columns.
-
-Users should not have to repeat these rules in every field configuration. Custom separators should be added only when a real use case requires them.
-
-> ❓ **Open question —** Escaping, quoted values, empty cells, line breaks, literal delimiters inside HTML, and malformed rows need one documented grammar. The current tokenizer already handles some delimiter/escaping cases, but a new model must not assume that every arbitrary HTML fragment can safely be split by a character delimiter.
-
-## 4. Role, Label, and Emphasis
-
-> **ELI5 —** Role says what a piece of content is. Label is the text printed as its heading. Emphasis says how visually prominent it should be.
-
-These concepts should not be collapsed.
-
-| Concept | Meaning | Example |
-|---|---|---|
-| Role | Stable semantic meaning | definition, example, mnemonic, prompt |
-| Label | Optional visible wording | Meaning, In context, Memory aid |
-| Emphasis | Optional prominence override | primary, secondary |
-
-A Role is not merely a translated heading. It gives the theme and renderer a semantic signal. For example, the Editorial theme may render a Definition as primary reading content, an Example as supporting prose, and a Mnemonic as a memory aid.
-
-However, Role must **not** change:
-
-- how the field is parsed;
-- the number or identity of records;
-- whether a learner response is stored;
-- how correctness is evaluated.
-
-Label is literal presentation copy. Emphasis may become an override if a real use case requires it, but should not be added as a large scale of arbitrary numeric weights prematurely.
-
-Likely roles include: **term**, **definition**, **example**, **mnemonic**, **prompt**, **option**, **explanation**, **item**, and **result**. This list is illustrative, not final.
-
-> ❓ **Open question —** Should Role be explicitly configured for every content block, inferred from a semantic component/task, or defaulted by the consumer? Prefer the least configuration that remains unambiguous.
-
-## 5. Presentation: projection, rows, and ordering
-
-> **ELI5 —** Presentation decides which parts of the data are visible and how many records the learner sees at once. It does not change the underlying data.
-
-Presentation should be independent of Shape. The same Table may be displayed in several ways.
-
-### 5.1 Field projection
-
-> **ELI5 —** A table can contain many columns while one view shows only the useful few.
-
-For a Table, Presentation may choose a subset and order of columns:
-
-~~~text
-Source record:
-id ~ short ~ rich
-
-Projection ["short"]:
-Hund
-
-Projection ["short", "rich"]:
-Hund
-der Hund ist ein Tier
-
-Projection ["id", "short", "rich"]:
-dog
-Hund
-der Hund ist ein Tier
-~~~
-
-The projection answers **which values are visible**. Theme decides how the selected values are composed visually — for example, as a heading and supporting text rather than a literal grid.
-
-For Scalar, projection is normally unnecessary. For List, the record itself is the displayed value unless a future list-item schema introduces multiple named fields.
-
-### 5.2 Record visibility
-
-> **ELI5 —** A list can show every record, one record at a time, or only a limited slice.
-
-Candidate modes:
-
-| Mode | Meaning |
+| Type | When it is needed |
 |---|---|
-| all | Show every record |
-| step | Show one record at a time with previous/next navigation |
-| limit | Show a bounded number of records |
+| text | Default; suitable for most cells |
+| number | Numeric sorting, Sequence positions, and other numeric comparisons |
+| boolean | Collection selection in balanced and all_correct modes |
 
-**Step** is a presentation/navigation policy. It does not imply a learner answer, score, or correctness state.
+Column names are optional: if omitted, columnN is used. An explicit name is allowed when it makes the configuration clearer. A required key/id column for every table is unnecessary.
 
-**Reveal** is different: it is a learner-controlled progression through hint levels or hidden information. It belongs to the non-evaluative interaction family described below, even if its UI also has a next button.
+**Do not infer types from values automatically.** For example, 001 should remain text unless the author explicitly declares the column numeric.
 
-> ❓ **Open question —** Should **limit** mean a hard truncation, an initial visible count with “Show more”, or both as separate modes? The current product has several related historical settings; the redesigned contract should use one clear vocabulary.
+### 3.5 HTML and delimiters: keep the current boundaries
 
-### 5.3 Record ordering and sampling
+> **ELI5 —** We do not need to invent a complex format with quotes and nested structures in advance. First preserve what the current parsers already handle.
 
-> **ELI5 —** The program may preserve, shuffle, or sort data; asking the learner to reorder it is a different task.
+For List, the current parser:
 
-| Operation | Owner | Meaning |
+- preserves HTML inside items;
+- accounts for HTML tags and quoted tag attributes while looking for separators;
+- closes and reopens HTML tags at item boundaries;
+- supports backslash escaping for the configured separator and for a literal backslash;
+- trims surrounding whitespace and skips empty items.
+
+For Table/Collection, the current tokenizer:
+
+- supports escaping the row separator, column separator, and backslash;
+- normalizes line endings and skips blank rows;
+- does not parse HTML as structure; Collection cells are rendered as text.
+
+The proposed initial boundary is: **List may contain Anki HTML; Table/Collection cells remain text for now.** Do not add quoting syntax, nested tables, or rich HTML cells until a real use case requires them. Rich HTML inside Table would be a separate grammar extension, not a reason to complicate every parser now.
+
+### 3.6 Per-note overrides through CardConfig
+
+> **ELI5 —** One template can serve different notes: each note can optionally change a separator or component behavior without creating a new template.
+
+This already exists in the project and should remain part of the model.
+
+The template opts into local configuration:
+
+~~~json
+{
+  "local_config": {
+    "field": "CardConfig"
+  }
+}
+~~~
+
+The CardConfig field stores ordinary JSON with two optional objects:
+
+- **fields** — overrides keyed by Anki field name;
+- **components** — behavior overrides keyed by stable component ID.
+
+Example separator overrides:
+
+~~~json
+{
+  "fields": {
+    "Examples": {
+      "separator": "~~"
+    },
+    "Choices": {
+      "row_separator": "\n#",
+      "column_separator": "::"
+    }
+  }
+}
+~~~
+
+The current implementation also supports show_label and Term font_size through fields. Through components it can override Collection selection and Front/Back order independently, as well as Categorize selection.
+
+Important boundaries:
+
+1. CardConfig does not change a field's Shape or turn a Scalar into a Table.
+2. Unspecified values inherit from template.json.
+3. Invalid JSON or an invalid override must not break the card: template settings remain active and Diagnostics receives a warning.
+4. CardConfig is plain JSON text, not HTML.
+5. Separator overrides are applied before the corresponding parser runs.
+
+In the future model, separator should apply to every List consumer, while row_separator/column_separator should apply to every Table consumer, not only the current Collection implementation. CardConfig should not become an arbitrary JSON patch for all settings; allowed keys remain constrained and validated.
+
+## 4. Role and Label
+
+> **ELI5 —** Role describes the educational function of a block. Label is the heading text. The visual prominence default comes from Role.
+
+I recommend starting with five Roles:
+
+| Role | Educational function | Typical example |
 |---|---|---|
-| Source order | Presentation | Preserve author order |
-| Random order | Presentation/runtime | Shuffle records for display |
-| Sort by column | Data/presentation transform | Order records by a declared value |
-| Reorder | Learner task | Learner changes the sequence |
+| Focus | The central subject or concept of the card | Term |
+| Prompt | A stimulus, question, or task wording | A question before an answer; a sentence with a Cloze deletion |
+| Recall | Knowledge the learner is meant to retrieve, or the correct answer | Meaning/definition, revealed Cloze answer |
+| Hint | A cue that assists recall without replacing the answer | Hint, Mnemonic |
+| Context | Supporting material that illustrates or explains the subject | Example, Rich Content, explanatory matrix |
 
-Do not call all four operations “sorting”.
+**Focus** here means the semantic center of the card, not DOM or keyboard focus.
 
-Random order is not a semantic sort. Reorder is not an automatic transformation. For interactive tasks, a stable row identity is required so the submitted order can be restored and evaluated.
+### 4.1 Default Role depends on the element
 
-If Front and Back must refer to the same randomized attempt, the order or selected record IDs must be preserved in attempt state; Back must not independently reshuffle.
+> **ELI5 —** We should not need to write Role in every JSON block. The component itself can have a sensible default Role.
+
+Suggested defaults:
+
+| Element / component | Default Role |
+|---|---|
+| Term | Focus |
+| Regex Input question / question list | Prompt |
+| Definition List | Recall |
+| Hint | Hint |
+| Mnemonic | Hint |
+| Example List | Context |
+| Rich Content | Context |
+| Collection / Matrix | Context, unless explicitly used as a Prompt option pool |
+| Cloze sentence | Prompt; deleted fragments act as Recall targets |
+
+If a component is used in an unusual way, its instance configuration may explicitly override Role. In normal cases Role is inferred from the element type and is not repeated in every record.
+
+This does not mean Role changes the component's function. A Definition List remains a List View even if its Role is overridden.
+
+### 4.2 Role is not Label
+
+> **ELI5 —** The same meaning can have different headings or no visible heading at all.
+
+Label is literal visible text, such as Meaning, In context, or Memory aid. It must not define parsing or behavior. Label can be hidden, replaced, or localized independently of Role.
+
+We will not introduce a separate Emphasis setting. The theme defines typographic hierarchy automatically for Focus, Prompt, Recall, Hint, and Context. A manual weight, primary/secondary switch, or arbitrary numeric prominence scale is unnecessary for now.
+
+Role may affect only visual interpretation and composition. It does not change:
+
+- Shape or parsing rules;
+- record count or order;
+- attempt-state persistence;
+- correctness evaluation.
+
+## 5. Presentation: display, selection, and ordering
+
+> **ELI5 —** Presentation answers “how many items are visible?” and “which items are shown?”. It does not change the meaning of the underlying data.
+
+### 5.1 List display modes
+
+> **ELI5 —** All shows everything, Limit truncates the list, Expand lets the learner open it, and Step shows one item at a time.
+
+| Mode | Behavior | Control |
+|---|---|---|
+| all | Show every item at once | None |
+| limit | Show the first N items; the rest are unavailable in this view | None |
+| expand | Initially show N items, then allow the remaining items to be expanded/collapsed | Show more / Show less |
+| step | Show one item at a time | Previous / Next and an N / Total counter |
+
+Clarifications:
+
+- For **expand**, the initial number is initial_visible. Component Mode defaults to one. An optional display_limit may cap the total number of items available after expanding.
+- **limit** requires a positive count. It is a hard cap, not a hidden list with a Show more button.
+- **step** keeps every item in the DOM but only one is visible at a time. Navigation does not wrap.
+- **all** is the simplest mode for short content.
+
+This matches the current repeatable renderer. Expand already uses Show more/less; Step controls are placed in the component heading row.
+
+### 5.2 Hint / Reveal is not a list display mode
+
+> **ELI5 —** Step browses peer examples. Reveal progressively uncovers hints that help the learner recall the answer.
+
+Hint is a separate interaction. It starts with a placeholder (for example, ?) and reveals the next level one at a time. The current implementation preserves source order by default; random order is explicitly enabled. The stop behavior ends at the final level; cycle returns to the first level.
+
+Do not conflate:
+
+- Step: move between peer records;
+- Expand: disclose more content;
+- Reveal: progressively uncover hints/deletions without evaluating an answer.
+
+Randomized Cloze is not Reveal: it selects one alternate context rather than revealing multiple stages.
+
+### 5.3 Matrix / Collection and visible columns
+
+> **ELI5 —** Collection is a useful view for tabular data. It does not have to show every column in every part of the card.
+
+Keep Collection as a useful Table/Matrix View rather than removing it or turning it into a learner task. It is suitable for options, facts, and small structured sets.
+
+All columns are shown by default. Optional show_columns is useful only when there is a reason to hide part of the data. For example, the Choices component shows only the options on Front and also reveals the correctness column on Back. Keep this capability, but do not make it a mandatory abstraction for every table.
+
+### 5.4 Selection, order, and sort are separate operations
+
+> **ELI5 —** First choose which rows belong on the card, then decide in what order to display them.
+
+| Operation | Meaning |
+|---|---|
+| Selection | Choose a subset of records |
+| Order | Change the order of the selected records |
+| Sort | Order records by a column value |
+| Reorder | Ask the learner to change the order |
+
+For Collection, the current selection modes are all, random, balanced, and all_correct. The balanced and all_correct modes use a Boolean column. Order supports original, random, and column sorting. Number columns are sorted numerically rather than lexicographically.
+
+Collection selection is automatic row sampling for display. It is not learner answer selection and is not Assign.
+
+### 5.5 What exactly is randomized?
+
+> **ELI5 —** Selecting one random record, randomizing the order, and randomizing the context are three different behaviors.
+
+| Behavior | Example | What must be preserved |
+|---|---|---|
+| Random order | Shuffle every example in a list | Nothing, unless Back must repeat the same order |
+| Random subset | Select 4 rows from a Matrix | The selected original row indexes if Back must show the same subset |
+| Random prompt | Pick one question from a list for Regex Input | The selected question index and typed answer |
+| Randomized Cloze | Pick one alternate wording of the same fact | The selected wording index so Back shows the same variant |
+
+Random order and selecting one item are not equivalent. For Randomized Cloze, the selected wording must remain the same on Front and Back within an attempt.
 
 ## 6. Tasks and learner interaction
 
@@ -353,93 +435,109 @@ Candidate validators include exact string, normalized string, and regex. More co
 
 ## 7. Evaluation and attempt state
 
-> **ELI5 —** Interaction records what the learner did. Evaluation decides whether that response matches the expected result. They are related, but they are not the same thing.
+> **ELI5 —** Each interactive behavior saves exactly the state needed for Back to restore the same attempt.
 
-For tasks that have responses, keep three responsibilities distinguishable:
+For tasks with responses, distinguish:
 
-1. **Input contract:** what response is accepted (text, selected IDs, relation map, ordered IDs).
-2. **Attempt state:** what the learner actually submitted, including enough context to restore the same task on Back.
-3. **Evaluator:** how the submitted response is compared with the expected data.
+1. Input contract — what the task accepts.
+2. Attempt state — what the learner selected or entered.
+3. Evaluation — how the submitted response is compared with expected data.
 
-Examples:
+The current implementation already has several appropriate persistence mechanisms. This is not one universal “randomness memory”:
 
-| Task / profile | Attempt state | Evaluation |
+| Component / behavior | What guarded localStorage stores | What Back restores |
 |---|---|---|
-| View | None | None |
-| Reveal | Revealed level/index | None |
-| Assign: Select | Selected option IDs | Set and cardinality comparison |
-| Assign: Categorize | Source ID → selected target IDs | Relation comparison |
-| Reorder | Ordered item IDs | Position-by-position comparison |
-| Answer | Selected prompt + typed response | Validator such as Regex |
+| Regex Input / Answer Reveal | Randomly selected question index and typed input | The same question and Regex evaluation result |
+| Collection | Original row indexes selected on Front | The same subset; order and visible columns may differ |
+| Categorize | Specialized assignment state | The same questions and selected target items |
+| Sequence | Ordered row IDs, attempt state, and context | The exact submitted order and its comparison with canonical order |
+| Randomized Cloze (proposed) | Index of the selected alternative wording | The same context that appeared on Front |
 
-Do not introduce a universal evaluator. Categorize relation comparison, Select subset comparison, and Sequence order comparison are different domain rules. Common identity and guarded persistence primitives may be reused, but answer models and evaluators should remain specialized to their task or profile.
+Additional facts about the current implementation:
 
-## 8. Cloze: native generation and Progressive Reveal
+- Categorize and Sequence share low-level attempt identity and guarded JSON persistence in attempt_persistence.js. Their answer schemas and evaluators remain distinct.
+- Sequence does not require a user-provided ID column. The runtime generates IDs from original row indexes, uses the Number position column for canonical ordering, and stores the submitted order. If source data changes between Front and Back, the context signature prevents restoration of a mismatched attempt.
+- Collection stores original row indexes only when it selects a subset. With selection all, no selection state needs to be stored. Front and Back may intentionally use different orders.
+- If localStorage is unavailable, components use a limited fallback and/or report a diagnostic; do not promise complete state restoration without storage.
 
-> **ELI5 —** Cloze can mean two related but different things: Anki can generate cards from deletions, and a template can progressively reveal several deletions on one card.
+Randomized Cloze should follow the same principle: choose the variant once on Front, store its index, and restore it on Back. Do not call Math.random() independently on both sides.
 
-### 8.1 Native Anki Cloze generation
+## 8. Cloze: native behavior and Randomized Cloze
 
-> **ELI5 —** In native mode, Anki reads Cloze markers and creates separate cards itself.
+> **ELI5 —** Native Anki Cloze creates cards from deletions. Randomized Cloze additionally chooses one of several alternate phrasings of the same knowledge.
 
-Native Cloze remains an Anki mechanism:
+### 8.1 Native Anki Cloze
 
-- the note uses Anki's Cloze note type;
-- the field contains markup such as **{{c1::Germany}}**;
-- the card template uses Anki's **{{cloze:Text}}** filter;
-- Anki determines which index to hide and generates the cards.
+> **ELI5 —** Anki reads Cloze markers and manages the corresponding card generation itself.
 
-Important rules:
+Native mode uses:
 
-- All fragments with the same index, such as c1, are hidden together on one Cloze card.
-- Different indices (c1, c2) create different cards, not successive reveal steps on one card.
-- Repeating c1 does not define the order in which individual fragments are revealed.
+- an Anki Cloze note type;
+- field markers such as **{{c1::Germany}}**;
+- the **{{cloze:Text}}** filter in the card template.
 
-For example, in:
+All deletions with one index, such as c1, belong to the same Cloze group. Different indexes, such as c1 and c2, create different Anki cards/review variants. The indexes do not mean successive reveal stages.
+
+### 8.2 Randomized Cloze — random context for one fact
+
+> **ELI5 —** The field contains several sentences with the same meaning. On each review, the card randomly chooses one sentence.
+
+This is the key scenario described in [Expertium — Note Types to Avoid Pattern Matching](https://expertium.github.io/Avoid_Pattern_Matching.html).
+
+Example:
 
 ~~~text
-{{c1::test}} this | {{c1::test}} that
+The complication is {{c1::pneumonia}} |
+Most fatal cases result from {{c1::pneumonia}} |
+{{c1::Pneumonia}} is the deadliest complication.
 ~~~
 
-Anki treats both deletions as members of the same c1 group and hides them simultaneously. The **|** character has no special meaning to Anki; in our model it may be a List record separator.
+The knowledge is the same, but the wording changes. This makes it harder to rely on a familiar sentence pattern instead of retrieving the fact.
 
-### 8.2 Progressive Cloze as a Reveal profile
+The published implementation follows this sequence:
 
-> **ELI5 —** When the learner should open deletions one at a time, that is a Reveal interaction over Cloze-like content.
+1. Anki's Cloze filter transforms the markers into standard Cloze HTML fragments.
+2. The template splits that HTML by the alternative separator, usually the vertical bar.
+3. Front randomly selects one alternative.
+4. The selected alternative index is saved.
+5. Back uses that same index and displays the same wording with the answer revealed.
 
-Progressive Reveal solves a different problem: multiple fragments on one card are uncovered one by one, usually by pressing Next. Previously revealed fragments remain visible while later ones stay hidden.
+This is **List + Anki Cloze + Random one + persisted attempt context**. It is not a new Shape and it is not Progressive Reveal.
 
-This is not the standard behavior of the **{{cloze:Text}}** filter. A progressive mode needs:
+All alternatives must have a consistent Cloze-index pattern. If each variant contains c1 and c2, they must denote the corresponding deletions in every wording. Anki still creates separate Cloze cards for different indexes.
 
-- individually identifiable fragments;
-- a defined reveal order;
-- state for the current step;
-- a rule for keeping previously revealed fragments visible.
+The published example saves the random index and typed answer through localStorage. Our generator should use the project's guarded persistence mechanism rather than copying global rng/cloze keys without card context.
 
-Progressive Cloze should therefore be treated as a **Reveal profile**, not a separate universal Task. It may use Cloze markers as its source markup, but the technical method for preserving individual fragment boundaries in Anki's rendered HTML must be tested with a prototype. Do not assume the native filter alone is sufficient.
+### 8.3 Related variants that should not be conflated
 
-The generator may support both scenarios: a small adapter for native Anki card generation and separate Reveal behavior for progressive uncovering. It should not reproduce Anki's complete card-generation mechanism or build a universal Cloze Engine.
+> **ELI5 —** Similar ideas solve different problems. We do not need to combine them into one complicated Cloze Engine.
 
-The note-type requirement must be documented for native mode. Whether the generator can validate that type or only warn about it is an implementation question.
+- **Randomized Cloze with Type-In** uses the same wording selection, but the learner also types an answer. This can reuse the existing Answer and Regex model; it does not need a separate task type.
+- **Shuffled Cloze** changes the mapping between Cloze indexes/deletions so the learner does not memorize which answer belongs to which position. This is different randomization from selecting an alternate sentence.
+- **Progressive Reveal** opens hints in sequence. It remains a separate Reveal behavior and is not what Randomized Cloze means.
 
-References: [Anki Manual — Cloze Deletion](https://docs.ankiweb.net/manual/editing#cloze-deletion), [Field Replacements](https://docs.ankiweb.net/manual/templates/fields), and an example discussion of [incremental reveal of clozes](https://forums.ankiweb.net/t/how-to-cloze-deletion-in-successive-order/29847).
+For the first model, it is enough to describe native Cloze and Randomized Cloze. Shuffled Cloze can remain a separate future idea rather than expanding the current contract.
+
+References: [Anki Manual — Cloze Deletion](https://docs.ankiweb.net/manual/editing#cloze-deletion), [Anki Manual — Field Replacements](https://docs.ankiweb.net/manual/templates/fields), [Expertium — Note Types to Avoid Pattern Matching](https://expertium.github.io/Avoid_Pattern_Matching.html), and the [Randomized Cloze implementation](https://github.com/Vilhelm-Ian/Interactive_And_Randomize_Anki_Note_Types).
 
 ## 9. Theme boundary
 
-> **ELI5 —** The model says what the card means and does. The theme decides how it looks.
+> **ELI5 —** The model describes the card's meaning and behavior. The visual theme is selected through the CSS applied in the Anki note type's Styling field.
 
-Theme should not be stored as a per-content role or as a visual choice on every block. The rendering theme owns:
+Theme is not note content and should not be stored in per-note JSON.
+
+The theme owns:
 
 - color palette and Light/Night mappings;
-- font families, typographic scale, line height, and tracking;
+- font families, typographic scale, and line height;
 - spacing, widths, alignment, and responsive composition;
-- borders, surfaces, radii, and shadows;
+- dividers, surfaces, radii, and shadows;
 - focus, active, selected, disabled, correct, and incorrect states;
-- visual mapping from semantic Roles to typographic prominence.
+- typographic mapping of the Roles Focus, Prompt, Recall, Hint, and Context.
 
-Role is a semantic input to the theme, not a theme setting. A Definition can receive Editorial's reading typography and a future theme's entirely different treatment without changing its data or task.
+Theme selection happens by applying the desired CSS to the card in Anki's Styling field. The generator may prepare a CSS bundle, but the user-facing data model should not contain a theme property or select a theme per note.
 
-The current Component Mode config contains **theme: "editorial"**. The owner preference is to move theme choice out of the card's content JSON and into a generation/profile/build-level choice. The exact CLI/API mechanism is not decided here.
+Role is a semantic signal for CSS, not a color or font setting. The same role may look entirely different in Editorial and a future Retro/Brutalist theme.
 
 ## 10. Approximate JSON model — simple to complex
 
@@ -829,26 +927,28 @@ Do not infer that every box must become a new Python package or JavaScript modul
 
 Do not merge Categorize, Select, and Sequence into a universal Activity Engine just because their answers can be represented with relations or IDs. A shared data model is useful where it removes real duplication; different invariants and learner actions should remain explicit.
 
-## 14. Open questions to validate before architecture work
+## 14. Remaining questions before architecture work
 
-> **ELI5 —** These are the decisions we must settle before changing the code. A good proposal makes uncertainty visible instead of hiding it in configuration defaults.
+> **ELI5 —** The main model boundaries can now be stated. Only technical questions remain that genuinely need a prototype or validation.
 
-1. ❓ **Role defaults:** Which roles are necessary initially, and when should Role be inferred rather than explicitly configured?
-2. ❓ **Emphasis:** Do we need an explicit prominence override, or are semantic Role defaults enough for the first release?
-3. ❓ **Shape grammar:** Are fixed Scalar/List/Table rules (|, \n|, ~) sufficient, or is there a real use case for custom separators?
-4. ❓ **HTML and delimiters:** Which HTML fragments must be supported inside List/Table, and what escaping/quoting grammar makes parsing reliable?
-5. ❓ **Column metadata:** Are positional names column1...columnN and text values by default sufficient? When do we truly need named columns, types, and keys?
-6. ❓ **Row identity:** How should interactive tasks obtain stable row identity when a table has no declared key?
-7. ❓ **Projection:** Are fields: [column2, column3] and named fields for explicit schemas sufficient?
-8. ❓ **Presentation modes:** What exactly distinguishes Step, Limit, Expand, and Reveal? Which are presentation policies and which are learner interactions?
-9. ❓ **Ordering:** What is the default for source/random/sorted order, and how is randomized Front state restored on Back?
-10. ❓ **Collection:** Is Collection a reusable Table View, a temporary convenience component, or a capability that should later be consumed by task patterns?
-11. ❓ **Assign profiles:** Are Select and Categorize sufficient profiles? Which cardinality rules are needed for selecting one or multiple items?
-12. ❓ **Assign identity:** What is the most ergonomic way to store expected Categorize relations and stable source/target IDs?
-13. ❓ **Answer:** Which validators are needed now (Regex only, or exact/normalized exact as well)? How should prompt selection be restored?
-14. ❓ **Cloze:** Which scenarios should be supported: native Anki generation only, Progressive Reveal, or both? Can individual deletion boundaries be obtained from Anki's native HTML output, or is a separate renderer/adapter needed?
-15. ❓ **Theme selection:** Where should a theme be selected if it is not part of the card's content JSON — CLI option, build profile, or generator-level default?
-16. ❓ **Migration and field metadata:** Which config version should carry the new model, and where should Shape/Column metadata be declared once so that two consumers do not interpret one field differently?
+1. ❓ **Rich HTML in Table:** Will we ever need HTML cells in Collection/Matrix? The initial contract recommends keeping Table cells as text while supporting rich HTML in Scalar and List.
+2. ❓ **Column types:** Are optional positional type annotations sufficient, with text as the default, number for numeric sorting/Sequence, and boolean for balanced/all_correct?
+3. ❓ **Randomized Cloze across clients:** Verify that Anki's Cloze filter, random alternative selection, and stored index work reliably in Desktop and AnkiMobile. The reference author specifically warns that their templates may not work fully in AnkiMobile.
+4. ❓ **Grammar:** Document and test the existing List and Table escaping rules, especially when a delimiter occurs in an HTML attribute or ordinary text.
+
+Decisions already reflected in this model:
+
+- Default Role depends on component; the initial set is Focus, Prompt, Recall, Hint, Context.
+- A separate Emphasis setting is not introduced.
+- Shape replaces separate Serialization and format concepts in the future schema.
+- Separators are field-level settings and can be overridden through CardConfig.
+- Column metadata is optional; names default to column1...columnN.
+- No universal required Row ID is introduced.
+- Collection remains a useful Matrix/Table View; show_columns is optional and shows every column by default.
+- Select remains an Assign profile; Categorize preserves its current many-to-many model; Reorder remains a separate task.
+- Regex is sufficient as the Answer validator for current needs.
+- Theme is selected by applying CSS in Anki Styling, not by per-note JSON.
+- For the next breaking redesign, the POC can use a clean schema v4 after the model is accepted; schema v3 remains unchanged for now.
 
 ## 15. Suggested validation and delivery sequence
 
