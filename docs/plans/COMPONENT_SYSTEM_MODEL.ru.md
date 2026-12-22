@@ -546,7 +546,7 @@ Role — семантический сигнал для CSS, а не настр�
 
 > **ELI5 —** Примеры показывают, как могла бы выглядеть будущая конфигурация. Это учебные эскизы, а не конфигурации, которые текущий генератор уже принимает.
 
-Примеры намеренно используют небольшой словарь. Точные имена свойств, вложенность, значения по умолчанию и версия схемы остаются открытыми. Ни один пример нельзя копировать в текущий генератор без адаптации.
+Точные имена свойств, вложенность и версия схемы остаются открытыми. Примеры показывают концептуальные границы, а не утверждённый API.
 
 ### 10.1 Scalar-содержимое
 
@@ -560,18 +560,18 @@ Role — семантический сигнал для CSS, а не настр�
       "kind": "content",
       "source": { "field": "Term" },
       "shape": "scalar",
-      "role": "term"
+      "role": "focus"
     }
   ],
   "back": []
 }
 ~~~
 
-Одно поле Anki отображается как Term. Собственный парсер и задача учащегося не нужны.
+Term получает Role Focus по умолчанию. В обычной конфигурации Role можно не указывать явно.
 
-### 10.2 List с разными семантическими ролями
+### 10.2 List с ролями по умолчанию
 
-> **ELI5 —** Одна структура List может означать определения, примеры или мнемоники.
+> **ELI5 —** Definition, Example и Mnemonic используют одну структуру List, но получают разные роли по умолчанию.
 
 ~~~json
 {
@@ -584,35 +584,23 @@ Role — семантический сигнал для CSS, а не настр�
     {
       "kind": "content",
       "source": { "field": "Definitions" },
-      "role": "definition",
-      "presentation": {
-        "rows": "step",
-        "order": "source"
-      }
+      "presentation": { "mode": "step" }
     },
     {
       "kind": "content",
       "source": { "field": "Examples" },
-      "role": "example",
-      "presentation": {
-        "rows": "step",
-        "order": "source"
-      }
+      "presentation": { "mode": "expand", "initial_visible": 1 }
     },
     {
       "kind": "content",
       "source": { "field": "Mnemonics" },
-      "role": "mnemonic",
-      "presentation": {
-        "rows": "all",
-        "order": "source"
-      }
+      "presentation": { "mode": "expand", "initial_visible": 1 }
     }
   ]
 }
 ~~~
 
-Одна форма List и один механизм Content View обслуживают три роли. Правило разделителя List задаётся самой Shape и не повторяется в каждой записи конфигурации.
+Role определяется компонентом: Definition → Recall, Example → Context, Mnemonic → Hint. Разделитель List задаётся на уровне поля и может быть переопределён через CardConfig.
 
 ### 10.3 Table без Column metadata
 
@@ -629,22 +617,20 @@ Role — семантический сигнал для CSS, а не настр�
     {
       "kind": "content",
       "source": { "field": "VocabularyRows" },
-      "role": "example",
       "presentation": {
-        "fields": ["column2", "column3"],
-        "rows": "all",
-        "order": "source"
+        "show_columns": ["column2", "column3"],
+        "mode": "all"
       }
     }
   ]
 }
 ~~~
 
-Если Column metadata не задана, колонки получают имена column1, column2, column3 и так далее. Здесь Presentation показывает вторую и третью колонки каждой строки. Если понадобится обращаться к значениям по осмысленным именам, типам или ключам, описание колонок можно добавить явно.
+Без Column metadata используются имена column1, column2, column3 и так далее; значения считаются text. show_columns необязателен. Если его нет, показываются все колонки.
 
 ### 10.4 Answer task со списком вопросов
 
-> **ELI5 —** Выбираем один вопрос из списка, получаем ответ учащегося и проверяем его.
+> **ELI5 —** Выбираем один Prompt из списка, получаем ответ учащегося и проверяем его.
 
 ~~~json
 {
@@ -676,17 +662,17 @@ Role — семантический сигнал для CSS, а не настр�
       "kind": "content",
       "source": { "field": "Term" },
       "shape": "scalar",
-      "role": "term"
+      "role": "focus"
     }
   ]
 }
 ~~~
 
-Questions — источник Prompt для Answer task, а не самостоятельный визуальный компонент. На Back нужно восстановить тот же выбранный Prompt и отправленный ответ.
+Regex остаётся достаточным валидатором для текущих сценариев. Выбранный Prompt и введённый ответ восстанавливаются через guarded localStorage.
 
 ### 10.5 Assign: профиль Categorize
 
-> **ELI5 —** Учащийся связывает исходные элементы с явными категориями; таблица отношений описывает правильные связи.
+> **ELI5 —** Учащийся связывает исходные элементы с явными категориями; ожидаемые отношения описывают правильные связи.
 
 ~~~json
 {
@@ -700,11 +686,7 @@ Questions — источник Prompt для Answer task, а не самосто
       "target_pool": { "field": "Categories" },
       "expected_relations": {
         "field": "CityCategoryRelations",
-        "shape": "table",
-        "columns": [
-          { "name": "source_id", "type": "text" },
-          { "name": "target_id", "type": "text" }
-        ]
+        "shape": "table"
       },
       "cardinality": "many_to_many"
     }
@@ -718,7 +700,7 @@ Questions — источник Prompt для Answer task, а не самосто
 }
 ~~~
 
-Это профиль Assign с двумя явными пулами и many-to-many отношениями. Пример не требует объединять все виды взаимодействий в один универсальный интерфейс.
+Это профиль Assign с двумя пулами и many-to-many отношениями. В рамках этого профиля первая колонка relation table означает источник, вторая — цель. Общая обязательная схема колонок для всех таблиц не требуется.
 
 ### 10.6 Assign: профиль Select
 
@@ -737,7 +719,7 @@ Questions — источник Prompt для Answer task, а не самосто
         "min": 1,
         "max": 1
       },
-      "expected_selected_ids": {
+      "expected_selected": {
         "field": "CorrectCities"
       }
     }
@@ -751,11 +733,11 @@ Questions — источник Prompt для Answer task, а не самосто
 }
 ~~~
 
-Здесь не нужен отдельный пул категорий: учащийся формирует выбранное подмножество. Single-select задаётся минимальным и максимальным числом выбранных элементов, равным одному; multi-select допускает больше одного ID. Точные свойства примера условны.
+Здесь не нужен отдельный пул категорий: учащийся формирует выбранное подмножество. Single-select задаёт min/max = 1; multi-select допускает больше одного ID. Свойства примера условны.
 
 ### 10.7 Reorder task на основе Table
 
-> **ELI5 —** Учащийся переставляет записи таблицы в правильный порядок.
+> **ELI5 —** Учащийся переставляет записи таблицы в правильный порядок; числовая колонка задаёт канонический порядок.
 
 ~~~json
 {
@@ -763,7 +745,7 @@ Questions — источник Prompt для Answer task, а не самосто
     "Clauses": {
       "shape": "table",
       "columns": [
-        { "name": "position", "type": "number", "key": true },
+        { "name": "position", "type": "number" },
         { "name": "clause", "type": "text" }
       ]
     }
@@ -774,12 +756,8 @@ Questions — источник Prompt для Answer task, а не самосто
       "task": "reorder",
       "id": "sql-order",
       "items": { "field": "Clauses" },
-      "identity": "position",
-      "value": "clause",
-      "canonical_order": {
-        "by": "position",
-        "direction": "ascending"
-      }
+      "position_column": "position",
+      "value_column": "clause"
     }
   ],
   "back": [
@@ -791,11 +769,11 @@ Questions — источник Prompt для Answer task, а не самосто
 }
 ~~~
 
-Явные имена колонок здесь полезны: задаче нужны поле значения, поле канонической позиции и стабильная идентичность записи. Учащийся меняет порядок; канонический порядок сохраняется для оценки.
+Number нужен для числового порядка. Runtime может создавать временные ID строк из их исходных индексов; отдельная ID-колонка не обязательна.
 
 ### 10.8 Нативный Anki Cloze adapter
 
-> **ELI5 —** В нативном режиме Anki сама генерирует карточки из Cloze-маркеров.
+> **ELI5 —** В нативном режиме Anki сама генерирует Cloze-карточки из маркеров.
 
 ~~~json
 {
@@ -808,33 +786,52 @@ Questions — источник Prompt для Answer task, а не самосто
 }
 ~~~
 
-Заметка должна использовать Anki Cloze note type. Генератор отвечает за правильную подстановку Anki, но не за повторную реализацию механизма генерации карточек.
+Заметка использует Anki Cloze note type. Генератор отвечает за правильную подстановку Anki, но не переimplementирует создание карточек.
 
-### 10.9 Progressive Cloze через Reveal
+### 10.9 Randomized Cloze: одна случайная формулировка
 
-> **ELI5 —** Несколько пропусков на одной карточке открываются по одному, а предыдущие открытия остаются видимыми.
+> **ELI5 —** В List лежат несколько альтернативных формулировок одного знания. Front выбирает одну, Back восстанавливает ту же самую.
 
 ~~~json
 {
+  "field_content": {
+    "ClozeVariants": {
+      "shape": "list"
+    }
+  },
   "front": [
     {
-      "kind": "task",
-      "task": "reveal",
-      "id": "incremental-cloze",
-      "source": { "field": "Text" },
+      "kind": "content",
+      "id": "randomized-cloze",
+      "source": { "field": "ClozeVariants" },
+      "role": "prompt",
+      "render": "anki_cloze",
       "presentation": {
-        "kind": "cloze",
-        "unit": "marked_fragment",
-        "order": "source",
-        "reveal": "one_by_one",
-        "retain_revealed": true
+        "select": "random_one",
+        "restore_on": "back"
+      }
+    }
+  ],
+  "back": [
+    {
+      "kind": "content",
+      "id": "randomized-cloze",
+      "source": { "field": "ClozeVariants" },
+      "role": "prompt",
+      "render": "anki_cloze",
+      "presentation": {
+        "select": "restore"
       }
     }
   ]
 }
 ~~~
 
-Это концептуальный пример, а не обещание, что текущий Anki-фильтр уже предоставляет все необходимые границы фрагментов. Reveal хранит текущий шаг и открывает пропуски по очереди. Нативная генерация Anki Cloze и Progressive Reveal — разные обязанности.
+В поле находятся альтернативы, например: The complication is {{c1::pneumonia}} | Most fatal cases result from {{c1::pneumonia}}. Anki обрабатывает Cloze-маркеры, List-парсер разделяет альтернативы, Front выбирает одну и сохраняет её индекс. Back не выбирает заново, а восстанавливает тот же вариант.
+
+Если используются несколько Cloze-групп, их индексы должны соответствовать друг другу во всех альтернативах: c1 в одном варианте обозначает ту же цель, что c1 в остальных. c1 и c2 по-прежнему являются разными нативными Anki Cloze-карточками, а не шагами Reveal.
+
+Это концептуальное сочетание List, Anki Cloze rendering, Random one и состояния попытки — не отдельная Shape и не Reveal. Точные имена свойств в примере условны.
 
 ## 11. Как выбрать строительный блок
 
