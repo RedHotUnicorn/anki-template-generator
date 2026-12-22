@@ -83,15 +83,16 @@ This is a source-level accessibility review, not a full screen-reader or assisti
 
 ### 5. Runtime and generation boundaries
 
-The example set intentionally demonstrates a graduated runtime footprint:
+The example set demonstrates a graduated runtime footprint:
 
-- Basic Text and Native Cloze generate without JavaScript.
-- Rich Content itself does not parse or transform field contents; Anki handles its own field/media substitutions.
+- A Term-only Component Mode template and Native Cloze do not require JavaScript. Cloze uses Anki’s native filter.
+- Basic Text contains repeatable Definition/Example components. The generator embeds the field-list renderer and interaction runtime and writes an inspectable `javascript.js` bundle. If JavaScript is unavailable, the original field substitution remains visible as delimited source text; per-item list rendering and controls are not initialized.
+- Rich Content itself does not parse or transform field contents; Anki handles its own field/media substitutions. The `03-text-rich` example still has JavaScript because its repeatable lists, Hint, and configured user JavaScript require it.
 - Hint, Regex Input, Categorize, and Sequence include only the runtime modules they require.
 - The generator has no runtime package dependencies; Python package assets are loaded through `importlib.resources`.
 - CSS is card-scoped so generated card types can coexist in one Anki note type’s shared Styling field.
 
-This matches the project constraint: keep the generated card readable as HTML first, and add JavaScript only for explicitly interactive behavior.
+This is the actual no-JavaScript boundary: the original Anki field content is not removed, but components whose presentation depends on splitting or interaction fall back to their raw field content rather than their enhanced UI. If the required fallback is more structured than readable source text, that needs a deliberate data/markup design decision; it should not be hidden behind a CSS-only change.
 
 ## Owner-confirmed Anki checks already recorded
 
@@ -109,7 +110,8 @@ The existing testing procedures remain regression references. Do not repeat thes
 2. **No full client matrix.** Not every Anki client/version, especially AnkiDroid User Action behavior, is covered. This is a known platform boundary, not a reason to block unrelated work.
 3. **Authored Rich Content is trusted.** The generator wraps the field but does not sanitize arbitrary user HTML or manage media files. This is the documented product contract.
 4. **No second theme yet.** Only Editorial is implemented. Retro / Brutalist remains a separate future theme design/implementation phase; avoid building a speculative theme framework first.
-5. **No need for a broad refactor.** The CSS and runtime boundaries are already sufficiently explicit for the current component families. Extend only in response to a concrete use case or a demonstrated defect.
+5. **Repeatable-list no-JavaScript presentation.** Basic Text keeps the original Anki field content visible when JavaScript is unavailable, but the delimited source is not transformed into individual list items. This preserves the information, not the enhanced list presentation. Whether that is sufficient for the product’s “readable without JS” requirement is a product-level acceptance question, not a confirmed defect in the current runtime.
+6. **No need for a broad refactor.** The CSS and runtime boundaries are already sufficiently explicit for the current component families. Extend only in response to a concrete use case or a demonstrated defect.
 
 ## Decision
 
