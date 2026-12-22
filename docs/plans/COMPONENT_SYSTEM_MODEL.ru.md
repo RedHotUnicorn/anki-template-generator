@@ -1018,7 +1018,7 @@ Regex остаётся достаточным валидатором для те
 }
 ~~~
 
-`Cities` и `Categories` — Table со столбцами ID, short и необязательным rich-представлением. `CityCategoryRelations` — двухколоночная Table Source ID / Target ID. `CategoryDistractors` — одноколоночная Table, не List. Все это — ограничения потребителя Categorize поверх одной универсальной Shape Table; публичные `profile`-значения не нужны.
+`Cities` и `Categories` — Table со столбцами ID, short и необязательным rich-представлением. `CityCategories` — двухколоночная Table Source ID / Target ID. `CategoryDistractors` — одноколоночная Table, не List. Все это — ограничения потребителя Categorize поверх одной универсальной Shape Table; публичные `profile`-значения не нужны.
 
 ### 10.6 Collection с опциональным Select
 
