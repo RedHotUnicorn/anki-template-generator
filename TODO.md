@@ -1,5 +1,14 @@
 # Follow-up register
 
+## Active phase — Component Mode v4
+
+- [x] Publish the machine-readable v4 JSON Schema and canonical examples.
+- [x] Model Select as the one-source case of Relation; remove Collection, Select, and Categorize as separate v4 task types.
+- [x] Restore automatic GitHub Actions triggers for pushes and pull requests targeting `dev` after the repository became public.
+- [ ] Implement v4 semantic validation and generation against [`Schema v4`](docs/SCHEMA_V4.md), then add focused parser/runtime tests.
+
+The v4 contract is intentionally breaking. The current generator remains v3 until the v4 implementation replaces it; old Collection is not part of v4.
+
 The post-Activity technical stabilization audit was closed on 2026-12-19. This file tracks the work that remains; completed stabilization items are recorded in [the audit](docs/plans/POST_ACTIVITY_ARCHITECTURE_AUDIT.md).
 
 ## Post-PR #134 maintenance — 2026-12-22
@@ -9,7 +18,7 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 - [x] Correct the Regex test-note patterns and the renamed `CityCategories` reference.
 - [x] Remove the obsolete duplicate lowercase `todo.md`; this `TODO.md` is the single follow-up register.
 - [x] Close the old native-Cloze follow-up: the `cloze` component emits Anki's native `{{cloze:Field}}` filter, and canonical example `02-cloze-native` exercises it.
-- [x] Temporarily disable automatic GitHub Actions triggers because the repository's Actions minutes are exhausted. Unit tests and Wheel Smoke remain available through manual `workflow_dispatch`; restore automatic `pull_request` / `push` triggers when the quota is available.
+- [x] Restore automatic `push` / `pull_request` triggers for `dev` after the repository became public; keep `workflow_dispatch` for manual runs.
 
 ## Completed phase — Visual Polish
 
