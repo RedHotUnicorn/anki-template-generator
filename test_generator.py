@@ -737,7 +737,7 @@ class GeneratorTests(unittest.TestCase):
 
 
     def test_component_mode_cli_generates_complete_bundle_from_references(self):
-        example_dir = ROOT / "examples" / "component_mode"
+        example_dir = ROOT / "tests" / "fixtures" / "component_mode"
         config_path = example_dir / "template.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
         self.assertNotIn("fields", config)
@@ -1047,7 +1047,7 @@ class GeneratorTests(unittest.TestCase):
             )
 
     def test_concept_a_overlay_targets_its_generated_template_scope(self):
-        config_path = ROOT / "examples" / "design_lab" / "editorial_card" / "template.json"
+        config_path = ROOT / "docs" / "design" / "archive" / "design_lab" / "editorial_card" / "template.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
 
         with tempfile.TemporaryDirectory() as directory:
@@ -1060,7 +1060,9 @@ class GeneratorTests(unittest.TestCase):
 
         overlay_path = (
             ROOT
-            / "examples"
+            / "docs"
+            / "design"
+            / "archive"
             / "design_lab"
             / "editorial_card"
             / "vocabulary-starter.css"
@@ -1168,8 +1170,10 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("margin: 0 0 var(--atg-space-4);", rich_content_css)
         self.assertIn("margin: var(--atg-space-4) 0;", hint_css)
         self.assertIn("margin: var(--atg-space-4) 0;", regex_input_css)
-        for stylesheet in (components_css, rich_content_css, hint_css, regex_input_css):
+        for stylesheet in (components_css, hint_css, regex_input_css):
             self.assertNotIn("margin: 0.9rem", stylesheet)
+        # Rich Content uses this local margin only for authored <figure> spacing.
+        self.assertIn("margin: 0.9rem auto;", rich_content_css)
         self.assertIn("font-size: var(--atg-font-size-body);", activity_css)
         self.assertIn("font-size: var(--atg-font-size-meta);", metadata_css)
         self.assertIn("border-radius: var(--atg-radius-control);", activity_css)
@@ -1516,7 +1520,7 @@ class GeneratorTests(unittest.TestCase):
     def test_editorial_back_concepts_generate_with_matching_scoped_overlays(self):
         variants = ("editorial_dictionary", "study_sheet")
         overlay_path = (
-            ROOT / "examples" / "design_lab" / "back_concepts"
+            ROOT / "docs" / "design" / "archive" / "design_lab" / "back_concepts"
             / "back-concepts.css"
         )
         overlay = overlay_path.read_text(encoding="utf-8")
@@ -1525,7 +1529,7 @@ class GeneratorTests(unittest.TestCase):
         for variant in variants:
             with self.subTest(variant=variant):
                 config_path = (
-                    ROOT / "examples" / "design_lab" / "back_concepts"
+                    ROOT / "docs" / "design" / "archive" / "design_lab" / "back_concepts"
                     / variant / "template.json"
                 )
                 config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -2630,8 +2634,8 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             config, Path(directory, "generated")
         )
 
-    def test_audio_list_example_generates_html_repeatable_runtime(self):
-        config_path = ROOT / "examples" / "audio_list" / "template.json"
+    def test_text_rich_example_generates_audio_repeatable_runtime(self):
+        config_path = ROOT / "examples" / "03-text-rich" / "template.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
         self.assertNotIn("item_mode", config["field_content"]["Examples"])
         self.assertEqual(config["interaction"]["user_actions"]["1"], "audio.replay")
@@ -3264,7 +3268,7 @@ Math.random = originalRandom;
                 ".anki-component--term {",
                 (output / "styling.css").read_text(encoding="utf-8"),
             )
-            self.assertIn("margin-top: 1.5rem;", (output / "styling.css").read_text(encoding="utf-8"))
+            self.assertIn("margin-top: 0.45rem;", (output / "styling.css").read_text(encoding="utf-8"))
             self.assertIn("function safeStorageSet", front)
             self.assertIn("function restoreQuestionSelection", back_markup)
             self.assertIn("function renderFieldLists", back_markup)
@@ -3366,7 +3370,7 @@ Math.random = originalRandom;
 
     def test_component_examples_use_current_schema_and_hide_regex_answer_on_front(self):
         rich_config = json.loads(
-            (ROOT / "examples" / "rich_content" / "template.json").read_text(
+            (ROOT / "examples" / "03-text-rich" / "template.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -3375,7 +3379,7 @@ Math.random = originalRandom;
             self._generate(rich_config, directory)
 
         regex_config = json.loads(
-            (ROOT / "examples" / "regex_input" / "template.json").read_text(
+            (ROOT / "examples" / "04-answer-regex" / "template.json").read_text(
                 encoding="utf-8"
             )
         )

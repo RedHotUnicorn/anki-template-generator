@@ -162,7 +162,7 @@ class SequenceComponentTests(unittest.TestCase):
         self.assertIn(".atg-sequence__handle", css)
         self.assertIn("min-height: var(--atg-control-min-height);", css)
         self.assertIn(".atg-sequence__result.is-focused", css)
-        self.assertIn("var(--atg-color-active-marker-strong)", css)
+        self.assertIn("var(--atg-color-active-marker)", css)
         self.assertIn(".atg-sequence__result-scroll-clearance", css)
         self.assertIn("height: 8rem;", css)
         self.assertIn("padding: 0.55rem 0.85rem 0.55rem 0.2rem;", css)
@@ -170,10 +170,8 @@ class SequenceComponentTests(unittest.TestCase):
 
     def test_example_config_is_valid(self):
         config_path = (
-            Path(__file__).parent / "examples" / "activity_sequence" / "template.json"
+            Path(__file__).parent / "examples" / "07-reorder" / "template.json"
         )
-        if not config_path.exists():
-            self.skipTest("Sequence example is added in the implementation follow-up")
         fields, _front, _back, _header, _interaction = validate_component_config(
             json.loads(config_path.read_text(encoding="utf-8"))
         )
