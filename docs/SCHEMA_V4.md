@@ -12,7 +12,7 @@ The normative machine-readable definition is [`schemas/component-v4.schema.json`
 - V3 remains the current generator's accepted format until the v4 implementation replaces it.
 - V4 is intentionally breaking. No automatic v3-to-v4 migration is part of this contract.
 - Custom HTML Mode is outside this schema.
-- The generator does not accept or render v4 configurations yet. This document and JSON Schema define the target public contract.
+- The CLI does not yet accept or generate complete v4 configurations; component-level rendering/runtime modules are implemented but not integrated. This document and JSON Schema define the target public contract.
 
 The root object requires `schema_version`, `name`, `front`, and `back`. It may also contain `field_content`, `header`, `interaction`, `javascript`, and `local_config`. It does not contain `theme` or a manually maintained `fields` array. The generator infers Anki fields from references.
 
@@ -68,14 +68,14 @@ For List content, `presentation.mode` supports:
 
 - `all`: show every record;
 - `limit`: show only the first `limit` records;
-- `expand`: show `initial_visible` records and let the learner reveal the remainder;
-- `step`: show one record at a time, with previous/next navigation.
+- `expand`: show `initial_visible` records and let the learner reveal the remainder. Optional `display_limit` caps the total number of records available after expansion and must be at least `initial_visible`;
+- `step`: show one record at a time, with previous/next navigation. Navigation stops at the first and last records rather than wrapping.
 
-The default mode is `expand`, with `initial_visible: 1`.
+The default List mode is `expand`, with `initial_visible: 1`. The `limit` mode uses a separate required `limit` count; `display_limit` is the maximum total record count for `expand`.
 
-Ordering is separate from visibility. `order` accepts `original`, `random`, or a column sort object containing `by` and optional `direction` (`asc` or `desc`). A random subset and a random order are different operations.
+Ordering is separate from visibility. List content accepts `original` or `random`. Table content additionally accepts a column sort object containing `by` and optional `direction` (`asc` or `desc`). Text columns sort case-insensitively, Boolean columns sort false before true, and Number columns use decimal ordering rather than floating-point rounding.
 
-For Table content, `show_columns` optionally selects the visible columns. It does not create a selectable-table interaction.
+For Table content, `show_columns` optionally selects the visible columns in the requested order. A Table renders column headings derived from the column identifiers (for example, `source_id` becomes `Source ID`); cell values are rendered as text and are not interpreted as HTML. It does not create a selectable-table interaction.
 
 Random-one presentation is expressed with `select: "random_one"` and `restore_on: "back"` on Front. The matching Back content uses the same component `id` and `select: "restore"`. This guarantees that both sides refer to the same alternative.
 
@@ -225,6 +225,21 @@ The normalized data contract is implemented in `src/anki_template_generator/fiel
 
 The resolver and normalized data model are unit-tested but are not yet wired into CLI generation.
 
+### 9.3 Generic Content rendering and Presentation runtime
+
+> **ELI5 —** The renderer builds the card's HTML structure, then a small browser runtime fills List and Table sections after Anki has substituted the note fields.
+
+The component-level renderer is implemented in `src/anki_template_generator/component_mode/content_v4.py`. `render_content_node` accepts a validated Content node and its declared `field_content` descriptor, then emits Anki template markup. Scalar values are inserted directly as Anki HTML. List and Table fields are carried in an inert `<template>` element so their raw field value is available to the browser runtime without showing the source text.
+
+The standalone runtime is `src/anki_template_generator/assets/runtime/content_v4.js`; `load_component_v4_content_runtime()` loads it after the shared Table tokenizer. It does not alter the v3 runtime bundle.
+
+- List records retain Anki HTML. The runtime supports `all`, `limit`, `expand`, and `step`; `expand` toggles Show more/Show less, while `step` provides Previous/Next controls and a position counter.
+- Table rows are parsed against their declared column types. Table cells are output as text, not HTML. `show_columns` controls visible columns; `order` can preserve, randomize, or sort by a typed column.
+- Empty parsed List/Table sources are hidden. A malformed Table is not partially rendered; the runtime clears its output and reports a warning/diagnostic.
+- This generic path supports `render: "anki_html"`. Native Cloze and Randomized Cloze selection/restoration remain separate task/runtime work.
+
+These modules and their Python/Node tests are implemented, but they are not yet connected to full v4 template generation or the CLI. They do not generate or transform Anki note data.
+
 Select-versus-multi-question Relation presentation remains data-driven: the future runtime chooses the one-source Select UI or the multi-source Relation UI from the number of parsed Source records. No separate task setting or config-time cardinality flag is introduced.
 
 ## 10. Explicitly excluded from v4
@@ -244,4 +259,4 @@ Select-versus-multi-question Relation presentation remains data-driven: the futu
 
 > **ELI5 —** The contract now exists as a JSON Schema and examples. The generator still needs to learn how to validate and render it.
 
-The JSON Schema is at [`schemas/component-v4.schema.json`](../schemas/component-v4.schema.json). Canonical fixtures are in [`schemas/examples/`](../schemas/examples/). The v3 CLI path is unchanged in this change; v4 generation support is a subsequent implementation step.
+The JSON Schema is at [`schemas/component-v4.schema.json`](../schemas/component-v4.schema.json). Canonical fixtures are in [`schemas/examples/`](../schemas/examples/). The component-level generic Content renderer and List/Table Presentation runtime are implemented, but the v3 CLI remains unchanged; end-to-end v4 generation support is a subsequent implementation step.
