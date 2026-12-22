@@ -231,6 +231,7 @@ Distractors are a separate one-column field, not additional Fact rows:
 - If that side has a connected Dimensions table, Distractors contain IDs that must resolve through it.
 - Without Dimensions, the value is both the ID and its display text.
 - This is a shared additional candidate pool for that side, not a list of wrong answers for each individual Source.
+- In the selected direction, Distractors are added to the answer/group pool only when that side is the answer side. If that side becomes the question/item side, its distractors do not create extra questions.
 - A Distractor does not create a correct relation. Correct relations still come only from Fact.
 - If an ID is already present in Fact, it is not added to the pool a second time and is not globally marked “wrong”: it may be correct for one question and an extra for another.
 
@@ -257,9 +258,9 @@ The fixed input contract is:
 | 1 | boolean | true means correct; false means incorrect |
 | 2 | text | The option label shown to the learner |
 
-Select can read its full answer key from this field: all rows with true form the set of correct options. Task cardinality defines how many items the learner must/may select: one correct option for single-select or several for multi-select. This simple case does not need a separate expected_selected field.
+In the proposed Select contract, all rows marked true form the set of correct options; rows marked false are incorrect options for that same question. Option text is required and must be unique within the field because there is no separate ID column. The number of true rows must fit the task's cardinality: single-select requires exactly one true row, while multi-select permits several. The min/max values constrain how many options the learner may select; if the correct set does not fit those bounds, the task data is contradictory. This simple case does not need a separate expected_selected field.
 
-This is a **task-specific Select input contract**, not a fourth general-purpose Table profile. Boolean itself remains a shared primitive type. The current Collection parser already accepts true and false case-insensitively for Boolean columns.
+This is a **proposed task-specific Select input contract**, not a description of an already implemented Select component and not a fourth general-purpose Table profile. Boolean itself remains a shared primitive type. The current Collection parser already accepts true and false case-insensitively for Boolean columns.
 
 Do not confuse it with Collection.selection.mode all_correct: there Boolean controls automatic row sampling for display. It does not evaluate a learner's selection.
 
