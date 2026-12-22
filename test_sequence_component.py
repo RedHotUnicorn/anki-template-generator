@@ -170,7 +170,7 @@ class SequenceComponentTests(unittest.TestCase):
 
     def test_example_config_is_valid(self):
         config_path = (
-            Path(__file__).parent / "examples" / "07-reorder" / "template.json"
+            Path(__file__).parent / "examples" / "v3" / "07-reorder" / "template.json"
         )
         fields, _front, _back, _header, _interaction = validate_component_config(
             json.loads(config_path.read_text(encoding="utf-8"))

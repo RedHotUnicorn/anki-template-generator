@@ -41,7 +41,7 @@ class ThemePreviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 succeeded, failed = generate_all_configs(
-                    ROOT / "examples",
+                    ROOT / "examples" / "v3",
                     Path(directory),
                     combine_css=False,
                 )
@@ -49,7 +49,7 @@ class ThemePreviewTests(unittest.TestCase):
         self.assertEqual(failed, [])
         generated_configs = [config_path for config_path, _ in succeeded]
         expected_examples = {
-            ROOT / "examples" / slug / "template.json"
+            ROOT / "examples" / "v3" / slug / "template.json"
             for slug in (
                 "01-basic-text",
                 "02-cloze-native",

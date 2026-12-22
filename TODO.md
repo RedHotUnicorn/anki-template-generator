@@ -3,6 +3,7 @@
 ## Active phase — Component Mode v4
 
 - [x] Publish the machine-readable v4 JSON Schema and canonical examples.
+- [x] Separate the example tree into `examples/v3/` and `examples/v4/`; keep all v3 examples intact and give each v4 configuration matching raw `note-fields.json` values.
 - [x] Model Select as the one-source case of Relation; keep legacy Collection and standalone Select/Categorize out of v4.
 - [x] Restore automatic GitHub Actions triggers for pushes and pull requests targeting `dev` after the repository became public.
 - [x] Add standard-library configuration-time semantic validation for field references, Shape compatibility, Table descriptors, task/result pairing, Randomized Cloze pairing, Presentation references, and CardConfig field separation.
@@ -11,7 +12,8 @@
 - [x] Define the normalized field-data model and CardConfig resolver. V4 supports per-field List/Table parser-separator overrides only; invalid entries fall back to template defaults with diagnostics. Component-specific overrides remain unsupported until their v4 contracts are defined.
 - [x] Implement the generic Content template renderer and standalone Presentation runtime for regular Anki HTML: Scalar pass-through, HTML-aware List rendering, typed text-output Tables, List All/Limit/Expand/Step, and Table sorting/show_columns. Component-level Python/Node tests are in place; full v4 CLI/generation integration remains separate.
 - [x] Implement the standalone Component Mode v4 Relation renderer/runtime: single-source Select and multi-source many-to-many, both directions, ID-resolved distractors, persisted pair attempts, and set-based Back evaluation. Component-level Python/Node tests are in place; CLI integration remains separate.
-- [ ] Implement remaining task-specific runtimes: Reorder, Answer/Regex, Reveal, Native Cloze adapter, and Randomized Cloze selection/restoration.
+- [x] Implement the standalone Component Mode v4 Reorder renderer/runtime: numeric canonical order, shuffled source-row IDs, persisted ordered attempts, focus-versus-move controls, drag/keyboard interaction, and per-position Back evaluation. CLI integration and styling remain separate.
+- [ ] Implement remaining task-specific runtimes: Answer/Regex, Reveal, Native Cloze adapter, and Randomized Cloze selection/restoration.
 - [ ] Integrate v4 validation and generation into the CLI/package output, with focused parser, runtime, generation, and packaging tests.
 - [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
 
@@ -21,7 +23,7 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 
 ## Post-PR #134 maintenance — 2026-12-22
 
-- [x] Update Wheel Smoke to use the canonical numbered examples `03-text-rich`, `06-categorize`, and `07-reorder`.
+- [x] Update Wheel Smoke to use the canonical v3 examples `03-text-rich`, `06-categorize`, and `07-reorder` under `examples/v3/`.
 - [x] Point Theme Preview to the archived Concept A configuration and remove the obsolete Design Lab path ignore.
 - [x] Correct the Regex test-note patterns and the renamed `CityCategories` reference.
 - [x] Remove the obsolete duplicate lowercase `todo.md`; this `TODO.md` is the single follow-up register.

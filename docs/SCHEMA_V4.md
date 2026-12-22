@@ -2,7 +2,7 @@
 
 > **ELI5 —** V4 describes a card through the shape of its data, the role of displayed content, and the task the learner performs. It is a new contract, not a compatibility layer for v3.
 
-The normative machine-readable definition is [`schemas/component-v4.schema.json`](../schemas/component-v4.schema.json). The examples in [`schemas/examples/`](../schemas/examples/) are canonical fixtures for this contract.
+The normative machine-readable definition is [`schemas/component-v4.schema.json`](../schemas/component-v4.schema.json). The examples in [`examples/v4/`](../examples/v4/) are canonical fixtures for this contract.
 
 ## 1. Version boundary
 
@@ -122,6 +122,8 @@ A Reorder task references a Table with:
 - `value`: a Text column shown to the learner.
 
 Positions must be unique. The runtime may derive transient row IDs from source indexes; a user-authored ID column is not required. The attempt stores the submitted order, and evaluation compares it with canonical numeric order.
+
+The standalone v4 renderer/runtime is implemented in `component_mode/reorder_v4.py` and `assets/runtime/reorder_v4.js`. It parses the declared Table, derives transient row IDs from source rows, shuffles the learner-facing order, and stores the submitted order as an ordered ID array. Numeric position values define only the canonical answer; they are not shown on Front. Focus navigation and row movement are separate. The semantic actions are `reorder.item_focus_previous`, `reorder.item_focus_next`, `reorder.item_move_up`, and `reorder.item_move_down`; the sample template binds User Actions 2/3 to focus and 4/5 to movement. Back restores the same attempt and evaluates each position. The runtime shares only low-level Table parsing and guarded attempt persistence with other modules; it does not reuse the v3 Sequence task model or a generic Activity engine. Styling and full CLI generation remain separate follow-up work.
 
 ### 5.3 Answer
 
@@ -261,4 +263,4 @@ Select-versus-multi-question Relation presentation remains data-driven: the futu
 
 > **ELI5 —** The contract now exists as a JSON Schema and examples. The generator still needs to learn how to validate and render it.
 
-The JSON Schema is at [`schemas/component-v4.schema.json`](../schemas/component-v4.schema.json). Canonical fixtures are in [`schemas/examples/`](../schemas/examples/). The component-level generic Content renderer and List/Table Presentation runtime are implemented, but the v3 CLI remains unchanged; end-to-end v4 generation support is a subsequent implementation step.
+The JSON Schema is at [`schemas/component-v4.schema.json`](../schemas/component-v4.schema.json). Canonical fixtures are in [`examples/v4/`](../examples/v4/). The component-level generic Content renderer and List/Table Presentation runtime are implemented, but the v3 CLI remains unchanged; end-to-end v4 generation support is a subsequent implementation step.

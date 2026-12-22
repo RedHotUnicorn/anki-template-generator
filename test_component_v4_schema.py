@@ -7,16 +7,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SCHEMA_PATH = ROOT / "schemas" / "component-v4.schema.json"
-EXAMPLES_DIR = ROOT / "schemas" / "examples"
+EXAMPLES_DIR = ROOT / "examples" / "v4"
 
 
 class ComponentV4SchemaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        cls.example_dirs = sorted(path for path in EXAMPLES_DIR.iterdir() if path.is_dir())
         cls.examples = {
-            path.name: json.loads(path.read_text(encoding="utf-8"))
-            for path in sorted(EXAMPLES_DIR.glob("*.json"))
+            path.name: json.loads((path / "template.json").read_text(encoding="utf-8"))
+            for path in cls.example_dirs
         }
 
     def test_schema_is_draft_2020_12_and_requires_v4_envelope(self):
@@ -104,7 +105,7 @@ class ComponentV4SchemaTests(unittest.TestCase):
         )
 
     def test_examples_are_v4_and_use_kind_discriminator(self):
-        self.assertGreaterEqual(len(self.examples), 7)
+        self.assertEqual(len(self.examples), 8)
         for filename, config in self.examples.items():
             with self.subTest(filename=filename):
                 self.assertEqual(config["schema_version"], 4)
@@ -117,8 +118,8 @@ class ComponentV4SchemaTests(unittest.TestCase):
                         self.assertNotIn("type", node)
 
     def test_select_and_multi_source_examples_share_relation_task(self):
-        select = self.examples["02-relation-select.json"]
-        multiple = self.examples["03-relation-many-to-many.json"]
+        select = self.examples["02-relation-select"]
+        multiple = self.examples["03-relation-many-to-many"]
         self.assertEqual(select["front"][0]["task"], "relation")
         self.assertEqual(multiple["front"][0]["task"], "relation")
         self.assertEqual(
@@ -129,6 +130,27 @@ class ComponentV4SchemaTests(unittest.TestCase):
             multiple["front"][0]["source_pool"]["field"],
             "Cities",
         )
+
+    def test_every_example_has_matching_raw_note_field_values(self):
+        for example_dir in self.example_dirs:
+            with self.subTest(example=example_dir.name):
+                config = json.loads(
+                    (example_dir / "template.json").read_text(encoding="utf-8")
+                )
+                values = json.loads(
+                    (example_dir / "note-fields.json").read_text(encoding="utf-8")
+                )
+                self.assertEqual(set(values), set(config.get("field_content", {})))
+                self.assertTrue(all(isinstance(value, str) for value in values.values()))
+
+    def test_reorder_example_keeps_focus_and_move_actions_separate(self):
+        actions = self.examples["04-reorder"]["interaction"]["user_actions"]
+        self.assertEqual(actions, {
+            "2": "reorder.item_focus_previous",
+            "3": "reorder.item_focus_next",
+            "4": "reorder.item_move_up",
+            "5": "reorder.item_move_down",
+        })
 
     def test_v4_examples_do_not_use_legacy_collection_or_task_names(self):
         forbidden_tasks = {"collection", "select", "categorize"}
@@ -148,13 +170,15 @@ class ComponentV4JsonSchemaValidationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         cls.validator = Draft202012Validator(cls.schema)
+        cls.example_dirs = sorted(path for path in EXAMPLES_DIR.iterdir() if path.is_dir())
 
     def test_schema_is_valid_against_its_meta_schema(self):
         Draft202012Validator.check_schema(self.schema)
 
     def test_all_canonical_examples_validate(self):
-        for path in sorted(EXAMPLES_DIR.glob("*.json")):
-            with self.subTest(example=path.name):
+        for example_dir in self.example_dirs:
+            path = example_dir / "template.json"
+            with self.subTest(example=example_dir.name):
                 config = json.loads(path.read_text(encoding="utf-8"))
                 errors = sorted(
                     self.validator.iter_errors(config),

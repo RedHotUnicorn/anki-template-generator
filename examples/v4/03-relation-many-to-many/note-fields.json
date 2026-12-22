@@ -1,0 +1,6 @@
+{
+  "Cities": "|berlin~Berlin~<strong>Berlin</strong>\n|madrid~Madrid~<strong>Madrid</strong>\n|tokyo~Tokyo~<strong>Tokyo</strong>",
+  "Categories": "|europe~Europe~<em>Europe</em>\n|capital~Capital city~<em>Capital city</em>\n|asia~Asia~<em>Asia</em>\n|island~Island country~<em>Island country</em>",
+  "CityCategories": "|berlin~europe\n|berlin~capital\n|madrid~europe\n|madrid~capital\n|tokyo~asia",
+  "CategoryDistractors": "|island"
+}

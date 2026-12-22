@@ -2635,7 +2635,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
         )
 
     def test_text_rich_example_generates_audio_repeatable_runtime(self):
-        config_path = ROOT / "examples" / "03-text-rich" / "template.json"
+        config_path = ROOT / "examples" / "v3" / "03-text-rich" / "template.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
         self.assertNotIn("item_mode", config["field_content"]["Examples"])
         self.assertEqual(config["interaction"]["user_actions"]["1"], "audio.replay")
@@ -3369,13 +3369,13 @@ Math.random = originalRandom;
             generator.validate_component_config(multiple_terms)
 
     def test_component_examples_use_current_schema_and_hide_regex_answer_on_front(self):
-        rich_config_path = ROOT / "examples" / "03-text-rich" / "template.json"
+        rich_config_path = ROOT / "examples" / "v3" / "03-text-rich" / "template.json"
         rich_config = json.loads(rich_config_path.read_text(encoding="utf-8"))
         self.assertEqual(rich_config["schema_version"], 3)
         with tempfile.TemporaryDirectory() as directory:
             self._generate(rich_config, directory, config_path=rich_config_path)
 
-        regex_config_path = ROOT / "examples" / "04-answer-regex" / "template.json"
+        regex_config_path = ROOT / "examples" / "v3" / "04-answer-regex" / "template.json"
         regex_config = json.loads(regex_config_path.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as directory:
             output = self._generate(regex_config, directory, config_path=regex_config_path)

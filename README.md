@@ -8,11 +8,11 @@ CLI для генерации Anki Front Template, Back Template, Styling и ins
 
 ```bash
 python3 -m pip install .
-anki-template-generator generate examples/01-basic-text/template.json --output /tmp/anki-template-generator-output
+anki-template-generator generate examples/v3/01-basic-text/template.json --output /tmp/anki-template-generator-output
 anki-template-generator generate-all templates --output .generated
 
 # Локальный запуск из исходного репозитория без установки
-python3 generator.py generate examples/01-basic-text/template.json --output /tmp/anki-template-generator-output
+python3 generator.py generate examples/v3/01-basic-text/template.json --output /tmp/anki-template-generator-output
 
 # Проверка воспроизводимости сгенерированных файлов и baseline
 python3 scripts/update_baseline.py --check

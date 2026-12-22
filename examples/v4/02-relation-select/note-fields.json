@@ -1,0 +1,5 @@
+{
+  "Prompt": "|capital-france~Capital of France",
+  "Options": "|paris~Paris\n|berlin~Berlin\n|madrid~Madrid\n|rome~Rome",
+  "CorrectRelations": "|capital-france~paris"
+}
