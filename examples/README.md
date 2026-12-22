@@ -8,7 +8,7 @@
 | [02-cloze-native](02-cloze-native/template.json) | Нативный Cloze | Cloze | Anki Cloze filter и отдельное требование к типу заметки |
 | [03-text-rich](03-text-rich/template.json) | Насыщенная текстовая карточка | Basic | Header, Term, Definition, Examples, Mnemonic, Hint, Rich Content, аудио и CardConfig |
 | [04-answer-regex](04-answer-regex/template.json) | Ввод ответа | Basic | Несколько формулировок вопроса, ввод текста, Regex-проверка и Back Reveal |
-| [05-collection](05-collection/template.json) | Просмотр таблицы | Basic | Collection с типизированными Boolean/Text колонками, автоматической balanced-выборкой строк и разным порядком на Front/Back |
+| [05-collection](05-collection/template.json) | Просмотр таблицы (legacy / заморожен) | Basic | Текущая реализация Collection; пример сохранён на время планирования будущей деактивации и миграции |
 | [06-categorize](06-categorize/template.json) | Соотнесение | Basic | Source/Target dimensions, many-to-many Fact и отдельные distractors |
 | [07-reorder](07-reorder/template.json) | Восстановление порядка | Basic | Перемешивание строк, действия учащегося, сохранение попытки и числовой канонический порядок |
 
@@ -35,6 +35,10 @@ python3 generator.py generate examples/01-basic-text/template.json --output /tmp
 
 
 `02-cloze-native` требует отдельный тип заметки Anki Cloze и поле `Text`. Нативный Cloze остаётся ответственностью Anki.
+
+## Статус legacy Collection
+
+`05-collection` остаётся исполняемым примером текущего schema v3 и сохранён для совместимости. Новые функции и дальнейшая визуальная доработка не планируются; будущее удаление компонента требует отдельного решения о замене и миграции. Не путать Collection (пассивный просмотр типизированных строк) с задачей Select, которая должна принимать и оценивать ответ учащегося.
 
 ## Границы текущих примеров
 
