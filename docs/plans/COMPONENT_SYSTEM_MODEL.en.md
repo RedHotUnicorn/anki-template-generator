@@ -546,7 +546,7 @@ Role is a semantic signal for CSS, not a color or font setting. The same role ma
 
 > **ELI5 —** The examples show what a future configuration could look like. They are teaching sketches, not valid configurations for the current generator.
 
-The examples deliberately use a small vocabulary. Exact property names, nesting, defaults, and schema version remain open. No example below should be copied into the current generator as-is.
+Exact property names, nesting, and schema version remain open. The examples illustrate conceptual boundaries, not an approved API.
 
 ### 10.1 Scalar content
 
@@ -560,18 +560,18 @@ The examples deliberately use a small vocabulary. Exact property names, nesting,
       "kind": "content",
       "source": { "field": "Term" },
       "shape": "scalar",
-      "role": "term"
+      "role": "focus"
     }
   ],
   "back": []
 }
 ~~~
 
-A single Anki field is displayed as a Term. No custom parser or learner task is required.
+Term defaults to Role Focus. In normal configurations, Role does not need to be written explicitly.
 
-### 10.2 List content with different semantic roles
+### 10.2 List with default Roles
 
-> **ELI5 —** The same List structure can mean definitions, examples, or mnemonics.
+> **ELI5 —** Definition, Example, and Mnemonic use the same List structure but receive different default Roles.
 
 ~~~json
 {
@@ -584,35 +584,23 @@ A single Anki field is displayed as a Term. No custom parser or learner task is 
     {
       "kind": "content",
       "source": { "field": "Definitions" },
-      "role": "definition",
-      "presentation": {
-        "rows": "step",
-        "order": "source"
-      }
+      "presentation": { "mode": "step" }
     },
     {
       "kind": "content",
       "source": { "field": "Examples" },
-      "role": "example",
-      "presentation": {
-        "rows": "step",
-        "order": "source"
-      }
+      "presentation": { "mode": "expand", "initial_visible": 1 }
     },
     {
       "kind": "content",
       "source": { "field": "Mnemonics" },
-      "role": "mnemonic",
-      "presentation": {
-        "rows": "all",
-        "order": "source"
-      }
+      "presentation": { "mode": "expand", "initial_visible": 1 }
     }
   ]
 }
 ~~~
 
-One List shape and one Content View mechanism serve three roles. The List separator convention is part of the Shape and is not repeated in each configuration entry.
+Role is inferred from the component: Definition → Recall, Example → Context, Mnemonic → Hint. The List separator is declared at field level and may be overridden through CardConfig.
 
 ### 10.3 Table without Column metadata
 
@@ -629,22 +617,20 @@ One List shape and one Content View mechanism serve three roles. The List separa
     {
       "kind": "content",
       "source": { "field": "VocabularyRows" },
-      "role": "example",
       "presentation": {
-        "fields": ["column2", "column3"],
-        "rows": "all",
-        "order": "source"
+        "show_columns": ["column2", "column3"],
+        "mode": "all"
       }
     }
   ]
 }
 ~~~
 
-When Column metadata is omitted, columns are named column1, column2, column3, and so on. Here Presentation shows the second and third columns of each row. When meaningful names, types, or keys are needed, column definitions can be added explicitly.
+Without Column metadata, the columns are named column1, column2, column3, and so on; values default to text. show_columns is optional. When it is absent, every column is shown.
 
-### 10.4 Answer task with a prompt list
+### 10.4 Answer task with a question list
 
-> **ELI5 —** Pick one question from a list, collect the learner's response, and check it.
+> **ELI5 —** Choose one Prompt from a list, collect the learner's response, and check it.
 
 ~~~json
 {
@@ -676,17 +662,17 @@ When Column metadata is omitted, columns are named column1, column2, column3, an
       "kind": "content",
       "source": { "field": "Term" },
       "shape": "scalar",
-      "role": "term"
+      "role": "focus"
     }
   ]
 }
 ~~~
 
-Questions are a prompt source for the Answer task, not a separate visual component. The same selected prompt and submitted response must be restored on Back.
+Regex remains sufficient as the validator for current needs. The selected Prompt and typed response are restored through guarded localStorage.
 
 ### 10.5 Assign: Categorize profile
 
-> **ELI5 —** The learner links source items to explicit categories; a relation table describes the correct links.
+> **ELI5 —** The learner links source items to explicit categories; expected relations describe the correct links.
 
 ~~~json
 {
@@ -700,11 +686,7 @@ Questions are a prompt source for the Answer task, not a separate visual compone
       "target_pool": { "field": "Categories" },
       "expected_relations": {
         "field": "CityCategoryRelations",
-        "shape": "table",
-        "columns": [
-          { "name": "source_id", "type": "text" },
-          { "name": "target_id", "type": "text" }
-        ]
+        "shape": "table"
       },
       "cardinality": "many_to_many"
     }
@@ -718,7 +700,7 @@ Questions are a prompt source for the Answer task, not a separate visual compone
 }
 ~~~
 
-This is an Assign profile with two explicit pools and many-to-many relations. The example does not require all interaction types to share one universal interface.
+This is an Assign profile with two pools and many-to-many relations. Within this profile, the first relation-table column means source and the second means target. A universal required schema for every table is unnecessary.
 
 ### 10.6 Assign: Select profile
 
@@ -737,7 +719,7 @@ This is an Assign profile with two explicit pools and many-to-many relations. Th
         "min": 1,
         "max": 1
       },
-      "expected_selected_ids": {
+      "expected_selected": {
         "field": "CorrectCities"
       }
     }
@@ -751,11 +733,11 @@ This is an Assign profile with two explicit pools and many-to-many relations. Th
 }
 ~~~
 
-No explicit category pool is required: the learner forms a selected subset. Single-select sets the minimum and maximum number of selected items to one; multi-select permits more than one ID. The exact properties in this sketch are illustrative.
+No explicit category pool is required: the learner forms a selected subset. Single-select sets min/max to one; multi-select permits more than one ID. The exact properties in this sketch are illustrative.
 
 ### 10.7 Reorder task over a Table
 
-> **ELI5 —** The learner moves table records into the expected order.
+> **ELI5 —** The learner moves table records into the expected order; a numeric column defines the canonical order.
 
 ~~~json
 {
@@ -763,7 +745,7 @@ No explicit category pool is required: the learner forms a selected subset. Sing
     "Clauses": {
       "shape": "table",
       "columns": [
-        { "name": "position", "type": "number", "key": true },
+        { "name": "position", "type": "number" },
         { "name": "clause", "type": "text" }
       ]
     }
@@ -774,12 +756,8 @@ No explicit category pool is required: the learner forms a selected subset. Sing
       "task": "reorder",
       "id": "sql-order",
       "items": { "field": "Clauses" },
-      "identity": "position",
-      "value": "clause",
-      "canonical_order": {
-        "by": "position",
-        "direction": "ascending"
-      }
+      "position_column": "position",
+      "value_column": "clause"
     }
   ],
   "back": [
@@ -791,11 +769,11 @@ No explicit category pool is required: the learner forms a selected subset. Sing
 }
 ~~~
 
-Explicit column names are useful here: the task needs a value field, a canonical position field, and stable record identity. The learner changes the order; the canonical order is retained for evaluation.
+Number is needed for numeric ordering. The runtime can generate temporary row IDs from their original indexes; a dedicated ID column is not required.
 
 ### 10.8 Native Anki Cloze adapter
 
-> **ELI5 —** In native mode, Anki generates cards from Cloze markers itself.
+> **ELI5 —** In native mode, Anki generates Cloze cards from the markers itself.
 
 ~~~json
 {
@@ -808,33 +786,52 @@ Explicit column names are useful here: the task needs a value field, a canonical
 }
 ~~~
 
-The note must use an Anki Cloze note type. The generator is responsible for the correct Anki replacement, not for reimplementing card generation.
+The note uses an Anki Cloze note type. The generator is responsible for the correct Anki replacement, not for reimplementing card generation.
 
-### 10.9 Progressive Cloze through Reveal
+### 10.9 Randomized Cloze: one random wording
 
-> **ELI5 —** Multiple deletions on one card are uncovered one by one, while earlier reveals stay visible.
+> **ELI5 —** A List contains several alternate wordings of the same knowledge. Front chooses one, and Back restores that same wording.
 
 ~~~json
 {
+  "field_content": {
+    "ClozeVariants": {
+      "shape": "list"
+    }
+  },
   "front": [
     {
-      "kind": "task",
-      "task": "reveal",
-      "id": "incremental-cloze",
-      "source": { "field": "Text" },
+      "kind": "content",
+      "id": "randomized-cloze",
+      "source": { "field": "ClozeVariants" },
+      "role": "prompt",
+      "render": "anki_cloze",
       "presentation": {
-        "kind": "cloze",
-        "unit": "marked_fragment",
-        "order": "source",
-        "reveal": "one_by_one",
-        "retain_revealed": true
+        "select": "random_one",
+        "restore_on": "back"
+      }
+    }
+  ],
+  "back": [
+    {
+      "kind": "content",
+      "id": "randomized-cloze",
+      "source": { "field": "ClozeVariants" },
+      "role": "prompt",
+      "render": "anki_cloze",
+      "presentation": {
+        "select": "restore"
       }
     }
   ]
 }
 ~~~
 
-This is a conceptual example, not a claim that the current Anki filter already exposes every required fragment boundary. Reveal stores the current step and opens deletions in order. Native Anki Cloze generation and Progressive Reveal are different responsibilities.
+The field contains alternate wordings, for example: The complication is {{c1::pneumonia}} | Most fatal cases result from {{c1::pneumonia}}. Anki processes the Cloze markers, the List parser splits the alternatives, Front chooses one and saves its index. Back does not choose again; it restores the same variant.
+
+When several Cloze groups are used, their indexes must correspond across every alternative: c1 in one wording represents the same target as c1 in the others. c1 and c2 remain separate native Anki Cloze cards, not Reveal steps.
+
+This is a conceptual combination of List, Anki Cloze rendering, Random one, and attempt state — not a new Shape or Reveal. Exact property names are illustrative.
 
 ## 11. How to choose a building block
 
