@@ -144,8 +144,8 @@ class TableParserTests(unittest.TestCase):
     def test_single_column_table_is_supported(self):
         descriptor = {"shape": "table", "columns": [{"name": "id"}]}
         self.assertEqual(
-            parse_table(r"a\~b\n| c", descriptor),
-            [{"id": "a~b\\n"}, {"id": "c"}],
+            parse_table("a\\~b\n| c", descriptor),
+            [{"id": "a~b"}, {"id": "c"}],
         )
 
     def test_row_width_must_match_declared_columns(self):
