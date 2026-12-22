@@ -8,6 +8,7 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 - [x] Point Theme Preview to the archived Concept A configuration and remove the obsolete Design Lab path ignore.
 - [x] Correct the Regex test-note patterns and the renamed `CityCategories` reference.
 - [x] Remove the obsolete duplicate lowercase `todo.md`; this `TODO.md` is the single follow-up register.
+- [x] Close the old native-Cloze follow-up: the `cloze` component emits Anki's native `{{cloze:Field}}` filter, and canonical example `02-cloze-native` exercises it.
 - [ ] Confirm step-level CI execution on the updated workflows. The PR #134 run ended before any job step started and did not provide a test result.
 
 ## Completed phase — Visual Polish
@@ -70,4 +71,4 @@ Collection parsing/appearance, the Diagnostics overlay, and Hint behavior retain
 - Split large modules only at demonstrated responsibility seams, not by line count.
 - Keep Categorize and Sequence as distinct Activity implementations; do not introduce a generic Activity Engine.
 - Multiple Sequence lists, richer Sequence rows, localization, additional Activity types, and a Preview Engine remain product decisions for a later prioritization pass.
-- Dedicated Cloze implementation is not an open task: the canonical `02-cloze-native` example already exercises Anki's native Cloze template behavior.
+
