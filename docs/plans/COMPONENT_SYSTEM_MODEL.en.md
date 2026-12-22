@@ -102,7 +102,7 @@ Shape is the only public structural choice:
 |---|---|---|
 | Scalar | One logical value | The whole field, without splitting |
 | List | N ordered records | **\|** separates records |
-| Table | N records × M columns | **\\n\|** separates rows; **~** separates columns |
+| Table | N records × M columns | **\n\|** separates rows; **~** separates columns |
 
 Examples:
 
@@ -161,7 +161,7 @@ The proposed initial grammar:
 
 - Scalar does not use structural separators.
 - List uses **\|** between records.
-- Table uses **\\n\|** between rows and **~** between columns.
+- Table uses **\n\|** between rows and **~** between columns.
 
 Users should not have to repeat these rules in every field configuration. Custom separators should be added only when a real use case requires them.
 
