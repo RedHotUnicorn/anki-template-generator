@@ -26,6 +26,7 @@ The code review found all 55 semantic color tokens have Night Mode overrides, co
 Collection is retained temporarily for compatibility, but its future deactivation is now the intended direction. Do not add features, extend its visual design, or include it in the integrated Editorial release target. Keep the current schema v3 behavior and example available until a replacement/migration plan is approved.
 
 The previously reported no-JavaScript source exposure was fixed in PR #136: the field value is carried separately from the visible list, and a missing source carrier leaves the Collection view empty while reporting a diagnostic. There is no outstanding high-priority fail-open fix from that issue. Run Collection checks only when changing or investigating this legacy component.
+
 ## Active phase — Visual Redesign
 
 The Visual Redesign target brief and research-backed principles were documented and merged in PR #88. The agreed direction is **Editorial / Reading Interface with selective soft surfaces**: open reading sections by default, stronger surfaces only for meaningful groups and interactions, and one shared hierarchy across Front and Back.
@@ -46,6 +47,7 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - [x] **Phase 6 — Complete supporting components.** Hint was manually confirmed in Anki on 2026-12-22. The owner has also confirmed Regex Input and Rich Content in Anki; their targeted checks are recorded as complete. Retain the procedures in `docs/TESTING.md` as regression recipes when those components change, not as pending QA.
 
 - [x] **Phase 7 — Integrated Editorial release review (source-level).** The retained families (Basic Text, Native Cloze, Vocabulary/Repeatable/Hint, Regex Input, Categorize, and Sequence) were reviewed together across their example configs, renderers, scoped CSS, runtime assembly, accessibility hooks, and focused automated coverage. The results are in [Integrated Editorial Review](docs/plans/INTEGRATED_EDITORIAL_REVIEW.md). No source-level release blocker or immediate CSS/runtime change was identified. Existing owner-confirmed Anki checks are recorded; this is not a claim that every client/version combination has passed a full matrix.
+
 ### Delivery rules
 
 - Work one production family at a time. A phase is not complete when a mockup looks good; it is complete when the generated Anki card works against its acceptance criteria.
@@ -54,6 +56,7 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - Reuse the shared visual contract, not Concept A's reading layout. Categorize and Sequence retain task-specific compositions. Collection is frozen legacy scope and is excluded from new design work.
 - Do not combine visual delivery with configuration cleanup, broad refactors, or speculative abstractions.
 - **Immediate next milestone:** the source-level Editorial integration review is complete and recorded in [Integrated Editorial Review](docs/plans/INTEGRATED_EDITORIAL_REVIEW.md). Do not start a broad CSS/runtime refactor from this review; no blocking issue was found. The next design milestone is the separately planned Retro / Brutalist theme, which should begin only after the owner chooses to prioritize it.
+
 The detailed behavior-preservation requirements and design references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
 
 ## Targeted QA — only when relevant
