@@ -7,9 +7,9 @@ on:
       - "requirements.txt"
       - "generator.py"
       - "src/**"
-      - "examples/component_mode/**"
-      - "examples/activity_categorize/**"
-      - "examples/activity_sequence/**"
+      - "examples/03-text-rich/**"
+      - "examples/06-categorize/**"
+      - "examples/07-reorder/**"
       - ".github/workflows/wheel-smoke.yml"
   push:
     branches:
@@ -19,9 +19,9 @@ on:
       - "requirements.txt"
       - "generator.py"
       - "src/**"
-      - "examples/component_mode/**"
-      - "examples/activity_categorize/**"
-      - "examples/activity_sequence/**"
+      - "examples/03-text-rich/**"
+      - "examples/06-categorize/**"
+      - "examples/07-reorder/**"
       - ".github/workflows/wheel-smoke.yml"
   workflow_dispatch:
 
@@ -55,7 +55,7 @@ jobs:
           mkdir -p "$SMOKE_DIR"
           cd "$SMOKE_DIR"
 
-          for example in component_mode activity_categorize activity_sequence; do
+          for example in 03-text-rich 06-categorize 07-reorder; do
             "$VENV_DIR/bin/anki-template-generator" generate \
               "$GITHUB_WORKSPACE/examples/$example/template.json" \
               --output "$SMOKE_DIR/output/$example"
@@ -85,9 +85,9 @@ jobs:
               assert runtime_assets.joinpath(asset).is_file(), f"Wheel is missing runtime asset: {asset}"
 
           examples = (
-              ("component_mode", "Vocabulary Starter", None),
-              ("activity_categorize", "Activity Categorize", "AnkiTemplateActivityUi"),
-              ("activity_sequence", "Activity Sequence", "AnkiTemplateSequenceUi"),
+              ("03-text-rich", "03 Rich Text", "AnkiTemplate.splitFieldValue"),
+              ("06-categorize", "06 Categorize", "AnkiTemplateActivityUi"),
+              ("07-reorder", "07 Reorder", "AnkiTemplateSequenceUi"),
           )
           output_root = Path(os.environ["RUNNER_TEMP"]) / "atg-wheel-smoke" / "output"
           for slug, template_name, runtime_marker in examples:
