@@ -1,48 +1,79 @@
 __ATG_CARD_SCOPE__ .anki-component--regex-input {
   margin: var(--atg-space-4) 0;
 }
-__ATG_CARD_SCOPE__ .anki-regex-input__form {
-  display: block;
-  width: 100%;
-}
-__ATG_CARD_SCOPE__ .anki-regex-input__answer {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--atg-control-min-height);
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--atg-color-border-input);
-  border-radius: var(--atg-radius-control);
-  background: var(--atg-color-surface-input);
-  color: var(--atg-color-text);
-  font: inherit;
-}
+
 __ATG_CARD_SCOPE__ .anki-regex-input__questions {
-  margin-bottom: 0.65rem;
+  max-width: 64ch;
+  margin: 0 0 0.85rem;
 }
-__ATG_CARD_SCOPE__ .anki-field-list__item--question {
+
+__ATG_CARD_SCOPE__ .anki-regex-input__questions-list .anki-field-list__item--question,
+__ATG_CARD_SCOPE__ .anki-answer-reveal__question-list .anki-field-list__item--question {
+  max-width: 64ch;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--atg-color-accent-deep);
-  font-size: 1.05em;
-  font-weight: 500;
-  line-height: 1.5;
+  color: var(--atg-color-text-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  font-weight: 400;
+  line-height: 1.55;
 }
+
+__ATG_CARD_SCOPE__ .anki-regex-input__form {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+}
+
+__ATG_CARD_SCOPE__ .anki-regex-input__answer {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--atg-control-min-height);
+  padding: 0.55rem 0.15rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--atg-color-border-input);
+  border-radius: 0;
+  background: transparent;
+  color: var(--atg-color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.4;
+}
+
+__ATG_CARD_SCOPE__ .anki-regex-input__answer::placeholder {
+  color: var(--atg-color-text-muted);
+  opacity: 1;
+}
+
+__ATG_CARD_SCOPE__ .anki-regex-input__answer:focus {
+  border-bottom-color: var(--atg-color-focus);
+}
+
 __ATG_CARD_SCOPE__ .anki-component--term[data-answer-state] h1 {
   text-decoration-line: underline;
-  text-decoration-thickness: 0.16em;
-  text-underline-offset: 0.18em;
+  text-decoration-style: solid;
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.2em;
   text-decoration-skip-ink: none;
 }
+
 __ATG_CARD_SCOPE__ .anki-component--term[data-answer-state="correct"] h1 {
   text-decoration-color: var(--atg-color-answer-correct);
+  text-decoration-style: solid;
 }
+
 __ATG_CARD_SCOPE__ .anki-component--term[data-answer-state="incorrect"] h1 {
   text-decoration-color: var(--atg-color-answer-incorrect);
+  text-decoration-style: dashed;
 }
+
 __ATG_CARD_SCOPE__ .anki-component--term[data-answer-state="error"] h1 {
   text-decoration-color: var(--atg-color-answer-error);
+  text-decoration-style: dotted;
 }
 
 __ATG_CARD_SCOPE__.anki-component-card--back > .anki-component--term + .anki-component--answer-reveal,

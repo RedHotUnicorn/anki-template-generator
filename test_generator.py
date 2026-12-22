@@ -2694,6 +2694,77 @@ class ClozeAndRegexInputTests(unittest.TestCase):
             )
             self.assertIn("- AnswerRegex", (output / "INSTALL.txt").read_text(encoding="utf-8"))
 
+    def test_regex_input_uses_editorial_prompt_input_and_non_color_feedback(self):
+        config = {
+            "schema_version": 3,
+            "name": "Regex Input Editorial",
+            "field_content": {
+                "Questions": {
+                    "format": "delimited",
+                    "shape": "list",
+                    "separator": "|",
+                }
+            },
+            "front": [{
+                "type": "regex_input",
+                "id": "main_qa",
+                "field": "AnswerRegex",
+                "questions_field": "Questions",
+            }],
+            "back": [
+                {"type": "term", "field": "Term", "appearance": "compact"},
+                {"type": "answer_reveal", "for": "main_qa"},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            front = (output / "front.html").read_text(encoding="utf-8")
+            stylesheet = (output / "styling.css").read_text(encoding="utf-8")
+            scope_selector = _card_scope_selector(self, front)
+
+            self.assertIn(
+                scope_selector + " .anki-regex-input__questions-list "
+                ".anki-field-list__item--question",
+                stylesheet,
+            )
+            self.assertIn(
+                scope_selector + " .anki-answer-reveal__question-list "
+                ".anki-field-list__item--question",
+                stylesheet,
+            )
+            self.assertIn(scope_selector + " .anki-regex-input__answer", stylesheet)
+            self.assertIn(
+                scope_selector + " .anki-regex-input__answer::placeholder",
+                stylesheet,
+            )
+            self.assertIn("min-height: var(--atg-control-min-height);", stylesheet)
+            self.assertIn(
+                "border-bottom: 1px solid var(--atg-color-border-input);",
+                stylesheet,
+            )
+            self.assertIn(
+                "outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);",
+                stylesheet,
+            )
+            for state, decoration in (
+                ("correct", "solid"),
+                ("incorrect", "dashed"),
+                ("error", "dotted"),
+            ):
+                state_selector = (
+                    scope_selector
+                    + f' .anki-component--term[data-answer-state="{state}"] h1'
+                )
+                rule_start = stylesheet.index(state_selector + " {")
+                rule_end = stylesheet.index("}", rule_start)
+                self.assertIn(
+                    f"text-decoration-style: {decoration};",
+                    stylesheet[rule_start:rule_end],
+                )
+
+            self.assertNotIn("<button", front)
+            self.assertNotIn("Проверить", front)
+
     def test_regex_input_supports_multiple_questions_for_one_answer(self):
         config = {
             "schema_version": 3,
