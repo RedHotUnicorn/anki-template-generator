@@ -1,0 +1,2 @@
+# Test-only tooling; not installed by the package or runtime.
+jsonschema>=4.18,<5
