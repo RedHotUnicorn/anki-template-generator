@@ -19,12 +19,13 @@
     },
     "name": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "^(?!\\\\.{1,2}$)[^/\\\\\\\\\\\\u0000-\\\\u001F]+$"
     },
     "field_content": {
       "type": "object",
       "propertyNames": {
-        "pattern": "^[^{}<>\\u0000-\\u001F]+$"
+        "pattern": "^[^{}<>\\\\u0000-\\\\u001F]+$"
       },
       "additionalProperties": {
         "$ref": "#/$defs/fieldShape"
@@ -162,8 +163,7 @@
       ],
       "properties": {
         "field": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/fieldName"
         }
       }
     },
@@ -257,6 +257,23 @@
         },
         {
           "if": {
+            "required": [
+              "limit"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "limit"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          }
+        },
+        {
+          "if": {
             "properties": {
               "mode": {
                 "const": "expand"
@@ -266,12 +283,32 @@
               "mode"
             ]
           },
+          "then": {}
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "initial_visible"
+                ]
+              },
+              {
+                "required": [
+                  "display_limit"
+                ]
+              }
+            ]
+          },
           "then": {
             "properties": {
-              "display_limit": {
-                "minimum": 1
+              "mode": {
+                "const": "expand"
               }
-            }
+            },
+            "required": [
+              "mode"
+            ]
           }
         },
         {
@@ -287,8 +324,52 @@
           },
           "then": {
             "required": [
-              "restore_on"
+              "restore_on",
+              "mode"
+            ],
+            "properties": {
+              "restore_on": {
+                "const": "back"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "limit"
+                  ]
+                },
+                {
+                  "required": [
+                    "initial_visible"
+                  ]
+                },
+                {
+                  "required": [
+                    "display_limit"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "select": {
+                "const": "restore"
+              }
+            },
+            "required": [
+              "select"
             ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "restore_on"
+              ]
+            }
           }
         }
       ]
@@ -349,7 +430,36 @@
         "presentation": {
           "$ref": "#/$defs/presentation"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "presentation": {
+                "properties": {
+                  "select": {
+                    "enum": [
+                      "random_one",
+                      "restore"
+                    ]
+                  }
+                },
+                "required": [
+                  "select"
+                ]
+              }
+            },
+            "required": [
+              "presentation"
+            ]
+          },
+          "then": {
+            "required": [
+              "id"
+            ]
+          }
+        }
+      ]
     },
     "ankiClozeNode": {
       "type": "object",
@@ -682,8 +792,7 @@
               "const": "field"
             },
             "field": {
-              "type": "string",
-              "minLength": 1
+              "$ref": "#/$defs/fieldName"
             },
             "position": {
               "type": "string",
@@ -782,10 +891,14 @@
       ],
       "properties": {
         "field": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/fieldName"
         }
       }
+    },
+    "fieldName": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^{}<>\\\\u0000-\\\\u001F]+$"
     }
   }
 }
