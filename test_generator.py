@@ -2629,9 +2629,9 @@ assert.equal(cycle.button.listeners.click.length, 1);
 
 
 class ClozeAndRegexInputTests(unittest.TestCase):
-    def _generate(self, config, directory):
+    def _generate(self, config, directory, config_path=None):
         return generator.generate_component_template(
-            config, Path(directory, "generated")
+            config, Path(directory, "generated"), config_path=config_path
         )
 
     def test_text_rich_example_generates_audio_repeatable_runtime(self):
@@ -2641,7 +2641,7 @@ class ClozeAndRegexInputTests(unittest.TestCase):
         self.assertEqual(config["interaction"]["user_actions"]["1"], "audio.replay")
 
         with tempfile.TemporaryDirectory() as directory:
-            output = self._generate(config, directory)
+            output = self._generate(config, directory, config_path=config_path)
             back = (output / "back.html").read_text(encoding="utf-8")
             self.assertNotIn("data-item-mode", back)
             self.assertIn("splitFieldValue", back)
@@ -3369,22 +3369,16 @@ Math.random = originalRandom;
             generator.validate_component_config(multiple_terms)
 
     def test_component_examples_use_current_schema_and_hide_regex_answer_on_front(self):
-        rich_config = json.loads(
-            (ROOT / "examples" / "03-text-rich" / "template.json").read_text(
-                encoding="utf-8"
-            )
-        )
+        rich_config_path = ROOT / "examples" / "03-text-rich" / "template.json"
+        rich_config = json.loads(rich_config_path.read_text(encoding="utf-8"))
         self.assertEqual(rich_config["schema_version"], 3)
         with tempfile.TemporaryDirectory() as directory:
-            self._generate(rich_config, directory)
+            self._generate(rich_config, directory, config_path=rich_config_path)
 
-        regex_config = json.loads(
-            (ROOT / "examples" / "04-answer-regex" / "template.json").read_text(
-                encoding="utf-8"
-            )
-        )
+        regex_config_path = ROOT / "examples" / "04-answer-regex" / "template.json"
+        regex_config = json.loads(regex_config_path.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as directory:
-            output = self._generate(regex_config, directory)
+            output = self._generate(regex_config, directory, config_path=regex_config_path)
             front = (output / "front.html").read_text(encoding="utf-8")
             back = (output / "back.html").read_text(encoding="utf-8")
             self.assertNotIn("{{Term}}", front)
@@ -4111,20 +4105,28 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
         css = (
             ROOT / "src/anki_template_generator/assets/themes/editorial/regex-input.css"
         ).read_text(encoding="utf-8")
-        self.assertIn(
-            ".anki-field-list__item--question {\n"
-            "  padding: 0;\n"
-            "  border: 0;\n"
-            "  border-radius: 0;\n"
-            "  background: transparent;",
+        question_item_rule = re.search(
+            r"__ATG_CARD_SCOPE__ \.anki-regex-input__questions-list "
+            r"\.anki-field-list__item--question,\s*"
+            r"__ATG_CARD_SCOPE__ \.anki-answer-reveal__question-list "
+            r"\.anki-field-list__item--question\s*\{([^}]*)\}",
             css,
         )
+        self.assertIsNotNone(question_item_rule)
+        for declaration in (
+            "margin: 0;",
+            "padding: 0;",
+            "border: 0;",
+            "border-radius: 0;",
+            "background: transparent;",
+        ):
+            self.assertIn(declaration, question_item_rule.group(1))
         self.assertIn(
             '.anki-component--term[data-answer-state] h1 {',
             css,
         )
-        self.assertIn('text-decoration-thickness: 0.16em;', css)
-        self.assertIn('text-underline-offset: 0.18em;', css)
+        self.assertIn('text-decoration-thickness: 0.14em;', css)
+        self.assertIn('text-underline-offset: 0.2em;', css)
         self.assertIn('text-decoration-skip-ink: none;', css)
         self.assertIn(
             '.anki-component--term[data-answer-state="correct"] h1 {',
