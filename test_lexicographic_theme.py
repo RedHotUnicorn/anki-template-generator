@@ -11,7 +11,7 @@ from anki_template_generator.runtime.resources import LEXICOGRAPHIC_CSS_ASSETS
 
 
 ROOT = Path(__file__).parent
-CONCEPT_A_CONFIG = ROOT / "examples" / "design_lab" / "editorial_card" / "template.json"
+CONCEPT_A_CONFIG = ROOT / "docs" / "design" / "archive" / "design_lab" / "editorial_card" / "template.json"
 
 
 class LexicographicThemeTests(unittest.TestCase):
