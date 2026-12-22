@@ -82,6 +82,95 @@ flowchart TD
 
 CardConfig is not a new data layer or an arbitrary schema override. It is a constrained set of per-note overrides applied before the relevant parser or behavior.
 
+### 2.1 JSON root structure and schema versions
+
+> **ELI5 —** Every configuration file must say which rules should read it, what it is called, and what belongs on Front and Back.
+
+It is important to distinguish the **current Component Mode v3 contract** from the **proposed breaking redesign v4**.
+
+#### What the current schema v3 requires
+
+The repository currently defines `COMPONENT_SCHEMA_VERSION = 3`. For Component Mode, `schema_version` is required and must be the integer `3`. This is separate from Custom HTML Mode, which has its own `SCHEMA_VERSION = 1`.
+
+The minimal v3 root object is:
+
+~~~json
+{
+  "schema_version": 3,
+  "name": "Example",
+  "front": [],
+  "back": []
+}
+~~~
+
+The following v3 root fields are required:
+
+- `schema_version` — exactly `3`;
+- `name` — a non-empty name, also used as the output directory name;
+- `front` and `back` — independent component arrays. Either array may be empty.
+
+Optional v3 root fields:
+
+| Field | Purpose |
+|---|---|
+| `mode` | May be omitted; when present, it must be `"component"` |
+| `theme` | Only `"editorial"` is currently supported; Editorial is the default |
+| `field_content` | Field format, Shape, and parser declarations |
+| `header` | Additional card metadata |
+| `interaction` | Keyboard bindings, User Actions, and debug |
+| `javascript` | Path to custom JavaScript, relative to template.json |
+| `local_config` | An Anki field that stores CardConfig |
+
+The `fields` property is explicitly rejected by the v3 validator. Anki field names are inferred from component references, Header, and local_config.
+
+The current `field_content` structure is stricter than the simplified v4 examples:
+
+- `format` is required: `anki_html` or `delimited`;
+- `shape` is required: `single`, `document`, `list`, or `table`;
+- `anki_html` supports only `single` and `document`;
+- delimited List requires `separator`;
+- delimited Table requires a `columns` array with at least two columns; each column needs a unique `name`, while `type` defaults to `text` and may be `text`, `boolean`, or `number`;
+- Table separators default to `row_separator: "\\n|"` and `column_separator: "~"`.
+
+V3 components use the `type` discriminator and the current registry, for example `term`, `collection`, `categorize`, and `sequence`. The `front` and `back` arrays are independent compositions; components are not copied from one side to the other automatically.
+
+#### Target root contract for v4
+
+I recommend keeping the recognizable root structure but increasing the version to **`schema_version: 4`**, because Shape, field_content, and the component model are changing.
+
+~~~json
+{
+  "schema_version": 4,
+  "name": "Vocabulary Starter",
+  "local_config": {
+    "field": "CardConfig"
+  },
+  "field_content": {},
+  "header": {},
+  "interaction": {},
+  "javascript": "javascript.js",
+  "front": [],
+  "back": []
+}
+~~~
+
+In this skeleton, `local_config`, `field_content`, `header`, `interaction`, and `javascript` are shown as optional capabilities. `name`, `front`, `back`, and `schema_version` are required. `mode` can remain optional because the file itself already represents Component Mode.
+
+Proposed changes from v3:
+
+| Current v3 | Proposed v4 |
+|---|---|
+| `schema_version: 3` | `schema_version: 4` |
+| Components use `type` | Unified nodes use `kind` (as in the conceptual examples) |
+| `format` + `shape` | `shape` only: Scalar, List, or Table |
+| `single` / `document` | Collapse into Scalar |
+| Arbitrary Collection `columns` array | Semantic Table contracts; Collection compatibility still needs a decision |
+| `theme: "editorial"` | Omit from the content model; CSS remains applied in Anki Styling |
+
+This is a **breaking change**, not a backward-compatible minor edit. The `schema_version: 4` examples below describe the target model and must not be passed to the current v3 validator. Example 10.3 intentionally shows a real v3 configuration for comparison.
+
+**Important unresolved point:** current Collection supports generic tables with named text/boolean/number columns. If v4 keeps only Dimensions, Fact, and Oriented List, we must decide how Collection displays arbitrary Matrix structures and how Select's Boolean/Text options are represented. We must not silently assume that the three profiles replace all current Collection functionality.
+
 This is a conceptual map, not a one-to-one mapping to Python modules. Randomized Cloze is shown as a list-presentation variant, not as a separate learning task.
 
 ## 3. Anki fields, Shape, and CardConfig
@@ -725,9 +814,9 @@ Role is a semantic signal for CSS, not a color or font setting. The same role ma
 
 ## 10. Approximate JSON model — simple to complex
 
-> **ELI5 —** The examples show what a future configuration could look like. They are teaching sketches, not valid configurations for the current generator.
+> **ELI5 —** The examples below compare a real v3 configuration with target v4 configurations. Every complete example states its schema version.
 
-Exact property names, nesting, and schema version remain open. The examples illustrate conceptual boundaries, not an approved API.
+Example 10.3 is a real v3 slice. Examples 10.1–10.2 and 10.4–10.9 illustrate the proposed breaking redesign v4. The CardConfig examples earlier in the document are contents of a dedicated Anki field, not complete template.json files. Exact v4 property names remain proposals, not an accepted API.
 
 ### 10.1 Scalar content
 
@@ -735,6 +824,7 @@ Exact property names, nesting, and schema version remain open. The examples illu
 
 ~~~json
 {
+  "schema_version": 4,
   "name": "Simple vocabulary",
   "front": [
     {
@@ -756,6 +846,9 @@ Term defaults to Role Focus. In normal configurations, Role does not need to be 
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "Vocabulary lists",
+  "front": [],
   "field_content": {
     "Definitions": { "shape": "list" },
     "Examples": { "shape": "list" },
@@ -783,31 +876,54 @@ Term defaults to Role Focus. In normal configurations, Role does not need to be 
 
 Role is inferred from the component: Definition → Recall, Example → Context, Mnemonic → Hint. The List separator is declared at field level and may be overridden through CardConfig.
 
-### 10.3 Generic Table shape without a profile (current implementation)
+### 10.3 Current Collection Table in schema v3
 
-> **ELI5 —** A table can be used without declaring column names and types.
+> **ELI5 —** In current v3, Collection cannot read a Table without a column declaration: column names and types are declared in field_content.
 
 ~~~json
 {
+  "schema_version": 3,
+  "name": "Structured Choices (v3)",
   "field_content": {
-    "VocabularyRows": {
-      "shape": "table"
+    "Choices": {
+      "format": "delimited",
+      "shape": "table",
+      "row_separator": "\\n|",
+      "column_separator": "~",
+      "columns": [
+        { "name": "correct", "type": "boolean" },
+        { "name": "value", "type": "text" }
+      ]
     }
   },
+  "front": [
+    {
+      "type": "collection",
+      "id": "choices",
+      "field": "Choices",
+      "selection": { "mode": "balanced", "count": 5 },
+      "show_columns": ["value"],
+      "order": "random",
+      "display": { "mode": "all" }
+    }
+  ],
   "back": [
     {
-      "kind": "content",
-      "source": { "field": "VocabularyRows" },
-      "presentation": {
-        "show_columns": ["column2", "column3"],
-        "mode": "all"
-      }
+      "type": "collection",
+      "id": "choices",
+      "field": "Choices",
+      "selection": { "mode": "balanced", "count": 5 },
+      "show_columns": ["correct", "value"],
+      "order": "original",
+      "display": { "mode": "all" }
     }
   ]
 }
 ~~~
 
-This example illustrates the current generic Table shape without additional metadata: columns are named column1, column2, column3, and values default to text. In the final public schema, a concrete Table profile should define column meanings and types. show_columns remains a separate optional presentation setting; when absent, every column is shown.
+This is intentionally a real v3 example: Collection requires the `columns` array, `format: "delimited"`, and `shape: "table"`; components use `type`, not `kind`. The Boolean column is used by the Selection Engine's balanced mode; it is not an answer key for evaluating a learner's response.
+
+For v4, we cannot simply delete `columns` and leave `shape: "table"`: the current validator would reject that configuration, and the new model has not yet decided how to represent arbitrary Matrix tables without a generic column builder. That is a separate Collection decision, not a reason to describe the old example as a supported metadata-free generic Table.
 
 ### 10.4 Answer task with a question list
 
@@ -815,6 +931,8 @@ This example illustrates the current generic Table shape without additional meta
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "Question and Answer",
   "front": [
     {
       "kind": "task",
@@ -857,6 +975,14 @@ Regex remains sufficient as the validator for current needs. The selected Prompt
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "City Categorization",
+  "field_content": {
+    "Cities": { "shape": "table", "profile": "dimensions" },
+    "Categories": { "shape": "table", "profile": "dimensions" },
+    "CityCategoryRelations": { "shape": "table", "profile": "fact" },
+    "CategoryDistractors": { "shape": "list" }
+  },
   "front": [
     {
       "kind": "task",
@@ -867,8 +993,13 @@ Regex remains sufficient as the validator for current needs. The selected Prompt
       "target_pool": { "field": "Categories" },
       "expected_relations": {
         "field": "CityCategoryRelations",
-        "shape": "table"
+        "shape": "table",
+        "profile": "fact"
       },
+      "distractors": {
+        "target": { "field": "CategoryDistractors" }
+      },
+      "direction": "source_to_target",
       "cardinality": "many_to_many"
     }
   ],
@@ -889,9 +1020,12 @@ This is an Assign profile with two pools and many-to-many relations. In this pro
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "City Select",
   "field_content": {
     "CityOptions": {
-      "shape": "table"
+      "shape": "table",
+      "contract": "select_options"
     }
   },
   "front": [
@@ -916,7 +1050,7 @@ This is an Assign profile with two pools and many-to-many relations. In this pro
 }
 ~~~
 
-No separate category pool is required: the learner forms a selected subset from one option pool. For the Select field CityOptions, the first Table column is the Boolean correctness key and the second is option text; rows marked true form the expected set. Single-select sets min/max to one; multi-select permits several correct options. The JSON properties are illustrative.
+No separate category pool is required: the learner forms a selected subset from one option pool. For the Select field CityOptions, the first Table column is the Boolean correctness key and the second is option text; rows marked true form the expected set. `contract: "select_options"` is a provisional name for a task-specific contract, not another general-purpose Table profile. Single-select sets min/max to one; multi-select permits several correct options. The JSON properties are illustrative.
 
 ### 10.7 Reorder task over a Table
 
@@ -924,6 +1058,8 @@ No separate category pool is required: the learner forms a selected subset from 
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "SQL Clause Order",
   "field_content": {
     "Clauses": {
       "shape": "table",
@@ -955,12 +1091,15 @@ The oriented_list profile fixes the Number ~ Text columns, unique finite positio
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "Native Cloze",
   "front": [
     {
       "kind": "anki_cloze",
       "source": { "field": "Text" }
     }
-  ]
+  ],
+  "back": []
 }
 ~~~
 
@@ -972,6 +1111,8 @@ The note uses an Anki Cloze note type. The generator is responsible for the corr
 
 ~~~json
 {
+  "schema_version": 4,
+  "name": "Randomized Cloze",
   "field_content": {
     "ClozeVariants": {
       "shape": "list"
@@ -1097,6 +1238,7 @@ Possible responsibilities:
 
 - **Python configuration layer:** validate field references, Shape, selected Table profiles, local configuration, task pairing, and allowed options. It does not read the user's actual note values.
 - **Field/Shape layer:** generate Anki replacements and invoke Scalar/List/Table parsers. A separate public Serialization axis is not needed.
+- **Schema adapter:** reads the target v4 configuration. The conceptual `kind` discriminator intentionally differs from the current v3 `type` key; this is part of the breaking schema migration, not a compatible alias.
 - **CardConfig resolver:** merge template defaults with allowed per-note overrides before parsing the field. It does not change Shape or become an arbitrary JSON patch.
 - **Normalized data contract:** describe scalar values, list records, and table rows/columns consistently.
 - **Presentation layer:** manage All/Limit/Expand/Step, subset or random_one selection, optional column visibility, and sorting.
@@ -1114,12 +1256,14 @@ Do not merge Categorize, Select, and Sequence into a universal Activity Engine j
 
 ## 14. Remaining Select and Dimensions decisions
 
-> **ELI5 —** The table profiles and delimiter grammar are defined. Two small decisions remain about whether long is required and how Select cardinality should work.
+> **ELI5 —** The table profiles are described, but we must ensure the new schema does not lose useful Collection behavior and that Select's input contract is clear.
 
-The remaining details outside the current contract are:
+The remaining decisions before fixing the v4 JSON contract are:
 
-1. Should the new schema require long for every Dimensions record, or keep it optional? The current implementation accepts two-cell rows and falls back to short, so I recommend keeping long optional.
-2. Should Select support only single-choice questions, or also questions with multiple correct options? Boolean ~ Text supports both; task cardinality constrains each question.
+1. **Collection / Matrix:** How do we preserve current generic named columns of types text/boolean/number if the public model is narrowed to Dimensions, Fact, and Oriented List? Do we need a constrained generic Records profile, or should Collection display only named profiles?
+2. **Select input:** Keep `contract: "select_options"` as a task-specific interpretation of Boolean ~ Text, or represent options another way. This contract should not become a fourth general-purpose Table profile without a real need.
+3. **Dimensions.long:** I recommend keeping it optional because current Activity already accepts two-cell rows and uses short as the fallback.
+4. **Select cardinality:** Boolean ~ Text supports one or several correct options; the task cardinality must agree with the number of true rows.
 
 Decisions already reflected in this model:
 
@@ -1138,7 +1282,13 @@ Decisions already reflected in this model:
 - Select remains an Assign profile; Categorize preserves its current many-to-many model; Reorder remains a separate task.
 - Regex is sufficient as the Answer validator for current needs.
 - Theme is selected by applying CSS in Anki Styling, not by per-note JSON.
-- For the next breaking redesign, the POC can use a clean schema v4 after the model is accepted; schema v3 remains unchanged for now.
+- The target for the examples under discussion is `schema_version: 4`; the current implementation remains on Component Mode `schema_version: 3`.
+- V4 intentionally changes the component discriminator from `type` to `kind` and field_content from `format + shape` to `shape/profile`; this is a breaking change.
+- `name`, `schema_version`, `front`, and `back` belong to the required root envelope.
+- `header`, `interaction`, `javascript`, and `local_config` remain optional root capabilities unless their contracts are separately reconsidered.
+- V3's `theme: editorial` is not carried into v4 content: users apply CSS in Anki Styling.
+- V4 should not introduce `fields`; fields continue to be inferred from component and header references.
+- For the next breaking redesign, the POC can use schema v4 after the model is accepted; schema v3 remains unchanged for now.
 
 ## 15. Suggested validation and delivery sequence
 
@@ -1147,7 +1297,7 @@ Decisions already reflected in this model:
 1. **Validate vocabulary:** agree on Source, Shape, Table profile, Role, Label, Presentation, Task, Evaluation, CardConfig, and Theme. Do not introduce Serialization/input format as a separate public axis.
 2. **Validate Shapes and parsers:** Scalar, List, and Table; cover escaping with tests. For List, test separators inside quoted HTML attributes, text nodes, escaped ordinary text, literal backslashes, and HTML tag reopening. For Table, test literal column/row separators, backslashes, delimiters inside HTML-looking text, and profile-specific split limits for Dimensions/Fact/Oriented List.
 3. **Validate CardConfig:** test one template-level separator and one per-note override; do the same for Table row/column separators. Confirm empty or invalid CardConfig returns to template defaults.
-4. **Validate Table profiles:** Dimensions with ID/short/optional long; Fact with an ID pair; Oriented List with a unique numeric position and text. Test ID resolution through Dimensions and the independent Distractors pool.
+4. **Validate Table contracts:** Dimensions with ID/short/optional long; Fact with an ID pair; Oriented List with a unique numeric position and text; separately resolve generic Collection Matrix and the Select Boolean/Text contract.
 5. **Validate Select and Categorize:** Select with true/false option rows and single/multi cardinality; Categorize with many-to-many Fact and separate Source/Target Distractors. Verify that one ID can be correct for one question and an extra for another.
 6. **Validate state restoration:** recheck the known localStorage paths for Regex Input, Collection, Categorize, and Sequence. Do not collapse them into one unproven generic behavior. Randomized Cloze with localStorage has already been manually tested by the user.
 7. **Preserve the path to JSON:** define the parser boundary so a future JSON parser produces the same normalized Scalar/List/Table structures. Do not add JSON input to the current implementation without a concrete use case.
@@ -1166,6 +1316,7 @@ A phase is validated only when the owner accepts the model and representative SV
 |---|---|
 | Source | Physical Anki field or other declared input |
 | Shape | Scalar, List, or Table; the normalized logical data structure |
+| Schema version | Version of the root JSON contract; Component Mode v3 today, v4 proposed for the breaking redesign |
 | Table profile | Semantic Table schema: Dimensions, Fact, or Oriented List |
 | Distractors | Extra one-column candidate pool that does not create correct relations |
 | Parser | Converts raw text or future JSON input into the normalized Shape |
