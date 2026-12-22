@@ -49,7 +49,7 @@ Representative text contrast calculations:
 | Role | Light | Night |
 |---|---:|---:|
 | Main body text | 13.13:1 | 12.77:1 |
-| Heading text | 13.94:1 | 12.77:1 |
+| Heading text | 11.56:1 | 13.66:1 |
 | Secondary text | 6.88:1 | 11.21:1 |
 | Muted text | 4.81:1 | 7.42:1 |
 | Error text on semantic error surface | 4.82:1 | 4.74:1 |
