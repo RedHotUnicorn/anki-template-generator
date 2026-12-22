@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "relation_v4.js"
 CONTENT = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "content_v4.js"
 TOKENIZER = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "table_tokenizer.js"
+PERSISTENCE = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "attempt_persistence.js"
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is required for v4 Relation runtime tests")
@@ -23,6 +24,7 @@ global.window = {};
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
 eval(fs.readFileSync(process.argv[3], "utf8"));
+eval(fs.readFileSync(process.argv[4], "utf8"));
 const api = window.AnkiTemplateV4Relation;
 const parsed = api.parseData(input.config, input.fields);
 if (input.action === "parse") {
@@ -108,6 +110,7 @@ if (input.action === "parse") {
                 "-e",
                 script,
                 str(TOKENIZER),
+                str(PERSISTENCE),
                 str(CONTENT),
                 str(RUNTIME),
             ],
