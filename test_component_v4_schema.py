@@ -140,16 +140,9 @@ class ComponentV4SchemaTests(unittest.TestCase):
                             self.assertNotIn(node.get("task"), forbidden_tasks)
 
 
-try:
-    from jsonschema import Draft202012Validator
-except ImportError:  # Keep jsonschema a validation-tooling option, not a dependency.
-    Draft202012Validator = None
+from jsonschema import Draft202012Validator
 
 
-@unittest.skipUnless(
-    Draft202012Validator is not None,
-    "The optional jsonschema package is not installed",
-)
 class ComponentV4JsonSchemaValidationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

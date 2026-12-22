@@ -26,6 +26,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install test-only dependencies
+        run: python -m pip install -r requirements-test.txt
       - name: Check generated-output baseline
         run: python scripts/update_baseline.py --check
       - name: Run unit tests

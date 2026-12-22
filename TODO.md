@@ -6,7 +6,7 @@
 - [x] Model Select as the one-source case of Relation; keep legacy Collection and standalone Select/Categorize out of v4.
 - [x] Restore automatic GitHub Actions triggers for pushes and pull requests targeting `dev` after the repository became public.
 - [x] Add standard-library configuration-time semantic validation for field references, Shape compatibility, Table descriptors, task/result pairing, Randomized Cloze pairing, Presentation references, and CardConfig field separation.
-- [ ] Formally validate the Draft 2020-12 schema against its meta-schema and all canonical fixtures using approved tooling. Keep `jsonschema` optional; do not add a dependency without approval.
+- [x] Formally validate the Draft 2020-12 schema against its meta-schema and all eight canonical fixtures in CI using test-only `jsonschema`; no runtime dependency is added.
 - [ ] Implement the Shape-aware Scalar/List/Table parser and note-data validation: Table row widths and typed values, Relation ID/pair integrity, and finite unique Reorder positions.
 - [ ] Define the normalized field-data model and CardConfig resolver; invalid per-note overrides must fall back to template defaults with diagnostics.
 - [ ] Implement generic Content rendering and Presentation over the normalized data model.
