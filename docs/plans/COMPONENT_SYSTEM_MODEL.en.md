@@ -826,6 +826,9 @@ Example 10.3 is a real v3 slice. Examples 10.1–10.2 and 10.4–10.9 illustrate
 {
   "schema_version": 4,
   "name": "Simple vocabulary",
+  "field_content": {
+    "Term": { "shape": "scalar" }
+  },
   "front": [
     {
       "kind": "content",
@@ -933,6 +936,11 @@ For v4, we cannot simply delete `columns` and leave `shape: "table"`: the curren
 {
   "schema_version": 4,
   "name": "Question and Answer",
+  "field_content": {
+    "Questions": { "shape": "list" },
+    "AnswerRegex": { "shape": "scalar" },
+    "Term": { "shape": "scalar" }
+  },
   "front": [
     {
       "kind": "task",
@@ -992,9 +1000,7 @@ Regex remains sufficient as the validator for current needs. The selected Prompt
       "source_pool": { "field": "Cities" },
       "target_pool": { "field": "Categories" },
       "expected_relations": {
-        "field": "CityCategoryRelations",
-        "shape": "table",
-        "profile": "fact"
+        "field": "CityCategoryRelations"
       },
       "distractors": {
         "target": { "field": "CategoryDistractors" }
@@ -1093,6 +1099,9 @@ The oriented_list profile fixes the Number ~ Text columns, unique finite positio
 {
   "schema_version": 4,
   "name": "Native Cloze",
+  "field_content": {
+    "Text": { "shape": "scalar" }
+  },
   "front": [
     {
       "kind": "anki_cloze",
@@ -1254,7 +1263,7 @@ Do not infer that every box must become a new Python package or JavaScript modul
 
 Do not merge Categorize, Select, and Sequence into a universal Activity Engine just because their answers can be represented with relations or indexes. Shared infrastructure is useful where it removes real duplication; different invariants and learner actions should remain explicit.
 
-## 14. Remaining Select and Dimensions decisions
+## 14. Remaining v4 JSON contract decisions
 
 > **ELI5 —** The table profiles are described, but we must ensure the new schema does not lose useful Collection behavior and that Select's input contract is clear.
 
