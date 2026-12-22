@@ -96,9 +96,9 @@ Repeat in Night Mode and at a narrow phone width. Test long labels and edge auto
 
 ## Structured collection checks
 
-Generate both collection examples with the commands above. Create note types with the fields listed in each example README.
+Generate `05-collection` for the Collection checks below. Generate `07-reorder` separately for the Sequence/Reorder checks. Use the shared Basic note fields from [Universal Test Note](testing/UNIVERSAL_TEST_NOTE.md).
 
-For Structured Choices, enter one row per line in the `Choices` field, for example:
+For `05-collection`, enter one row per line in the `Choices` field, for example:
 
 ```text
 | true ~ aufstehen
