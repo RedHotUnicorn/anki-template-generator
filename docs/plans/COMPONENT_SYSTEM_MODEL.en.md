@@ -134,61 +134,222 @@ Initial defaults:
 
 Separators are parameters of the current text parser for the selected Shape. They can be declared in the template configuration and overridden for an individual note through CardConfig. This is not a separate Serialization setting: the parser receives the text representation and returns normalized Scalar/List/Table data.
 
-### 3.4 Semantic Table schemas
+### 3.4 Semantic Table profiles
 
-> **ELI5 —** The Table Shape says that data is made of rows and columns. A table profile explains what those rows and columns mean.
+> **ELI5 —** Table always means rows and columns. A profile defines what those columns mean and which rules they must satisfy.
 
-For the new public schema, I would prefer a small set of named profiles over a generic builder where authors can freely define the type and purpose of every column.
+For the new model, I recommend three core Table profiles. These are not three different Shapes; they are three predefined contracts over the shared Table structure:
 
-The candidates you named are:
+| Profile | Row structure | Purpose |
+|---|---|---|
+| **Dimensions** | **ID ~ short ~ long** | Lookup of IDs and their display representations |
+| **Fact** | **ID1 ~ ID2** | A relationship between two dimensions |
+| **Oriented List** | **Number ~ Text** | An ordered sequence of items |
 
-- **Dimensions**;
-- **Fact**;
-- **Oriented List**.
+#### Dimensions
 
-Each profile should define a clear contract: the meaning and order of its columns, allowed value types, and any required constraints. But we cannot reliably define the exact structures of these three profiles from their names alone. They should be specified from real data examples rather than invented in advance.
+> **ELI5 —** Each entity has a stable ID, a short label, and optionally a fuller representation.
 
-These are not new Shapes: all three remain **Table** in the normalized model. A profile is a semantic schema layered on top of the shared tabular structure. Collection / Matrix can then display such a table without defining its meaning.
+~~~text
+| berlin ~ Berlin ~ <img src="berlin.png" alt="Berlin">
+| munich ~ Munich ~ Munich — capital of Bavaria
+| paris ~ Paris
+~~~
 
-### 3.5 Primitive column types in the current implementation
+Contract:
 
-> **ELI5 —** Some operations already need to know whether a value is a number or a boolean rather than ordinary text.
+- **ID** is a required stable identifier and must be unique within one dimension.
+- **short** is a required compact label and accessible text fallback.
+- **long** is an optional extended representation. When absent or empty, short is used.
+- The same ID cannot have conflicting short/long values. Exact duplicate records are ignored.
+- When Fact or Distractors reference this dimension, every referenced ID must exist in Dimensions.
 
-The current implementation uses a few types where they are required:
+The current Activity implementation already accepts two or three cells. The third cell is named rich in the code: it is trusted Anki HTML content that Activity renders instead of short. Short remains available as the accessible label and fallback. Therefore, long may contain plain text or a constrained rich fragment, for example an img tag referring to a file already in Anki media.
 
-| Type | Where it is needed |
-|---|---|
-| text | Default for ordinary content |
-| number | Numeric sorting, Sequence positions, and numeric comparisons |
-| boolean | Collection selection in balanced and all_correct modes |
+This is a narrow exception for Dimensions. It **does not** mean arbitrary Collection/Matrix cells start executing HTML. In the new schema, I recommend naming the third value long while preserving the existing rich-display capability for this profile.
 
-These types belong to the normalized model and to the operations that require them. That does not mean the new public schema should expose arbitrary positional type annotations for every table. Prefer having the selected Table profile define its column types.
+The first two ~ separators are structural; any further ~ characters belong to long. This matches the current parser's two-split limit.
 
-**Do not infer types from values automatically.** For example, 001 must remain text unless the contract for that column explicitly declares it numeric.
+#### Fact
 
-Universal required key/id columns are unnecessary: record identity belongs to the contract of a particular profile or task.
+> **ELI5 —** Each row states that one entity is related to another.
 
-### 3.6 HTML and delimiters: keep the current boundaries
+~~~text
+| berlin ~ germany
+| berlin ~ europe
+| munich ~ germany
+| munich ~ bavaria
+| munich ~ europe
+~~~
 
-> **ELI5 —** We do not need to invent a complex format with quotes and nested structures in advance. First preserve what the current parsers already handle.
+Contract:
 
-For List, the current parser:
+- The first column is **ID1 / Source ID**; the second is **ID2 / Target ID**.
+- Both cells are required and contain IDs, not display labels.
+- Each row describes one relationship. IDs may appear in multiple rows: the model supports many-to-many relations.
+- An exact duplicate relation does not add another relationship.
+- If Source or Target has a connected Dimensions table, the ID must resolve through that lookup. Without a lookup, the ID value is also used as display text.
+- A row must contain exactly two cells. An extra unescaped ~ makes the row invalid.
 
-- preserves HTML inside items;
-- accounts for HTML tags and quoted tag attributes while looking for separators;
-- closes and reopens HTML tags at item boundaries;
-- supports backslash escaping for the configured separator and for a literal backslash;
-- trims surrounding whitespace and skips empty items.
+**Fact alone defines the correct relationships in Categorize.** Dimensions supply labels but do not create relations.
 
-For Table/Collection, the current tokenizer:
+#### Oriented List
 
-- supports escaping the row separator, column separator, and backslash;
-- normalizes line endings and skips blank rows;
-- does not parse HTML as structure; Collection cells are rendered as text.
+> **ELI5 —** The number gives an item's correct position; the text is what the learner sees.
 
-The proposed initial boundary is: **List may contain Anki HTML; Table/Collection cells remain text for now.** Arbitrary HTML in cells is unnecessary. If a real image use case appears, add a dedicated cell value type (for example, image) rather than enabling all HTML. Defer image support for now because there is no concrete media-cell contract yet.
+~~~text
+| 1 ~ FROM
+| 2 ~ WHERE
+| 3 ~ GROUP BY
+| 4 ~ SELECT
+~~~
 
-Document and test escaping rules separately for List and Table. In List, a delimiter inside an HTML tag or quoted attribute must not end the item; a delimiter in ordinary text must be escaped. Table does not parse HTML: a string that looks like a tag or attribute remains ordinary text, so any delimiter within it must be escaped. Also test escaping of row/column delimiters and a literal backslash.
+Contract:
+
+- The first column is a finite numeric **position**.
+- The second column is a required non-empty text **value**.
+- Positions must be finite and unique. They do not have to start at 1 or be consecutive.
+- Source rows may appear in any order; canonical order is numeric position ascending.
+- A separate ID column is unnecessary: runtime may generate a temporary ID from the source row index.
+- For Sequence, this is a dedicated ordering contract, not a kind of Fact or Collection selection.
+
+With two columns, the first ~ separates position and value; subsequent ~ characters belong to the value. This matches the current Sequence parser.
+
+#### Distractors are a separate pool, not a Fact profile
+
+> **ELI5 —** A distractor adds an option to the shared answer pool, but does not say that the option is related to a particular question.
+
+~~~text
+| spain
+| portugal
+| netherlands
+~~~
+
+Distractors are a separate one-column field, not additional Fact rows:
+
+- Source and Target may each have an independent Distractors field.
+- If that side has a connected Dimensions table, Distractors contain IDs that must resolve through it.
+- Without Dimensions, the value is both the ID and its display text.
+- This is a shared additional candidate pool for that side, not a list of wrong answers for each individual Source.
+- A Distractor does not create a correct relation. Correct relations still come only from Fact.
+- If an ID is already present in Fact, it is not added to the pool a second time and is not globally marked “wrong”: it may be correct for one question and an extra for another.
+
+Therefore, do not encode Distractors as a Boolean column inside Fact. They are different data concepts: a candidate pool versus expected relations.
+
+Collection / Matrix remains a separate way to display tabular data. It does not change profile semantics or turn them into learner tasks.
+
+### 3.5 Boolean and the correct-option key in Select
+
+> **ELI5 —** In a simple Select, each option knows whether it is correct. In Categorize, correctness depends on the relation to a particular question.
+
+For a simple Select, your proposed format works:
+
+~~~text
+| true ~ opt1
+| false ~ opt2
+| false ~ opt3
+~~~
+
+The fixed input contract is:
+
+| Column | Type | Meaning |
+|---|---|---|
+| 1 | boolean | true means correct; false means incorrect |
+| 2 | text | The option label shown to the learner |
+
+Select can read its full answer key from this field: all rows with true form the set of correct options. Task cardinality defines how many items the learner must/may select: one correct option for single-select or several for multi-select. This simple case does not need a separate expected_selected field.
+
+This is a **task-specific Select input contract**, not a fourth general-purpose Table profile. Boolean itself remains a shared primitive type. The current Collection parser already accepts true and false case-insensitively for Boolean columns.
+
+Do not confuse it with Collection.selection.mode all_correct: there Boolean controls automatic row sampling for display. It does not evaluate a learner's selection.
+
+#### Why Select Boolean does not replace Categorize Distractors
+
+> **ELI5 —** The same category may be correct for one question and wrong for another.
+
+In simple Select, an option's correctness does not depend on context: opt1 is correct and opt2 is incorrect for that question. Boolean is appropriate.
+
+In Categorize, correctness belongs to a **Source → Target** pair. For example, Europe is a correct category for Berlin and Munich, while Bavaria is correct for Munich but would be an extra selection for Berlin. A category cannot be given one global true/false label.
+
+In other words:
+
+- **Select:** a Boolean value on each option is the answer key for that question.
+- **Categorize:** Fact stores correct relations; Distractors adds extra IDs to the candidate pool. Correctness is evaluated relative to the current Source.
+
+### 3.6 HTML and delimiter grammar in the current parsers
+
+> **ELI5 —** List and Table use similar separator characters, but parse them differently. The key distinction is that List understands HTML tag boundaries; Table does not.
+
+#### List
+
+> **ELI5 —** In a list, a separator ends an item. Prefix it with a backslash to keep it inside ordinary text.
+
+List defaults to the vertical bar; the separator can be configured per field and overridden through CardConfig.
+
+- An unescaped separator in text content ends the current item.
+- A backslash before the separator makes it a literal character inside the item.
+- Two backslashes become one literal backslash.
+- An unrecognized escape sequence preserves the backslash as an ordinary character.
+- Whitespace around each item is trimmed; empty items are skipped.
+- Each item is treated as trusted Anki HTML content. Plain text is also valid.
+- The scanner recognizes HTML tags, comments, and quoted attribute values. A separator inside a quoted attribute does not split the item.
+- A separator in an HTML element's text content is still structural unless escaped.
+- When a separator occurs inside an open HTML element, the renderer closes open tags at the end of the previous item and reopens them for the next one.
+
+Examples with the vertical bar as the separator:
+
+~~~text
+Alpha\|Beta | Gamma
+~~~
+
+The result is two items: Alpha|Beta and Gamma.
+
+~~~html
+<img src="map.png" alt="A|B"> | Next
+~~~
+
+The | inside alt does not split the item because it is inside a quoted HTML attribute. The final | between the tag and Next separates the items.
+
+~~~html
+<strong>A\|B</strong> | Next
+~~~
+
+Here A|B remains one text value because it is escaped. Without the backslash, the separator inside text content splits the value into two items; the open strong tag is closed and reopened at the boundary.
+
+This is a list-splitting scanner, not a full HTML parser or sanitizer. Do not put untrusted user-authored HTML into these fields.
+
+#### Table
+
+> **ELI5 —** In a table, row and column separators are always structural. Quotes and HTML do not protect them; use a backslash.
+
+Defaults:
+
+- row separator: newline + vertical bar (configured as newline + pipe);
+- column separator: tilde.
+
+Rules:
+
+- The initial vertical-bar marker for the first row may be stripped by the tokenizer; subsequent rows begin with the row separator.
+- A backslash before the column separator preserves that literal separator inside a cell.
+- A backslash immediately before the exact row separator preserves that row separator inside a cell.
+- Two backslashes preserve one literal backslash.
+- An unrecognized escape sequence preserves the backslash.
+- Whitespace around each cell is trimmed; blank rows are skipped.
+- The Table parser does not inspect HTML or quotes. For example, an HTML-looking value with alt="A~B" still contains a structural tilde; in an ordinary Table cell, escape it. Collection renders cell contents as text and does not execute HTML.
+
+The split limit depends on the profile:
+
+| Contract | Structural column separators | What happens after that |
+|---|---:|---|
+| Dimensions | First two | Further tildes remain part of long |
+| Fact | All; the row must produce exactly two cells | An extra unescaped tilde makes the row invalid |
+| Oriented List | First one for a two-column record | Further tildes remain part of value |
+| Distractors | No column separator | Tilde is an ordinary character |
+| Collection | All | Escape a tilde when it belongs to the cell value |
+
+Collection, Activity, and Sequence currently have separate table parsing call sites/interpretations, even though they follow a compatible escaping principle. They should not be described as one shared parser implementation. The current Activity/Sequence tokenizer normalizes CRLF/CR to LF and skips blank rows. User data should preserve the configured separators and be checked after any CardConfig override.
+
+**Main rule:** quoted HTML attributes protect delimiters in List, but not in Table. Do not transfer one parser's escaping assumptions to the other.
 
 ### 3.7 Per-note overrides through CardConfig
 
