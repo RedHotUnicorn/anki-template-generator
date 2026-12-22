@@ -398,6 +398,16 @@ def validate_reorder_data(rows, field="items"):
                 )
             )
             continue
+        value = row.get("value")
+        if not isinstance(value, str):
+            diagnostics.append(
+                ShapeDiagnostic(
+                    field,
+                    "REORDER_VALUE_INVALID",
+                    "Value must be text.",
+                    row=row_number,
+                )
+            )
         position = row.get("position")
         if not isinstance(position, Decimal) or not position.is_finite():
             diagnostics.append(
