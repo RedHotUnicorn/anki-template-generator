@@ -7,6 +7,8 @@ The post-Activity technical stabilization audit was closed on 2026-12-19. This f
 - [x] Update Wheel Smoke to use the canonical numbered examples `03-text-rich`, `06-categorize`, and `07-reorder`.
 - [x] Point Theme Preview to the archived Concept A configuration and remove the obsolete Design Lab path ignore.
 - [x] Correct the Regex test-note patterns and the renamed `CityCategories` reference.
+- [x] Align Sequence stylesheet assertions, Sequence's example path, and Theme Preview's generate-all test with the current CSS and seven canonical examples.
+- [x] Point the baseline refresh script at the maintained Component Mode test fixture instead of the removed public example path.
 - [x] Remove the obsolete duplicate lowercase `todo.md`; this `TODO.md` is the single follow-up register.
 - [x] Close the old native-Cloze follow-up: the `cloze` component emits Anki's native `{{cloze:Field}}` filter, and canonical example `02-cloze-native` exercises it.
 - [x] Temporarily disable automatic GitHub Actions triggers because the repository's Actions minutes are exhausted. Unit tests and Wheel Smoke remain available through manual `workflow_dispatch`; restore automatic `pull_request` / `push` triggers when the quota is available.
