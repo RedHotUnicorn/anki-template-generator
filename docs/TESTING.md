@@ -274,7 +274,7 @@ Generate `examples/06-categorize/template.json` and install the paired Front/Bac
 
 ## Manual list ordering check
 
-Generate `examples/03-text-rich/template.json`. Confirm Definitions, Examples, and Mnemonics are shuffled by default. Set `"order": "original"` on one list and regenerate; confirm that list follows the source field order. The Vocabulary Starter Hint inherits source order by default; set `"order": "random"` only when shuffling is intentional. For a `step` list, confirm that navigation follows the shuffled sequence.
+Generate `examples/03-text-rich/template.json`. Confirm Definitions, Examples, and Mnemonics are shuffled by default. Set `"order": "original"` on one list and regenerate; confirm that list follows the source field order. The Hint in `03-text-rich` inherits source order by default; set `"order": "random"` only when shuffling is intentional. For a `step` list, confirm that navigation follows the shuffled sequence.
 
 ## Manual Regex Input check
 
