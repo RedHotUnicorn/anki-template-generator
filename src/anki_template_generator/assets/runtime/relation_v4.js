@@ -263,13 +263,21 @@
 
   function signature(value) {
     var source = stableStringify(value);
-    var hash = 2166136261;
+    var high = 0xcbf29ce4;
+    var low = 0x84222325;
     for (var index = 0; index < source.length; index += 1) {
-      hash ^= source.charCodeAt(index);
-      hash = (hash + (hash << 1) + (hash << 4) + (hash << 7) +
-        (hash << 8) + (hash << 24)) >>> 0;
+      low = (low ^ source.charCodeAt(index)) >>> 0;
+      // 0x100000001b3 = 0x1b3 + 2^40; products remain exactly representable.
+      var product = low * 435;
+      var nextLow = product >>> 0;
+      var carry = Math.floor(product / 4294967296);
+      high = (high * 435 + low * 256 + carry) >>> 0;
+      low = nextLow;
     }
-    return "fnv1a32:" + ("00000000" + hash.toString(16)).slice(-8);
+    function hex32(word) {
+      return ("00000000" + (word >>> 0).toString(16)).slice(-8);
+    }
+    return "fnv1a64-u16:" + hex32(high) + hex32(low);
   }
 
   function createAttemptId(options) {
@@ -463,6 +471,13 @@
           typeof pair[0] !== "string" || typeof pair[1] !== "string") {
         return fail("RELATION_EXPECTED_PAIR_INVALID", "Expected relations contain an invalid pair.");
       }
+      var itemId = state.direction === "source_to_target" ? pair[0] : pair[1];
+      var groupId = state.direction === "source_to_target" ? pair[1] : pair[0];
+      var knownItems = state.items.some(function (item) { return item.id === itemId; });
+      var knownGroups = state.groups.some(function (group) { return group.id === groupId; });
+      if (!knownItems || !knownGroups) {
+        return fail("RELATION_EXPECTED_PAIR_UNKNOWN", "Expected relation references a prompt or option outside this attempt.");
+      }
       var key = JSON.stringify(pair);
       if (hasOwn(expectedSeen, key)) {
         return fail("RELATION_EXPECTED_PAIR_DUPLICATE", "Expected relations contain a duplicate pair.");
@@ -558,6 +573,9 @@
   }
 
   function save(key, state, storage) {
+    if (typeof key !== "string" || !key) {
+      return { ok: false, reason: "invalid_key" };
+    }
     var target = resolveStorage(storage);
     if (!target || typeof target.setItem !== "function") {
       return { ok: false, reason: "unavailable" };
@@ -573,6 +591,9 @@
   }
 
   function load(key, expected, storage) {
+    if (typeof key !== "string" || !key) {
+      return { ok: false, reason: "invalid_key" };
+    }
     var target = resolveStorage(storage);
     if (!target || typeof target.getItem !== "function") {
       return { ok: false, reason: "unavailable" };
