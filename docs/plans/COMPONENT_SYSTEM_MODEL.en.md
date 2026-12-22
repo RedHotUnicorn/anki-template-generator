@@ -880,7 +880,7 @@ Regex remains sufficient as the validator for current needs. The selected Prompt
 }
 ~~~
 
-This is an Assign profile with two pools and many-to-many relations. Within this profile, the first relation-table column means source and the second means target. A universal required schema for every table is unnecessary.
+This is an Assign profile with two pools and many-to-many relations. In this profile, the first Fact column is Source ID and the second is Target ID. Source/Target pools use the Dimensions profile; additional Distractors are separate one-column fields and do not create relations.
 
 ### 10.6 Assign: Select profile
 
@@ -888,19 +888,21 @@ This is an Assign profile with two pools and many-to-many relations. Within this
 
 ~~~json
 {
+  "field_content": {
+    "CityOptions": {
+      "shape": "table"
+    }
+  },
   "front": [
     {
       "kind": "task",
       "task": "assign",
       "mode": "select",
       "id": "capital-choice",
-      "options": { "field": "Cities" },
+      "options": { "field": "CityOptions" },
       "cardinality": {
         "min": 1,
         "max": 1
-      },
-      "expected_selected": {
-        "field": "CorrectCities"
       }
     }
   ],
@@ -913,7 +915,7 @@ This is an Assign profile with two pools and many-to-many relations. Within this
 }
 ~~~
 
-No explicit category pool is required: the learner forms a selected subset. Single-select sets min/max to one; multi-select permits more than one ID. The exact properties in this sketch are illustrative.
+No separate category pool is required: the learner forms a selected subset from one option pool. For the Select field CityOptions, the first Table column is the Boolean correctness key and the second is option text; rows marked true form the expected set. Single-select sets min/max to one; multi-select permits several correct options. The JSON properties are illustrative.
 
 ### 10.7 Reorder task over a Table
 
@@ -924,10 +926,7 @@ No explicit category pool is required: the learner forms a selected subset. Sing
   "field_content": {
     "Clauses": {
       "shape": "table",
-      "columns": [
-        { "name": "position", "type": "number" },
-        { "name": "clause", "type": "text" }
-      ]
+      "profile": "oriented_list"
     }
   },
   "front": [
@@ -935,9 +934,7 @@ No explicit category pool is required: the learner forms a selected subset. Sing
       "kind": "task",
       "task": "reorder",
       "id": "sql-order",
-      "items": { "field": "Clauses" },
-      "position_column": "position",
-      "value_column": "clause"
+      "items": { "field": "Clauses" }
     }
   ],
   "back": [
@@ -949,7 +946,7 @@ No explicit category pool is required: the learner forms a selected subset. Sing
 }
 ~~~
 
-Number is needed for numeric ordering. The runtime can generate temporary row IDs from their original indexes; a dedicated ID column is not required.
+The oriented_list profile fixes the Number ~ Text columns, unique finite positions, and numeric ordering. Runtime can generate temporary row IDs from their original indexes; a dedicated ID column is not required.
 
 ### 10.8 Native Anki Cloze adapter
 
@@ -1114,12 +1111,14 @@ Do not infer that every box must become a new Python package or JavaScript modul
 
 Do not merge Categorize, Select, and Sequence into a universal Activity Engine just because their answers can be represented with relations or indexes. Shared infrastructure is useful where it removes real duplication; different invariants and learner actions should remain explicit.
 
-## 14. Remaining questions before architecture work
+## 14. Remaining Select and Dimensions decisions
 
-> **ELI5 —** The main model boundaries can now be stated. Only technical questions remain that genuinely need a prototype or validation.
+> **ELI5 —** The table profiles and delimiter grammar are defined. Two small decisions remain about whether long is required and how Select cardinality should work.
 
-1. ❓ **Table profile contracts:** Define the real structures of Dimensions, Fact, and Oriented List: column meanings, types, required fields, and constraints. The names alone are not enough to fix the JSON contract.
-2. ❓ **Grammar:** Document and test the existing List and Table escaping rules, including delimiters in List HTML attributes and in ordinary text.
+The remaining details outside the current contract are:
+
+1. Should the new schema require long for every Dimensions record, or keep it optional? The current implementation accepts two-cell rows and falls back to short, so I recommend keeping long optional.
+2. Should Select support only single-choice questions, or also questions with multiple correct options? Boolean ~ Text supports both; task cardinality constrains each question.
 
 Decisions already reflected in this model:
 
@@ -1127,9 +1126,11 @@ Decisions already reflected in this model:
 - A separate Emphasis setting is not introduced.
 - Shape defines the normalized logical structure; no separate public Serialization/input-format axis is introduced. The current text parser can later be complemented by a JSON parser with the same output structure.
 - Separators belong to the current text parser, are configured per field, and can be overridden through CardConfig.
-- The new schema should prefer a few named Table profiles (Dimensions, Fact, Oriented List) over arbitrary per-column metadata; their exact contracts still need to be defined.
-- Number and Boolean remain primitive types in the current normalized model where Collection and Sequence require them; types are not inferred automatically.
-- Table cells remain text. Image support may be added later as a dedicated cell value type, without enabling arbitrary HTML.
+- The new schema uses three named Table profiles: Dimensions (ID ~ short ~ optional long), Fact (ID1 ~ ID2), and Oriented List (Number ~ Text).
+- Distractors is a separate one-column pool of IDs/values; it does not add Fact relations and is not replaced by Boolean flags.
+- Select uses a task-specific Boolean ~ Text table: true means correct, false means incorrect. This is not a fourth general-purpose Table profile.
+- Number and Boolean remain explicit types where Collection, Sequence, or Select need them; types are not inferred automatically.
+- Generic Collection cells remain text-only. The narrow Dimensions.long exception may contain trusted Anki HTML, including a reference to an image in media.
 - The user has already tested Randomized Cloze with localStorage in working cards; a separate prototype and client-compatibility check are no longer open blockers.
 - No universal required Row ID is introduced.
 - Collection remains a useful Matrix/Table View; show_columns is optional and shows every column by default.
@@ -1143,10 +1144,10 @@ Decisions already reflected in this model:
 > **ELI5 —** Agree on the model and verify existing contracts first. Then draw the cards, and only after that change the code.
 
 1. **Validate vocabulary:** agree on Source, Shape, Table profile, Role, Label, Presentation, Task, Evaluation, CardConfig, and Theme. Do not introduce Serialization/input format as a separate public axis.
-2. **Validate real Shapes and parsers:** Scalar, List, and Table; cover current escaping rules with tests, check HTML inside List, and keep Table cells text-only. For List, test delimiters in HTML attributes and ordinary text; for Table, test escaping delimiters in ordinary text.
+2. **Validate Shapes and parsers:** Scalar, List, and Table; cover escaping with tests. For List, test separators inside quoted HTML attributes, text nodes, escaped ordinary text, literal backslashes, and HTML tag reopening. For Table, test literal column/row separators, backslashes, delimiters inside HTML-looking text, and profile-specific split limits for Dimensions/Fact/Oriented List.
 3. **Validate CardConfig:** test one template-level separator and one per-note override; do the same for Table row/column separators. Confirm empty or invalid CardConfig returns to template defaults.
-4. **Define Table profiles:** use real data to specify Dimensions, Fact, and Oriented List; their columns and types must follow concrete contracts, not a generic system of arbitrary annotations.
-5. **Validate Presentation:** All, Limit, Expand, and Step on short and long Lists; test Hint Reveal separately; test Matrix with optional column projection.
+4. **Validate Table profiles:** Dimensions with ID/short/optional long; Fact with an ID pair; Oriented List with a unique numeric position and text. Test ID resolution through Dimensions and the independent Distractors pool.
+5. **Validate Select and Categorize:** Select with true/false option rows and single/multi cardinality; Categorize with many-to-many Fact and separate Source/Target Distractors. Verify that one ID can be correct for one question and an extra for another.
 6. **Validate state restoration:** recheck the known localStorage paths for Regex Input, Collection, Categorize, and Sequence. Do not collapse them into one unproven generic behavior. Randomized Cloze with localStorage has already been manually tested by the user.
 7. **Preserve the path to JSON:** define the parser boundary so a future JSON parser produces the same normalized Scalar/List/Table structures. Do not add JSON input to the current implementation without a concrete use case.
 8. **Create the SVG atlas:** Front, Back, key states, and narrow composition for View/Reveal, Matrix, Assign Select/Categorize, Reorder, Answer, and Randomized Cloze.
@@ -1164,8 +1165,10 @@ A phase is validated only when the owner accepts the model and representative SV
 |---|---|
 | Source | Physical Anki field or other declared input |
 | Shape | Scalar, List, or Table; the normalized logical data structure |
-| Table profile | Semantic contract for table columns and values; candidates: Dimensions, Fact, Oriented List |
+| Table profile | Semantic Table schema: Dimensions, Fact, or Oriented List |
+| Distractors | Extra one-column candidate pool that does not create correct relations |
 | Parser | Converts raw text or future JSON input into the normalized Shape |
+| Select option key | Boolean ~ Text: true is correct; false is incorrect |
 | Role | Educational function of content: Focus, Prompt, Recall, Hint, or Context |
 | Label | Literal visible heading |
 | Presentation | Data visibility, sampling, ordering, and projection |
