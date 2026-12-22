@@ -2762,8 +2762,42 @@ class ClozeAndRegexInputTests(unittest.TestCase):
                     stylesheet[rule_start:rule_end],
                 )
 
+            self.assertIn(
+                scope_selector
+                + ' .anki-component--answer-reveal[data-atg-active-section="true"]',
+                stylesheet,
+            )
+            self.assertIn(
+                "border-top: 1px solid var(--atg-color-active-marker);",
+                stylesheet,
+            )
+            self.assertIn("box-shadow: none;", stylesheet)
+            self.assertIn(
+                "font-family: Georgia, \"Times New Roman\", serif;",
+                stylesheet,
+            )
+            self.assertIn(
+                "font-size: clamp(1.1rem, 2.1vw, 1.24rem);",
+                stylesheet,
+            )
+
             self.assertNotIn("<button", front)
             self.assertNotIn("Проверить", front)
+
+    def test_regex_input_example_places_question_before_back_answer(self):
+        config_path = ROOT / "examples/regex_input/template.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            [component["type"] for component in config["back"]],
+            ["answer_reveal", "term"],
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            output = self._generate(config, directory)
+            back = (output / "back.html").read_text(encoding="utf-8")
+            self.assertLess(
+                back.index("data-anki-answer-question-list"),
+                back.index("anki-component--term"),
+            )
 
     def test_regex_input_supports_multiple_questions_for_one_answer(self):
         config = {

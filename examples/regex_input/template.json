@@ -19,13 +19,13 @@
   ],
   "back": [
     {
+      "type": "answer_reveal",
+      "for": "main_qa"
+    },
+    {
       "type": "term",
       "field": "Term",
       "appearance": "compact"
-    },
-    {
-      "type": "answer_reveal",
-      "for": "main_qa"
     }
   ]
 }

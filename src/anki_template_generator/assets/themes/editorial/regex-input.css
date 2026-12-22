@@ -7,19 +7,36 @@ __ATG_CARD_SCOPE__ .anki-regex-input__questions {
   margin: 0 0 0.85rem;
 }
 
+__ATG_CARD_SCOPE__ .anki-regex-input__questions-list,
+__ATG_CARD_SCOPE__ .anki-answer-reveal__question-list {
+  max-width: 64ch;
+  color: var(--atg-color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.1rem, 2.1vw, 1.24rem);
+  line-height: 1.56;
+}
+
 __ATG_CARD_SCOPE__ .anki-regex-input__questions-list .anki-field-list__item--question,
 __ATG_CARD_SCOPE__ .anki-answer-reveal__question-list .anki-field-list__item--question {
-  max-width: 64ch;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--atg-color-text-heading);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  color: inherit;
+  font: inherit;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: inherit;
+}
+
+__ATG_CARD_SCOPE__ .anki-regex-input__questions-list .anki-field-list__item--question > p:first-child,
+__ATG_CARD_SCOPE__ .anki-answer-reveal__question-list .anki-field-list__item--question > p:first-child {
+  margin-top: 0;
+}
+
+__ATG_CARD_SCOPE__ .anki-regex-input__questions-list .anki-field-list__item--question > p:last-child,
+__ATG_CARD_SCOPE__ .anki-answer-reveal__question-list .anki-field-list__item--question > p:last-child {
+  margin-bottom: 0;
 }
 
 __ATG_CARD_SCOPE__ .anki-regex-input__form {
@@ -76,9 +93,19 @@ __ATG_CARD_SCOPE__ .anki-component--term[data-answer-state="error"] h1 {
   text-decoration-style: dotted;
 }
 
+/* Regex Input uses a horizontal active-section treatment, never the global left rail. */
+__ATG_CARD_SCOPE__ .anki-component--regex-input[data-atg-active-section="true"],
+__ATG_CARD_SCOPE__ .anki-component--answer-reveal[data-atg-active-section="true"] {
+  border-top: 1px solid var(--atg-color-active-marker);
+  border-bottom: 1px solid var(--atg-color-active-marker);
+  background: var(--atg-color-surface-selected);
+  box-shadow: none;
+  transition: none;
+}
+
 __ATG_CARD_SCOPE__.anki-component-card--back > .anki-component--term + .anki-component--answer-reveal,
 __ATG_CARD_SCOPE__.anki-component-card--back > .anki-component--answer-reveal + .anki-component--term {
-  margin-top: 1.5rem;
+  margin-top: 0.45rem;
 }
 
 __ATG_CARD_SCOPE__ .anki-regex-input__questions-list img,
