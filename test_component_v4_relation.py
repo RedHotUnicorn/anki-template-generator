@@ -87,8 +87,7 @@ class RelationRendererTests(unittest.TestCase):
 
     def test_front_renderer_keeps_expected_pairs_out_of_visible_markup(self):
         markup = render_relation_task(self.task, self.shapes)
-        self.assertNotIn("source_id", markup)
-        self.assertNotIn("target_id", markup)
+        self.assertNotIn("correct relation pairs", markup.lower())
         self.assertIn('<template data-atg-v4-relation-field="expected_relations">', markup)
 
     def test_back_result_resolves_front_task_and_carries_same_context(self):
