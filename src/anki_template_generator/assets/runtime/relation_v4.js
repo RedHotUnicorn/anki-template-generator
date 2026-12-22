@@ -1134,23 +1134,22 @@
         }
 
         var started = begin(model, environment.identity, environment.context, storage, idOptions);
-        if (!started.state) throw new Error("Relation attempt could not be created.");
+        if (!started.ok || !started.persisted || !started.state) {
+          throw new Error(
+            "Anki storage is unavailable or the attempt could not be saved. The exercise was not started."
+          );
+        }
         var controller = createController(
           started.state,
           started.key,
           storage,
-          function (state, itemIndex, view) {
+          function () {
             renderFront(controller, mount, config);
           }
         );
         host._atgV4RelationController = controller;
         registerRelationActions();
         renderFront(controller, mount, config);
-        if (!started.persisted) {
-          warn("RELATION_ATTEMPT_NOT_PERSISTED",
-            "The exercise is usable, but its selections may not be available on Back.",
-            { reason: started.reason });
-        }
       } catch (error) {
         showMessage(mount, "Relation could not start", error.message);
         warn("RELATION_INITIALIZATION_FAILED", error.message, { taskId: config.id });
