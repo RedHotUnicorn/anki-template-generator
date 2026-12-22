@@ -13,7 +13,7 @@ STATE_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" 
 TABLE_TOKENIZER_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "table_tokenizer.js"
 ACTIVITY_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity.js"
 UI_RUNTIME = ROOT / "src" / "anki_template_generator" / "assets" / "runtime" / "activity_ui.js"
-ACTIVITY_EXAMPLE_CONFIG = ROOT / "examples" / "activity_categorize" / "template.json"
+ACTIVITY_EXAMPLE_CONFIG = ROOT / "examples" / "06-categorize" / "template.json"
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is required for Activity UI tests")
