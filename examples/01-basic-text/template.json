@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "name": "01 Basic Text",
+  "theme": "editorial",
+  "field_content": {
+    "Definitions": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": "|"
+    },
+    "Examples": {
+      "format": "delimited",
+      "shape": "list",
+      "separator": "|"
+    }
+  },
+  "front": [
+    {
+      "type": "term",
+      "field": "Term"
+    }
+  ],
+  "back": [
+    {
+      "type": "term",
+      "field": "Term",
+      "font_size": "medium"
+    },
+    {
+      "type": "definition_list",
+      "field": "Definitions",
+      "display": {
+        "mode": "all"
+      }
+    },
+    {
+      "type": "example_list",
+      "field": "Examples",
+      "display": {
+        "mode": "all"
+      }
+    }
+  ]
+}
