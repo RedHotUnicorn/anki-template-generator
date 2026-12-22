@@ -178,7 +178,13 @@ Randomized Cloze is not a new task type. It is List content with `render: "anki_
 - `javascript` remains a path to user-authored JavaScript relative to the template file.
 - `local_config.field` references the Anki field containing CardConfig JSON.
 
-CardConfig remains a bounded override mechanism, not an arbitrary JSON patch. It may override declared parser separators and explicitly supported presentation/task settings. It cannot change a field's Shape or rewrite the task model. Invalid local overrides fall back to template defaults and should report diagnostics where available.
+CardConfig remains a bounded override mechanism, not an arbitrary JSON patch. The current v4 resolver accepts two optional root objects: `fields` and `components`.
+
+- `fields` is keyed by exact Anki field name. A List field accepts only `separator`; a Table field accepts only `row_separator` and `column_separator`. Scalar fields do not accept parser overrides.
+- A per-field override is applied atomically. Invalid values, unsupported keys, or overlapping Table separators discard that field's complete override and retain its template descriptor. A valid override for another field is unaffected.
+- Invalid JSON or a non-object JSON root discards the whole CardConfig and retains all template defaults. Unknown fields and unknown root keys are ignored with warnings.
+- A non-empty `components` object is currently ignored with a warning. Component-specific overrides are not part of the v4 contract yet; old v3 options such as `show_label`, `font_size`, Collection selection, and Collection ordering are not carried forward.
+- CardConfig cannot change a field's Shape, Table columns, or task model. It is parsed before the Shape parser runs.
 
 Themes are not part of this JSON contract. Visual appearance is selected by the CSS installed in Anki's Styling field.
 
@@ -215,7 +221,9 @@ The standalone parser API is implemented in `src/anki_template_generator/parsing
 - `validate_relation_data` enforces non-empty unique Source/Target IDs, non-empty short display values, resolvable expected-pair IDs, and no duplicate expected pairs.
 - `validate_reorder_data` enforces text values and finite unique numeric positions, returning rows in canonical numeric order.
 
-The parser and data checks are unit-tested but are not yet wired into CLI generation. Invalid CardConfig overrides and their fallback/diagnostic behavior remain part of the next configuration-resolution task.
+The normalized data contract is implemented in `src/anki_template_generator/field_data.py`. `normalize_card_fields` resolves CardConfig before parsing, then returns an immutable field-name mapping of `NormalizedScalar`, `NormalizedList`, and `NormalizedTable` values. Table column metadata and typed rows are retained; List records remain HTML-capable strings. Missing Anki field values are treated as empty fields. If one field cannot be parsed, its diagnostics are retained and other successfully parsed fields remain available.
+
+The resolver and normalized data model are unit-tested but are not yet wired into CLI generation.
 
 Select-versus-multi-question Relation presentation remains data-driven: the future runtime chooses the one-source Select UI or the multi-source Relation UI from the number of parsed Source records. No separate task setting or config-time cardinality flag is introduced.
 
