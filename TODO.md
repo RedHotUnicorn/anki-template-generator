@@ -7,7 +7,7 @@
 - [x] Restore automatic GitHub Actions triggers for pushes and pull requests targeting `dev` after the repository became public.
 - [x] Add standard-library configuration-time semantic validation for field references, Shape compatibility, Table descriptors, task/result pairing, Randomized Cloze pairing, Presentation references, and CardConfig field separation.
 - [x] Formally validate the Draft 2020-12 schema against its meta-schema and all eight canonical fixtures in CI using test-only `jsonschema`; no runtime dependency is added.
-- [ ] Implement the Shape-aware Scalar/List/Table parser and note-data validation: Table row widths and typed values, Relation ID/pair integrity, and finite unique Reorder positions.
+- [x] Implement the standalone Shape-aware Scalar/List/Table parser and note-data validation: strict Table row widths and typed values, Relation pool ID uniqueness and expected-pair integrity, and finite unique Reorder positions. The API is not yet integrated into CLI generation.
 - [ ] Define the normalized field-data model and CardConfig resolver; invalid per-note overrides must fall back to template defaults with diagnostics.
 - [ ] Implement generic Content rendering and Presentation over the normalized data model.
 - [ ] Implement task-specific runtimes: Relation, Reorder, Answer/Regex, Reveal, Native Cloze adapter, and Randomized Cloze selection/restoration.

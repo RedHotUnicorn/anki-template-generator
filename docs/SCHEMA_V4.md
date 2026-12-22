@@ -202,16 +202,22 @@ The standard-library validator in `src/anki_template_generator/config/component_
 
 This validator uses no third-party dependency and is not wired into the current v3 CLI. V4 generation integration remains a later task.
 
-### 9.2 Note-data validation at parse time
+### 9.2 Note-data parsing and validation
 
-The configuration validator cannot inspect field values stored in individual Anki notes. The Shape parser/runtime must validate these when it receives the actual field text:
+> **ELI5 —** The configuration validator cannot inspect field values stored in individual Anki notes. The Shape parser receives the actual field text and converts it into usable Python values.
 
-1. Each Table row has the expected number of cells; typed cells parse as the declared `text`, `boolean`, or finite `number` type.
-2. Relation Source and Target IDs are unique within their respective pools. Every expected pair points to an existing Source and Target ID; duplicate expected pairs are rejected.
-3. Reorder positions are finite numeric values and unique within the parsed table.
-4. Malformed field rows and invalid CardConfig overrides produce diagnostics and follow the documented fallback behavior.
+The standalone parser API is implemented in `src/anki_template_generator/parsing.py`:
 
-Select-versus-multi-question Relation presentation remains data-driven: the runtime chooses the one-source Select UI or the multi-source Relation UI from the number of parsed Source records. No separate task setting or config-time cardinality flag is introduced.
+- `parse_field_value` dispatches by Shape. Scalar remains the exact original string; List becomes a list of HTML-capable strings; Table becomes row dictionaries keyed by column name.
+- List splitting respects backslash escapes, quoted HTML attributes, comments, and open-tag continuation at record boundaries. It follows the existing repeatable-list scanner behavior.
+- Table splitting follows the v4 row/column delimiter grammar. It normalizes CRLF/CR, skips empty rows, trims cell boundaries, and does not interpret HTML. Boolean cells become Python booleans; finite Number cells become exact `Decimal` values.
+- Every non-empty Table row must contain exactly the declared number of cells. Invalid Boolean/Number values and malformed descriptors return structured `ShapeDataError` diagnostics.
+- `validate_relation_data` enforces non-empty unique Source/Target IDs, non-empty short display values, resolvable expected-pair IDs, and no duplicate expected pairs.
+- `validate_reorder_data` enforces text values and finite unique numeric positions, returning rows in canonical numeric order.
+
+The parser and data checks are unit-tested but are not yet wired into CLI generation. Invalid CardConfig overrides and their fallback/diagnostic behavior remain part of the next configuration-resolution task.
+
+Select-versus-multi-question Relation presentation remains data-driven: the future runtime chooses the one-source Select UI or the multi-source Relation UI from the number of parsed Source records. No separate task setting or config-time cardinality flag is introduced.
 
 ## 10. Explicitly excluded from v4
 
