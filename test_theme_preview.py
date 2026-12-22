@@ -48,10 +48,19 @@ class ThemePreviewTests(unittest.TestCase):
 
         self.assertEqual(failed, [])
         generated_configs = [config_path for config_path, _ in succeeded]
-        self.assertIn(
-            ROOT / "examples" / "design_lab" / "editorial_card" / "template.json",
-            generated_configs,
-        )
+        expected_examples = {
+            ROOT / "examples" / slug / "template.json"
+            for slug in (
+                "01-basic-text",
+                "02-cloze-native",
+                "03-text-rich",
+                "04-answer-regex",
+                "05-collection",
+                "06-categorize",
+                "07-reorder",
+            )
+        }
+        self.assertEqual(set(generated_configs), expected_examples)
 
     def test_renders_raw_html_and_text_filter(self):
         template = "<div>{{Term}}</div><p>{{text:Meaning}}</p>"
