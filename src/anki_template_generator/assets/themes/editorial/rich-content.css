@@ -18,10 +18,65 @@ __ATG_CARD_SCOPE__ .anki-rich-content {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+/* Center authored images without cropping or changing their proportions. */
 __ATG_CARD_SCOPE__ .anki-rich-content img {
   display: block;
   max-width: 100%;
   height: auto;
+  margin-inline: auto;
+}
+
+__ATG_CARD_SCOPE__ .anki-rich-content figure {
+  max-width: 100%;
+  margin: 0.9rem auto;
+  text-align: center;
+}
+
+__ATG_CARD_SCOPE__ .anki-rich-content figcaption {
+  margin-top: 0.4rem;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-caption);
+  line-height: var(--atg-line-height-compact);
+}
+
+/* Style Anki's native replay control; playback remains owned by Anki. */
+__ATG_CARD_SCOPE__ .anki-rich-content .replay-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  margin: 0.65rem auto;
+  border-radius: 50%;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+__ATG_CARD_SCOPE__ .anki-rich-content .replay-button svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+__ATG_CARD_SCOPE__ .anki-rich-content .replay-button svg circle {
+  fill: var(--atg-color-accent-soft);
+  stroke: var(--atg-color-accent-border);
+  stroke-width: 2;
+}
+
+__ATG_CARD_SCOPE__ .anki-rich-content .replay-button svg path {
+  fill: var(--atg-color-accent-strong);
+}
+
+__ATG_CARD_SCOPE__ .anki-rich-content .replay-button:active svg circle {
+  fill: var(--atg-color-accent-soft-hover);
+}
+
+__ATG_CARD_SCOPE__ .anki-rich-content .replay-button:focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
 }
 __ATG_CARD_SCOPE__ .anki-rich-content table,
 __ATG_CARD_SCOPE__ .anki-rich-content pre {
