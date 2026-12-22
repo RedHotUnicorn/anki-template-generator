@@ -15,6 +15,7 @@ from anki_template_generator.config.card_config_v4 import (
     resolve_card_config,
 )
 from anki_template_generator.field_data import (
+    TableColumn,
     NormalizedList,
     NormalizedScalar,
     NormalizedTable,
@@ -278,10 +279,9 @@ class NormalizedFieldDataTests(unittest.TestCase):
         self.assertEqual(
             value.columns,
             (
-                # Column types are retained alongside values for consumers.
-                type(value.columns[0])("key", "text"),
-                type(value.columns[1])("enabled", "boolean"),
-                type(value.columns[2])("score", "number"),
+                TableColumn("key", "text"),
+                TableColumn("enabled", "boolean"),
+                TableColumn("score", "number"),
             ),
         )
         self.assertEqual(value.rows[0]["enabled"], True)
