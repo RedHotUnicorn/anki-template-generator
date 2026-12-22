@@ -147,6 +147,24 @@ if (input.action === "actions") {
     current: panels.map(p => p.attributes["aria-current"] || "false"),
     classes: panels.map(p => p.className)
   }));
+} else if (input.action === "controller_storage_failure") {
+  const model = api.buildModel(parsed, input.config.direction);
+  const created = api.create(model, {
+    taskId: input.config.id,
+    attemptId: "attempt-no-storage",
+    contextSignature: "context-no-storage"
+  });
+  const storage = {
+    setItem: () => { throw new Error("quota exceeded"); },
+    getItem: () => null,
+    removeItem: () => {}
+  };
+  const controller = api.createController(created.state, "key", storage);
+  const changed = controller.toggleGroup("t1");
+  process.stdout.write(JSON.stringify({
+    changed,
+    selected: controller.getSelectedGroupIds()
+  }));
 } else {
   throw new Error("Unknown test action");
 }
@@ -365,6 +383,12 @@ if (input.action === "actions") {
         self.assertFalse(result["different"]["ok"])
         self.assertEqual(result["different"]["reason"], "missing")
 
+
+
+    def test_failed_attempt_write_does_not_update_visible_relation_selection(self):
+        result = self.run_action("controller_storage_failure")
+        self.assertFalse(result["changed"])
+        self.assertEqual(result["selected"], [])
 
     def test_relation_registers_semantic_keyboard_and_user_action_names(self):
         actions = self.run_action("actions")
