@@ -4316,6 +4316,9 @@ assert.equal(error.term.attributes["data-answer-state"], "error");
                     self.assertNotIn("__ATG_CARD_SCOPE__", stylesheet)
                     self.assertIn('data-anki-collection', front)
                     self.assertIn('data-anki-collection', back)
+                    self.assertIn('data-anki-collection-source', front)
+                    self.assertIn('aria-hidden="true"', front)
+                    self.assertIn('left:-10000px', front)
                     self.assertIn('data-row-separator="&#10;|"', front)
                     self.assertIn('data-column-separator="~"', front)
                     self.assertIn('data-collection-id=', front)
@@ -4446,8 +4449,12 @@ function makeCollection(side, text, id, order, selectionMode, count, visibleColu
     "data-display-mode": "all",
     "data-anki-action-scope": id
   });
-  container.innerText = text;
-  container._text = text;
+  const source = new Element("div", {
+    class: "anki-collection__source",
+    "data-anki-collection-source": "",
+    "aria-hidden": "true"
+  }, text);
+  container.appendChild(source);
   component.appendChild(container);
   root.appendChild(component);
   return {root, container};
@@ -4472,6 +4479,16 @@ document.replaceChildren(front.root);
 vm.runInThisContext(require("node:fs").readFileSync(process.argv[1], "utf8"));
 let frontRows = renderedRows(front.container);
 assert.equal(frontRows.length, 5);
+const missingSource = makeCollection("front", source, "missing-source", "original", "all", 0, ["correct", "value"]);
+const carrier = missingSource.container.querySelector("[data-anki-collection-source]");
+missingSource.container.removeChild(carrier);
+document.replaceChildren(missingSource.root);
+window.AnkiTemplate.renderFieldLists(missingSource.root);
+assert.deepEqual(renderedRows(missingSource.container), [], "a missing source carrier must fail closed");
+assert.ok(diagnostics.some((event) => event.code === "COLLECTION_SOURCE_MISSING"));
+document.replaceChildren(front.root);
+assert.equal(front.container.querySelector("[data-anki-collection-source]"), null,
+  "the raw source carrier is removed after successful rendering");
 assert.ok(frontRows.every((row) => row.length === 1), "Front hides the correctness column");
 assert.deepEqual(frontRows.map((row) => row[0]), [
   "alpha", "gamma", "beta", "delta", "zeta"
