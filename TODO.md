@@ -70,4 +70,4 @@ Collection parsing/appearance, the Diagnostics overlay, and Hint behavior retain
 - Split large modules only at demonstrated responsibility seams, not by line count.
 - Keep Categorize and Sequence as distinct Activity implementations; do not introduce a generic Activity Engine.
 - Multiple Sequence lists, richer Sequence rows, localization, additional Activity types, and a Preview Engine remain product decisions for a later prioritization pass.
-- A dedicated generator Cloze component remains a separate product decision; `02-cloze-native` demonstrates Anki's native Cloze behavior and does not establish a broader component API.
+- Dedicated Cloze implementation is not an open task: the canonical `02-cloze-native` example already exercises Anki's native Cloze template behavior.
