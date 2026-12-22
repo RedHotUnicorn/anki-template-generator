@@ -138,6 +138,8 @@ The initial contract supports:
 
 The attempt stores the chosen prompt index and entered text. `task_result` on Back restores the same prompt and evaluation result.
 
+The standalone renderer and runtime are implemented in `component_mode/answer_v4.py` and `assets/runtime/answer_v4.js`. The Front renderer carries the raw Prompt List and a text-filtered Scalar regex source; the runtime selects one prompt, accepts text, and stores the selected index and answer under the Anki Card ID and task ID. The context signature includes the task configuration and raw prompt/pattern values, so changed note data cannot silently reuse an old attempt. Back restores the attempt and reports `correct`, `incorrect`, `unanswered`, or `invalid_pattern`. Regex literals support the `i`, `m`, `s`, and `u` flags; a match must cover the entire submitted string. The task has its own evaluator and state contract and does not reuse Relation or Reorder behavior. The Editorial CSS reference is in `assets/themes/editorial/answer-v4.css`; full v4 theme assembly and CLI generation remain separate.
+
 ### 5.4 Reveal
 
 > **ELI5 —** Reveal opens a sequence of hints without grading an answer.
