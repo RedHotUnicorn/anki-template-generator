@@ -7,7 +7,7 @@ def load_component_v4_relation_runtime():
     """Return the standalone v4 Relation runtime and its parsing dependencies.
 
     This bundle stays separate from the legacy v3 Activity runtime. Relation
-    depends on the v4 Table tokenizer and generic Content parser only.
+    reuses the shared attempt-persistence helper and the v4 Table/Content parsers.
     """
     package = files("anki_template_generator")
     assets = (
