@@ -112,7 +112,7 @@ The proposal keeps three Shapes:
 | List | N ordered records | Split the field into records |
 | Table | N rows × M columns | Split the field into rows and columns |
 
-Separate Serialization and format: anki_html/delimited concepts duplicate Shape:
+Separate public Serialization and input-format settings are unnecessary for now. Shape defines the normalized logical structure; the current text parser converts delimited input into that structure. A future JSON parser can produce the same structure without changing Shape:
 
 - Scalar already means that the field is not split.
 - List means that a record parser is used.
@@ -120,9 +120,9 @@ Separate Serialization and format: anki_html/delimited concepts duplicate Shape:
 
 This is a proposal for the next schema, not a description of current schema v3: the current field_content configuration still requires format. Once the model is accepted, the POC can move to a cleaner contract without the duplicate format property.
 
-### 3.3 Separators are Shape parameters, not a separate Serialization layer
+### 3.3 Separators belong to the current text parser
 
-> **ELI5 —** The structure is one thing, but users must be able to customize the characters that separate records.
+> **ELI5 —** Shape says what structure to produce. Separators say how that structure is written in the current text field.
 
 Initial defaults:
 
@@ -132,7 +132,7 @@ Initial defaults:
 | List | Vertical bar |
 | Table | Newline + vertical bar for rows; tilde for columns |
 
-Separators are parser parameters for the selected Shape. They can be declared in the template configuration and overridden for an individual note through CardConfig. This does not reintroduce a separate Serialization layer: Shape still determines which parser is used.
+Separators are parameters of the current text parser for the selected Shape. They can be declared in the template configuration and overridden for an individual note through CardConfig. This is not a separate Serialization setting: the parser receives the text representation and returns normalized Scalar/List/Table data.
 
 ### 3.4 Semantic Table schemas
 
@@ -621,7 +621,7 @@ Term defaults to Role Focus. In normal configurations, Role does not need to be 
 
 Role is inferred from the component: Definition → Recall, Example → Context, Mnemonic → Hint. The List separator is declared at field level and may be overridden through CardConfig.
 
-### 10.3 Table without Column metadata
+### 10.3 Generic Table shape without a profile (current implementation)
 
 > **ELI5 —** A table can be used without declaring column names and types.
 
@@ -936,7 +936,7 @@ flowchart LR
 
 Possible responsibilities:
 
-- **Python configuration layer:** validate field references, Shape, optional column metadata, local configuration, task pairing, and allowed options. It does not read the user's actual note values.
+- **Python configuration layer:** validate field references, Shape, selected Table profiles, local configuration, task pairing, and allowed options. It does not read the user's actual note values.
 - **Field/Shape layer:** generate Anki replacements and invoke Scalar/List/Table parsers. A separate public Serialization axis is not needed.
 - **CardConfig resolver:** merge template defaults with allowed per-note overrides before parsing the field. It does not change Shape or become an arbitrary JSON patch.
 - **Normalized data contract:** describe scalar values, list records, and table rows/columns consistently.
@@ -1002,8 +1002,9 @@ A phase is validated only when the owner accepts the model and representative SV
 | Term | Definition |
 |---|---|
 | Source | Physical Anki field or other declared input |
-| Shape | Scalar, List, or Table; also defines the standard parsing grammar |
-| Column metadata | Optional names/types for Table columns |
+| Shape | Scalar, List, or Table; the normalized logical data structure |
+| Table profile | Semantic contract for table columns and values; candidates: Dimensions, Fact, Oriented List |
+| Parser | Converts raw text or future JSON input into the normalized Shape |
 | Role | Educational function of content: Focus, Prompt, Recall, Hint, or Context |
 | Label | Literal visible heading |
 | Presentation | Data visibility, sampling, ordering, and projection |
