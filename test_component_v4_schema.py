@@ -52,7 +52,7 @@ class ComponentV4SchemaTests(unittest.TestCase):
             with self.subTest(valid_name=valid_name):
                 self.assertRegex(valid_name, name_pattern)
 
-        for invalid_name in (".", "..", "../outside", "folder/name", r"folder\\name"):
+        for invalid_name in (".", "..", "../outside", "folder/name", r"folder\name"):
             with self.subTest(invalid_name=invalid_name):
                 self.assertIsNone(name_pattern.fullmatch(invalid_name))
 
@@ -60,7 +60,7 @@ class ComponentV4SchemaTests(unittest.TestCase):
             with self.subTest(valid_field=valid_field):
                 self.assertRegex(valid_field, field_pattern)
 
-        for invalid_field in ("{{Term}}", "Field<Name", "Field>name", "Field\\nName"):
+        for invalid_field in ("{{Term}}", "Field<Name", "Field>name", "Field\nName"):
             with self.subTest(invalid_field=invalid_field):
                 self.assertIsNone(field_pattern.fullmatch(invalid_field))
 
