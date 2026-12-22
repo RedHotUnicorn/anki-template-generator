@@ -183,7 +183,10 @@ def render_collection_component(component, *, legacy_heading=False):
     content = (
         '<section class="anki-component anki-component--collection"' + _component_display_attributes(component) + '>'
         + heading
-        + '<div ' + " ".join(attributes) + '>{{' + field_name + '}}</div>'
+        + '<div ' + " ".join(attributes) + '>'
+        + '<div class="anki-collection__source" data-anki-collection-source aria-hidden="true" '
+        + 'style="position:absolute;left:-10000px;top:0;white-space:pre;pointer-events:none;">{{' + field_name + '}}</div>'
+        + '</div>'
         + "</section>"
     )
     return _component_field_guard(field_name, content)
