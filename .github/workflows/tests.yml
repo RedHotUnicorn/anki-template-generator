@@ -5,14 +5,12 @@ on:
     paths-ignore:
       - "**/*.md"
       - "docs/**"
-      - "examples/design_lab/**"
   push:
     branches:
       - main
     paths-ignore:
       - "**/*.md"
       - "docs/**"
-      - "examples/design_lab/**"
   workflow_dispatch:
 
 concurrency:
