@@ -9,7 +9,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 from collections.abc import Mapping
 
 
-_FIELD_NAME_RE = re.compile(r"^(?=.*\\S)[^{}<>\\x00-\\x1f]+$")
+_FIELD_NAME_RE = re.compile(r"^(?=.*\S)[^{}<>\x00-\x1f]+$")
 _COLUMN_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 _COMPONENT_ID_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
 _ALLOWED_COLUMN_TYPES = {"text", "boolean", "number"}
@@ -56,8 +56,8 @@ class _ComponentV4SemanticValidator:
 
         if self.errors:
             raise ValueError(
-                "Invalid Component Mode v4 configuration:\\n- "
-                + "\\n- ".join(self.errors)
+                "Invalid Component Mode v4 configuration:\n- "
+                + "\n- ".join(self.errors)
             )
 
     def _validate_root(self):
@@ -71,7 +71,7 @@ class _ComponentV4SemanticValidator:
             not isinstance(name, str)
             or not name.strip()
             or name in {".", ".."}
-            or any(char in name for char in ("/", "\\\\"))
+            or any(char in name for char in ("/", "\\"))
             or any(ord(char) < 32 for char in name)
         ):
             self.error("name", "must be a safe single output-directory name")
@@ -106,7 +106,7 @@ class _ComponentV4SemanticValidator:
                 self.error(path + ".shape", "must be scalar, list, or table")
                 continue
 
-            row_separator = descriptor.get("row_separator", "\\n|")
+            row_separator = descriptor.get("row_separator", "\n|")
             column_separator = descriptor.get("column_separator", "~")
             if not isinstance(row_separator, str) or not row_separator:
                 self.error(
