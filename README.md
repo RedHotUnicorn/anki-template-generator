@@ -8,11 +8,11 @@ CLI для генерации Anki Front Template, Back Template, Styling и ins
 
 ```bash
 python3 -m pip install .
-anki-template-generator generate examples/component_mode/template.json --output /tmp/anki-template-generator-output
+anki-template-generator generate examples/01-basic-text/template.json --output /tmp/anki-template-generator-output
 anki-template-generator generate-all templates --output .generated
 
 # Локальный запуск из исходного репозитория без установки
-python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-output
+python3 generator.py generate examples/01-basic-text/template.json --output /tmp/anki-template-generator-output
 
 # Проверка воспроизводимости сгенерированных файлов и baseline
 python3 scripts/update_baseline.py --check
@@ -34,7 +34,7 @@ python3 generator.py generate-all path/to/templates --output /tmp/anki-template-
 
 Инструмент визуальной проверки: [Theme Preview Lab](docs/THEME_PREVIEW_LAB.md).
 
-Примеры: [Editorial Design Lab](examples/design_lab/editorial_card/README.md), [Vocabulary Card concept previews](docs/design/VOCABULARY_CONCEPT_REVIEW.md), [универсальная тестовая заметка](examples/test_bench/README.md), [HTML-список с аудио](examples/audio_list/README.md), [Choices](examples/collections/choices/README.md), [SQL Clause Order](examples/collections/sql-order/README.md), [Categorize Activity](examples/activity_categorize/README.md), [Sequence Activity](examples/activity_sequence/README.md) и [локальные переопределения CardConfig](examples/local_config/README.md).
+Канонические примеры карточек, отсортированные от простого к насыщенному: [каталог примеров](examples/README.md). Для ручной проверки нескольких шаблонов одной заметкой используйте [универсальную тестовую заметку](docs/testing/UNIVERSAL_TEST_NOTE.md). Старые визуальные макеты больше не входят в runnable examples.
 
 Конфигурации Component Mode используют обязательное поле `"schema_version": 3`; массивы `front` и `back` задают независимые композиции.
 
