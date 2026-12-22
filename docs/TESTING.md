@@ -42,9 +42,9 @@ Generate `examples/03-text-rich/template.json`. Confirm component labels (includ
 
 ## Per-note CardConfig checks
 
-Use `03-text-rich` to test note-level overrides for Term and repeatable text fields. Use `05-matrix-view` with fields `Question`, `Rows`, and `CardConfig` to test a Collection override by ID: make the `matrix` selection smaller, change Front/Back ordering independently, then clear `CardConfig` and confirm template defaults return. Also test malformed JSON, an unsupported option, invalid separators, invalid selection mode/count, and invalid Collection order; none should break the card, and Diagnostics should report a warning when available.
+Use `03-text-rich` to test note-level overrides for Term and repeatable text fields. Use `05-collection` with fields `Question`, `Choices`, and `CardConfig` to test a Collection override by ID: make the `choices` selection smaller, change Front/Back ordering independently, then clear `CardConfig` and confirm template defaults return. Also test malformed JSON, an unsupported option, invalid separators, invalid selection mode/count, and invalid Collection order; none should break the card, and Diagnostics should report a warning when available.
 
-Generate `05-matrix-view` and `06-categorize`. Confirm `INSTALL.txt` includes `CardConfig` for both. Leave it blank and verify default behavior. In Matrix View, override the `matrix` selection and Front/Back ordering independently; in Categorize, override the selection mode/count and confirm Back restores the same attempt. Test invalid counts and ordering overrides to verify each falls back to the template setting and reports a warning.
+Generate `05-collection` and `06-categorize`. Confirm `INSTALL.txt` includes `CardConfig` for both. Leave it blank and verify default behavior. In Collection, override the `choices` selection and Front/Back ordering independently; in Categorize, override the selection mode/count and confirm Back restores the same attempt. Test invalid counts and ordering overrides to verify each falls back to the template setting and reports a warning.
 
 ## Editorial design-token pilot visual checkpoint
 
@@ -112,7 +112,7 @@ Confirm Front shows five selected values without correctness, Back shows the sam
 
 For the Reorder example, enter the `Clauses` rows from `testing/UNIVERSAL_TEST_NOTE.md`. Confirm Front starts shuffled and Back restores the submitted order while showing the canonical numeric positions (including correct numeric ordering such as `2` before `10`). Test the actual Anki editor's line-break markup on Desktop and AnkiMobile; Python/Node tests cannot establish whether a client exposes the expected rendered text through the WebView's `innerText`.
 
-For the Matrix View Editorial pass, confirm the table uses open rows with thin horizontal separators and no nested row cards. The numeric position should appear as a quiet, right-aligned gutter on Back, while the Boolean column should appear as compact semantic `+` / `−` source-data markers rather than checkboxes or circular badges. Confirm the Back-side Collection has no white inset panel, then check a narrow phone width and Night Mode.
+For the Collection Editorial pass, confirm the Boolean/Text table uses open rows with thin horizontal separators and no nested row cards. On Back, the Boolean column should appear as compact semantic `+` / `−` source-data markers rather than checkboxes or circular badges. There is no numeric position column in this example; numeric position belongs to the separate Reorder/Sequence example. Confirm the Back-side Collection has no white inset panel, then check a narrow phone width and Night Mode.
 
 ## Wheel and installed CLI checks
 
