@@ -5,22 +5,34 @@
     "Prompt": {
       "shape": "table",
       "columns": [
-        { "name": "id" },
-        { "name": "value" }
+        {
+          "name": "id"
+        },
+        {
+          "name": "short"
+        }
       ]
     },
     "Options": {
       "shape": "table",
       "columns": [
-        { "name": "id" },
-        { "name": "value" }
+        {
+          "name": "id"
+        },
+        {
+          "name": "short"
+        }
       ]
     },
     "CorrectRelations": {
       "shape": "table",
       "columns": [
-        { "name": "source_id" },
-        { "name": "target_id" }
+        {
+          "name": "source_id"
+        },
+        {
+          "name": "target_id"
+        }
       ]
     }
   },
@@ -29,9 +41,15 @@
       "kind": "task",
       "task": "relation",
       "id": "capital-select",
-      "source_pool": { "field": "Prompt" },
-      "target_pool": { "field": "Options" },
-      "expected_relations": { "field": "CorrectRelations" }
+      "source_pool": {
+        "field": "Prompt"
+      },
+      "target_pool": {
+        "field": "Options"
+      },
+      "expected_relations": {
+        "field": "CorrectRelations"
+      }
     }
   ],
   "back": [
