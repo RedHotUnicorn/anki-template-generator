@@ -165,6 +165,23 @@ class RelationRendererTests(unittest.TestCase):
         with self.assertRaises(RelationRenderError):
             render_relation_task(self.task, invalid_shapes)
 
+
+    def test_expected_relation_column_order_is_data_driven(self):
+        shapes = dict(self.shapes)
+        shapes["Relations"] = {
+            "shape": "table",
+            "columns": [
+                {"name": "target_id"},
+                {"name": "source_id"},
+            ],
+        }
+        markup = render_relation_task(self.task, shapes)
+        config = self.config_from_markup(markup)
+        self.assertEqual(
+            [column["name"] for column in config["expected_relations"]["columns"]],
+            ["target_id", "source_id"],
+        )
+
     def test_direction_and_task_id_are_validated(self):
         invalid_task = dict(self.task, direction="sideways")
         with self.assertRaises(RelationRenderError):
