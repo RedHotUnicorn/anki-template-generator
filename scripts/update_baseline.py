@@ -24,7 +24,7 @@ MANIFEST_PATH = BASELINE_DIR / "sha256.json"
 def baseline_scenarios() -> dict[str, Path]:
     custom_html_dir = BASELINE_DIR / "custom_html"
     return {
-        "component_example": ROOT / "examples" / "component_mode" / "template.json",
+        "component_example": ROOT / "tests" / "fixtures" / "component_mode" / "template.json",
         "component_term_only": BASELINE_DIR / "component_term_only.json",
         "custom_html_repeatable": custom_html_dir / "template.json",
         "custom_html_repeatable_no_source_js": custom_html_dir / "template_plain.json",
