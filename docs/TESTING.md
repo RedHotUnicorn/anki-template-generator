@@ -44,11 +44,11 @@ Generate `examples/03-text-rich/template.json`. Confirm component labels (includ
 
 Use `03-text-rich` to test note-level overrides for Term and repeatable text fields. Use `05-matrix-view` with fields `Question`, `Rows`, and `CardConfig` to test a Collection override by ID: make the `matrix` selection smaller, change Front/Back ordering independently, then clear `CardConfig` and confirm template defaults return. Also test malformed JSON, an unsupported option, invalid separators, invalid selection mode/count, and invalid Collection order; none should break the card, and Diagnostics should report a warning when available.
 
-Generate the SQL Clause Order and Categorize examples. Confirm their generated `INSTALL.txt` includes `CardConfig`. Leave it blank and verify unchanged default behavior. Then test the documented per-note examples: the SQL override selects a subset that Back restores and sorts by numeric position; the Activity override uses the requested selection mode/count while Back restores the same attempt. Test an invalid Activity count and an invalid Collection order to verify each falls back to the template setting and reports a warning.
+Generate `05-matrix-view` and `06-categorize`. Confirm `INSTALL.txt` includes `CardConfig` for both. Leave it blank and verify default behavior. In Matrix View, override the `matrix` selection and Front/Back ordering independently; in Categorize, override the selection mode/count and confirm Back restores the same attempt. Test invalid counts and ordering overrides to verify each falls back to the template setting and reports a warning.
 
 ## Editorial design-token pilot visual checkpoint
 
-This is a focused visual review of the first shared-token migration, not the final functional QA matrix. Generate the Component Mode examples for the basic content card, Hint, Regex Input, Categorize, and Sequence. Inspect Front and Back in light and Night Mode at desktop width and a narrow phone width.
+This is a focused visual review of the shared Editorial foundation, not the final functional QA matrix. Generate `01-basic-text`, `03-text-rich`, `04-answer-regex`, `06-categorize`, and `07-reorder`. Inspect Front and Back in Light and Night Mode at desktop width and a narrow phone width.
 
 Compare the hierarchy of Term, component headings, list content, and Activity text. In particular, check that Sequence's row labels are comfortably readable; shared cards, controls, borders, focus states, and selected states feel like one Editorial system; success/error colors remain distinguishable in both modes; and the active-section and Back result-focus markers remain visible. Note any component that still feels visually out of family or any spacing/type scale that should change before extending the design system. This checkpoint does not replace the complete interaction and persistence checks below.
 
@@ -112,7 +112,7 @@ Confirm Front shows five selected values without correctness, Back shows the sam
 
 For the Reorder example, enter the `Clauses` rows from `testing/UNIVERSAL_TEST_NOTE.md`. Confirm Front starts shuffled and Back restores the submitted order while showing the canonical numeric positions (including correct numeric ordering such as `2` before `10`). Test the actual Anki editor's line-break markup on Desktop and AnkiMobile; Python/Node tests cannot establish whether a client exposes the expected rendered text through the WebView's `innerText`.
 
-For the Editorial visual pass, confirm that both examples use open rows with thin horizontal separators and no nested row cards. SQL Clause Order should show its numeric position as a quiet, right-aligned gutter on Back while clause text carries the visual weight. Structured Choices should show `+` / `−` as compact semantic source-data markers on Back, not as checkboxes or circular badges. Confirm the Back-side Collection has no white inset panel, then check a narrow phone width and Night Mode.
+For the Matrix View Editorial pass, confirm the table uses open rows with thin horizontal separators and no nested row cards. The numeric position should appear as a quiet, right-aligned gutter on Back, while the Boolean column should appear as compact semantic `+` / `−` source-data markers rather than checkboxes or circular badges. Confirm the Back-side Collection has no white inset panel, then check a narrow phone width and Night Mode.
 
 ## Wheel and installed CLI checks
 
