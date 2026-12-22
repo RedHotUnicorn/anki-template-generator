@@ -56,7 +56,7 @@ class CategorizeComponentTests(unittest.TestCase):
         self.assertEqual(valid_config()["schema_version"], 3)
 
     def test_activity_example_enables_per_note_selection_overrides(self):
-        config_path = Path(__file__).parent / "examples" / "06-categorize" / "template.json"
+        config_path = Path(__file__).parent / "examples" / "v3" / "06-categorize" / "template.json"
         config = json.loads(config_path.read_text(encoding="utf-8"))
         fields, _front, _back, _header, _interaction = validate_component_config(config)
         self.assertIn("CardConfig", fields)

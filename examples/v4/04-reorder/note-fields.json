@@ -1,0 +1,3 @@
+{
+  "Clauses": "|3~FETCH FIRST 10 ROWS ONLY\n|1~SELECT name\n|2~FROM accounts"
+}

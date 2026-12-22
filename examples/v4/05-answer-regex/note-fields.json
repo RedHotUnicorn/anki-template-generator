@@ -1,0 +1,5 @@
+{
+  "Questions": "What is the German word for “dog”?|Translate “dog” into German.",
+  "AnswerRegex": "/^(der\\s*)?Hund$/i",
+  "Term": "der Hund"
+}

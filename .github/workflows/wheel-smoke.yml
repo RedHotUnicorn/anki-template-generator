@@ -39,7 +39,7 @@ jobs:
 
           for example in 03-text-rich 06-categorize 07-reorder; do
             "$VENV_DIR/bin/anki-template-generator" generate \
-              "$GITHUB_WORKSPACE/examples/$example/template.json" \
+              "$GITHUB_WORKSPACE/examples/v3/$example/template.json" \
               --output "$SMOKE_DIR/output/$example"
           done
 
@@ -74,7 +74,7 @@ jobs:
           output_root = Path(os.environ["RUNNER_TEMP"]) / "atg-wheel-smoke" / "output"
           for slug, template_name, runtime_marker in examples:
               config = json.loads(
-                  (workspace / "examples" / slug / "template.json").read_text(encoding="utf-8")
+                  (workspace / "examples" / "v3" / slug / "template.json").read_text(encoding="utf-8")
               )
               assert config["name"] == template_name, f"Unexpected example name for {slug}"
               bundle = output_root / slug / template_name
