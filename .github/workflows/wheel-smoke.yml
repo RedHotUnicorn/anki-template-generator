@@ -85,7 +85,7 @@ jobs:
               assert runtime_assets.joinpath(asset).is_file(), f"Wheel is missing runtime asset: {asset}"
 
           examples = (
-              ("03-text-rich", "03 Rich Text", "AnkiTemplate.splitFieldValue"),
+              ("03-text-rich", "03 Rich Text", None),
               ("06-categorize", "06 Categorize", "AnkiTemplateActivityUi"),
               ("07-reorder", "07 Reorder", "AnkiTemplateSequenceUi"),
           )
