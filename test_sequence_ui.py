@@ -495,7 +495,7 @@ process.stdout.write(JSON.stringify({
         self.assertIn('font-family: Georgia, "Times New Roman", serif;', css)
         self.assertIn("flex: 0 0 44px;", css)
         self.assertIn("touch-action: none;", css)
-        self.assertIn("border-top: 1px solid var(--atg-color-active-marker);", css)
+        self.assertIn("border-top-color: var(--atg-color-active-marker);", css)
         self.assertIn(".atg-sequence__row.is-drop-target", css)
         self.assertIn(".atg-sequence__result.is-focused", css)
         self.assertNotIn("border-radius: var(--atg-radius-card);", css)
