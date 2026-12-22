@@ -835,97 +835,104 @@ Number нужен для числового порядка. Runtime может �
 
 ## 11. Как выбрать строительный блок
 
-> **ELI5 —** Сначала определяем структуру данных, затем спрашиваем, что должен сделать учащийся. Ответ указывает на небольшой понятный паттерн.
+> **ELI5 —** Сначала определяем структуру данных, затем — что должен показать генератор и что должен сделать учащийся.
 
 ~~~mermaid
 flowchart TD
-    A["Начинаем с поля Anki"] --> B{"Нужна нативная генерация Cloze-карточек?"}
-    B -->|Да| C["Адаптер Anki Cloze"]
-    B -->|Нет| D{"Какая Shape у поля?"}
-    D -->|Одно значение| E["Scalar"]
-    D -->|Записи через разделитель| F["List"]
-    D -->|Строки и колонки| G["Table"]
-    E --> H{"Что делает учащийся?"}
-    F --> H
-    G --> H
-    H -->|Ничего| I["Content View + Presentation"]
-    H -->|Открывает скрытое| J["Reveal, включая Progressive Cloze"]
-    H -->|Выбирает варианты| K["Assign: Select profile"]
-    H -->|Назначает категории| L["Assign: Categorize profile"]
-    H -->|Меняет порядок| M["Reorder"]
-    H -->|Вводит ответ| N["Answer"]
+    A["Начинаем с поля Anki"] --> B{"Какая Shape?"}
+    B -->|Одно значение| C["Scalar"]
+    B -->|Набор записей| D["List"]
+    B -->|Строки и колонки| E["Table"]
+    C --> F["Presentation / Role"]
+    D --> G{"Нужно случайно выбрать один альтернативный контекст?"}
+    G -->|Да, Cloze варианты| H["Randomized Cloze: random_one + сохранённый индекс"]
+    G -->|Нет| F
+    E --> F
+    H --> I["Рендеринг через Anki Cloze"]
+    I --> J["Front / Back используют одну выбранную формулировку"]
+    F --> K{"Что делает учащийся?"}
+    J --> K
+    K -->|Ничего| L["View"]
+    K -->|Открывает подсказки| M["Reveal"]
+    K -->|Выбирает или связывает| N["Assign: Select / Categorize"]
+    K -->|Меняет порядок| O["Reorder"]
+    K -->|Вводит ответ| P["Answer"]
 ~~~
 
 Полезная диагностика:
 
-- Если меняется только **смысл**, рассмотрите Role.
+- Если меняется только **учебная функция**, рассмотрите Role.
 - Если меняется только видимый заголовок, используйте Label.
-- Если меняется только **визуальная заметность**, рассмотрите Emphasis override.
-- Если меняется только **видимый набор колонок/записей**, используйте Presentation.
-- Если меняется **действие учащегося или модель сохранённого ответа**, это может быть другой Task или профиль Task.
-- Если меняется только **визуальный язык**, меняйте Theme, а не модель содержимого.
-- Если меняется способ разбиения поля, сначала проверьте, не описывает ли это уже другой Shape.
+- Если меняется только число видимых записей, используйте All / Limit / Expand / Step.
+- Если нужно выбрать одну альтернативную формулировку одного знания, используйте List + Randomized Cloze; это не Reveal и не новая Task.
+- Если меняется только набор видимых колонок, используйте необязательный show_columns; без настройки показывайте все.
+- Если меняется действие учащегося или модель сохранённого ответа, это может быть другая Task или профиль Task.
+- Если отличается только визуальная подача, оформляйте её через Role и CSS, а не новый параметр содержимого.
+- Если нужно изменить разделитель для одной заметки, используйте CardConfig, а не новый Shape.
 
 ## 12. Соответствие текущих компонентов предлагаемой модели
 
 > **ELI5 —** Мы не выбрасываем текущую реализацию. Мы выясняем, какую работу каждая её часть должна выполнять в новой терминологии.
 
-| Current component | Proposed conceptual home | Initial recommendation |
+| Текущий компонент | Предлагаемая модель | Рекомендация |
 |---|---|---|
-| term | Scalar Content View, role term | Keep its semantic treatment |
-| definition_list | List Content View, role definition | Candidate to merge at public-config level |
-| example_list | List Content View, role example | Candidate to merge at public-config level |
-| mnemonic | List Content View, role mnemonic | Candidate to merge at public-config level; Reveal may be a separate task |
-| rich_content | Native field/document Content View | Keep as a way to render a complete field, not a separate media system |
-| hint | Reveal task over a List | Keep behavior distinct from Step navigation |
-| regex_input + answer_reveal | Answer task + task result | One public task contract may have separate Front/Back renderers |
-| categorize + categorize_reveal | Assign: Categorize profile + task result | Preserve the many-to-many model |
-| sequence + sequence_reveal | Reorder task + task result | Preserve the ordered-ID model |
-| collection | Table Content View with projection, sampling, and ordering | Reassess; current row sampling is not learner selection |
-| cloze | Anki-native Cloze generation + optional Progressive Reveal profile | Keep native card generation and interactive reveal as distinct behaviors |
+| term | Scalar Content View, Role Focus | Сохранить семантический статус главного понятия |
+| definition_list | List Content View, Role Recall | Кандидат на объединение публичной конфигурации с другими списками |
+| example_list | List Content View, Role Context | Кандидат на объединение публичной конфигурации |
+| mnemonic | List Content View, Role Hint | Кандидат на объединение публичной конфигурации |
+| rich_content | Native field/document View, Role Context | Оставить рендерером целого Anki-поля |
+| hint | Reveal interaction, Role Hint | Сохранить отдельным поведением; не смешивать со Step |
+| regex_input + answer_reveal | Answer + Prompt source | Оставить Regex как достаточный текущий валидатор |
+| categorize + categorize_reveal | Assign: Categorize profile | Сохранить many-to-many контракт |
+| sequence + sequence_reveal | Reorder | Сохранить отдельную модель порядка и оценки |
+| collection | Table/Matrix View | Сохранить; Selection, Order и optional column projection остаются разными операциями |
+| cloze | Native Anki Cloze + Randomized Cloze presentation pattern | Нативная генерация отдельно; случайный выбор альтернатив — List + saved index |
 
-Таблица — гипотеза классификации, а не решение об удалении или миграции. Внутренние renderer-ы могут оставаться раздельными, даже если публичная конфигурация будет унифицирована.
+Это классификационная гипотеза, а не решение об удалении или миграции. Внутренние renderer-ы могут оставаться раздельными, даже если публичная конфигурация будет унифицирована.
 
-Select не выделен в отдельный верхнеуровневый Task: это профиль Assign. При этом интерфейс выбора и интерфейс категоризации не обязаны быть одинаковыми.
+Select не выделен в отдельный верхнеуровневый Task: это профиль Assign. Интерфейс выбора и интерфейс Categorize могут быть разными.
 
 ## 13. Последствия для архитектуры и границы реализации
 
-> **ELI5 —** Объединяем общие данные и правила там, где они совпадают. Разные пользовательские действия не заставляем работать через один универсальный интерфейс.
+> **ELI5 —** Общие данные и скучную инфраструктуру можно разделять. Но разные действия учащегося и разные правила восстановления должны оставаться явными.
 
 Возможная граница реализации:
 
 ~~~mermaid
 flowchart LR
-    A["Поля Anki"] --> B["Интерпретация поля по Shape"]
-    B --> C["Нормализованные Scalar / List / Table"]
-    C --> D["Presentation Projection"]
-    D --> E["Theme Renderer"]
-    C --> F["Task-specific Controller"]
-    F --> G["Task-specific Attempt State"]
-    G --> H["Task-specific Evaluator"]
-    H --> I["Back Result Renderer"]
+    A["Anki Fields"] --> B["Shape-aware parsing"]
+    B --> C["Normalized Scalar / List / Table"]
+    C --> D["Presentation / Role"]
+    D --> E["Theme CSS in Anki Styling"]
+    C --> F["Task-specific runtime"]
+    F --> G["Attempt state"]
+    G --> H["Task-specific evaluation"]
+    H --> I["Back result"]
     E --> J["Generated Anki Card"]
     I --> J
-    K["Anki Cloze Adapter"] --> J
-    L["Progressive Reveal Controller"] --> F
+    K["Anki Cloze filter"] --> L["Rendered Cloze HTML"]
+    L --> M["Randomized Cloze selector"]
+    M --> G
 ~~~
 
 Возможные обязанности:
 
-- **Python configuration layer:** проверять ссылки на поля, Shape, необязательные описания колонок, парность задач и допустимые параметры. Он не читает реальные значения пользовательских заметок.
-- **Field/Shape layer:** генерировать подстановки Anki и, где нужно, вызывать парсеры Scalar/List/Table. Отдельная публичная ось Serialization для этого не нужна.
-- **Normalized data contract:** единообразно описывать scalar values, list records и table rows/columns.
-- **Presentation layer:** выбирать колонки, видимость записей и автоматический порядок.
-- **Task runtimes:** владеть только необходимым взаимодействием и состоянием. Обычному отображению содержимого JavaScript не нужен.
-- **Assign profiles:** могут использовать общую модель выбранных отношений, но Select и Categorize сохраняют разные контролы и ограничения.
-- **Reorder runtime:** сохраняет отдельный контракт упорядоченных ID и отдельную оценку.
-- **Evaluators:** остаются специализированными для семантики задачи или её профиля.
-- **Theme assets:** отображают роли и состояния, не забирая на себя логику задач.
-- **Cloze adapter:** выводит нативную подстановку Anki. Progressive Reveal отдельно управляет пошаговым открытием и не должен воспроизводить генерацию карточек Anki.
+- **Python configuration layer:** проверяет ссылки на поля, Shape, необязательные column metadata, локальный конфиг, пары задач и допустимые параметры. Не читает реальные значения пользовательских заметок.
+- **Field/Shape layer:** генерирует подстановки Anki и вызывает парсеры Scalar/List/Table. Отдельная публичная ось Serialization для этого не нужна.
+- **CardConfig resolver:** объединяет template defaults с разрешёнными per-note overrides до разбора поля. Он не меняет Shape и не становится произвольным JSON patch.
+- **Normalized data contract:** единообразно описывает scalar values, list records и table rows/columns.
+- **Presentation layer:** управляет All/Limit/Expand/Step, выбором subset или random_one, optional column visibility и сортировкой.
+- **Randomized Cloze selector:** выбирает одну List-альтернативу на Front и сохраняет индекс; Back восстанавливает тот же вариант. Это небольшой механизм выбора и восстановления, а не отдельный Task Engine.
+- **Task runtimes:** владеют взаимодействием и состоянием, которое им действительно нужно. Обычному отображению JavaScript не нужен.
+- **Assign profiles:** могут разделять модель выбранных отношений, но Select и Categorize сохраняют разные контролы и ограничения.
+- **Reorder runtime:** сохраняет отдельный контракт submitted order и оценку по числовому canonical position.
+- **Evaluators:** остаются специализированными для семантики задачи или профиля.
+- **Theme assets:** задают визуальную иерархию Roles и состояния через CSS, применяемый в Anki Styling.
+- **Cloze adapter:** выводит нативную подстановку Anki. Генератор не должен реализовывать повторно создание Cloze-карточек.
 
 Не следует делать вывод, что каждый блок обязан стать отдельным Python-пакетом или JavaScript-модулем. Диаграмма описывает обязанности, а не обязательную структуру каталогов.
 
-Не нужно объединять Categorize, Select и Sequence в универсальный Activity Engine только потому, что их ответы можно представить через отношения или ID. Общая модель данных полезна там, где она устраняет реальное дублирование; разные инварианты и пользовательские действия должны остаться явными.
+Не нужно объединять Categorize, Select и Sequence в универсальный Activity Engine только потому, что их ответы можно представить через отношения или индексы. Общая инфраструктура полезна там, где она устраняет реальное дублирование; разные инварианты и пользовательские действия должны остаться явными.
 
 ## 14. Оставшиеся вопросы перед архитектурной работой
 
@@ -952,17 +959,19 @@ flowchart LR
 
 ## 15. Предлагаемая последовательность проверки и реализации
 
-> **ELI5 —** Сначала согласуем правила, потом нарисуем предполагаемые карточки и только после этого будем менять код.
+> **ELI5 —** Сначала согласуем модель и проверяем существующие контракты. Затем рисуем карточки и только после этого меняем код.
 
-1. **Согласовать словарь:** Source, Shape, optional Column metadata, Role, Label, Presentation, Task, Evaluation и Theme. Serialization не вводить как отдельную пользовательскую ось.
-2. **Проверить формы данных:** использовать реальные примеры Anki для Scalar, List и Table, включая HTML внутри значения и разделители внутри контента.
-3. **Проверить Column metadata:** убедиться, что простые таблицы работают с именами column1...columnN, а явная схема нужна только там, где требуется смысл, тип или идентичность.
-4. **Проверить Presentation:** нарисовать один List в режимах All и Step, а одну Table — с проекцией одной, двух и всех колонок.
-5. **Проверить контракты задач:** нарисовать Front, состояние попытки и Back для Reveal (включая Progressive Cloze), Assign (профили Select и Categorize), Answer и Reorder.
-6. **Создать SVG-атлас:** один SVG на функциональный паттерн, с Front, Back, ключевыми состояниями и узкой композицией. SVG объясняет визуальный контракт; Markdown описывает данные и поведение.
-7. **Описать контракты содержимого/задач:** определить вход, выход/состояние попытки, оценку, пустое состояние и поведение при ошибках.
-8. **Предложить публичную JSON-структуру:** проверить примеры этого документа на реальных сценариях создания карточек. Удалять настройки, которые не решают конкретную задачу.
-9. **Только затем планировать реализацию:** сначала фундамент данных/Presentation, затем по одному семейству содержимого или профилю задачи. Не совмещать концептуальный пересмотр с широкой переписью CSS.
+1. **Согласовать словарь:** Source, Shape, optional Column metadata, Role, Label, Presentation, Task, Evaluation, CardConfig и Theme. Serialization не вводить как отдельную пользовательскую ось.
+2. **Проверить реальные Shape:** Scalar, List и Table; проверить текущие правила escaping, HTML внутри List и text-only Table cells.
+3. **Проверить CardConfig:** один template-level separator и одно per-note переопределение; то же для row/column separators Table. Убедиться, что пустой и некорректный CardConfig возвращает template defaults.
+4. **Проверить типы колонок:** Table без metadata использует column1...columnN и text по умолчанию; проверить Number sort/Sequence и Boolean Collection selection.
+5. **Проверить Presentation:** All, Limit, Expand и Step на коротком и длинном List; отдельно Hint Reveal; Matrix с optional column projection.
+6. **Проверить восстановление состояния:** повторно проверить известные localStorage-пути Regex Input, Collection, Categorize и Sequence; не объединять их в одно неподтверждённое общее поведение.
+7. **Сделать Randomized Cloze prototype:** несколько альтернативных предложений с одинаковыми c1/c2 mappings; случайный выбор на Front; сохранение индекса; точное восстановление на Back. Проверить Desktop и AnkiMobile — reference implementation предупреждает, что AnkiMobile может вести себя иначе.
+8. **Создать SVG-атлас:** Front, Back, ключевые состояния и узкая композиция для View/Reveal, Matrix, Assign Select/Categorize, Reorder, Answer и Randomized Cloze.
+9. **Описать контракты:** определить input, output/attempt state, evaluation, empty state и failure behavior для каждого интерактивного паттерна.
+10. **Предложить публичную JSON-структуру:** проверить примеры этого документа на реальных сценариях создания карточек. Удалять настройки, которые не решают конкретную задачу.
+11. **Только затем планировать реализацию:** сначала фундамент данных/Presentation/CardConfig, затем по одному семейству содержимого или профилю задачи. Не совмещать концептуальный пересмотр с широкой переписью CSS.
 
 Этап считается проверенным только после принятия модели владельцем и согласования репрезентативных SVG. Этот черновик сам по себе не разрешает менять код.
 
@@ -974,25 +983,27 @@ flowchart LR
 |---|---|
 | Source | Поле Anki или другой объявленный источник |
 | Shape | Scalar, List или Table; также определяет стандартную грамматику разбора |
-| Column metadata | Необязательные имена, типы и свойства колонок Table |
-| Role | Семантический смысл содержимого |
+| Column metadata | Необязательные имена/типы колонок Table |
+| Role | Учебная функция содержимого: Focus, Prompt, Recall, Hint или Context |
 | Label | Буквальный видимый заголовок |
-| Emphasis | Визуальная заметность |
-| Presentation | Проекция, видимость записей и автоматический порядок |
+| Presentation | Видимость, выборка, порядок и проекция данных |
 | Task | Паттерн действия учащегося |
 | Assign profile | Вариант построения отношений: Select или Categorize |
-| Attempt | Сохранённый ответ учащегося и необходимый контекст задачи |
+| Attempt | Сохранённое действие учащегося и необходимый контекст |
 | Evaluation | Сравнение попытки с ожидаемыми данными |
-| Theme | Визуальный язык карточки |
-| Anki Cloze adapter | Мост к нативной генерации Cloze-карточек Anki |
-| Progressive Reveal | Пошаговое раскрытие фрагментов на одной карточке |
+| CardConfig | Ограниченные per-note overrides из поля Anki |
+| Theme | Визуальный язык, выбираемый CSS в Anki Styling |
+| Anki Cloze | Нативная система Cloze markers и Anki card generation |
+| Randomized Cloze | List альтернативных формулировок + случайный выбор одной с восстановлением на Back |
+| Reveal | Пошаговое раскрытие подсказок без оценки |
 
 Источники:
 
 - [Anki Manual — Field Replacements](https://docs.ankiweb.net/manual/templates/fields)
 - [Anki Manual — Cloze Deletion](https://docs.ankiweb.net/manual/editing#cloze-deletion)
+- [Expertium — Note Types to Avoid Pattern Matching](https://expertium.github.io/Avoid_Pattern_Matching.html)
+- [Randomized Cloze implementation](https://github.com/Vilhelm-Ian/Interactive_And_Randomize_Anki_Note_Types)
 - [Anki Manual — Adding and Editing Notes](https://docs.ankiweb.net/manual/editing)
-- [Anki Forums — Cloze deletion in successive order](https://forums.ankiweb.net/t/how-to-cloze-deletion-in-successive-order/29847)
 - [Current project architecture](../ARCHITECTURE.md)
 - [Current implementation status](../STATUS.md)
 - [Historical field-content research](UNIVERSAL_CONTENT_MODEL.md)
