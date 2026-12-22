@@ -182,25 +182,36 @@ CardConfig remains a bounded override mechanism, not an arbitrary JSON patch. It
 
 Themes are not part of this JSON contract. Visual appearance is selected by the CSS installed in Anki's Styling field.
 
-## 9. Semantic validation requirements
+## 9. Semantic and field-data validation
 
-> **ELI5 —** JSON Schema checks the shape of the configuration. The generator must also check that the pieces refer to each other correctly.
+> **ELI5 —** JSON Schema checks the JSON structure. The v4 semantic validator checks whether fields, Shapes, tasks, and Front/Back references fit together. Actual note values can only be checked after Anki supplies them.
 
-The JSON Schema cannot verify every cross-reference. The v4 validator must additionally enforce:
+### 9.1 Configuration-time validation
 
-1. Every field reference resolves to a declared Anki field shape; every declared `field_content` entry is used.
-2. A consumer receives the correct Shape: Content accepts a declared field shape; Reveal and Answer Prompt require List; Relation pools and relation pairs require Table; Reorder requires Table; native Cloze requires Scalar.
-3. Table column names are unique. Table row values match the declared number of columns and their declared types.
-4. Relation pools require `id:text` and `short:text`; `rich:text` is optional. Relation pairs require exactly `source_id:text` and `target_id:text`. Distractor pools contain one text ID column.
-5. Relation source and target record IDs are unique within each pool. Every expected pair references an existing source and target. Duplicate expected pairs are rejected.
-6. A one-record Relation source pool uses the Select presentation; multiple source records use the multi-question Relation presentation. The task name remains `relation` in both cases.
-7. Relation attempts compare sets of pairs. No Boolean answer-key column or separate Select evaluator is used.
-8. Reorder requires `position:number` and `value:text`, with unique finite positions.
-9. Task IDs are unique. Every `task_result.for` points to one Front task; task results cannot point to content or another result. A Back result cannot be declared for a Front-only Reveal.
-10. Randomized Cloze uses a matching ID on Front and Back; Front selects one alternative and Back restores it.
-11. List/Table separators are non-empty, and Table row/column separators do not contain one another. Presentation options are valid only for their selected mode (`limit` only with `mode: "limit"`; `initial_visible` and `display_limit` only with `mode: "expand"`).
-12. `name` is a safe single output-directory name; field references contain only valid Anki field names; `javascript`, when present, is a relative path.
-13. `local_config.field` is separate from all referenced data fields.
+The standard-library validator in `src/anki_template_generator/config/component_v4.py` complements the JSON Schema. Run it after JSON Schema validation. It checks facts available from the template configuration:
+
+1. Every field reference resolves to a declared Anki field Shape; every declared `field_content` entry is used. This includes field references in the optional header.
+2. Consumer/Shape compatibility: Content may display any declared Shape; Reveal and Answer Prompt require List; Relation pools and relation pairs require Table; Reorder requires Table; native Anki Cloze requires Scalar; Content rendered as Anki Cloze requires List; Answer Regex source requires Scalar.
+3. Table column identifiers are valid and unique, column types are supported, and row/column separators are non-empty and do not contain one another.
+4. Relation pool descriptors contain `id:text` and `short:text`; optional `rich` must be text. Expected-relation descriptors contain exactly `source_id:text` and `target_id:text`. A distractor descriptor contains exactly one `id:text` column.
+5. Reorder descriptors contain `position:number` and `value:text`.
+6. Presentation options match their Shape and mode. `show_columns` and column-sort `order.by` references must exist in the source Table.
+7. Task IDs are unique; tasks appear on Front; task results appear on Back and refer to a Front task. Reveal cannot have a task result.
+8. Randomized content has one Front `random_one` selector and one Back `restore` node with the same ID, source field, and render mode.
+9. `local_config.field` is separate from all referenced data fields. `name` is a safe single output-directory name; `javascript`, when present, is relative to the template file.
+
+This validator uses no third-party dependency and is not wired into the current v3 CLI. V4 generation integration remains a later task.
+
+### 9.2 Note-data validation at parse time
+
+The configuration validator cannot inspect field values stored in individual Anki notes. The Shape parser/runtime must validate these when it receives the actual field text:
+
+1. Each Table row has the expected number of cells; typed cells parse as the declared `text`, `boolean`, or finite `number` type.
+2. Relation Source and Target IDs are unique within their respective pools. Every expected pair points to an existing Source and Target ID; duplicate expected pairs are rejected.
+3. Reorder positions are finite numeric values and unique within the parsed table.
+4. Malformed field rows and invalid CardConfig overrides produce diagnostics and follow the documented fallback behavior.
+
+Select-versus-multi-question Relation presentation remains data-driven: the runtime chooses the one-source Select UI or the multi-source Relation UI from the number of parsed Source records. No separate task setting or config-time cardinality flag is introduced.
 
 ## 10. Explicitly excluded from v4
 
