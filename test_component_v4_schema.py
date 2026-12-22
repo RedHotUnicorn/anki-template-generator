@@ -1,6 +1,7 @@
 """Contract checks for the machine-readable Component Mode v4 schema."""
 
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -42,6 +43,39 @@ class ComponentV4SchemaTests(unittest.TestCase):
         table = self.schema["$defs"]["tableShape"]
         self.assertEqual(table["properties"]["shape"]["const"], "table")
         self.assertEqual(table["properties"]["columns"]["minItems"], 1)
+
+    def test_names_and_field_references_reject_template_injection_and_paths(self):
+        name_pattern = re.compile(self.schema["properties"]["name"]["pattern"])
+        field_pattern = re.compile(self.schema["$defs"]["fieldName"]["pattern"])
+
+        for valid_name in ("Vocabulary", "SQL Clause Order", "Basic_Text"):
+            with self.subTest(valid_name=valid_name):
+                self.assertRegex(valid_name, name_pattern)
+
+        for invalid_name in (".", "..", "../outside", "folder/name", r"folder\\name"):
+            with self.subTest(invalid_name=invalid_name):
+                self.assertIsNone(name_pattern.fullmatch(invalid_name))
+
+        for valid_field in ("Term", "City Categories", "CardConfig"):
+            with self.subTest(valid_field=valid_field):
+                self.assertRegex(valid_field, field_pattern)
+
+        for invalid_field in ("{{Term}}", "Field<Name", "Field>name", "Field\\nName"):
+            with self.subTest(invalid_field=invalid_field):
+                self.assertIsNone(field_pattern.fullmatch(invalid_field))
+
+    def test_presentation_schema_keeps_limit_and_expand_options_separate(self):
+        rules = self.schema["$defs"]["presentation"]["allOf"]
+        limit_rules = [
+            rule for rule in rules
+            if rule.get("if", {}).get("properties", {}).get("mode", {}).get("const") == "limit"
+        ]
+        self.assertTrue(limit_rules)
+        self.assertIn("limit", limit_rules[0]["then"]["required"])
+
+        content_rules = self.schema["$defs"]["contentNode"]["allOf"]
+        self.assertEqual(len(content_rules), 1)
+        self.assertIn("id", content_rules[0]["then"]["required"])
 
     def test_relation_is_the_only_linking_task(self):
         relation = self.schema["$defs"]["relationTask"]
