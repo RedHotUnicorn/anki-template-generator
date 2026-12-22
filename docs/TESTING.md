@@ -4,22 +4,17 @@
 
 From the repository root:
 
-```bash
+~~~bash
 python3 scripts/update_baseline.py --check
 python3 -m unittest -v
 python3 generator.py --help
 python3 generator.py generate-all examples --output /tmp/anki-template-generator-batch-check
-python3 generator.py generate examples/component_mode/template.json --output /tmp/anki-template-generator-check
-python3 generator.py generate examples/rich_content/template.json --output /tmp/anki-template-generator-rich-content
-python3 generator.py generate examples/hint/template.json --output /tmp/anki-template-generator-hint
-python3 generator.py generate examples/collections/choices/template.json --output /tmp/anki-template-generator-choices
-python3 generator.py generate examples/collections/sql-order/template.json --output /tmp/anki-template-generator-sql-order
-python3 generator.py generate examples/activity_sequence/template.json --output /tmp/anki-template-generator-sequence
-python3 generator.py generate examples/local_config/template.json --output /tmp/anki-template-generator-local-config
+python3 generator.py generate examples/01-basic-text/template.json --output /tmp/anki-template-generator-basic
+python3 generator.py generate examples/02-cloze-native/template.json --output /tmp/anki-template-generator-cloze
 git diff --check
-```
+~~~
 
-The `test_generator.py` suite currently has 79 tests and covers both generation modes, including the direct Activity-only inline-runtime regression, schema version 3, independent Front/Back composition, Header visibility, instance-scoped Term appearance, per-note CardConfig validation and generation, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, structured collections, batch CSS packaging, stale-JavaScript cleanup, and CLI errors. Additional Activity suites cover parser/model/selection, attempt state and lifecycle, Categorize component validation and generation, and the controller state machine under Node. Sequence suites cover typed-table parsing, numeric canonical ordering, ordered-ID attempt persistence/evaluation, component pairing and generation, focus/move controller actions, and a Node-backed DOM/pointer harness for drag start, cancellation, successful reorder cleanup, and top/bottom edge auto-scroll. The harness does not emulate Anki's actual WebView or replace the manual drag checks. Node-backed runtime checks skip if Node is not installed. The GitHub Actions workflow also builds a fresh wheel, installs it into a clean virtual environment, and generates the Vocabulary Starter, Categorize, and Sequence examples from outside the checkout to verify installed package resources. `--help` should list `generate` and `generate-all`; batch generation creates `combined.css` by default, while `--no-combined-css` disables it. The Vocabulary Starter example generates its normal bundle and `javascript.js`; the term plus Rich Content example generates `front.html`, `back.html`, `styling.css`, and `INSTALL.txt` without `javascript.js`.
+The `test_generator.py` suite currently has 79 tests and covers both generation modes, including the direct Activity-only inline-runtime regression, schema version 3, independent Front/Back composition, Header visibility, instance-scoped Term appearance, per-note CardConfig validation and generation, Hint behavior, Regex Input including multiple question prompts, text/HTML question rendering on both sides, Rich Content, structured collections, batch CSS packaging, stale-JavaScript cleanup, and CLI errors. Additional Activity suites cover parser/model/selection, attempt state and lifecycle, Categorize component validation and generation, and the controller state machine under Node. Sequence suites cover typed-table parsing, numeric canonical ordering, ordered-ID attempt persistence/evaluation, component pairing and generation, focus/move controller actions, and a Node-backed DOM/pointer harness for drag start, cancellation, successful reorder cleanup, and top/bottom edge auto-scroll. The harness does not emulate Anki's actual WebView or replace the manual drag checks. Node-backed runtime checks skip if Node is not installed. The GitHub Actions workflow also builds a fresh wheel, installs it into a clean virtual environment, and generates the Vocabulary Starter, Categorize, and Sequence examples from outside the checkout to verify installed package resources. `--help` should list `generate` and `generate-all`; batch generation creates `combined.css` by default, while `--no-combined-css` disables it. The `01-basic-text` example generates a minimal bundle without `javascript.js`; `03-text-rich` demonstrates the richer vocabulary composition and includes its configured `javascript.js`.
 
 `python3 -m unittest -v` also runs a byte-level output baseline check. The compact input fixtures are under `tests/fixtures/baseline/`; `sha256.json` records a digest for each output file in four scenarios rather than storing copies of generated HTML/CSS/JavaScript. The test generates each scenario twice into temporary directories and reports mismatches by scenario and filename. The manifest includes Component Mode with and without JavaScript, and Custom HTML with the repeatable renderer both with and without a separate user JavaScript source. A missing `javascript.js` is part of each scenario's expected file set. Update this baseline only as a deliberate, reviewed behavior change after inspecting the per-file diff.
 
@@ -43,11 +38,11 @@ Every generated `front.html` should begin with readable ATG comments and contain
 
 ## Component labels and Term sizing
 
-Generate `examples/component_mode/template.json`. Confirm component labels (including `TERM`, `CORE`, and list field names) are hidden by default. Set `"show_label": true` on an individual Term, list, Collection, or Rich Content component and confirm only that component's heading appears. Set a custom `"label"` on a supported component and confirm the text changes. Try Term `font_size` values `small`, `medium`, `large`, and `xlarge` on both Front and Back. Confirm the word uses regular (not bold) weight and the size remains usable on a narrow phone screen and in Night Mode. The legacy `appearance: "compact"` option should continue to map to `medium`.
+Generate `examples/03-text-rich/template.json`. Confirm component labels (including `TERM`, `CORE`, and list field names) are hidden by default. Set `"show_label": true` on an individual Term, list, Collection, or Rich Content component and confirm only that component's heading appears. Set a custom `"label"` on a supported component and confirm the text changes. Try Term `font_size` values `small`, `medium`, `large`, and `xlarge` on both Front and Back. Confirm the word uses regular (not bold) weight and the size remains usable on a narrow phone screen and in Night Mode. The legacy `appearance: "compact"` option should continue to map to `medium`.
 
 ## Per-note CardConfig checks
 
-Generate `examples/local_config/template.json` and create the four fields named in its README. Put the sample JSON in `CardConfig`. Confirm that field-level separator, label, and font-size overrides work, that the Collection ID `choices` selects four rows on both sides, and that Front/Back use their separate local ordering. Clear `CardConfig` and confirm template defaults return. Test malformed JSON, an unsupported option, invalid separators, an invalid selection mode/count, and an invalid Collection order: none should break the card; defaults should remain and a warning should appear in Diagnostics when available. Also generate a Term-only template with `local_config` enabled and confirm that existing visual overrides still work without list components.
+Use `03-text-rich` to test note-level overrides for Term and repeatable text fields. Use `05-matrix-view` with fields `Question`, `Rows`, and `CardConfig` to test a Collection override by ID: make the `matrix` selection smaller, change Front/Back ordering independently, then clear `CardConfig` and confirm template defaults return. Also test malformed JSON, an unsupported option, invalid separators, invalid selection mode/count, and invalid Collection order; none should break the card, and Diagnostics should report a warning when available.
 
 Generate the SQL Clause Order and Categorize examples. Confirm their generated `INSTALL.txt` includes `CardConfig`. Leave it blank and verify unchanged default behavior. Then test the documented per-note examples: the SQL override selects a subset that Back restores and sorts by numeric position; the Activity override uses the requested selection mode/count while Back restores the same attempt. Test an invalid Activity count and an invalid Collection order to verify each falls back to the template setting and reports a warning.
 
@@ -62,10 +57,10 @@ Compare the hierarchy of Term, component headings, list content, and Activity te
 Generate the dedicated example:
 
 ```bash
-python3 generator.py generate examples/activity_categorize/template.json --output /tmp/anki-template-activity
+python3 generator.py generate examples/06-categorize/template.json --output /tmp/anki-template-activity
 ```
 
-Create a test note type with the fields listed in the generated `INSTALL.txt`. Use the example values from [the Activity README](../examples/activity_categorize/README.md).
+Create a test note type with the fields listed in the generated `INSTALL.txt`. Use the example values from [the Activity README](../examples/README.md#06-categorize).
 
 **Current implementation note:** the Categorize information architecture was revised after the first Editorial pass. Earlier manual checks below do not verify the updated question navigator, hierarchy-first Back, or secondary matrix disclosure. Re-run the affected checks in Anki before closing this work.
 
@@ -84,10 +79,10 @@ Use five categories and a larger set (for example 20), long category names, and 
 Generate the dedicated example:
 
 ```bash
-python3 generator.py generate examples/activity_sequence/template.json --output /tmp/anki-template-activity-sequence
+python3 generator.py generate examples/07-reorder/template.json --output /tmp/anki-template-activity-sequence
 ```
 
-Create a test note type with the single field `Clauses`, then install the generated Front, Back, and Styling. Use the rows from [the Sequence README](../examples/activity_sequence/README.md).
+Create a test note type with the single field `Clauses`, then install the generated Front, Back, and Styling. Use the rows from [the Sequence README](../examples/README.md#07-reorder).
 
 On Front, verify that all clauses appear in a shuffled order and the numeric positions are not shown. Tap a row's text to select it; the selected marker should remain on that row. Drag the dedicated handle to move the row. The handle alone disables touch scrolling for the duration of a drag; dragging the text area or the space between rows should still allow normal page scrolling. After a successful drag, the row should remain selected and the updated order should be saved.
 
@@ -115,7 +110,7 @@ For Structured Choices, enter one row per line in the `Choices` field, for examp
 
 Confirm Front shows five selected values without correctness, Back shows the same five values with `+` / `−`, and a later card presentation can choose a different subset. Test fewer true rows than the requested balanced count, fewer false rows, malformed column counts, invalid boolean values, an escaped `\~`, empty input, and Night Mode. Confirm malformed rows do not prevent valid rows from displaying. Inspect skipped-row events in the Diagnostics overlay; collection warnings also fall back to the console when the diagnostics collector is unavailable.
 
-For SQL Clause Order, enter the rows from `examples/collections/sql-order/README.md`. Confirm Front is shuffled and Back displays the same rows sorted numerically by `position` (so `2` appears before `10`). Test the actual Anki editor's line-break markup on Desktop and AnkiMobile; Python/Node tests cannot establish whether a client exposes the expected rendered text through the WebView's `innerText`.
+For the Reorder example, enter the `Clauses` rows from `testing/UNIVERSAL_TEST_NOTE.md`. Confirm Front starts shuffled and Back restores the submitted order while showing the canonical numeric positions (including correct numeric ordering such as `2` before `10`). Test the actual Anki editor's line-break markup on Desktop and AnkiMobile; Python/Node tests cannot establish whether a client exposes the expected rendered text through the WebView's `innerText`.
 
 For the Editorial visual pass, confirm that both examples use open rows with thin horizontal separators and no nested row cards. SQL Clause Order should show its numeric position as a quiet, right-aligned gutter on Back while clause text carries the visual weight. Structured Choices should show `+` / `−` as compact semantic source-data markers on Back, not as checkboxes or circular badges. Confirm the Back-side Collection has no white inset panel, then check a narrow phone width and Night Mode.
 
@@ -190,7 +185,7 @@ REPO="$(pwd)"
 cd /tmp
 /tmp/anki-template-generator-venv/bin/python -c 'import anki_template_generator; print(anki_template_generator.__file__)'
 /tmp/anki-template-generator-venv/bin/anki-template-generator --help
-/tmp/anki-template-generator-venv/bin/anki-template-generator generate "$REPO/examples/component_mode/template.json" --output /tmp/anki-template-generator-installed-component
+/tmp/anki-template-generator-venv/bin/anki-template-generator generate "$REPO/examples/03-text-rich/template.json" --output /tmp/anki-template-generator-installed-component
 /tmp/anki-template-generator-venv/bin/anki-template-generator generate /tmp/anki-template-generator-custom-html/template.json --output /tmp/anki-template-generator-installed-custom-html
 ```
 
@@ -210,7 +205,7 @@ Anki templates are attached to **note types**, not individual notes. Replacing F
 
 ## Reusable test note
 
-For one reusable Basic note that exercises every Basic example, use the field values and setup instructions in [the Universal Test Bench](../examples/test_bench/README.md). The same note can be reused while replacing the installed template for each Basic example. The Cloze example is the only exception because it requires Anki's Cloze note type; the test bench documents the separate Cloze note.
+For one reusable Basic note that exercises every Basic example, use the field values and setup instructions in [the Universal Test Bench](testing/UNIVERSAL_TEST_NOTE.md). The same note can be reused while replacing the installed template for each Basic example. The Native Cloze example is the only exception because it requires Anki's Cloze note type; the test-note document describes the separate Cloze note.
 
 ## Manual Anki Desktop check
 
@@ -242,7 +237,7 @@ The diagnostics collector is initialized automatically whenever the Interaction 
 For manual client checks, use a bundle generated from the current source, not an older copy already under `generated/`. Generate it locally with:
 
 ```bash
-python3 generator.py generate examples/component_mode/template.json --output generated
+python3 generator.py generate examples/03-text-rich/template.json --output generated
 ```
 
 On desktop, add an optional keyboard binding to `interaction.keyboard`, for example:
@@ -267,7 +262,7 @@ Record the client version, OS, steps completed, and any rendering/interaction di
 
 ## Manual Hint check
 
-Generate `examples/hint/template.json`. Create a Basic note type with `Term` and `Hints` fields, then install the generated Front, Back, and Styling. Test `Hints` values `d__ H___|d__ Hund`, a single hint, and an empty value. Confirm Hint levels preserve their field order by default; temporarily set `"order": "random"` and verify that they are shuffled. Confirm the placeholder appears first, the counter starts at `0 / N`, `stop` disables at the last hint, `cycle` wraps to the first actual hint without showing the placeholder again, and empty fields hide the component. When testing active navigation, slot 4 moves backward only between revealed hints; it must not restore the initial `?` placeholder. Visually confirm the control is an open row bounded by quiet rules, the progress count remains secondary, the next-step cue disappears when `stop` reaches its last hint, and the disabled state looks muted without shrinking the 44px touch target. Check the active-section tint, Night Mode, and a narrow window. These checks are not replaced by the Node tests.
+Hint is included in `examples/03-text-rich/template.json` and was manually tested and confirmed working in Anki on 2026-12-22. The following procedure is retained as a targeted regression checklist when Hint rendering or runtime changes: use the Basic test note described in `testing/UNIVERSAL_TEST_NOTE.md`. Test `Hints` values `d__ H___|d__ Hund`, a single hint, and an empty value. Confirm Hint levels preserve their field order by default; temporarily set `"order": "random"` and verify that they are shuffled. Confirm the placeholder appears first, the counter starts at `0 / N`, `stop` disables at the last hint, `cycle` wraps to the first actual hint without showing the placeholder again, and empty fields hide the component. When testing active navigation, slot 4 moves backward only between revealed hints; it must not restore the initial `?` placeholder. Visually confirm the control is an open row bounded by quiet rules, the progress count remains secondary, the next-step cue disappears when `stop` reaches its last hint, and the disabled state looks muted without shrinking the 44px touch target. Check the active-section tint, Night Mode, and a narrow window. These checks are not replaced by the Node tests.
 
 ## Manual Rich Content check
 
@@ -275,12 +270,12 @@ Use the separate [Rich Content example](../examples/rich_content/README.md) to c
 
 ## Manual Activity Dimension rich-content check
 
-Generate `examples/activity_categorize/template.json` and install the paired Front/Back templates in a test note type. In a dimension field, compare a plain row such as `| berlin ~ Berlin` with a rich row such as `| munich ~ Munich ~ <img src="munich.png" alt="Munich">`. Add the referenced image to Anki's media collection. Confirm that the rich representation appears for the question, answer-pool choice, selected-answer chip, and Back result, while the two-part row still displays its short text. Also check the Overview, Target → Source direction, Night Mode, and a narrow/mobile screen. Rich content is carried into the saved attempt so it should remain identical on Back. This is HTML rendering only; audio playback controls and media packaging are not part of this change.
+Generate `examples/06-categorize/template.json` and install the paired Front/Back templates in a test note type. In a dimension field, compare a plain row such as `| berlin ~ Berlin` with a rich row such as `| munich ~ Munich ~ <img src="munich.png" alt="Munich">`. Add the referenced image to Anki's media collection. Confirm that the rich representation appears for the question, answer-pool choice, selected-answer chip, and Back result, while the two-part row still displays its short text. Also check the Overview, Target → Source direction, Night Mode, and a narrow/mobile screen. Rich content is carried into the saved attempt so it should remain identical on Back. This is HTML rendering only; audio playback controls and media packaging are not part of this change.
 
 ## Manual list ordering check
 
-Generate `examples/component_mode/template.json`. Confirm Definitions, Examples, and Mnemonics are shuffled by default. Set `"order": "original"` on one list and regenerate; confirm that list follows the source field order. The Vocabulary Starter Hint inherits source order by default; set `"order": "random"` only when shuffling is intentional. For a `step` list, confirm that navigation follows the shuffled sequence.
+Generate `examples/03-text-rich/template.json`. Confirm Definitions, Examples, and Mnemonics are shuffled by default. Set `"order": "original"` on one list and regenerate; confirm that list follows the source field order. The Vocabulary Starter Hint inherits source order by default; set `"order": "random"` only when shuffling is intentional. For a `step` list, confirm that navigation follows the shuffled sequence.
 
 ## Manual Regex Input check
 
-Generate `examples/regex_input/template.json` and install the templates in a Basic note type. Create the fields listed in the generated `INSTALL.txt`: `AnswerRegex`, `Questions`, and `Term`. Set `Term` to `Hund`, `Questions` to `What is the German word for dog? | Translate “dog” into German.`, and `AnswerRegex` to `/(der\\s*)?Hund/i`. On Front, confirm the prompt and answer sit inside one open Editorial section bounded by quiet horizontal rules. The small `Question` and `Your answer` captions should read as restrained metadata; the prompt uses serif reading typography and the answer field is an open underline, not a large filled box. Because Front contains only one rendered component, it must not show an active-section marker. The input must remain at least 44px high and show a clear focus indicator; check a long prompt and a narrow phone width. Confirm that there is only one input and no submit button. Type `Hund`, then use Anki Show Answer; Back should show the same selected question first, followed by the compact Term as the correct answer with a solid green underline, without visible status text. When Back has multiple rendered components, only the currently active component should receive the horizontal rule-and-tint marker; it must never use the generic vertical green rail. Repeat with `Katze`; Term should receive an orange dashed underline. An empty answer should also produce the orange dashed state. Set an invalid regular expression and confirm the Term receives a muted-gray dotted underline. Reopen/review the card several times to verify the prompt can vary. Also check empty Questions and Night Mode. The selected question index and typed input are saved in guarded `localStorage`; if storage is unavailable, the first question is used and Back cannot show answer feedback.
+Generate `examples/04-answer-regex/template.json` and install the templates in a Basic note type. Create the fields listed in the generated `INSTALL.txt`: `AnswerRegex`, `Questions`, and `Term`. Set `Term` to `Hund`, `Questions` to `What is the German word for dog? | Translate “dog” into German.`, and `AnswerRegex` to `/(der\\s*)?Hund/i`. On Front, confirm the prompt and answer sit inside one open Editorial section bounded by quiet horizontal rules. The small `Question` and `Your answer` captions should read as restrained metadata; the prompt uses serif reading typography and the answer field is an open underline, not a large filled box. Because Front contains only one rendered component, it must not show an active-section marker. The input must remain at least 44px high and show a clear focus indicator; check a long prompt and a narrow phone width. Confirm that there is only one input and no submit button. Type `Hund`, then use Anki Show Answer; Back should show the same selected question first, followed by the compact Term as the correct answer with a solid green underline, without visible status text. When Back has multiple rendered components, only the currently active component should receive the horizontal rule-and-tint marker; it must never use the generic vertical green rail. Repeat with `Katze`; Term should receive an orange dashed underline. An empty answer should also produce the orange dashed state. Set an invalid regular expression and confirm the Term receives a muted-gray dotted underline. Reopen/review the card several times to verify the prompt can vary. Also check empty Questions and Night Mode. The selected question index and typed input are saved in guarded `localStorage`; if storage is unavailable, the first question is used and Back cannot show answer feedback.
