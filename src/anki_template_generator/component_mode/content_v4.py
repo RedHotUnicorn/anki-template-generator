@@ -78,13 +78,13 @@ def render_content_node(node, field_content):
         "field": field_name,
         "shape": shape,
         "role": role,
-        "presentation": _presentation_config(presentation, shape),
     }
     if shape == "list":
         separator = descriptor.get("separator", "|")
         if not isinstance(separator, str) or not separator:
             raise ContentRenderError("List separator must be a non-empty string.")
         config["separator"] = separator
+        config["presentation"] = _presentation_config(presentation, shape)
     elif shape == "table":
         columns = descriptor.get("columns")
         if not isinstance(columns, list) or not columns:
@@ -184,11 +184,12 @@ def content_node_requires_runtime(node, field_content):
     descriptor = field_content.get(field_name) if isinstance(field_content, Mapping) else None
     return (
         isinstance(descriptor, Mapping)
+        and isinstance(descriptor.get("shape"), str)
         and descriptor.get("shape") in {"list", "table"}
     )
 
 
-def _presentation_config(presentation, shape):
+def _presentation_config(presentation, shape, column_names=None):
     if shape == "scalar":
         if presentation:
             raise ContentRenderError("Scalar Content does not use List/Table presentation options.")
@@ -260,7 +261,7 @@ def _presentation_config(presentation, shape):
         direction = order.get("direction", "asc")
         if not isinstance(by, str) or not by:
             raise ContentRenderError("Column sort requires a non-empty 'by' value.")
-        if by not in seen_names:
+        if column_names is None or by not in column_names:
             raise ContentRenderError("Column sort references an unknown Table column.")
         if not isinstance(direction, str) or direction not in ("asc", "desc"):
             raise ContentRenderError("Column sort direction must be 'asc' or 'desc'.")
@@ -279,7 +280,7 @@ def _presentation_config(presentation, shape):
             or len(show_columns) != len(set(show_columns))
         ):
             raise ContentRenderError("show_columns must be an array of unique column names.")
-        unknown_columns = set(show_columns) - seen_names
+        unknown_columns = set(show_columns) - (column_names or set())
         if unknown_columns:
             raise ContentRenderError("show_columns references an unknown Table column.")
         normalized["show_columns"] = list(show_columns)
