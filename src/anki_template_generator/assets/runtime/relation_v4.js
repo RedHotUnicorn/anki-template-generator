@@ -897,7 +897,7 @@
       if (!Number.isInteger(index) || index < 0 || index >= panels.length) return false;
       if (focusIndex >= 0) {
         panels[focusIndex].className = panels[focusIndex].className
-          .replace(/\\bis-focused\\b/g, "").replace(/\\s+/g, " ").trim();
+          .replace(/\bis-focused\b/g, "").replace(/\s+/g, " ").trim();
         panels[focusIndex].setAttribute("aria-current", "false");
       }
       focusIndex = index;
@@ -997,6 +997,70 @@
     list.appendChild(item);
   }
 
+
+  function registerGlobalAction(name, handler) {
+    var templateApi = root.AnkiTemplate;
+    if (!templateApi || typeof templateApi.registerGlobalAction !== "function") {
+      return false;
+    }
+    return templateApi.registerGlobalAction(name, handler);
+  }
+
+  function currentFrontController() {
+    if (!root.document) return null;
+    var cardRoot = root.document.querySelector(".anki-component-card--front");
+    if (!cardRoot || typeof cardRoot.querySelector !== "function") return null;
+    var host = cardRoot.querySelector("[data-atg-v4-relation]");
+    return host && host._atgV4RelationController || null;
+  }
+
+  function currentBackResultsController() {
+    if (!root.document) return null;
+    var cardRoot = root.document.querySelector(".anki-component-card--back");
+    if (!cardRoot || typeof cardRoot.querySelectorAll !== "function") return null;
+    var hosts = cardRoot.querySelectorAll("[data-atg-v4-relation-result]");
+    for (var index = 0; index < hosts.length; index += 1) {
+      if (hosts[index]._atgV4RelationResultsController) {
+        return hosts[index]._atgV4RelationResultsController;
+      }
+    }
+    return null;
+  }
+
+  function frontAction(method, argument) {
+    var controller = currentFrontController();
+    if (!controller || controller.getView() !== "edit") return false;
+    return controller[method](argument);
+  }
+
+  function optionFocusAction(delta) {
+    var results = currentBackResultsController();
+    if (results) return results.moveResult(delta);
+    return frontAction("moveGroup", delta);
+  }
+
+  function registerRelationActions() {
+    registerGlobalAction("relation.option_previous", function () {
+      return optionFocusAction(-1);
+    });
+    registerGlobalAction("relation.option_next", function () {
+      return optionFocusAction(1);
+    });
+    registerGlobalAction("relation.question_previous", function () {
+      return frontAction("moveQuestion", -1);
+    });
+    registerGlobalAction("relation.question_next", function () {
+      return frontAction("moveQuestion", 1);
+    });
+    registerGlobalAction("relation.answer_toggle", function () {
+      return frontAction("toggleFocusedGroup");
+    });
+    registerGlobalAction("relation.overview_toggle", function () {
+      var controller = currentFrontController();
+      return controller ? controller.toggleOverview() : false;
+    });
+  }
+
   function readConfig(host) {
     try {
       return JSON.parse(host.getAttribute("data-atg-v4-relation-config") || "{}");
@@ -1080,6 +1144,7 @@
           }
         );
         host._atgV4RelationController = controller;
+        registerRelationActions();
         renderFront(controller, mount, config);
         if (!started.persisted) {
           warn("RELATION_ATTEMPT_NOT_PERSISTED",
@@ -1122,7 +1187,9 @@
         }
         var evaluation = evaluateAttempt(restored.state, model.expectedPairs);
         if (!evaluation.valid) throw new Error(evaluation.errors[0].message);
-        renderResult(model, restored.state, evaluation, mount);
+        host._atgV4RelationResultsController =
+          renderResult(model, restored.state, evaluation, mount);
+        registerRelationActions();
       } catch (error) {
         showMessage(mount, "Relation result unavailable", error.message);
         warn("RELATION_RESULT_INITIALIZATION_FAILED", error.message, { taskId: config.id });
@@ -1144,6 +1211,9 @@
   api.begin = begin;
   api.restore = restore;
   api.createController = createController;
+  api.createResultController = createResultController;
+  api.registerActions = registerRelationActions;
   api.initializeFront = initializeFront;
   api.initializeBack = initializeBack;
+  registerRelationActions();
 })(typeof window !== "undefined" ? window : globalThis);
