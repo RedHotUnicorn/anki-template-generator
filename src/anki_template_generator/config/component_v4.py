@@ -176,7 +176,6 @@ class _ComponentV4SemanticValidator:
                 kind = node.get("kind")
                 if kind == "content":
                     self._validate_content_node(node, side, path)
-                    self._read_ref(node.get("source"), path + ".source")
                 elif kind == "anki_cloze":
                     field = self._read_ref(node.get("source"), path + ".source")
                     self._require_shape(field, "scalar", path + ".source")
