@@ -192,7 +192,7 @@ def parse_table(raw_value, descriptor, field="<field>"):
             continue
         seen_names.add(name)
         column_type = column.get("type", "text")
-        if column_type not in {"text", "boolean", "number"}:
+        if not isinstance(column_type, str) or column_type not in {"text", "boolean", "number"}:
             diagnostics.append(
                 ShapeDiagnostic(
                     field,
