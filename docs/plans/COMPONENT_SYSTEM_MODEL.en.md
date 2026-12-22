@@ -49,30 +49,35 @@ Theme sits outside the content model. It maps Roles and component states to typo
 
 ~~~mermaid
 flowchart TD
-    A["Anki note field"] --> B{"What is the field Shape?"}
-    B -->|Scalar| C["Read the whole field"]
-    B -->|List| D["Parse List records"]
-    B -->|Table| E["Parse Table rows and columns"]
-    C --> F["Normalized data"]
-    D --> F
-    E --> F
-    F --> G{"Is Randomized Cloze required?"}
-    G -->|Yes| H["Select one alternative"]
-    H --> I["Persist selected index for Back"]
-    G -->|No| J["Ordinary Presentation"]
-    I --> K["Render / Anki Cloze filter"]
-    J --> K
-    K --> L{"What does the learner do?"}
-    L -->|Nothing| M["View"]
-    L -->|Reveal a hint| N["Reveal"]
-    L -->|Select or connect| O["Assign: Select / Categorize"]
-    L -->|Change order| P["Reorder"]
-    L -->|Enter a response| Q["Answer"]
-    M --> R["CSS / Theme"]
-    N --> R
-    O --> R
-    P --> R
-    Q --> R
+    A["Anki note field"] --> B{"Apply Anki Cloze filter?"}
+    B -->|Yes| C["Anki: {{cloze:Field}}"]
+    B -->|No| D["Original field content"]
+    C --> E["Rendered field HTML"]
+    D --> E
+    E --> F{"What is the field Shape?"}
+    F -->|Scalar| G["Read the whole field"]
+    F -->|List| H["Parse List records"]
+    F -->|Table| I["Parse Table rows and columns"]
+    G --> J["Normalized data"]
+    H --> J
+    I --> J
+    J --> K{"Is Randomized Cloze required?"}
+    K -->|Yes| L["Select one alternative"]
+    L --> M["Persist selected index for Back"]
+    K -->|No| N["Ordinary Presentation"]
+    M --> O["Show the selected variant"]
+    N --> O
+    O --> P{"What does the learner do?"}
+    P -->|Nothing| Q["View"]
+    P -->|Reveal a hint| R["Reveal"]
+    P -->|Select or connect| S["Assign: Select / Categorize"]
+    P -->|Change order| T["Reorder"]
+    P -->|Enter a response| U["Answer"]
+    Q --> V["CSS / Theme"]
+    R --> V
+    S --> V
+    T --> V
+    U --> V
 ~~~
 
 CardConfig is not a new data layer or an arbitrary schema override. It is a constrained set of per-note overrides applied before the relevant parser or behavior.
