@@ -117,6 +117,8 @@ Confirm Front shows five selected values without correctness, Back shows the sam
 
 For SQL Clause Order, enter the rows from `examples/collections/sql-order/README.md`. Confirm Front is shuffled and Back displays the same rows sorted numerically by `position` (so `2` appears before `10`). Test the actual Anki editor's line-break markup on Desktop and AnkiMobile; Python/Node tests cannot establish whether a client exposes the expected rendered text through the WebView's `innerText`.
 
+For the Editorial visual pass, confirm that both examples use open rows with thin horizontal separators and no nested row cards. SQL Clause Order should show its numeric position as a quiet, right-aligned gutter on Back while clause text carries the visual weight. Structured Choices should show `+` / `−` as compact semantic source-data markers on Back, not as checkboxes or circular badges. Confirm the Back-side Collection has no white inset panel, then check a narrow phone width and Night Mode.
+
 ## Wheel and installed CLI checks
 
 The project uses the setuptools backend declared in `pyproject.toml`. Build a wheel from the repository root without editable installation:

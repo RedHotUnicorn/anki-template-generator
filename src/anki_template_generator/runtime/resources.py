@@ -100,3 +100,8 @@ def load_sequence_css(scope_class=None):
     """Return card-scoped styles used only by Sequence Activity."""
     css = _read_asset(("assets", "themes", "editorial", "sequence.css"))
     return _scoped_css(css, scope_class)
+
+def load_collection_css(scope_class=None):
+    """Return card-scoped styles used only by templates containing Collection."""
+    css = _read_asset(("assets", "themes", "editorial", "collection.css"))
+    return _scoped_css(css, scope_class)
