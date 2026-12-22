@@ -48,8 +48,21 @@ class ThemePreviewTests(unittest.TestCase):
 
         self.assertEqual(failed, [])
         generated_configs = [config_path for config_path, _ in succeeded]
-        self.assertIn(
-            ROOT / "examples" / "design_lab" / "editorial_card" / "template.json",
+        expected_examples = {
+            ROOT / "examples" / name / "template.json"
+            for name in (
+                "01-basic-text",
+                "02-cloze-native",
+                "03-text-rich",
+                "04-answer-regex",
+                "05-collection",
+                "06-categorize",
+                "07-reorder",
+            )
+        }
+        self.assertEqual(set(generated_configs), expected_examples)
+        self.assertNotIn(
+            ROOT / "docs" / "design" / "archive" / "design_lab" / "editorial_card" / "template.json",
             generated_configs,
         )
 
