@@ -204,4 +204,4 @@ Use [Implementation Status](STATUS.md) and this architecture document for curren
 
 ## Client boundary
 
-Python validation and Node tests do not run Anki's template engine or confirm rendering in Anki's WebView. Front/Back composition, `FrontSide`, Night Mode, narrow layouts, JavaScript behavior, and client-specific interactions still require the manual Anki procedure in [Testing](TESTING.md). No visual Anki-client QA is recorded as complete.
+Python validation and Node tests do not run Anki's template engine or confirm rendering in Anki's WebView. Focused owner-confirmed Anki checks are recorded for the Vocabulary/Editorial baseline, Hint, Regex Input, Rich Content, Categorize, and Sequence; their scope and remaining client limits are summarized in [Implementation Status](STATUS.md) and [Integrated Editorial Review](plans/INTEGRATED_EDITORIAL_REVIEW.md). This is not a claim that every client/version combination has passed a full matrix. Repeat the relevant procedure in [Testing](TESTING.md) only when a component changes or a concrete compatibility issue is investigated.
