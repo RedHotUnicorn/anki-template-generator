@@ -21,13 +21,23 @@ class V4RelationRuntimeTests(unittest.TestCase):
 const fs = require("fs");
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 global.window = {};
+const registeredActions = Object.create(null);
+window.AnkiTemplate = {
+  registerGlobalAction: (name, handler) => {
+    registeredActions[name] = handler;
+    return true;
+  },
+  reportDiagnostic: () => {}
+};
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
 eval(fs.readFileSync(process.argv[3], "utf8"));
 eval(fs.readFileSync(process.argv[4], "utf8"));
 const api = window.AnkiTemplateV4Relation;
 const parsed = api.parseData(input.config, input.fields);
-if (input.action === "parse") {
+if (input.action === "actions") {
+  process.stdout.write(JSON.stringify(Object.keys(registeredActions).sort()));
+} else if (input.action === "parse") {
   process.stdout.write(JSON.stringify(parsed));
 } else if (input.action === "build") {
   const model = api.buildModel(parsed, input.config.direction);
@@ -93,12 +103,47 @@ if (input.action === "parse") {
   const selected = controller.getSelectedGroupIds();
   controller.toggleGroup("t1");
   const cleared = controller.getSelectedGroupIds();
+  const moved = controller.moveGroup(1);
+  const focusIndex = controller.getGroupIndex();
+  const focusedToggle = controller.toggleFocusedGroup();
+  const focusedSelection = controller.getSelectedGroupIds();
+  const movedToEnd = controller.moveGroup(1);
+  const cannotMovePastEnd = controller.moveGroup(1);
   process.stdout.write(JSON.stringify({
     valid: controller.valid,
     itemCount: controller.getState().items.length,
     groupCount: controller.getState().groups.length,
     selected,
-    cleared
+    cleared,
+    moved,
+    focusIndex,
+    focusedToggle,
+    focusedSelection,
+    movedToEnd,
+    cannotMovePastEnd
+  }));
+} else if (input.action === "result_controller") {
+  function panel() {
+    return {
+      className: "atg-v4-relation__result",
+      attributes: {},
+      setAttribute: function (name, value) { this.attributes[name] = value; },
+      scrollIntoView: function () {}
+    };
+  }
+  const panels = [panel(), panel(), panel()];
+  const controller = api.createResultController(panels);
+  const initial = controller.getFocusIndex();
+  const moved = controller.moveResult(1);
+  const afterMove = controller.getFocusIndex();
+  const cannotMoveBefore = controller.moveResult(-1) && controller.moveResult(-1) && controller.moveResult(-1);
+  process.stdout.write(JSON.stringify({
+    initial,
+    moved,
+    afterMove,
+    current: panels.map(p => p.attributes["aria-current"] || "false"),
+    classes: panels.map(p => p.className),
+    cannotMoveBefore
   }));
 } else {
   throw new Error("Unknown test action");
