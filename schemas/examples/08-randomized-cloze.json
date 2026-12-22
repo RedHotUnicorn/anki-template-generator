@@ -1,0 +1,32 @@
+{
+  "schema_version": 4,
+  "name": "Randomized Cloze",
+  "field_content": {
+    "ClozeVariants": { "shape": "list" }
+  },
+  "front": [
+    {
+      "kind": "content",
+      "id": "randomized-cloze",
+      "source": { "field": "ClozeVariants" },
+      "role": "prompt",
+      "render": "anki_cloze",
+      "presentation": {
+        "select": "random_one",
+        "restore_on": "back"
+      }
+    }
+  ],
+  "back": [
+    {
+      "kind": "content",
+      "id": "randomized-cloze",
+      "source": { "field": "ClozeVariants" },
+      "role": "prompt",
+      "render": "anki_cloze",
+      "presentation": {
+        "select": "restore"
+      }
+    }
+  ]
+}
