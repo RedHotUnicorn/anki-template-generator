@@ -20,7 +20,7 @@
         else if (ch === "\\") escaped = true;
         else if (ch === "[") inClass = true;
         else if (ch === "]") inClass = false;
-        else if (ch === "/" && !inClass) closing = i;
+        else if (ch === "/" && !inClass && closing < 0) closing = i;
       }
       if (closing < 0) throw new Error("Regex literal has no closing '/'.");
       flags = source.slice(closing + 1);

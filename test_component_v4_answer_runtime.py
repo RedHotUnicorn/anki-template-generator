@@ -94,7 +94,8 @@ if (input.action === "regex") {
                     {"pattern": "/[a-z]+/i", "answer": "CAT!"},
                     {"pattern": "/[/", "answer": "x"},
                     {"pattern": "/cat/z", "answer": "cat"},
-                    {"pattern": "/cat/ii", "answer": "cat"}
+                    {"pattern": "/cat/ii", "answer": "cat"},
+                    {"pattern": "/cat/foo/", "answer": "cat"}
                 ]
             }),
             capture_output=True, text=True, check=True
@@ -111,6 +112,7 @@ if (input.action === "regex") {
         self.assertIn("error", results[5])
         self.assertIn("error", results[6])
         self.assertIn("error", results[7])
+        self.assertIn("error", results[8])
 
     def test_random_prompt_is_selected_and_attempt_stores_typed_answer(self):
         result = self.run_runtime("attempt", "Hund")
