@@ -36,14 +36,14 @@ The proposed conceptual layers are:
 |---|---|---|
 | Source | Where does the value come from? | Anki note field |
 | Shape | How is the logical data organized? | Scalar, List, Table |
-| Column metadata (optional) | Does the table need explicit column information? | Number, Boolean, column names |
+| Table schema (profile) | What do the table's rows and columns mean? | Dimensions, Fact, Oriented List |
 | Role | What educational function does the content serve? | Focus, Prompt, Recall, Hint, Context |
 | Presentation | Which records are visible and how? | All, Limit, Expand, Step, Random one, sort |
 | Task / Interaction | What does the learner do? | View, Reveal, Assign, Reorder, Answer |
 | Evaluation | How is the response checked? | Regex, selected-ID comparison, relation or order comparison |
 | Local overrides | What can one note override? | CardConfig: separators, labels, font size, selection/order |
 
-**Serialization is not a separate layer.** Shape defines the logical structure and its standard parsing grammar. Separators remain configurable field-level parameters and can be overridden through CardConfig.
+**Serialization is not a separate public axis.** Shape defines the logical data structure (Scalar, List, Table), while a parser converts the raw field content into that normalized structure. The current parser reads delimited text; a future JSON parser could produce the same Scalar/List/Table structure. Do not expose an input-format setting until there is a real need to support multiple formats side by side. Separators belong to the current text parser and can be overridden through CardConfig.
 
 Theme sits outside the content model. It maps Roles and component states to typography, composition, colors, spacing, and controls. The theme is selected by applying CSS in the Anki note type's Styling field.
 
@@ -134,29 +134,41 @@ Initial defaults:
 
 Separators are parser parameters for the selected Shape. They can be declared in the template configuration and overridden for an individual note through CardConfig. This does not reintroduce a separate Serialization layer: Shape still determines which parser is used.
 
-### 3.4 Column metadata is optional
+### 3.4 Semantic Table schemas
 
-> **ELI5 —** A normal table does not need to describe every column. By default, columns are numbered and treated as text.
+> **ELI5 —** The Table Shape says that data is made of rows and columns. A table profile explains what those rows and columns mean.
 
-When column metadata is absent:
+For the new public schema, I would prefer a small set of named profiles over a generic builder where authors can freely define the type and purpose of every column.
 
-- names are generated as **column1**, **column2**, **column3**, and so on;
-- the default value type is text;
-- Collection cells are rendered as text, not executable HTML.
+The candidates you named are:
 
-Metadata is needed only for operations that actually depend on the type:
+- **Dimensions**;
+- **Fact**;
+- **Oriented List**.
 
-| Type | When it is needed |
+Each profile should define a clear contract: the meaning and order of its columns, allowed value types, and any required constraints. But we cannot reliably define the exact structures of these three profiles from their names alone. They should be specified from real data examples rather than invented in advance.
+
+These are not new Shapes: all three remain **Table** in the normalized model. A profile is a semantic schema layered on top of the shared tabular structure. Collection / Matrix can then display such a table without defining its meaning.
+
+### 3.5 Primitive column types in the current implementation
+
+> **ELI5 —** Some operations already need to know whether a value is a number or a boolean rather than ordinary text.
+
+The current implementation uses a few types where they are required:
+
+| Type | Where it is needed |
 |---|---|
-| text | Default; suitable for most cells |
-| number | Numeric sorting, Sequence positions, and other numeric comparisons |
+| text | Default for ordinary content |
+| number | Numeric sorting, Sequence positions, and numeric comparisons |
 | boolean | Collection selection in balanced and all_correct modes |
 
-Column names are optional: if omitted, columnN is used. An explicit name is allowed when it makes the configuration clearer. A required key/id column for every table is unnecessary.
+These types belong to the normalized model and to the operations that require them. That does not mean the new public schema should expose arbitrary positional type annotations for every table. Prefer having the selected Table profile define its column types.
 
-**Do not infer types from values automatically.** For example, 001 should remain text unless the author explicitly declares the column numeric.
+**Do not infer types from values automatically.** For example, 001 must remain text unless the contract for that column explicitly declares it numeric.
 
-### 3.5 HTML and delimiters: keep the current boundaries
+Universal required key/id columns are unnecessary: record identity belongs to the contract of a particular profile or task.
+
+### 3.6 HTML and delimiters: keep the current boundaries
 
 > **ELI5 —** We do not need to invent a complex format with quotes and nested structures in advance. First preserve what the current parsers already handle.
 
@@ -174,9 +186,11 @@ For Table/Collection, the current tokenizer:
 - normalizes line endings and skips blank rows;
 - does not parse HTML as structure; Collection cells are rendered as text.
 
-The proposed initial boundary is: **List may contain Anki HTML; Table/Collection cells remain text for now.** Do not add quoting syntax, nested tables, or rich HTML cells until a real use case requires them. Rich HTML inside Table would be a separate grammar extension, not a reason to complicate every parser now.
+The proposed initial boundary is: **List may contain Anki HTML; Table/Collection cells remain text for now.** Arbitrary HTML in cells is unnecessary. If a real image use case appears, add a dedicated cell value type (for example, image) rather than enabling all HTML. Defer image support for now because there is no concrete media-cell contract yet.
 
-### 3.6 Per-note overrides through CardConfig
+Document and test escaping rules separately for List and Table. In List, a delimiter inside an HTML tag or quoted attribute must not end the item; a delimiter in ordinary text must be escaped. Table does not parse HTML: a string that looks like a tag or attribute remains ordinary text, so any delimiter within it must be escaped. Also test escaping of row/column delimiters and a literal backslash.
+
+### 3.7 Per-note overrides through CardConfig
 
 > **ELI5 —** One template can serve different notes: each note can optionally change a separator or component behavior without creating a new template.
 
@@ -631,7 +645,7 @@ Role is inferred from the component: Definition → Recall, Example → Context,
 }
 ~~~
 
-Without Column metadata, the columns are named column1, column2, column3, and so on; values default to text. show_columns is optional. When it is absent, every column is shown.
+This example illustrates the current generic Table shape without additional metadata: columns are named column1, column2, column3, and values default to text. In the final public schema, a concrete Table profile should define column meanings and types. show_columns remains a separate optional presentation setting; when absent, every column is shown.
 
 ### 10.4 Answer task with a question list
 
@@ -943,18 +957,19 @@ Do not merge Categorize, Select, and Sequence into a universal Activity Engine j
 
 > **ELI5 —** The main model boundaries can now be stated. Only technical questions remain that genuinely need a prototype or validation.
 
-1. ❓ **Rich HTML in Table:** Will we ever need HTML cells in Collection/Matrix? The initial contract recommends keeping Table cells as text while supporting rich HTML in Scalar and List.
-2. ❓ **Column types:** Are optional positional type annotations sufficient, with text as the default, number for numeric sorting/Sequence, and boolean for balanced/all_correct?
-3. ❓ **Randomized Cloze across clients:** Verify that Anki's Cloze filter, random alternative selection, and stored index work reliably in Desktop and AnkiMobile. The reference author specifically warns that their templates may not work fully in AnkiMobile.
-4. ❓ **Grammar:** Document and test the existing List and Table escaping rules, especially when a delimiter occurs in an HTML attribute or ordinary text.
+1. ❓ **Table profile contracts:** Define the real structures of Dimensions, Fact, and Oriented List: column meanings, types, required fields, and constraints. The names alone are not enough to fix the JSON contract.
+2. ❓ **Grammar:** Document and test the existing List and Table escaping rules, including delimiters in List HTML attributes and in ordinary text.
 
 Decisions already reflected in this model:
 
 - Default Role depends on component; the initial set is Focus, Prompt, Recall, Hint, Context.
 - A separate Emphasis setting is not introduced.
-- Shape replaces separate Serialization and format concepts in the future schema.
-- Separators are field-level settings and can be overridden through CardConfig.
-- Column metadata is optional; names default to column1...columnN.
+- Shape defines the normalized logical structure; no separate public Serialization/input-format axis is introduced. The current text parser can later be complemented by a JSON parser with the same output structure.
+- Separators belong to the current text parser, are configured per field, and can be overridden through CardConfig.
+- The new schema should prefer a few named Table profiles (Dimensions, Fact, Oriented List) over arbitrary per-column metadata; their exact contracts still need to be defined.
+- Number and Boolean remain primitive types in the current normalized model where Collection and Sequence require them; types are not inferred automatically.
+- Table cells remain text. Image support may be added later as a dedicated cell value type, without enabling arbitrary HTML.
+- The user has already tested Randomized Cloze with localStorage in working cards; a separate prototype and client-compatibility check are no longer open blockers.
 - No universal required Row ID is introduced.
 - Collection remains a useful Matrix/Table View; show_columns is optional and shows every column by default.
 - Select remains an Assign profile; Categorize preserves its current many-to-many model; Reorder remains a separate task.
@@ -966,13 +981,13 @@ Decisions already reflected in this model:
 
 > **ELI5 —** Agree on the model and verify existing contracts first. Then draw the cards, and only after that change the code.
 
-1. **Validate vocabulary:** agree on Source, Shape, optional Column metadata, Role, Label, Presentation, Task, Evaluation, CardConfig, and Theme. Do not introduce Serialization as a separate user-facing axis.
-2. **Validate real Shapes:** Scalar, List, and Table; test current escaping rules, HTML inside List, and text-only Table cells.
+1. **Validate vocabulary:** agree on Source, Shape, Table profile, Role, Label, Presentation, Task, Evaluation, CardConfig, and Theme. Do not introduce Serialization/input format as a separate public axis.
+2. **Validate real Shapes and parsers:** Scalar, List, and Table; cover current escaping rules with tests, check HTML inside List, and keep Table cells text-only. For List, test delimiters in HTML attributes and ordinary text; for Table, test escaping delimiters in ordinary text.
 3. **Validate CardConfig:** test one template-level separator and one per-note override; do the same for Table row/column separators. Confirm empty or invalid CardConfig returns to template defaults.
-4. **Validate column types:** a Table without metadata uses column1...columnN and text by default; test Number sorting/Sequence and Boolean Collection selection.
+4. **Define Table profiles:** use real data to specify Dimensions, Fact, and Oriented List; their columns and types must follow concrete contracts, not a generic system of arbitrary annotations.
 5. **Validate Presentation:** All, Limit, Expand, and Step on short and long Lists; test Hint Reveal separately; test Matrix with optional column projection.
-6. **Validate state restoration:** recheck the known localStorage paths for Regex Input, Collection, Categorize, and Sequence. Do not collapse them into one unproven generic behavior.
-7. **Prototype Randomized Cloze:** use several alternate sentences with matching c1/c2 mappings; randomly select on Front; save the index; restore the exact variant on Back. Test Desktop and AnkiMobile — the reference implementation warns that AnkiMobile may behave differently.
+6. **Validate state restoration:** recheck the known localStorage paths for Regex Input, Collection, Categorize, and Sequence. Do not collapse them into one unproven generic behavior. Randomized Cloze with localStorage has already been manually tested by the user.
+7. **Preserve the path to JSON:** define the parser boundary so a future JSON parser produces the same normalized Scalar/List/Table structures. Do not add JSON input to the current implementation without a concrete use case.
 8. **Create the SVG atlas:** Front, Back, key states, and narrow composition for View/Reveal, Matrix, Assign Select/Categorize, Reorder, Answer, and Randomized Cloze.
 9. **Write contracts:** define input, output/attempt state, evaluation, empty state, and failure behavior for each interactive pattern.
 10. **Propose the public JSON shape:** check the examples in this document against real card-authoring scenarios. Remove settings that do not solve a concrete use case.
