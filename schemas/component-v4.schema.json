@@ -20,7 +20,7 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^(?!\\.{1,2}$)[^/\\\\\\u0000-\\u001F]+$"
+      "pattern": "^(?!\\.{1,2}$)(?=.*\\S)[^/\\\\\\u0000-\\u001F]+$"
     },
     "field_content": {
       "type": "object",
@@ -946,7 +946,7 @@
     "fieldName": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^[^{}<>\\u0000-\\u001F]+$"
+      "pattern": "^(?=.*\\S)[^{}<>\\u0000-\\u001F]+$"
     }
   }
 }
