@@ -136,14 +136,16 @@ if (input.action === "actions") {
   const initial = controller.getFocusIndex();
   const moved = controller.moveResult(1);
   const afterMove = controller.getFocusIndex();
-  const cannotMoveBefore = controller.moveResult(-1) && controller.moveResult(-1) && controller.moveResult(-1);
+  const movedBack = controller.moveResult(-1);
+  const cannotMoveBefore = controller.moveResult(-1);
   process.stdout.write(JSON.stringify({
     initial,
     moved,
     afterMove,
+    movedBack,
+    cannotMoveBefore,
     current: panels.map(p => p.attributes["aria-current"] || "false"),
-    classes: panels.map(p => p.className),
-    cannotMoveBefore
+    classes: panels.map(p => p.className)
   }));
 } else {
   throw new Error("Unknown test action");
@@ -362,6 +364,38 @@ if (input.action === "actions") {
         self.assertEqual(result["restored"]["pairs"], [["c1", "t1"]])
         self.assertFalse(result["different"]["ok"])
         self.assertEqual(result["different"]["reason"], "missing")
+
+
+    def test_relation_registers_semantic_keyboard_and_user_action_names(self):
+        actions = self.run_action("actions")
+        self.assertEqual(actions, [
+            "relation.answer_toggle",
+            "relation.option_next",
+            "relation.option_previous",
+            "relation.overview_toggle",
+            "relation.question_next",
+            "relation.question_previous",
+        ])
+
+    def test_front_option_focus_moves_with_bounds_and_toggles_focused_option(self):
+        result = self.run_action("controller")
+        self.assertEqual(result["focusIndex"], 1)
+        self.assertTrue(result["moved"])
+        self.assertTrue(result["focusedToggle"])
+        self.assertEqual(result["focusedSelection"], ["t2"])
+        self.assertTrue(result["movedToEnd"])
+        self.assertFalse(result["cannotMovePastEnd"])
+
+    def test_back_result_focus_moves_between_result_cards_without_wrapping(self):
+        result = self.run_action("result_controller")
+        self.assertEqual(result["initial"], 0)
+        self.assertTrue(result["moved"])
+        self.assertEqual(result["afterMove"], 1)
+        self.assertTrue(result["movedBack"])
+        self.assertFalse(result["cannotMoveBefore"])
+        self.assertEqual(result["current"], ["true", "false", "false"])
+        self.assertIn("is-focused", result["classes"][0])
+        self.assertNotIn("is-focused", result["classes"][1])
 
     def test_front_controller_toggles_a_single_source_option(self):
         self.fields["source_pool"] = "|c1~Madrid~"
