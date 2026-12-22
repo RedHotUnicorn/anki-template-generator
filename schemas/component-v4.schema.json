@@ -1,0 +1,867 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anki Template Generator — Component Mode v4",
+  "description": "Machine-readable contract for the breaking Component Mode v4 configuration. This schema is not yet accepted by the v3 generator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "front",
+    "back"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 4
+    },
+    "mode": {
+      "const": "component"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "field_content": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^{}<>\\u0000-\\u001F]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/fieldShape"
+      },
+      "default": {}
+    },
+    "front": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cardNode"
+      },
+      "default": []
+    },
+    "back": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cardNode"
+      },
+      "default": []
+    },
+    "header": {
+      "$ref": "#/$defs/header"
+    },
+    "interaction": {
+      "$ref": "#/$defs/interaction"
+    },
+    "javascript": {
+      "type": "string",
+      "minLength": 1
+    },
+    "local_config": {
+      "$ref": "#/$defs/localConfig"
+    }
+  },
+  "$defs": {
+    "fieldShape": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/scalarShape"
+        },
+        {
+          "$ref": "#/$defs/listShape"
+        },
+        {
+          "$ref": "#/$defs/tableShape"
+        }
+      ]
+    },
+    "scalarShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape"
+      ],
+      "properties": {
+        "shape": {
+          "const": "scalar"
+        }
+      }
+    },
+    "listShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape"
+      ],
+      "properties": {
+        "shape": {
+          "const": "list"
+        },
+        "separator": {
+          "type": "string",
+          "minLength": 1,
+          "default": "|"
+        }
+      }
+    },
+    "tableShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape",
+        "columns"
+      ],
+      "properties": {
+        "shape": {
+          "const": "table"
+        },
+        "row_separator": {
+          "type": "string",
+          "minLength": 1,
+          "default": "\n|"
+        },
+        "column_separator": {
+          "type": "string",
+          "minLength": 1,
+          "default": "~"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "boolean",
+            "number"
+          ],
+          "default": "text"
+        }
+      }
+    },
+    "fieldRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "focus",
+        "prompt",
+        "recall",
+        "hint",
+        "context"
+      ]
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "all",
+            "limit",
+            "expand",
+            "step"
+          ],
+          "default": "expand"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "initial_visible": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "display_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "order": {
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "original",
+                "random"
+              ]
+            },
+            {
+              "$ref": "#/$defs/columnSort"
+            }
+          ]
+        },
+        "show_columns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "select": {
+          "type": "string",
+          "enum": [
+            "random_one",
+            "restore"
+          ]
+        },
+        "restore_on": {
+          "const": "back"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "limit"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "limit"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "expand"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "display_limit": {
+                "minimum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "select": {
+                "const": "random_one"
+              }
+            },
+            "required": [
+              "select"
+            ]
+          },
+          "then": {
+            "required": [
+              "restore_on"
+            ]
+          }
+        }
+      ]
+    },
+    "columnSort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by"
+      ],
+      "properties": {
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc"
+        }
+      }
+    },
+    "contentNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source",
+        "role"
+      ],
+      "properties": {
+        "kind": {
+          "const": "content"
+        },
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "source": {
+          "$ref": "#/$defs/fieldRef"
+        },
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "label": {
+          "type": "string"
+        },
+        "render": {
+          "type": "string",
+          "enum": [
+            "anki_html",
+            "anki_cloze"
+          ],
+          "default": "anki_html"
+        },
+        "presentation": {
+          "$ref": "#/$defs/presentation"
+        }
+      }
+    },
+    "ankiClozeNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "const": "anki_cloze"
+        },
+        "source": {
+          "$ref": "#/$defs/fieldRef"
+        }
+      }
+    },
+    "taskNode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/relationTask"
+        },
+        {
+          "$ref": "#/$defs/reorderTask"
+        },
+        {
+          "$ref": "#/$defs/answerTask"
+        },
+        {
+          "$ref": "#/$defs/revealTask"
+        }
+      ]
+    },
+    "relationTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "task",
+        "id",
+        "source_pool",
+        "target_pool",
+        "expected_relations"
+      ],
+      "properties": {
+        "kind": {
+          "const": "task"
+        },
+        "task": {
+          "const": "relation"
+        },
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "source_pool": {
+          "$ref": "#/$defs/fieldRef"
+        },
+        "target_pool": {
+          "$ref": "#/$defs/fieldRef"
+        },
+        "expected_relations": {
+          "$ref": "#/$defs/fieldRef"
+        },
+        "distractors": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/fieldRef"
+            },
+            "target": {
+              "$ref": "#/$defs/fieldRef"
+            }
+          }
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "source_to_target",
+            "target_to_source"
+          ],
+          "default": "source_to_target"
+        },
+        "selection": {
+          "$ref": "#/$defs/relationSelection"
+        }
+      }
+    },
+    "relationSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "all",
+            "random",
+            "balanced"
+          ],
+          "default": "all"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_per_group": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "shuffle_items": {
+          "type": "boolean",
+          "default": false
+        },
+        "shuffle_groups": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "random",
+                  "balanced"
+                ]
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "count"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "all"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "count"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "reorderTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "task",
+        "id",
+        "items"
+      ],
+      "properties": {
+        "kind": {
+          "const": "task"
+        },
+        "task": {
+          "const": "reorder"
+        },
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "items": {
+          "$ref": "#/$defs/fieldRef"
+        }
+      }
+    },
+    "answerTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "task",
+        "id",
+        "response",
+        "evaluation"
+      ],
+      "properties": {
+        "kind": {
+          "const": "task"
+        },
+        "task": {
+          "const": "answer"
+        },
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "prompt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/fieldRef"
+            },
+            "choose": {
+              "const": "random_one",
+              "default": "random_one"
+            }
+          }
+        },
+        "response": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "text"
+            }
+          }
+        },
+        "evaluation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "pattern_source"
+          ],
+          "properties": {
+            "kind": {
+              "const": "regex"
+            },
+            "pattern_source": {
+              "$ref": "#/$defs/fieldRef"
+            }
+          }
+        }
+      }
+    },
+    "revealTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "task",
+        "id",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "const": "task"
+        },
+        "task": {
+          "const": "reveal"
+        },
+        "id": {
+          "$ref": "#/$defs/componentId"
+        },
+        "source": {
+          "$ref": "#/$defs/fieldRef"
+        },
+        "placeholder": {
+          "type": "string",
+          "default": "?"
+        },
+        "behavior": {
+          "type": "string",
+          "enum": [
+            "stop",
+            "cycle"
+          ],
+          "default": "stop"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "original",
+            "random"
+          ],
+          "default": "original"
+        }
+      }
+    },
+    "taskResultNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "for"
+      ],
+      "properties": {
+        "kind": {
+          "const": "task_result"
+        },
+        "for": {
+          "$ref": "#/$defs/componentId"
+        }
+      }
+    },
+    "cardNode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/contentNode"
+        },
+        {
+          "$ref": "#/$defs/ankiClozeNode"
+        },
+        {
+          "$ref": "#/$defs/taskNode"
+        },
+        {
+          "$ref": "#/$defs/taskResultNode"
+        }
+      ]
+    },
+    "componentId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "show_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back"
+            ]
+          },
+          "default": [
+            "front",
+            "back"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/headerItem"
+          },
+          "default": []
+        }
+      }
+    },
+    "headerItem": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "text"
+          ],
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "position": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ],
+              "default": "left"
+            },
+            "style": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "field"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "position": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ],
+              "default": "left"
+            },
+            "style": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        }
+      ]
+    },
+    "interaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keyboard": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/keyboardBinding"
+          },
+          "default": []
+        },
+        "user_actions": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": {}
+        },
+        "debug": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "keyboardBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "action"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ctrl": {
+          "type": "boolean",
+          "default": false
+        },
+        "alt": {
+          "type": "boolean",
+          "default": false
+        },
+        "shift": {
+          "type": "boolean",
+          "default": false
+        },
+        "prevent_default": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "localConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
