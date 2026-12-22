@@ -890,6 +890,37 @@
     }
   }
 
+  function createResultController(panels) {
+    var focusIndex = -1;
+
+    function focus(index) {
+      if (!Number.isInteger(index) || index < 0 || index >= panels.length) return false;
+      if (focusIndex >= 0) {
+        panels[focusIndex].className = panels[focusIndex].className
+          .replace(/\\bis-focused\\b/g, "").replace(/\\s+/g, " ").trim();
+        panels[focusIndex].setAttribute("aria-current", "false");
+      }
+      focusIndex = index;
+      if (panels[focusIndex].className.indexOf("is-focused") === -1) {
+        panels[focusIndex].className += " is-focused";
+      }
+      panels[focusIndex].setAttribute("aria-current", "true");
+      if (typeof panels[focusIndex].scrollIntoView === "function") {
+        panels[focusIndex].scrollIntoView({ block: "nearest", behavior: "auto" });
+      }
+      return true;
+    }
+
+    focus(0);
+    return {
+      moveResult: function (delta) {
+        if (delta !== -1 && delta !== 1) return false;
+        return focus(focusIndex + delta);
+      },
+      getFocusIndex: function () { return focusIndex; }
+    };
+  }
+
   function renderResult(model, state, evaluation, mount) {
     clear(mount);
     var doc = mount.ownerDocument;
@@ -915,6 +946,7 @@
     model.groups.forEach(function (group) { groupLookup["$" + group.id] = group; });
 
     var results = makeElement(doc, "div", "atg-v4-relation__results");
+    var resultPanels = [];
     evaluation.items.forEach(function (result) {
       var panel = makeElement(
         doc, "section", "atg-v4-relation__result atg-v4-relation__result--" + result.status
@@ -944,9 +976,11 @@
         doc, "p", "atg-v4-relation__result-status", result.status
       ));
       results.appendChild(panel);
+      resultPanels.push(panel);
     });
     mount.appendChild(results);
     mount.setAttribute("data-atg-v4-relation-result-state", "restored");
+    return createResultController(resultPanels);
   }
 
   function appendResultLink(list, entry, status, label) {
