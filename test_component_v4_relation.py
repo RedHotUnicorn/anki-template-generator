@@ -190,9 +190,11 @@ class RelationRendererTests(unittest.TestCase):
     def test_runtime_loader_includes_parser_dependencies_in_order(self):
         runtime = load_component_v4_relation_runtime()
         tokenizer = runtime.index("AnkiTemplateTableTokenizer")
+        persistence = runtime.index("AnkiTemplateAttemptPersistence")
         content = runtime.index("AnkiTemplateV4Content")
         relation = runtime.index("AnkiTemplateV4Relation")
-        self.assertLess(tokenizer, content)
+        self.assertLess(tokenizer, persistence)
+        self.assertLess(persistence, content)
         self.assertLess(content, relation)
         self.assertNotIn("AnkiTemplateActivity", runtime)
 
