@@ -1,0 +1,63 @@
+/*
+Aubade Gunmetal Night palette.
+Only semantic tokens change; component-family layout remains in feature CSS.
+*/
+
+.nightMode __ATG_CARD_SCOPE__,
+.night_mode __ATG_CARD_SCOPE__ {
+  --atg-color-text: #b3b3b3;
+  --atg-color-text-strong: #e2e6e8;
+  --atg-color-text-heading: #e2e6e8;
+  --atg-color-text-muted: #a0aab1;
+  --atg-color-text-muted-strong: #b3bdc3;
+  --atg-color-text-subtle: #929da5;
+  --atg-color-text-secondary: #c0c8ce;
+  --atg-color-accent: #cccccc;
+  --atg-color-accent-strong: #e2e6e8;
+  --atg-color-accent-deep: #e2e6e8;
+  --atg-color-accent-muted: #b3bdc3;
+  --atg-color-accent-soft: #35414c;
+  --atg-color-accent-soft-hover: #3e4c58;
+  --atg-color-accent-border: #657789;
+  --atg-color-border: #4a5869;
+  --atg-color-border-strong: #7b8998;
+  --atg-color-border-panel: #4a5869;
+  --atg-color-border-collection: #4a5869;
+  --atg-color-border-input: #667789;
+  --atg-color-canvas: #303841;
+  --atg-color-surface: #222831;
+  --atg-color-surface-soft: #222831;
+  --atg-color-surface-subtle: #28313b;
+  --atg-color-surface-chip: #35414c;
+  --atg-color-surface-level: #35414c;
+  --atg-color-surface-selected: #263d49;
+  --atg-color-surface-card: #303841;
+  --atg-color-surface-button: #222831;
+  --atg-color-surface-input: #1a1d21;
+  --atg-color-border-selected: #7d9baa;
+  --atg-color-focus: #d0e4ef;
+  --atg-color-success-bg: #243d35;
+  --atg-color-success-text: #a1d1b7;
+  --atg-color-success-soft-bg: #243d35;
+  --atg-color-success-soft-text: #a1d1b7;
+  --atg-color-success-border: #67977d;
+  --atg-color-error-bg: #4a2d31;
+  --atg-color-error-text: #e5a1a0;
+  --atg-color-error-soft-bg: #4a2d31;
+  --atg-color-error-soft-text: #e5a1a0;
+  --atg-color-error-border: #a96868;
+  --atg-color-warning-bg: #453b2a;
+  --atg-color-warning-text: #e3c991;
+  --atg-color-warning-border: #927b4b;
+  --atg-color-highlight-bg: #5e2b2b;
+  --atg-color-highlight-text: #f0d4c8;
+  --atg-color-highlight-border: #a76b60;
+  --atg-color-answer-correct: #a1d1b7;
+  --atg-color-answer-incorrect: #e5a1a0;
+  --atg-color-answer-error: #b3bdc3;
+  --atg-color-disabled: #65717a;
+  --atg-color-control-muted: #a0aab1;
+  --atg-color-active-marker: rgba(204, 204, 204, 0.2);
+  --atg-color-active-marker-strong: rgba(204, 204, 204, 0.34);
+  --atg-color-accent-overlay: rgba(204, 204, 204, 0.1);
+}

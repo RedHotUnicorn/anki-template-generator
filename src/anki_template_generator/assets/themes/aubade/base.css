@@ -1,0 +1,147 @@
+/*
+Component Mode v4 — Aubade foundation.
+Adapted from DuckTapeKiller/obsidian-aubade for long-session Anki review.
+This file establishes the theme's scoped design tokens and card canvas;
+component-family compositions live in dedicated feature stylesheets.
+*/
+
+__ATG_CARD_SCOPE__ {
+  /* Gunmetal Light palette. */
+  --atg-color-text: #323232;
+  --atg-color-text-strong: #202326;
+  --atg-color-text-heading: #202326;
+  --atg-color-text-muted: #505a60;
+  --atg-color-text-muted-strong: #414b52;
+  --atg-color-text-subtle: #59656c;
+  --atg-color-text-secondary: #3d484e;
+  --atg-color-accent: #323232;
+  --atg-color-accent-strong: #202326;
+  --atg-color-accent-deep: #202326;
+  --atg-color-accent-muted: #4b5b64;
+  --atg-color-accent-soft: #dce5e9;
+  --atg-color-accent-soft-hover: #cbd9df;
+  --atg-color-accent-border: #657b87;
+  --atg-color-border: #71818b;
+  --atg-color-border-strong: #323232;
+  --atg-color-border-panel: #71818b;
+  --atg-color-border-collection: #71818b;
+  --atg-color-border-input: #323232;
+  --atg-color-canvas: #bfc8cf;
+  --atg-color-surface: #cbd3d9;
+  --atg-color-surface-soft: #9db2bf;
+  --atg-color-surface-subtle: #c4cfd6;
+  --atg-color-surface-chip: #9db2bf;
+  --atg-color-surface-level: #aebdc6;
+  --atg-color-surface-selected: #d5e8e2;
+  --atg-color-surface-card: #cbd3d9;
+  --atg-color-surface-button: #bfc8cf;
+  --atg-color-surface-input: #dce3e7;
+  --atg-color-border-selected: #3f7568;
+  --atg-color-focus: #174f75;
+  --atg-color-success-bg: #d5e8df;
+  --atg-color-success-text: #245c45;
+  --atg-color-success-soft-bg: #d5e8df;
+  --atg-color-success-soft-text: #245c45;
+  --atg-color-success-border: #39765a;
+  --atg-color-error-bg: #f0d9d5;
+  --atg-color-error-text: #873c35;
+  --atg-color-error-soft-bg: #f0d9d5;
+  --atg-color-error-soft-text: #873c35;
+  --atg-color-error-border: #984d43;
+  --atg-color-warning-bg: #f2e6c9;
+  --atg-color-warning-text: #614b1f;
+  --atg-color-warning-border: #92733c;
+  --atg-color-highlight-bg: #ffe082;
+  --atg-color-highlight-text: #3f351c;
+  --atg-color-highlight-border: #8b7435;
+  --atg-color-answer-correct: #245c45;
+  --atg-color-answer-incorrect: #873c35;
+  --atg-color-answer-error: #505a60;
+  --atg-color-disabled: #87949b;
+  --atg-color-control-muted: #414b52;
+  --atg-color-active-marker: rgba(50, 50, 50, 0.18);
+  --atg-color-active-marker-strong: rgba(50, 50, 50, 0.3);
+  --atg-color-accent-overlay: rgba(50, 50, 50, 0.08);
+
+  /* Typography: monospace for interface, readable sans-serif for content. */
+  --atg-font-size-body: 1rem;
+  --atg-font-size-body-large: 1.12rem;
+  --atg-font-size-small: 0.9rem;
+  --atg-font-size-caption: 0.82rem;
+  --atg-font-size-label: 0.76rem;
+  --atg-font-size-meta: 0.7rem;
+  --atg-font-size-eyebrow: 0.66rem;
+  --atg-line-height-body: 1.55;
+  --atg-line-height-compact: 1.4;
+
+  /* Compact spacing; structural geometry remains square. */
+  --atg-space-2: 0.5rem;
+  --atg-space-3: 0.75rem;
+  --atg-space-4: 1rem;
+  --atg-radius-control: 0;
+  --atg-radius-card: 0;
+  --atg-radius-panel: 0;
+  --atg-radius-pill: 0;
+  --atg-control-min-height: 44px;
+  --atg-focus-ring-width: 2px;
+  --atg-focus-offset: 2px;
+  --atg-border-width: 2px;
+  --atg-button-shadow-offset: 4px;
+
+  box-sizing: border-box;
+  width: min(100%, 54rem);
+  margin: 0 auto;
+  padding: clamp(1rem, 3.5vw, 2rem);
+  color: var(--atg-color-text);
+  background: var(--atg-color-canvas);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: clamp(1rem, 2.2vw, 1.12rem);
+  line-height: var(--atg-line-height-body);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ *,
+__ATG_CARD_SCOPE__ *::before,
+__ATG_CARD_SCOPE__ *::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+__ATG_CARD_SCOPE__ .anki-component-card--front {
+  display: block;
+}
+
+__ATG_CARD_SCOPE__ :is(p, li, dd, td, th, blockquote) {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: var(--atg-line-height-body);
+}
+
+__ATG_CARD_SCOPE__ :is(button, input, select, textarea) {
+  font: inherit;
+  border-radius: 0;
+}
+
+__ATG_CARD_SCOPE__ :focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ {
+    width: 100%;
+    padding: 0.85rem;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ *,
+  __ATG_CARD_SCOPE__ *::before,
+  __ATG_CARD_SCOPE__ *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
