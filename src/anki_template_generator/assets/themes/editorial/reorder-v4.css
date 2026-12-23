@@ -1,0 +1,286 @@
+/*
+Component Mode v4 Reorder — Editorial ordering exercise and evaluation.
+
+The submitted order stays visually open and readable. Position numbers and
+handles are supporting controls; the row content remains the primary target.
+*/
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 1.35rem 0;
+  color: var(--atg-color-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__header,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  min-width: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__title,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-title {
+  margin: 0;
+  color: var(--atg-color-text-heading);
+  font-family: Literata, Georgia, "Times New Roman", serif;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__counter,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__summary {
+  margin: 0;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__instruction {
+  margin: 0.65rem 0 0.85rem;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-small);
+  line-height: var(--atg-line-height-body);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__list,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__results {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid var(--atg-color-border);
+  background: transparent;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__row.is-focused {
+  box-shadow: inset 3px 0 0 var(--atg-color-active-marker);
+  background: var(--atg-color-accent-overlay);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__index,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-position {
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-meta);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__value {
+  appearance: none;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 0.35rem;
+  border: 0;
+  border-radius: var(--atg-radius-control);
+  background: transparent;
+  color: var(--atg-color-text);
+  font: inherit;
+  font-size: var(--atg-font-size-body-large);
+  line-height: var(--atg-line-height-body);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__value[aria-pressed="true"] {
+  color: var(--atg-color-text-strong);
+  font-weight: 600;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--atg-radius-control);
+  background: transparent;
+  color: var(--atg-color-control-muted);
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle:active {
+  cursor: grabbing;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__row.is-focused .atg-v4-reorder__handle {
+  color: var(--atg-color-accent-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__value:hover,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle:hover {
+  background: var(--atg-color-surface-subtle);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__value:focus-visible,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle:focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
+}
+
+/* Back: submitted sequence first, expected position only where it differs. */
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-header {
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.4rem 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.7rem 0.55rem;
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-value {
+  min-width: 0;
+  color: var(--atg-color-text);
+  font-size: var(--atg-font-size-body);
+  line-height: var(--atg-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-status {
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-meta);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-row.is-correct .atg-v4-reorder__result-status {
+  color: var(--atg-color-success-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-row.is-incorrect .atg-v4-reorder__result-status {
+  color: var(--atg-color-error-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__expected {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.3rem 0.55rem;
+  min-width: 0;
+  padding: 0.4rem 0 0.1rem;
+  border-top: 1px dashed var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__expected-label {
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-meta);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__expected-value {
+  min-width: 0;
+  color: var(--atg-color-text-secondary);
+  font-size: var(--atg-font-size-small);
+  line-height: var(--atg-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-row.is-focused {
+  box-shadow: inset 3px 0 0 var(--atg-color-active-marker);
+  background: var(--atg-color-accent-overlay);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__message {
+  margin: 0.8rem 0;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--atg-color-border);
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__message h3 {
+  margin: 0;
+  color: var(--atg-color-text-heading);
+  font-size: var(--atg-font-size-body-large);
+  font-weight: 600;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__message p {
+  margin: 0.35rem 0 0;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-small);
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .atg-v4-reorder {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__row {
+    grid-template-columns: 1.65rem minmax(0, 1fr) 2.75rem;
+    gap: 0.3rem;
+    padding-right: 0.15rem;
+    padding-left: 0.15rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__result-row {
+    grid-template-columns: 1.65rem minmax(0, 1fr);
+    gap: 0.3rem 0.55rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__result-status {
+    grid-column: 2;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__expected {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__row {
+    transition: none;
+  }
+}

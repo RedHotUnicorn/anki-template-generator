@@ -15,7 +15,9 @@
       "relation": [
         "relation-v4.css"
       ],
-      "reorder": [],
+      "reorder": [
+        "reorder-v4.css"
+      ],
       "answer": [
         "answer-v4.css"
       ],
