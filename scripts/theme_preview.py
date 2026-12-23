@@ -253,6 +253,7 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
         if not isinstance(layout_assertions, dict):
             raise ValueError("Case '{}' layout_assertions must be an object".format(name))
         unknown_assertions = set(layout_assertions) - {
+            "card_min_width_ratio",
             "term_min_width_ratio",
             "term_no_internal_scroll",
         }
@@ -262,15 +263,19 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
                     name, ", ".join(sorted(unknown_assertions))
                 )
             )
-        if "term_min_width_ratio" in layout_assertions:
-            ratio = layout_assertions["term_min_width_ratio"]
+        for assertion_name in ("card_min_width_ratio", "term_min_width_ratio"):
+            if assertion_name not in layout_assertions:
+                continue
+            ratio = layout_assertions[assertion_name]
             if (
                 isinstance(ratio, bool)
                 or not isinstance(ratio, (int, float))
                 or not 0 < ratio <= 1
             ):
                 raise ValueError(
-                    "Case '{}' term_min_width_ratio must be a number in (0, 1]".format(name)
+                    "Case '{}' {} must be a number in (0, 1]".format(
+                        name, assertion_name
+                    )
                 )
         if "term_no_internal_scroll" in layout_assertions and not isinstance(
             layout_assertions["term_no_internal_scroll"], bool
@@ -416,6 +421,7 @@ _LAYOUT_SCRIPT = r"""() => {
     : null;
   const term = root && root.querySelector(".anki-component--term h1");
   const termCss = styles(term);
+  const rootRect = root ? root.getBoundingClientRect() : null;
   const termRect = term ? term.getBoundingClientRect() : null;
   const termComponent = term && term.closest(".anki-component--term");
   const termComponentCss = styles(termComponent);
@@ -445,7 +451,10 @@ _LAYOUT_SCRIPT = r"""() => {
       height: document.documentElement.scrollHeight,
       horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1
     },
-    card: box(root),
+    card: root ? {
+      ...box(root),
+      viewportWidthRatio: Math.round((rootRect.width / window.innerWidth) * 1000) / 1000
+    } : null,
     term: term ? {
       text: term.innerText,
       box: box(term),
@@ -478,10 +487,34 @@ def _validate_layout_assertions(
 ) -> None:
     """Fail Preview when a case's explicit layout expectations are not met."""
     assertions = case.get("layout_assertions", {})
-    minimum_ratio = assertions.get("term_min_width_ratio")
+    minimum_card_ratio = assertions.get("card_min_width_ratio")
+    minimum_term_ratio = assertions.get("term_min_width_ratio")
     require_no_internal_scroll = assertions.get("term_no_internal_scroll", False)
-    if minimum_ratio is None and not require_no_internal_scroll:
+    if (
+        minimum_card_ratio is None
+        and minimum_term_ratio is None
+        and not require_no_internal_scroll
+    ):
         return
+
+    card = layout.get("card")
+    if minimum_card_ratio is not None:
+        if not isinstance(card, dict) or not isinstance(
+            card.get("viewportWidthRatio"), (int, float)
+        ):
+            raise ValueError(
+                "Preview layout assertion failed for '{}': Card container is missing "
+                "on {} at {}.".format(case["name"], side, viewport["name"])
+            )
+        actual_card_ratio = card["viewportWidthRatio"]
+        if actual_card_ratio < minimum_card_ratio:
+            raise ValueError(
+                "Preview layout assertion failed for '{}': Card container uses {:.1%} "
+                "of the viewport width on {} at {}; expected at least {:.1%}.".format(
+                    case["name"], actual_card_ratio, side, viewport["name"],
+                    minimum_card_ratio
+                )
+            )
 
     term = layout.get("term")
     if not isinstance(term, dict) or not isinstance(term.get("widthRatio"), (int, float)):
@@ -490,13 +523,13 @@ def _validate_layout_assertions(
             "on {} at {}.".format(case["name"], side, viewport["name"])
         )
 
-    if minimum_ratio is not None:
+    if minimum_term_ratio is not None:
         actual_ratio = term["widthRatio"]
-        if actual_ratio < minimum_ratio:
+        if actual_ratio < minimum_term_ratio:
             raise ValueError(
                 "Preview layout assertion failed for '{}': Term heading uses {:.1%} "
                 "of the card's content width on {} at {}; expected at least {:.1%}.".format(
-                    case["name"], actual_ratio, side, viewport["name"], minimum_ratio
+                    case["name"], actual_ratio, side, viewport["name"], minimum_term_ratio
                 )
             )
 
