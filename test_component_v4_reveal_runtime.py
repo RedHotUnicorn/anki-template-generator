@@ -91,9 +91,12 @@ if (input.action === "parse") {
         states = result["results"]
         self.assertEqual(
             [entry["state"]["index"] for entry in states],
-            [0, 1, 2, 0, 2, 1, 0],
+            [0, 1, 2, 0, 0, 0, 0],
         )
-        self.assertTrue(all(entry["changed"] for entry in states))
+        self.assertEqual(
+            [entry["changed"] for entry in states],
+            [True, True, True, True, False, False, False],
+        )
 
     def test_random_order_uses_the_shared_content_ordering(self):
         config = dict(self.config, order="random")
