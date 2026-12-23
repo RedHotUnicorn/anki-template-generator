@@ -14,7 +14,8 @@
 - [x] Implement the standalone Component Mode v4 Relation renderer/runtime: single-source Select and multi-source many-to-many, both directions, ID-resolved distractors, persisted pair attempts, and set-based Back evaluation. Component-level Python/Node tests are in place; CLI integration remains separate.
 - [x] Implement the standalone Component Mode v4 Reorder renderer/runtime: numeric canonical order, shuffled source-row IDs, persisted ordered attempts, focus-versus-move controls, drag/keyboard interaction, and per-position Back evaluation. CLI integration and styling remain separate.
 - [x] Implement the standalone Component Mode v4 Answer/Regex renderer/runtime: optional random Prompt List selection, text input, Scalar regex validation over the entire response, guarded prompt/answer persistence, and Back restoration/evaluation. CLI integration and full theme assembly remain separate.
-- [ ] Implement remaining task-specific runtimes: Reveal, Native Cloze adapter, and Randomized Cloze selection/restoration.
+- [x] Implement the standalone Component Mode v4 Reveal renderer/runtime: progressive List disclosure, original/random ordering, stop/cycle behavior, previous/next actions, and a card-scoped Editorial CSS reference. Full CLI/theme integration remains separate.
+- [ ] Implement the Native Cloze adapter and Randomized Cloze selection/restoration.
 - [ ] Integrate v4 validation and generation into the CLI/package output, with focused parser, runtime, generation, and packaging tests.
 - [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
 

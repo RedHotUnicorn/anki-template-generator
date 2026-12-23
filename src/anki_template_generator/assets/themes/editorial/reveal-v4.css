@@ -1,0 +1,113 @@
+/*
+Component Mode v4 Reveal — Editorial progressive disclosure.
+An open section with a touch-friendly action row and quiet progress indicator.
+*/
+__ATG_CARD_SCOPE__ .atg-v4-reveal {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 64ch;
+  margin: var(--atg-space-4) 0;
+  border-top: 1px solid var(--atg-color-border);
+  border-bottom: 1px solid var(--atg-color-border);
+  background: transparent;
+}
+
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal[data-atg-active-section="true"] {
+  border-top-color: var(--atg-color-active-marker);
+  border-bottom-color: var(--atg-color-active-marker);
+  background: var(--atg-color-surface-selected);
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button {
+  appearance: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--atg-control-min-height);
+  margin: 0;
+  padding: 0.55rem 0.1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atg-color-text);
+  font: inherit;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button:hover:not(:disabled) {
+  background: var(--atg-color-accent-overlay);
+  color: var(--atg-color-accent-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button:focus-visible {
+  outline: 2px solid var(--atg-color-focus);
+  outline-offset: 2px;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button:disabled {
+  color: var(--atg-color-text-muted);
+  opacity: 1;
+  cursor: default;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button::after {
+  flex: 0 0 auto;
+  margin-left: 0.15rem;
+  color: var(--atg-color-control-muted);
+  content: "›";
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button:disabled::after {
+  content: "";
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 64ch;
+  color: inherit;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.02rem, 2vw, 1.12rem);
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__counter {
+  flex: 0 0 auto;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__error,
+__ATG_CARD_SCOPE__ .atg-v4-reveal__noscript {
+  color: var(--atg-color-text-secondary);
+  font-size: var(--atg-font-size-body);
+  line-height: 1.5;
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .atg-v4-reveal__button {
+    gap: 0.55rem;
+    padding: 0.5rem 0.05rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reveal__value {
+    font-size: var(--atg-font-size-body);
+  }
+}

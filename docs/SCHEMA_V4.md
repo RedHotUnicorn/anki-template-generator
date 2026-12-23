@@ -142,15 +142,19 @@ The standalone renderer and runtime are implemented in `component_mode/answer_v4
 
 ### 5.4 Reveal
 
-> **ELI5 —** Reveal opens a sequence of hints without grading an answer.
+> **ELI5 —** Reveal opens one hint at a time. It does not ask for an answer or grade anything.
 
 Reveal references a List field and supports:
 
-- optional `placeholder` (default `?`);
-- `behavior: "stop"` or `"cycle"`;
-- `order: "original"` or `"random"`.
+- optional `placeholder` (default `?`) shown before the first reveal;
+- `behavior: "stop"` (the button disables on the last hint) or `"cycle"` (Next returns to the first hint after the last);
+- `order: "original"` or `"random"`, applied before the first hint is shown.
 
-Reveal is not List Step. Step navigates between equivalent records; Reveal exposes progressively more help.
+The v4 List parser is used, so escaped separators and authored Anki HTML are retained. An empty List hides the Reveal control. Reveal has no `task_result`, does not grade an answer, and does not create persisted attempt state. Previous navigation, when bound, moves back through already revealed hints and stops at the first one.
+
+The standalone renderer/runtime are implemented in `component_mode/reveal_v4.py` and `assets/runtime/reveal_v4.js`. The available per-task actions are `reveal.<task-id>.next` and `reveal.<task-id>.previous`; they can be bound through `interaction.keyboard` or `interaction.user_actions`. The Editorial reference stylesheet is `assets/themes/editorial/reveal-v4.css`. Full v4 theme assembly and CLI generation remain separate.
+
+Reveal is not List Step. Step navigates between equivalent records; Reveal progressively discloses hints.
 
 ## 6. Task results and Front/Back pairing
 
