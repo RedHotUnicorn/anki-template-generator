@@ -33,7 +33,7 @@ class ThemeTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             theme.feature_stylesheets["answer"] = ()
 
-    def test_aubade_manifest_registers_content_relation_reorder_and_answer_only(self):
+    def test_aubade_manifest_registers_content_relation_reorder_answer_and_reveal(self):
         theme = get_theme("aubade")
         self.assertEqual(theme.name, "Aubade")
         self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
@@ -41,7 +41,8 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(theme.feature_stylesheets["relation"], ("relation-v4.css",))
         self.assertEqual(theme.feature_stylesheets["reorder"], ("reorder-v4.css",))
         self.assertEqual(theme.feature_stylesheets["answer"], ("answer-v4.css",))
-        for feature in ("reveal", "anki_cloze", "randomized_cloze"):
+        self.assertEqual(theme.feature_stylesheets["reveal"], ("reveal-v4.css",))
+        for feature in ("anki_cloze", "randomized_cloze"):
             self.assertEqual(theme.feature_stylesheets[feature], ())
 
     def test_aubade_content_styles_are_scoped_and_cover_all_content_shapes(self):
@@ -129,6 +130,29 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(".anki-component-card.atg-aubade-answer-test .atg-v4-answer", css)
+        self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
+        self.assertIn("@media (max-width: 34rem)", css)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", css)
+        self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+    def test_aubade_reveal_styles_cover_progressive_disclosure_states(self):
+        css = load_theme_stylesheet(
+            "aubade",
+            features=("reveal",),
+            scope_class="atg-aubade-reveal-test",
+        )
+        for selector in (
+            '.atg-v4-reveal[data-atg-active-section="true"]',
+            ".atg-v4-reveal__button",
+            ".atg-v4-reveal__button:focus-visible",
+            ".atg-v4-reveal__button:disabled",
+            ".atg-v4-reveal__value",
+            ".atg-v4-reveal__counter",
+            ".atg-v4-reveal__error",
+            ".atg-v4-reveal__noscript",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn(".anki-component-card.atg-aubade-reveal-test .atg-v4-reveal", css)
         self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
