@@ -86,6 +86,13 @@ def build_component_v4_javascript(config, user_javascript=None):
         source = package.joinpath(*_ASSET_ROOT, filename).read_bytes().decode("utf-8")
         sources.append("// ATG V4 RUNTIME: " + filename + "\n" + source)
 
+    if "relation" in features:
+        sources.append(
+            "// ATG V4 INITIALIZATION: Relation Front and Back\n"
+            "window.AnkiTemplateV4Relation.initializeFront(document);\n"
+            "window.AnkiTemplateV4Relation.initializeBack(document);\n"
+        )
+
     if user_source.strip():
         safe_source = re.sub(r"</script", r"<\\/script", user_source, flags=re.IGNORECASE)
         sources.append(
