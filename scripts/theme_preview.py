@@ -748,8 +748,8 @@ __CARDS__
         "",
         "Computed in Chromium from the generated Front/Back HTML and generated CSS.",
         "",
-        "| Case | Side | Mode | Viewport | Card size | Term font | Term max-width | Overflow | JS errors |",
-        "| --- | --- | --- | --- | ---: | --- | --- | --- | ---: |",
+        "| Case | Side | Mode | Viewport | Card size | Term font | Term width | Internal scroll | Overflow | JS errors |",
+        "| --- | --- | --- | --- | ---: | --- | ---: | --- | --- | ---: |",
     ]
     for report in reports:
         layout = report["layout"]
@@ -759,19 +759,27 @@ __CARDS__
             round(card.get("width", 0)), round(card.get("height", 0))
         )
         term_font = term.get("fontSize", "—")
-        term_max = term.get("maxWidth", "—")
+        term_width = (
+            "{:.0%}".format(term["widthRatio"])
+            if isinstance(term.get("widthRatio"), (int, float))
+            else "—"
+        )
+        internal_scroll = (
+            "yes" if term.get("hasInternalVerticalScroll") else "no"
+        )
         overflow = (
             "yes" if layout.get("document", {}).get("horizontalOverflow") else "no"
         )
         lines.append(
-            "| {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
                 report["case"].replace("|", "/"),
                 report["side"],
                 report["mode"],
                 report["viewport"]["name"],
                 size,
                 term_font,
-                term_max,
+                term_width,
+                internal_scroll,
                 overflow,
                 len(report["browser_errors"]),
             )
