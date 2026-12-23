@@ -60,7 +60,10 @@ class ComponentV4RuntimeBundleTests(unittest.TestCase):
         }
         javascript = build_component_v4_javascript(config, "window.example = true;")
         self.assertLess(javascript.index("interactions.js"), javascript.index("window.example"))
-        self.assertLess(javascript.index("window.example"), javascript.index("configureInteractions"))
+        self.assertLess(
+            javascript.index("window.example"),
+            javascript.rindex("window.AnkiTemplate.configureInteractions("),
+        )
         self.assertIn('"2":"reveal.hints.next"', javascript)
 
 
