@@ -71,7 +71,7 @@ jobs:
           for asset in (
               "activity.js", "sequence.js", "attempt_persistence.js", "table_tokenizer.js",
               "content_v4.js", "relation_v4.js", "reorder_v4.js", "answer_v4.js",
-              "reveal_v4.js", "randomized_cloze_v4.js",
+              "reveal_v4.js", "randomized_cloze_v4.js", "card_config_v4.js",
           ):
               assert runtime_assets.joinpath(asset).is_file(), f"Wheel is missing runtime asset: {asset}"
           theme_assets = files("anki_template_generator").joinpath("assets", "themes", "editorial")
