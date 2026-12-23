@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="620" viewBox="0 0 390 620" role="img" aria-labelledby="title desc">
+  <title id="title">Aubade — Vocabulary Back concept</title>
+  <desc id="desc">A precise, geometric vocabulary instrument with gunmetal surfaces, square corners, mono labels and one tactile primary control.</desc>
+  <rect width="390" height="620" fill="#d9e0df"/>
+  <rect x="18" y="18" width="354" height="584" fill="#eef1ed" stroke="#283538" stroke-width="2"/>
+  <rect x="18" y="18" width="7" height="584" fill="#d05a3b"/>
+  <g fill="#59686a" font-family="monospace" font-size="9" letter-spacing="1.1">
+    <text x="42" y="56">LANG / DE</text>
+    <text x="348" y="56" text-anchor="end">ENTRY 001</text>
+  </g>
+  <line x1="42" y1="73" x2="348" y2="73" stroke="#879493" stroke-width="1"/>
+  <text x="42" y="126" fill="#202c2f" font-family="Arial, sans-serif" font-size="31" font-weight="700">die Haustür</text>
+  <text x="42" y="151" fill="#59686a" font-family="monospace" font-size="10">NOUN / FEMININE</text>
+  <line x1="42" y1="179" x2="348" y2="179" stroke="#283538" stroke-width="2"/>
+  <text x="42" y="211" fill="#59686a" font-family="monospace" font-size="10" letter-spacing="1">01 — MEANING</text>
+  <text x="42" y="252" fill="#202c2f" font-family="Arial, sans-serif" font-size="23" font-weight="600">the front door</text>
+  <line x1="42" y1="282" x2="348" y2="282" stroke="#879493" stroke-width="1"/>
+  <text x="42" y="313" fill="#59686a" font-family="monospace" font-size="10" letter-spacing="1">02 — IN CONTEXT</text>
+  <g fill="#59686a" font-family="monospace" font-size="10">
+    <text x="348" y="313" text-anchor="end">‹  1 / 2  ›</text>
+  </g>
+  <text x="42" y="354" fill="#202c2f" font-family="Arial, sans-serif" font-size="17" font-weight="500">Bitte schließ die Haustür.</text>
+  <text x="42" y="379" fill="#59686a" font-family="Arial, sans-serif" font-size="12">Please close the front door.</text>
+  <line x1="42" y1="410" x2="348" y2="410" stroke="#879493" stroke-width="1"/>
+  <text x="42" y="442" fill="#59686a" font-family="monospace" font-size="10" letter-spacing="1">03 — MEMORY CUE</text>
+  <text x="42" y="475" fill="#202c2f" font-family="Arial, sans-serif" font-size="16" font-weight="600">Haus + Tür</text>
+  <text x="42" y="499" fill="#59686a" font-family="Arial, sans-serif" font-size="13">the door of the house</text>
+  <rect x="42" y="530" width="124" height="35" fill="#283538"/>
+  <rect x="46" y="534" width="124" height="35" fill="#d05a3b" stroke="#283538" stroke-width="1.5"/>
+  <text x="108" y="556" fill="#fffaf2" font-family="monospace" font-size="10" text-anchor="middle" letter-spacing=".7">SHOW MORE  +</text>
+  <g fill="#788686" font-family="monospace" font-size="8" letter-spacing=".7">
+    <text x="348" y="585" text-anchor="end">GUNMETAL / LIGHT</text>
+  </g>
+</svg>
