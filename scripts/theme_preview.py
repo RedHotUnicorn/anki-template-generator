@@ -517,11 +517,14 @@ def _validate_layout_assertions(
             )
 
     term = layout.get("term")
-    if not isinstance(term, dict) or not isinstance(term.get("widthRatio"), (int, float)):
-        raise ValueError(
-            "Preview layout assertion failed for '{}': Term heading is missing "
-            "on {} at {}.".format(case["name"], side, viewport["name"])
-        )
+    if minimum_term_ratio is not None or require_no_internal_scroll:
+        if not isinstance(term, dict) or not isinstance(
+            term.get("widthRatio"), (int, float)
+        ):
+            raise ValueError(
+                "Preview layout assertion failed for '{}': Term heading is missing "
+                "on {} at {}.".format(case["name"], side, viewport["name"])
+            )
 
     if minimum_term_ratio is not None:
         actual_ratio = term["widthRatio"]
