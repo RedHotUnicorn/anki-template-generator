@@ -6,7 +6,7 @@ organizes sections while tactile depth is reserved for presentation controls.
 
 /* v4-only card shell; the shared foundation remains unchanged for legacy cards. */
 __ATG_CARD_SCOPE__.anki-component-card {
-  width: min(100%, 68rem);
+  width: min(100%, 72rem);
   padding: clamp(1.25rem, 3vw, 2.5rem);
   border: var(--atg-border-width) solid var(--atg-color-border-strong);
   background: var(--atg-color-surface-card);
