@@ -32,11 +32,11 @@ python3 generator.py generate-all path/to/templates --output /tmp/anki-template-
 
 Подробное описание режимов, конфигураций, клиентских ограничений и ручной Anki QA находится в документации ниже.
 
-Инструмент визуальной проверки: [Theme Preview Lab](docs/THEME_PREVIEW_LAB.md).
+Инструмент визуальной проверки и screenshot regression: [Theme Preview Lab](docs/THEME_PREVIEW_LAB.md).
 
 Канонические примеры карточек, отсортированные от простого к насыщенному: [каталог примеров](examples/README.md). Для ручной проверки нескольких шаблонов одной заметкой используйте [универсальную тестовую заметку](docs/testing/UNIVERSAL_TEST_NOTE.md). Старые визуальные макеты больше не входят в runnable examples.
 
-Текущий генератор принимает Component Mode с обязательным `"schema_version": 3`. Новый breaking-контракт v4 описан отдельно в [Schema v4](docs/SCHEMA_V4.md) и [`schemas/component-v4.schema.json`](schemas/component-v4.schema.json); v4 generation support ещё не включён.
+Генератор поддерживает Component Mode со `schema_version: 3` и новый breaking-контракт v4. Контракт v4 описан в [Schema v4](docs/SCHEMA_V4.md) и [`schemas/component-v4.schema.json`](schemas/component-v4.schema.json); пути генерации v3 и v4 остаются отдельными.
 
 ## Документация
 

@@ -26,6 +26,28 @@ The baseline test invokes `generator.py` with config and output paths outside it
 
 These checks do not run Anki's template engine and do not count as visual QA. The batch-generation test checks that `combined.css` contains each successful bundle's stylesheet in deterministic order and that `--no-combined-css` preserves the per-template files without writing the combined file.
 
+## v4 visual regression
+
+The Theme Preview Lab renders generated card HTML/CSS in Chromium and compares a curated screenshot set against committed visual baselines.
+
+Install the isolated preview tooling as described in [Theme Preview Lab](THEME_PREVIEW_LAB.md), then run:
+
+~~~bash
+python3 scripts/theme_preview.py --output .preview-lab
+~~~
+
+The current baseline set contains 16 Vocabulary variants: Front/Back, Editorial/Aubade, phone/desktop, and Light/Night. The full-resolution PNGs are kept in the preview gallery; the committed comparison images are 48 × 48 samples to keep the repository baselines compact. A comparison requires the full screenshot dimensions to match and fails when more than 0.1% of sampled pixels exceed a 20-level RGB difference. This catches broad layout, spacing, surface, and hierarchy changes; it is not a full-resolution pixel-perfect test.
+
+To intentionally accept a visual change, first inspect the full-resolution gallery and diagnostics, then run:
+
+~~~bash
+python3 scripts/theme_preview.py --update-visual-baselines --output .preview-lab
+~~~
+
+Review the changed JSON files under `tests/visual_baselines/` before committing them. Do not update baselines merely to make CI green. On CI, the `theme-preview-gallery` artifact includes the full screenshots and any generated `visual-diffs/`, including when the visual-regression step fails.
+
+Chromium preview and screenshot regression do not run Anki's template engine or establish Anki Desktop/Mobile acceptance. Manual client checks remain separate.
+
 ## Repeatable step-navigation visibility
 
 The `step` display mode adds Previous/Next controls to the component heading. When `show_label` is false, the heading text remains hidden but the navigation controls must still be visible and keyboard/User Action navigation must continue to work. Verify this on Definition List and Example List with labels both enabled and disabled.

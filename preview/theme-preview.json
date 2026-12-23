@@ -69,6 +69,7 @@
     },
     {
       "name": "Editorial — Vocabulary / Content",
+      "visual_regression": true,
       "config": "examples/v4/01-vocabulary/template.json",
       "fields_file": "examples/v4/01-vocabulary/note-fields.json",
       "theme": "editorial",
@@ -80,6 +81,7 @@
     },
     {
       "name": "Aubade — Vocabulary / Content",
+      "visual_regression": true,
       "config": "examples/v4/01-vocabulary/template.json",
       "fields_file": "examples/v4/01-vocabulary/note-fields.json",
       "theme": "aubade",

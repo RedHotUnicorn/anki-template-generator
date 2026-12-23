@@ -30,10 +30,13 @@ The default manifest is `preview/theme-preview.json`. It is kept outside `exampl
 Open .preview-lab/index.html in a browser. The output contains:
 
 - screenshots/ — full-page PNG captures for each selected case, side, viewport and mode.
+- visual-diffs/ — highlighted difference images for failed screenshot comparisons.
 - html/ — the exact rendered preview documents used to produce the captures.
 - index.html — a browsable screenshot gallery.
 - layout-report.json — computed card/component geometry and key typography values.
-- diagnostics.md — a compact text summary suitable for pasting into an issue or chat.
+- diagnostics.md — a compact text summary suitable for pasting into an issue or chat, including visual-regression results.
+
+The default manifest marks the Editorial and Aubade Vocabulary cases for visual regression. It compares 16 variants (Front/Back, phone/desktop, Light/Night) against compact 48 × 48 sampled PNG baselines in `tests/visual_baselines/`. Full screenshot dimensions must match; a run fails when more than 0.1% of sampled pixels differ by more than 20 RGB levels. This sampled comparison is a fast regression signal, not a pixel-perfect substitute for reviewing the full-resolution gallery. To intentionally regenerate baselines after reviewing the screenshots, run `python3 scripts/theme_preview.py --update-visual-baselines`; inspect every changed baseline before committing.
 
 The manifest deliberately uses a curated matrix rather than generating every possible combination. Add cases for other Component Mode examples or alternate data conditions; use the per-case sides, modes, and viewports keys to keep the matrix focused. Cases can also declare `layout_assertions`; these are evaluated against Chromium's measured geometry and fail the preview run when a required layout condition is not met. The generic Term regression case checks a minimum text-width ratio and rejects nested vertical scrollbars at a compact 651 × 673 viewport. A case may load its Anki field strings from a repository-relative `fields_file` JSON sidecar; inline `fields` values override matching sidecar keys.
 

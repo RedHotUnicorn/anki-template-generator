@@ -1,4 +1,6 @@
+import base64
 import io
+import json
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -7,7 +9,9 @@ from pathlib import Path
 from scripts.theme_preview import (
     _load_bundle,
     _load_manifest,
+    _slug,
     _validate_layout_assertions,
+    _visual_baseline_path,
     render_anki_template,
 )
 
@@ -102,6 +106,51 @@ class ThemePreviewTests(unittest.TestCase):
             self.assertTrue(
                 case["layout_assertions"]["content_no_internal_vertical_scroll"]
             )
+
+    def test_visual_regression_is_enabled_for_both_vocabulary_themes_only(self):
+        visual_cases = [case for case in self.cases if case["visual_regression"]]
+        self.assertEqual(
+            {case["name"] for case in visual_cases},
+            {
+                "Editorial — Vocabulary / Content",
+                "Aubade — Vocabulary / Content",
+            },
+        )
+        self.assertEqual(
+            _visual_baseline_path("editorial-vocabulary-content-back-phone-light"),
+            ROOT / "tests" / "visual_baselines" / "editorial-vocabulary-content-back-phone-light.json",
+        )
+
+    def test_all_visual_regression_variants_have_valid_committed_baselines(self):
+        visual_cases = [case for case in self.cases if case["visual_regression"]]
+        checked = 0
+        for case in visual_cases:
+            for side in case["sides"]:
+                for viewport in case["viewports"]:
+                    for mode in case["modes"]:
+                        slug = "{}-{}-{}-{}".format(
+                            _slug(case["name"]),
+                            side,
+                            _slug(viewport["name"]),
+                            mode,
+                        )
+                        path = _visual_baseline_path(slug)
+                        with self.subTest(baseline=path.name):
+                            self.assertTrue(path.is_file())
+                            baseline = json.loads(path.read_text(encoding="utf-8"))
+                            self.assertEqual(baseline["format"], "atg-visual-grid-v1")
+                            self.assertEqual(
+                                (baseline["grid_width"], baseline["grid_height"]),
+                                (48, 48),
+                            )
+                            self.assertEqual(
+                                (baseline["source_width"], baseline["source_height"]),
+                                (viewport["width"], viewport["height"]),
+                            )
+                            png = base64.b64decode(baseline["png_base64"])
+                            self.assertTrue(png.startswith(bytes([137, 80, 78, 71, 13, 10, 26, 10])))
+                        checked += 1
+        self.assertEqual(checked, 16)
 
     def test_vocabulary_labels_are_part_of_the_existing_content_markup(self):
         case = next(

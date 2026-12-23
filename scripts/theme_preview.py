@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
 import html
 import json
 import re
@@ -213,6 +214,9 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
             not isinstance(value, str) for value in fields.values()
         ):
             raise ValueError("Case '{}' fields must map names to strings".format(name))
+        visual_regression = case.get("visual_regression", False)
+        if not isinstance(visual_regression, bool):
+            raise ValueError("Case '{}' visual_regression must be a boolean".format(name))
 
         if fields_file_value is not None:
             if not isinstance(fields_file_value, str) or not fields_file_value.strip():
@@ -330,6 +334,7 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
                 "config_path": config_path,
                 "theme": theme_id,
                 "fields": fields,
+                "visual_regression": visual_regression,
                 "sides": sides,
                 "modes": modes,
                 "viewports": viewports,
@@ -342,6 +347,107 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
 def _slug(value: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
     return slug or "preview"
+
+
+def _visual_baseline_path(slug: str) -> Path:
+    return ROOT / "tests" / "visual_baselines" / (slug + ".json")
+
+
+_VISUAL_COMPARE_SCRIPT = r"""async ({ current, baselinePng, channelThreshold }) => {
+  const load = (source) => new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = source;
+  });
+  const currentImage = await load(`data:image/png;base64,${current}`);
+  const gridWidth = 48;
+  const gridHeight = 48;
+  const grid = document.createElement('canvas');
+  grid.width = gridWidth;
+  grid.height = gridHeight;
+  const gridContext = grid.getContext('2d', { willReadFrequently: true });
+  gridContext.drawImage(currentImage, 0, 0, gridWidth, gridHeight);
+  if (!baselinePng) {
+    return {
+      sourceWidth: currentImage.width,
+      sourceHeight: currentImage.height,
+      gridWidth,
+      gridHeight,
+      baselinePng: grid.toDataURL('image/png').split(',')[1]
+    };
+  }
+  const baselineImage = await load(`data:image/png;base64,${baselinePng}`);
+  if (baselineImage.width !== gridWidth || baselineImage.height !== gridHeight) {
+    throw new Error('Visual baseline has unexpected dimensions.');
+  }
+  gridContext.clearRect(0, 0, gridWidth, gridHeight);
+  gridContext.drawImage(currentImage, 0, 0, gridWidth, gridHeight);
+  const currentPixels = gridContext.getImageData(0, 0, gridWidth, gridHeight);
+  const baselineCanvas = document.createElement('canvas');
+  baselineCanvas.width = gridWidth;
+  baselineCanvas.height = gridHeight;
+  const baselineContext = baselineCanvas.getContext('2d');
+  baselineContext.drawImage(baselineImage, 0, 0);
+  const baselinePixels = baselineContext.getImageData(0, 0, gridWidth, gridHeight);
+  const diff = gridContext.createImageData(gridWidth, gridHeight);
+  let changedPixels = 0;
+  for (let index = 0; index < currentPixels.data.length; index += 4) {
+    const delta = Math.max(
+      Math.abs(currentPixels.data[index] - baselinePixels.data[index]),
+      Math.abs(currentPixels.data[index + 1] - baselinePixels.data[index + 1]),
+      Math.abs(currentPixels.data[index + 2] - baselinePixels.data[index + 2])
+    );
+    if (delta > channelThreshold) {
+      changedPixels += 1;
+      diff.data[index] = 255;
+      diff.data[index + 1] = 0;
+      diff.data[index + 2] = 170;
+      diff.data[index + 3] = 255;
+    } else {
+      diff.data[index + 3] = 0;
+    }
+  }
+  gridContext.putImageData(diff, 0, 0);
+  const diffCanvas = document.createElement('canvas');
+  diffCanvas.width = currentImage.width;
+  diffCanvas.height = currentImage.height;
+  const diffContext = diffCanvas.getContext('2d');
+  diffContext.imageSmoothingEnabled = false;
+  diffContext.drawImage(grid, 0, 0, diffCanvas.width, diffCanvas.height);
+  return {
+    sourceWidth: currentImage.width,
+    sourceHeight: currentImage.height,
+    gridWidth,
+    gridHeight,
+    changedPixels,
+    totalPixels: gridWidth * gridHeight,
+    diffRatio: changedPixels / (gridWidth * gridHeight),
+    diffDataUrl: diffCanvas.toDataURL('image/png')
+  };
+}""";
+
+
+async def _compare_screenshot(
+    page: Any,
+    current_png: bytes,
+    baseline_png_base64: str | None,
+    *,
+    channel_threshold: int = 20,
+) -> dict[str, Any]:
+    result = await page.evaluate(
+        _VISUAL_COMPARE_SCRIPT,
+        {
+            "current": base64.b64encode(current_png).decode("ascii"),
+            "baselinePng": baseline_png_base64,
+            "channelThreshold": channel_threshold,
+        },
+    )
+    if result.get("diffDataUrl"):
+        result["diff_png"] = base64.b64decode(result.pop("diffDataUrl").split(",", 1)[1])
+    else:
+        result["diff_png"] = None
+    return result
 
 
 def _build_document(
@@ -628,6 +734,9 @@ def _validate_layout_assertions(
 async def _render_variants(
     cases: list[dict[str, Any]],
     output_root: Path,
+    *,
+    update_visual_baselines: bool = False,
+    max_diff_ratio: float = 0.001,
 ) -> list[dict[str, Any]]:
     try:
         from playwright.async_api import Error as PlaywrightError
@@ -640,6 +749,7 @@ async def _render_variants(
 
     screenshots_dir = output_root / "screenshots"
     html_dir = output_root / "html"
+    diff_dir = output_root / "visual-diffs"
     screenshots_dir.mkdir(parents=True, exist_ok=True)
     html_dir.mkdir(parents=True, exist_ok=True)
 
@@ -748,11 +858,89 @@ async def _render_variants(
                                 _validate_layout_assertions(
                                     case, layout, side, viewport
                                 )
-                                await page.screenshot(
+                                screenshot_bytes = await page.screenshot(
                                     path=str(screenshot_path),
                                     full_page=True,
                                     animations="disabled",
                                 )
+                                visual_result = None
+                                if case["visual_regression"]:
+                                    baseline_path = _visual_baseline_path(slug)
+                                    if update_visual_baselines:
+                                        capture = await _compare_screenshot(
+                                            page, screenshot_bytes, None
+                                        )
+                                        baseline_path.parent.mkdir(parents=True, exist_ok=True)
+                                        baseline_path.write_text(
+                                            json.dumps(
+                                                {
+                                                    "format": "atg-visual-grid-v1",
+                                                    "source_width": capture["sourceWidth"],
+                                                    "source_height": capture["sourceHeight"],
+                                                    "grid_width": capture["gridWidth"],
+                                                    "grid_height": capture["gridHeight"],
+                                                    "png_base64": capture["baselinePng"],
+                                                },
+                                                indent=2,
+                                            ) + "\n",
+                                            encoding="utf-8",
+                                        )
+                                        visual_result = {
+                                            "status": "baseline-updated",
+                                            "baseline": baseline_path.relative_to(ROOT).as_posix(),
+                                            "changed_pixels": 0,
+                                            "total_pixels": capture["gridWidth"] * capture["gridHeight"],
+                                            "diff_ratio": 0.0,
+                                            "max_diff_ratio": max_diff_ratio,
+                                        }
+                                    else:
+                                        if not baseline_path.is_file():
+                                            raise ValueError(
+                                                "Missing visual baseline '{}'. Run theme_preview.py "
+                                                "--update-visual-baselines after reviewing the gallery.".format(
+                                                    baseline_path.relative_to(ROOT)
+                                                )
+                                            )
+                                        baseline_data = json.loads(
+                                            baseline_path.read_text(encoding="utf-8")
+                                        )
+                                        if baseline_data.get("format") != "atg-visual-grid-v1":
+                                            raise ValueError(
+                                                "Unsupported visual baseline format in '{}'.".format(
+                                                    baseline_path.relative_to(ROOT)
+                                                )
+                                            )
+                                        comparison = await _compare_screenshot(
+                                            page,
+                                            screenshot_bytes,
+                                            baseline_data.get("png_base64"),
+                                        )
+                                        dimensions_match = (
+                                            baseline_data.get("source_width") == comparison["sourceWidth"]
+                                            and baseline_data.get("source_height") == comparison["sourceHeight"]
+                                        )
+                                        passed = (
+                                            dimensions_match
+                                            and comparison["diffRatio"] <= max_diff_ratio
+                                        )
+                                        diff_path = None
+                                        if not passed and comparison.get("diff_png"):
+                                            diff_dir.mkdir(parents=True, exist_ok=True)
+                                            diff_file = diff_dir / (slug + ".png")
+                                            diff_file.write_bytes(comparison["diff_png"])
+                                            diff_path = diff_file.relative_to(output_root).as_posix()
+                                        visual_result = {
+                                            "status": "passed" if passed else "failed",
+                                            "baseline": baseline_path.relative_to(ROOT).as_posix(),
+                                            "changed_pixels": comparison["changedPixels"],
+                                            "total_pixels": comparison["totalPixels"],
+                                            "diff_ratio": comparison["diffRatio"],
+                                            "max_diff_ratio": max_diff_ratio,
+                                            "source_size": [comparison["sourceWidth"], comparison["sourceHeight"]],
+                                            "dimensions_match": dimensions_match,
+                                            "grid_size": [comparison["gridWidth"], comparison["gridHeight"]],
+                                            "diff_image": diff_path,
+                                        }
                             finally:
                                 await page.close()
 
@@ -769,6 +957,7 @@ async def _render_variants(
                                     "html": str(html_path.relative_to(output_root)),
                                     "layout": layout,
                                     "browser_errors": browser_errors,
+                                    "visual_regression": visual_result,
                                 }
                             )
         finally:
@@ -864,8 +1053,8 @@ __CARDS__
         "",
         "Computed in Chromium from the generated Front/Back HTML and generated CSS.",
         "",
-        "| Case | Side | Mode | Viewport | Card size | Term font | Term width | Internal scroll | Overflow | JS errors |",
-        "| --- | --- | --- | --- | ---: | --- | ---: | --- | --- | ---: |",
+        "| Case | Side | Mode | Viewport | Card size | Term font | Term width | Internal scroll | Overflow | JS errors | Visual regression |",
+        "| --- | --- | --- | --- | ---: | --- | ---: | --- | --- | ---: | --- |",
     ]
     for report in reports:
         layout = report["layout"]
@@ -886,8 +1075,14 @@ __CARDS__
         overflow = (
             "yes" if layout.get("document", {}).get("horizontalOverflow") else "no"
         )
+        visual = report.get("visual_regression")
+        visual_status = "—"
+        if visual:
+            visual_status = "{} ({:.3%})".format(
+                visual["status"], visual.get("diff_ratio", 0.0)
+            )
         lines.append(
-            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
                 report["case"].replace("|", "/"),
                 report["side"],
                 report["mode"],
@@ -898,6 +1093,7 @@ __CARDS__
                 internal_scroll,
                 overflow,
                 len(report["browser_errors"]),
+                visual_status,
             )
         )
     (output_root / "diagnostics.md").write_text(
@@ -922,6 +1118,11 @@ def main() -> int:
         default=Path(".preview-lab"),
         help="output directory for screenshots, rendered HTML and reports",
     )
+    parser.add_argument(
+        "--update-visual-baselines",
+        action="store_true",
+        help="replace committed PNG baselines; review the gallery before committing",
+    )
     args = parser.parse_args()
 
     manifest_path = args.manifest
@@ -934,7 +1135,13 @@ def main() -> int:
     try:
         cases = _load_manifest(manifest_path.resolve())
         output_root.mkdir(parents=True, exist_ok=True)
-        reports = asyncio.run(_render_variants(cases, output_root))
+        reports = asyncio.run(
+            _render_variants(
+                cases,
+                output_root,
+                update_visual_baselines=args.update_visual_baselines,
+            )
+        )
         _write_gallery(output_root, reports)
     except (OSError, ValueError, RuntimeError) as error:
         parser.exit(1, "Error: {}\n".format(error))
@@ -942,6 +1149,22 @@ def main() -> int:
     print("Rendered {} previews.".format(len(reports)))
     print("Gallery: {}".format(output_root / "index.html"))
     print("Diagnostics: {}".format(output_root / "diagnostics.md"))
+    failures = [
+        report for report in reports
+        if (report.get("visual_regression") or {}).get("status") == "failed"
+    ]
+    if failures:
+        print("Visual regression failed for {} preview(s):".format(len(failures)))
+        for report in failures:
+            visual = report["visual_regression"]
+            print(
+                "- {} / {} / {} / {}: {:.3%} pixels changed (limit {:.3%})".format(
+                    report["case"], report["side"], report["mode"],
+                    report["viewport"]["name"], visual["diff_ratio"],
+                    visual["max_diff_ratio"],
+                )
+            )
+        return 1
     return 0
 
 
