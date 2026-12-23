@@ -37,6 +37,36 @@ class ComponentV4RuntimeBundleTests(unittest.TestCase):
         self.assertNotIn("relation_v4.js", javascript)
         self.assertNotIn("answer_v4.js", javascript)
 
+    def test_bounded_card_config_is_applied_before_content_and_task_parsers(self):
+        config = {
+            "field_content": {"Examples": {"shape": "list"}},
+            "local_config": {"field": "CardConfig"},
+            "front": [
+                {"kind": "content", "source": {"field": "Examples"}, "role": "context"}
+            ],
+            "back": [],
+        }
+        javascript = build_component_v4_javascript(config)
+        module = javascript.index("ATG V4 RUNTIME: card_config_v4.js")
+        apply = javascript.index("AnkiTemplateV4CardConfig.apply(document)")
+        tokenizer = javascript.index("ATG V4 RUNTIME: table_tokenizer.js")
+        content = javascript.index("ATG V4 RUNTIME: content_v4.js")
+        self.assertLess(module, apply)
+        self.assertLess(apply, tokenizer)
+        self.assertLess(tokenizer, content)
+        self.assertEqual(javascript.count("AnkiTemplateV4CardConfig.apply(document)"), 1)
+
+    def test_scalar_only_card_config_does_not_add_a_parser_runtime(self):
+        config = {
+            "field_content": {"Term": {"shape": "scalar"}},
+            "local_config": {"field": "CardConfig"},
+            "front": [
+                {"kind": "content", "source": {"field": "Term"}, "role": "focus"}
+            ],
+            "back": [],
+        }
+        self.assertIsNone(build_component_v4_javascript(config))
+
     def test_task_dependencies_are_shared_and_task_modules_appear_once(self):
         config_path = ROOT / "examples" / "v4" / "03-relation-many-to-many" / "template.json"
         import json
