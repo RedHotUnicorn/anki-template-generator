@@ -1,0 +1,21 @@
+{
+  "manifest_version": 1,
+  "id": "aubade",
+  "name": "Aubade",
+  "description": "Geometric, high-contrast card surfaces with tactile controls and a restrained Gunmetal palette.",
+  "v4": {
+    "base_stylesheets": [
+      "base.css",
+      "night-mode.css"
+    ],
+    "feature_stylesheets": {
+      "content": [],
+      "relation": [],
+      "reorder": [],
+      "answer": [],
+      "reveal": [],
+      "anki_cloze": [],
+      "randomized_cloze": []
+    }
+  }
+}
