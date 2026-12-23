@@ -19,10 +19,10 @@ Only semantic tokens change; component-family layout remains in feature CSS.
   --atg-color-accent-soft: #35414c;
   --atg-color-accent-soft-hover: #3e4c58;
   --atg-color-accent-border: #657789;
-  --atg-color-border: #4a5869;
-  --atg-color-border-strong: #7b8998;
-  --atg-color-border-panel: #4a5869;
-  --atg-color-border-collection: #4a5869;
+  --atg-color-border: #3b4652;
+  --atg-color-border-strong: #4a5869;
+  --atg-color-border-panel: #3b4652;
+  --atg-color-border-collection: #3b4652;
   --atg-color-border-input: #667789;
   --atg-color-canvas: #303841;
   --atg-color-surface: #222831;
