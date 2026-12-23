@@ -33,13 +33,14 @@ class ThemeTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             theme.feature_stylesheets["answer"] = ()
 
-    def test_aubade_manifest_registers_content_and_relation_only(self):
+    def test_aubade_manifest_registers_content_relation_and_reorder_only(self):
         theme = get_theme("aubade")
         self.assertEqual(theme.name, "Aubade")
         self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
         self.assertEqual(theme.feature_stylesheets["content"], ("content-v4.css",))
         self.assertEqual(theme.feature_stylesheets["relation"], ("relation-v4.css",))
-        for feature in ("reorder", "answer", "reveal", "anki_cloze", "randomized_cloze"):
+        self.assertEqual(theme.feature_stylesheets["reorder"], ("reorder-v4.css",))
+        for feature in ("answer", "reveal", "anki_cloze", "randomized_cloze"):
             self.assertEqual(theme.feature_stylesheets[feature], ())
 
     def test_aubade_content_styles_are_scoped_and_cover_all_content_shapes(self):
@@ -86,6 +87,32 @@ class ThemeTests(unittest.TestCase):
             self.assertIn(selector, css)
         self.assertIn(
             ".anki-component-card.atg-aubade-relation-test .atg-v4-relation",
+            css,
+        )
+        self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
+        self.assertIn("@media (max-width: 34rem)", css)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", css)
+        self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+    def test_aubade_reorder_styles_are_scoped_and_cover_interaction_and_evaluation(self):
+        css = load_theme_stylesheet(
+            "aubade",
+            features=("reorder",),
+            scope_class="atg-aubade-reorder-test",
+        )
+        for selector in (
+            ".atg-v4-reorder__row.is-focused",
+            ".atg-v4-reorder__row[aria-current=\"true\"]",
+            ".atg-v4-reorder__value[aria-pressed=\"true\"]",
+            ".atg-v4-reorder__handle:active",
+            ".atg-v4-reorder__result-row.is-correct",
+            ".atg-v4-reorder__result-row.is-incorrect",
+            ".atg-v4-reorder__expected",
+            ".atg-v4-reorder__message",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn(
+            ".anki-component-card.atg-aubade-reorder-test .atg-v4-reorder",
             css,
         )
         self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)

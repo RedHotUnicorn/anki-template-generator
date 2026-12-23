@@ -15,7 +15,9 @@
       "relation": [
         "relation-v4.css"
       ],
-      "reorder": [],
+      "reorder": [
+        "reorder-v4.css"
+      ],
       "answer": [],
       "reveal": [],
       "anki_cloze": [],
