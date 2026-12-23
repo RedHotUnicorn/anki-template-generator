@@ -57,7 +57,7 @@ __ATG_CARD_SCOPE__ .atg-v4-answer__input {
   border: 1px solid var(--atg-color-border-strong);
   border-radius: 0;
   background: var(--atg-color-surface-input);
-  box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+  box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong);
   color: var(--atg-color-text-strong);
   font-family: inherit;
   font-size: var(--atg-font-size-body-large);
@@ -75,7 +75,7 @@ __ATG_CARD_SCOPE__ .atg-v4-answer__input:focus {
   outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
   outline-offset: var(--atg-focus-offset);
   background: var(--atg-color-surface);
-  box-shadow: 3px 3px 0 var(--atg-color-focus);
+  box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-focus);
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-answer__submitted {
