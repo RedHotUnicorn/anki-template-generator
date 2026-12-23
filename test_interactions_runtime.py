@@ -90,7 +90,8 @@ first.parentNode = root;
 hidden.parentNode = root;
 root.components = [first, hidden];
 root.querySelectorAll = selector =>
-  selector === ".anki-component" ? root.components : [];
+  selector.split(",").some(part => part.trim() === ".anki-component")
+    ? root.components : [];
 root.getBoundingClientRect = function () {
   return { top: 0, bottom: 420, height: 420, left: 0, right: 320, width: 320 };
 };

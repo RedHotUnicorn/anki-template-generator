@@ -3649,12 +3649,15 @@ class FakeElement {
   getBoundingClientRect() { return this.rect || { top: 0, bottom: 0, height: 0, width: 0 }; }
   scrollIntoView(options) { this.scrollOptions = options; }
   matches(selector) {
-    if (selector[0] === ".") return this.className.split(/\s+/).includes(selector.slice(1));
-    if (selector[0] === "[") {
-      const attr = selector.slice(1, selector.indexOf("]")).split("=")[0].replace(/['\"]|\s/g, "");
-      return this.hasAttribute(attr);
-    }
-    return this.tagName === selector.toLowerCase();
+    return selector.split(",").some((part) => {
+      const current = part.trim();
+      if (current[0] === ".") return this.className.split(/\\s+/).includes(current.slice(1));
+      if (current[0] === "[") {
+        const attr = current.slice(1, current.indexOf("]")).split("=")[0].replace(/['\\"]|\\s/g, "");
+        return this.hasAttribute(attr);
+      }
+      return this.tagName === current.toLowerCase();
+    });
   }
   querySelectorAll(selector) {
     const result = [];

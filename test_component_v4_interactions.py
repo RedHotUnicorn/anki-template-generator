@@ -131,9 +131,10 @@ global.window = {
   scrollBy: () => {}
 };
 
+// Load the interaction dispatcher and shared Table tokenizer first.
+// Content auto-initializes against the DOM when its module is evaluated.
 eval(fs.readFileSync(process.argv[1], "utf8"));
 eval(fs.readFileSync(process.argv[2], "utf8"));
-eval(fs.readFileSync(process.argv[3], "utf8"));
 
 const source = new Element("template");
 source.setAttribute("data-atg-v4-source", "");
@@ -156,7 +157,9 @@ content.setAttribute("data-atg-v4-config", JSON.stringify({
   presentation: { mode: "step" }
 }));
 
-window.AnkiTemplateV4Content.initializeNode(content);
+// Evaluating Content now sees the complete card structure and auto-initializes
+// the component exactly as the generated Anki template does.
+eval(fs.readFileSync(process.argv[3], "utf8"));
 const api = window.AnkiTemplate;
 
 function visibleValue() {
@@ -200,7 +203,7 @@ process.stdout.write(JSON.stringify({
         )
         state = json.loads(result.stdout)
         self.assertFalse(state["listPreviousAtStart"])
-        self.assertTrue(state["listNext"])
+        self.assertTrue(state["listNext"], state)
         self.assertEqual(state["afterNext"], "second")
         self.assertTrue(state["listNextAgain"])
         self.assertEqual(state["atLast"], "third")
