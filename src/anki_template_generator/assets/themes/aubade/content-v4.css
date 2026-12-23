@@ -4,6 +4,14 @@ Scalar, List, and Table content stay open and readable; strong geometry
 organizes sections while tactile depth is reserved for presentation controls.
 */
 
+/* v4-only card shell; the shared foundation remains unchanged for legacy cards. */
+__ATG_CARD_SCOPE__.anki-component-card {
+  width: min(100%, 68rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: var(--atg-border-width) solid var(--atg-color-border-strong);
+  background: var(--atg-color-surface-card);
+}
+
 __ATG_CARD_SCOPE__ .atg-v4-content {
   box-sizing: border-box;
   width: 100%;
@@ -247,6 +255,11 @@ __ATG_CARD_SCOPE__ .atg-v4-content__expand:focus-visible {
 }
 
 @media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__.anki-component-card {
+    width: 100%;
+    padding: 0.85rem;
+  }
+
   __ATG_CARD_SCOPE__ .atg-v4-content {
     margin-top: 0;
     margin-bottom: 0;
