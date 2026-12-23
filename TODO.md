@@ -21,7 +21,7 @@
 - [x] Add the Editorial v4 Content stylesheet for Scalar/List/Table content, role hierarchy, and List Presentation controls.
 - [x] Add dedicated Editorial v4 styling for Relation: Front selection, multi-source Overview, and Back result states.
 - [x] Add dedicated Editorial v4 styling for Reorder: Front ordered rows and drag handles, plus Back position-by-position evaluation.
-- [ ] Review the Native and Randomized Cloze visual treatment in Editorial.
+- [x] Add the shared Editorial v4 Cloze stylesheet for native cloze spans and Randomized Cloze output; cover manifest loading and generated bundles.
 - [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
 
 The v4 contract is intentionally breaking. Schema-v3 and schema-v4 Component Mode templates use separate generation paths; Custom HTML remains separate. Old Collection is retired legacy and is not part of v4.
