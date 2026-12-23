@@ -28,6 +28,8 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(theme.feature_stylesheets["reorder"], ("reorder-v4.css",))
         self.assertEqual(theme.feature_stylesheets["answer"], ("answer-v4.css",))
         self.assertEqual(theme.feature_stylesheets["reveal"], ("reveal-v4.css",))
+        self.assertEqual(theme.feature_stylesheets["anki_cloze"], ("cloze-v4.css",))
+        self.assertEqual(theme.feature_stylesheets["randomized_cloze"], ("cloze-v4.css",))
         with self.assertRaises(TypeError):
             theme.feature_stylesheets["answer"] = ()
 
@@ -41,6 +43,7 @@ class ThemeTests(unittest.TestCase):
         self.assertNotIn(".atg-v4-reorder", css)
         self.assertNotIn(".atg-v4-answer", css)
         self.assertNotIn(".atg-v4-reveal", css)
+        self.assertNotIn(".atg-v4-cloze", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
     def test_feature_stylesheets_are_manifest_ordered_and_deduplicated(self):
@@ -122,6 +125,27 @@ class ThemeTests(unittest.TestCase):
             css,
         )
         self.assertIn("min-height: 2.75rem", css)
+        self.assertIn("@media (max-width: 34rem)", css)
+
+    def test_cloze_styles_cover_native_states_and_randomized_output(self):
+        css = load_theme_stylesheet(
+            "editorial",
+            features=("anki_cloze", "randomized_cloze"),
+            scope_class="atg-cloze-test",
+        )
+        for selector in (
+            ".anki-component-card--front .cloze",
+            ".anki-component-card--back .cloze",
+            ".atg-v4-random-cloze__output",
+            ".atg-v4-random-cloze__fallback",
+            ".atg-v4-random-cloze[data-atg-v4-error=\"true\"]",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn(
+            ".anki-component-card.atg-cloze-test .cloze",
+            css,
+        )
+        self.assertEqual(css.count("Component Mode v4 Cloze"), 1)
         self.assertIn("@media (max-width: 34rem)", css)
 
     def test_invalid_theme_feature_and_scope_are_rejected(self):
