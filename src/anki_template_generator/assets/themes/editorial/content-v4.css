@@ -25,14 +25,6 @@ __ATG_CARD_SCOPE__ .atg-v4-content--focus {
   border-bottom-color: transparent;
 }
 
-__ATG_CARD_SCOPE__ .atg-v4-content[data-atg-active-section="true"] {
-  padding-right: 0.65rem;
-  padding-left: 0.65rem;
-  border-top-color: var(--atg-color-active-marker);
-  border-bottom-color: var(--atg-color-active-marker);
-  background: var(--atg-color-surface-selected);
-}
-
 __ATG_CARD_SCOPE__ .atg-v4-content__header {
   box-sizing: border-box;
   display: flex;
