@@ -45,9 +45,11 @@ class _ComponentV4SemanticValidator:
             raise ValueError("Component Mode v4 config must be a JSON object")
 
         self._validate_root()
+        self._validate_structure()
         self._validate_field_content()
         self._validate_sides()
         self._validate_header()
+        self._validate_interaction()
         self._validate_references()
         self._validate_task_results()
         self._validate_randomized_content()
@@ -59,6 +61,165 @@ class _ComponentV4SemanticValidator:
                 "Invalid Component Mode v4 configuration:\n- "
                 + "\n- ".join(self.errors)
             )
+
+    def _check_properties(self, value, allowed, path, required=()):
+        if not isinstance(value, Mapping):
+            return
+        for key in value:
+            if key not in allowed:
+                self.error(path + "." + str(key), "is not a supported property")
+        for key in required:
+            if key not in value:
+                self.error(path + "." + key, "is required")
+
+    def _validate_structure(self):
+        self._check_properties(
+            self.config,
+            {
+                "schema_version", "mode", "name", "field_content", "front", "back",
+                "header", "interaction", "javascript", "local_config",
+            },
+            "root",
+            required={"schema_version", "name", "front", "back"},
+        )
+        if "mode" in self.config and self.config.get("mode") != "component":
+            self.error("mode", "must be 'component' when present")
+
+        local_config = self.config.get("local_config")
+        if local_config is not None:
+            self._check_properties(
+                local_config, {"field"}, "local_config", required={"field"}
+            )
+
+    def _validate_node_structure(self, node, path):
+        kind = node.get("kind")
+        if kind == "content":
+            self._check_properties(
+                node,
+                {"kind", "id", "source", "role", "label", "render", "presentation"},
+                path,
+                required={"kind", "source", "role"},
+            )
+            presentation = node.get("presentation")
+            if isinstance(presentation, Mapping):
+                self._check_properties(
+                    presentation,
+                    {
+                        "mode", "limit", "initial_visible", "display_limit", "order",
+                        "show_columns", "select", "restore_on",
+                    },
+                    path + ".presentation",
+                )
+                order = presentation.get("order")
+                if isinstance(order, Mapping):
+                    self._check_properties(
+                        order, {"by", "direction"}, path + ".presentation.order",
+                        required={"by"},
+                    )
+        elif kind == "anki_cloze":
+            self._check_properties(
+                node, {"kind", "source"}, path, required={"kind", "source"}
+            )
+        elif kind == "task_result":
+            self._check_properties(
+                node, {"kind", "for"}, path, required={"kind", "for"}
+            )
+        elif kind == "task":
+            task_type = node.get("task")
+            definitions = {
+                "relation": (
+                    {"kind", "task", "id", "source_pool", "target_pool",
+                     "expected_relations", "distractors", "direction"},
+                    {"kind", "task", "id", "source_pool", "target_pool",
+                     "expected_relations"},
+                ),
+                "reorder": (
+                    {"kind", "task", "id", "items"},
+                    {"kind", "task", "id", "items"},
+                ),
+                "answer": (
+                    {"kind", "task", "id", "prompt", "response", "evaluation"},
+                    {"kind", "task", "id", "response", "evaluation"},
+                ),
+                "reveal": (
+                    {"kind", "task", "id", "source", "placeholder", "behavior", "order"},
+                    {"kind", "task", "id", "source"},
+                ),
+            }
+            definition = definitions.get(task_type)
+            if definition:
+                self._check_properties(node, definition[0], path, required=definition[1])
+            if task_type == "relation":
+                distractors = node.get("distractors")
+                if isinstance(distractors, Mapping):
+                    self._check_properties(
+                        distractors, {"source", "target"}, path + ".distractors"
+                    )
+            elif task_type == "answer":
+                prompt = node.get("prompt")
+                if isinstance(prompt, Mapping):
+                    self._check_properties(
+                        prompt, {"source", "choose"}, path + ".prompt",
+                        required={"source"},
+                    )
+                response = node.get("response")
+                if isinstance(response, Mapping):
+                    self._check_properties(
+                        response, {"kind"}, path + ".response", required={"kind"}
+                    )
+                evaluation = node.get("evaluation")
+                if isinstance(evaluation, Mapping):
+                    self._check_properties(
+                        evaluation, {"kind", "pattern_source"},
+                        path + ".evaluation", required={"kind", "pattern_source"},
+                    )
+
+    def _validate_interaction(self):
+        interaction = self.config.get("interaction")
+        if interaction is None:
+            return
+        if not isinstance(interaction, Mapping):
+            self.error("interaction", "must be an object")
+            return
+        self._check_properties(
+            interaction, {"keyboard", "user_actions", "debug"}, "interaction"
+        )
+        if "debug" in interaction and not isinstance(interaction["debug"], bool):
+            self.error("interaction.debug", "must be a boolean")
+
+        keyboard = interaction.get("keyboard", [])
+        if not isinstance(keyboard, list):
+            self.error("interaction.keyboard", "must be an array")
+        else:
+            binding_properties = {
+                "key", "action", "ctrl", "alt", "shift", "prevent_default"
+            }
+            for index, binding in enumerate(keyboard):
+                path = "interaction.keyboard[{}]".format(index)
+                if not isinstance(binding, Mapping):
+                    self.error(path, "must be an object")
+                    continue
+                self._check_properties(
+                    binding, binding_properties, path, required={"key", "action"}
+                )
+                if not isinstance(binding.get("key"), str) or not binding.get("key") or len(binding["key"]) > 30:
+                    self.error(path + ".key", "must be text between 1 and 30 characters")
+                if not isinstance(binding.get("action"), str) or not binding.get("action"):
+                    self.error(path + ".action", "must be non-empty text")
+                for flag in ("ctrl", "alt", "shift", "prevent_default"):
+                    if flag in binding and not isinstance(binding[flag], bool):
+                        self.error(path + "." + flag, "must be a boolean")
+
+        user_actions = interaction.get("user_actions", {})
+        if not isinstance(user_actions, Mapping):
+            self.error("interaction.user_actions", "must be an object")
+        else:
+            for slot, action in user_actions.items():
+                path = "interaction.user_actions." + str(slot)
+                if slot not in {"1", "2", "3", "4", "5", "6", "7", "8"}:
+                    self.error(path, "slot must be a string from '1' through '8'")
+                if not isinstance(action, str) or not action:
+                    self.error(path, "action must be non-empty text")
 
     def _validate_root(self):
         if self.config.get("schema_version") != 4 or type(
@@ -96,8 +257,10 @@ class _ComponentV4SemanticValidator:
 
             shape = descriptor.get("shape")
             if shape == "scalar":
+                self._check_properties(descriptor, {"shape"}, path)
                 continue
             if shape == "list":
+                self._check_properties(descriptor, {"shape", "separator"}, path)
                 separator = descriptor.get("separator", "|")
                 if not isinstance(separator, str) or not separator:
                     self.error(path + ".separator", "must be a non-empty string")
@@ -106,6 +269,12 @@ class _ComponentV4SemanticValidator:
                 self.error(path + ".shape", "must be scalar, list, or table")
                 continue
 
+            self._check_properties(
+                descriptor,
+                {"shape", "columns", "row_separator", "column_separator"},
+                path,
+                required={"shape", "columns"},
+            )
             row_separator = descriptor.get("row_separator", "\n|")
             column_separator = descriptor.get("column_separator", "~")
             if not isinstance(row_separator, str) or not row_separator:
@@ -143,6 +312,9 @@ class _ComponentV4SemanticValidator:
                 if not isinstance(column, Mapping):
                     self.error(column_path, "must be an object")
                     continue
+                self._check_properties(
+                    column, {"name", "type"}, column_path, required={"name"}
+                )
                 name = column.get("name")
                 if not isinstance(name, str) or not _COLUMN_NAME_RE.fullmatch(name):
                     self.error(
@@ -174,6 +346,7 @@ class _ComponentV4SemanticValidator:
                     self.error(path, "must be an object")
                     continue
                 kind = node.get("kind")
+                self._validate_node_structure(node, path)
                 if kind == "content":
                     self._validate_content_node(node, side, path)
                 elif kind == "anki_cloze":
@@ -388,6 +561,16 @@ class _ComponentV4SemanticValidator:
         if not isinstance(header, Mapping):
             self.error("header", "must be an object")
             return
+        self._check_properties(header, {"enabled", "show_on", "items"}, "header")
+        if "enabled" in header and not isinstance(header["enabled"], bool):
+            self.error("header.enabled", "must be a boolean")
+        show_on = header.get("show_on", ["front", "back"])
+        if not isinstance(show_on, list):
+            self.error("header.show_on", "must be an array")
+        elif any(not isinstance(side, str) for side in show_on) or len(show_on) != len(set(show_on)):
+            self.error("header.show_on", "must contain unique side names")
+        elif any(side not in {"front", "back"} for side in show_on):
+            self.error("header.show_on", "values must be 'front' or 'back'")
         items = header.get("items", [])
         if not isinstance(items, list):
             self.error("header.items", "must be an array")
@@ -397,14 +580,37 @@ class _ComponentV4SemanticValidator:
             if not isinstance(item, Mapping):
                 self.error(path, "must be an object")
                 continue
-            if item.get("kind") == "field":
+            item_kind = item.get("kind")
+            if item_kind == "field":
+                self._check_properties(
+                    item, {"kind", "field", "position", "style"}, path,
+                    required={"kind", "field"},
+                )
                 field_name = item.get("field")
                 self._read_ref({"field": field_name}, path + ".field")
+            elif item_kind == "text":
+                self._check_properties(
+                    item, {"kind", "text", "position", "style"}, path,
+                    required={"kind", "text"},
+                )
+                if not isinstance(item.get("text"), str) or not item.get("text"):
+                    self.error(path + ".text", "must be non-empty text")
+            else:
+                self.error(path + ".kind", "must be 'text' or 'field'")
+            position = item.get("position", "left")
+            if position not in {"left", "center", "right"}:
+                self.error(path + ".position", "must be left, center, or right")
+            style = item.get("style")
+            if style is not None and (
+                not isinstance(style, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", style)
+            ):
+                self.error(path + ".style", "must be a simple CSS class token")
 
     def _read_ref(self, ref, path):
         if not isinstance(ref, Mapping):
             self.error(path, "must be a field reference object")
             return None
+        self._check_properties(ref, {"field"}, path, required={"field"})
         field_name = ref.get("field")
         if not self._valid_field_name(field_name):
             self.error(path + ".field", "must be a valid Anki field name")
@@ -511,6 +717,9 @@ class _ComponentV4SemanticValidator:
         if not isinstance(local_config, Mapping):
             self.error("local_config", "must be an object")
             return
+        self._check_properties(
+            local_config, {"field"}, "local_config", required={"field"}
+        )
         field_name = local_config.get("field")
         if not self._valid_field_name(field_name):
             self.error("local_config.field", "must be a valid Anki field name")
