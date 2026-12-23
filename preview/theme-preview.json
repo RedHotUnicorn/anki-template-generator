@@ -70,13 +70,50 @@
     {
       "name": "Aubade — Vocabulary / Content",
       "config": "examples/v4/01-vocabulary/template.json",
-      "theme": "aubade",
-      "fields": {
-        "Term": "die Entscheidung",
-        "Definitions": "a decision; a choice between alternatives|the act of deciding after considering possibilities",
-        "Examples": "Nach langem Überlegen traf sie eine klare Entscheidung.|Die Entscheidung fiel ihm nicht leicht.",
-        "Mnemonics": "entscheiden → die Entscheidung"
-      }
+      "fields_file": "examples/v4/01-vocabulary/note-fields.json",
+      "theme": "aubade"
+    },
+    {
+      "name": "Aubade — Relation / Select",
+      "config": "examples/v4/02-relation-select/template.json",
+      "fields_file": "examples/v4/02-relation-select/note-fields.json",
+      "theme": "aubade"
+    },
+    {
+      "name": "Aubade — Relation / Many-to-many",
+      "config": "examples/v4/03-relation-many-to-many/template.json",
+      "fields_file": "examples/v4/03-relation-many-to-many/note-fields.json",
+      "theme": "aubade"
+    },
+    {
+      "name": "Aubade — Reorder",
+      "config": "examples/v4/04-reorder/template.json",
+      "fields_file": "examples/v4/04-reorder/note-fields.json",
+      "theme": "aubade"
+    },
+    {
+      "name": "Aubade — Answer / Regex",
+      "config": "examples/v4/05-answer-regex/template.json",
+      "fields_file": "examples/v4/05-answer-regex/note-fields.json",
+      "theme": "aubade"
+    },
+    {
+      "name": "Aubade — Reveal",
+      "config": "examples/v4/06-reveal/template.json",
+      "fields_file": "examples/v4/06-reveal/note-fields.json",
+      "theme": "aubade"
+    },
+    {
+      "name": "Aubade — Native Cloze",
+      "config": "examples/v4/07-native-cloze/template.json",
+      "fields_file": "examples/v4/07-native-cloze/note-fields.json",
+      "theme": "aubade"
+    },
+    {
+      "name": "Aubade — Randomized Cloze",
+      "config": "examples/v4/08-randomized-cloze/template.json",
+      "fields_file": "examples/v4/08-randomized-cloze/note-fields.json",
+      "theme": "aubade"
     }
   ]
 }
