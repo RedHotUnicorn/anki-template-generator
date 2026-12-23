@@ -9,7 +9,9 @@
       "night-mode.css"
     ],
     "feature_stylesheets": {
-      "content": [],
+      "content": [
+        "content-v4.css"
+      ],
       "relation": [],
       "reorder": [],
       "answer": [

@@ -23,6 +23,7 @@ class ThemeTests(unittest.TestCase):
         theme = get_theme("editorial")
         self.assertEqual(theme.name, "Editorial")
         self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
+        self.assertEqual(theme.feature_stylesheets["content"], ("content-v4.css",))
         self.assertEqual(theme.feature_stylesheets["answer"], ("answer-v4.css",))
         self.assertEqual(theme.feature_stylesheets["reveal"], ("reveal-v4.css",))
         with self.assertRaises(TypeError):
@@ -33,6 +34,7 @@ class ThemeTests(unittest.TestCase):
         self.assertIn(".anki-component-card.atg-theme-test", css)
         self.assertIn("--atg-color-text:", css)
         self.assertIn("night_mode", css)
+        self.assertNotIn(".atg-v4-content", css)
         self.assertNotIn(".atg-v4-answer", css)
         self.assertNotIn(".atg-v4-reveal", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
@@ -40,11 +42,17 @@ class ThemeTests(unittest.TestCase):
     def test_feature_stylesheets_are_manifest_ordered_and_deduplicated(self):
         css = load_theme_stylesheet(
             "editorial",
-            features=("reveal", "answer", "answer"),
+            features=("reveal", "answer", "content", "answer"),
             scope_class="atg-feature-test",
         )
+        self.assertLess(css.index(".atg-v4-content"), css.index(".atg-v4-answer"))
         self.assertLess(css.index(".atg-v4-answer"), css.index(".atg-v4-reveal"))
+        self.assertEqual(css.count("Component Mode v4 Content"), 1)
         self.assertEqual(css.count("Component Mode v4 Answer"), 1)
+        self.assertIn(
+            ".anki-component-card.atg-feature-test .atg-v4-content",
+            css,
+        )
         self.assertIn(
             ".anki-component-card.atg-feature-test .atg-v4-answer",
             css,

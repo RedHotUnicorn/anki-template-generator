@@ -39,6 +39,8 @@ class ComponentV4GenerationTests(unittest.TestCase):
         self.assertIn("Term", install)
         self.assertIn("Definitions", install)
         self.assertIn(".anki-component-card.atg-scope-", css)
+        self.assertIn(".atg-v4-content--focus", css)
+        self.assertIn(".atg-v4-content__table", css)
         self.assertIn("Theme: editorial", install)
 
     def test_generate_all_processes_templates_but_skips_note_field_sidecars(self):

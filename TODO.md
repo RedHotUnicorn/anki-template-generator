@@ -8,19 +8,23 @@
 - [x] Restore automatic GitHub Actions triggers for pushes and pull requests targeting `dev` after the repository became public.
 - [x] Add standard-library configuration-time semantic validation for field references, Shape compatibility, Table descriptors, task/result pairing, Randomized Cloze pairing, Presentation references, and CardConfig field separation.
 - [x] Formally validate the Draft 2020-12 schema against its meta-schema and all eight canonical fixtures in CI using test-only `jsonschema`; no runtime dependency is added.
-- [x] Implement the standalone Shape-aware Scalar/List/Table parser and note-data validation: strict Table row widths and typed values, Relation pool ID uniqueness and expected-pair integrity, and finite unique Reorder positions. The API is not yet integrated into CLI generation.
+- [x] Implement the standalone Shape-aware Scalar/List/Table parser and note-data validation: strict Table row widths and typed values, Relation pool ID uniqueness and expected-pair integrity, and finite unique Reorder positions. This normalized note-data API remains separate from CLI template generation.
 - [x] Define the normalized field-data model and CardConfig resolver. V4 supports per-field List/Table parser-separator overrides only; invalid entries fall back to template defaults with diagnostics. Component-specific overrides remain unsupported until their v4 contracts are defined.
-- [x] Implement the generic Content template renderer and standalone Presentation runtime for regular Anki HTML: Scalar pass-through, HTML-aware List rendering, typed text-output Tables, List All/Limit/Expand/Step, and Table sorting/show_columns. Component-level Python/Node tests are in place; full v4 CLI/generation integration remains separate.
-- [x] Implement the standalone Component Mode v4 Relation renderer/runtime: single-source Select and multi-source many-to-many, both directions, ID-resolved distractors, persisted pair attempts, and set-based Back evaluation. Component-level Python/Node tests are in place; CLI integration remains separate.
-- [x] Implement the standalone Component Mode v4 Reorder renderer/runtime: numeric canonical order, shuffled source-row IDs, persisted ordered attempts, focus-versus-move controls, drag/keyboard interaction, and per-position Back evaluation. CLI integration and styling remain separate.
+- [x] Implement the generic Content renderer and Presentation runtime for regular Anki HTML: Scalar pass-through, HTML-aware List rendering, typed text-output Tables, List All/Limit/Expand/Step, and Table sorting/show_columns. The renderer/runtime are integrated into v4 CLI generation and covered by Python/Node tests.
+- [x] Implement the Component Mode v4 Relation renderer/runtime: single-source Select and multi-source many-to-many, both directions, ID-resolved distractors, persisted pair attempts, and set-based Back evaluation. CLI generation and Python/Node tests are in place; dedicated Editorial styling remains separate.
+- [x] Implement the Component Mode v4 Reorder renderer/runtime: numeric canonical order, shuffled source-row IDs, persisted ordered attempts, focus-versus-move controls, drag/keyboard interaction, and per-position Back evaluation. CLI generation and Python/Node tests are in place; dedicated Editorial styling remains separate.
 - [x] Implement the standalone Component Mode v4 Answer/Regex renderer/runtime: optional random Prompt List selection, text input, Scalar regex validation over the entire response, guarded prompt/answer persistence, and Back restoration/evaluation. CLI integration and full theme assembly remain separate.
-- [x] Implement the standalone Component Mode v4 Reveal renderer/runtime: progressive List disclosure, original/random ordering, stop/cycle behavior, previous/next actions, and a card-scoped Editorial CSS reference. Full CLI/theme integration remains separate.
+- [x] Implement the Component Mode v4 Reveal renderer/runtime: progressive List disclosure, original/random ordering, stop/cycle behavior, previous/next actions, and card-scoped Editorial CSS. CLI generation and theme-manifest integration are in place.
 - [x] Implement the Native Cloze adapter and Randomized Cloze selection/restoration, including the native Cloze filter, random alternative selection/restoration, and consistent ordinal validation.
 - [x] Add the manifest-backed v4 Theme discovery and scoped stylesheet composition API; integrate it into the v4 CLI generation path. Editorial is the only registered theme.
 - [x] Integrate v4 validation, rendering, dependency-aware runtime assembly, manifest-backed Editorial CSS, and template packaging into the CLI. `generate-all` skips the `note-fields.json` test fixtures.
+- [x] Add the Editorial v4 Content stylesheet for Scalar/List/Table content, role hierarchy, and List Presentation controls.
+- [ ] Add dedicated Editorial v4 styling for Relation.
+- [ ] Add dedicated Editorial v4 styling for Reorder.
+- [ ] Review the Native and Randomized Cloze visual treatment in Editorial.
 - [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
 
-The v4 contract is intentionally breaking. The current generator remains v3 until v4 generation replaces it; old Collection is retired legacy and is not part of v4.
+The v4 contract is intentionally breaking. Schema-v3 and schema-v4 Component Mode templates use separate generation paths; Custom HTML remains separate. Old Collection is retired legacy and is not part of v4.
 
 The post-Activity technical stabilization audit was closed on 2026-12-19. This file tracks the work that remains; completed stabilization items are recorded in [the audit](docs/plans/POST_ACTIVITY_ARCHITECTURE_AUDIT.md).
 

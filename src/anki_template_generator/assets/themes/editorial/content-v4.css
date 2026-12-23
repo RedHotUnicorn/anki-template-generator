@@ -1,0 +1,253 @@
+/*
+Component Mode v4 Content — Editorial open reading sections.
+Scalar, List, and Table content share one restrained surface. Role classes
+adjust typographic emphasis without turning fields into nested cards.
+*/
+
+__ATG_CARD_SCOPE__ .atg-v4-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 64ch;
+  margin: 1.1rem 0;
+  padding: 0.65rem 0.15rem;
+  border-top: 1px solid var(--atg-color-border);
+  border-bottom: 1px solid var(--atg-color-border);
+  color: var(--atg-color-text);
+  background: transparent;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content--focus {
+  max-width: 32ch;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  padding: 0;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content[data-atg-active-section="true"] {
+  padding-right: 0.65rem;
+  padding-left: 0.65rem;
+  border-top-color: var(--atg-color-active-marker);
+  border-bottom-color: var(--atg-color-active-marker);
+  background: var(--atg-color-surface-selected);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-width: 0;
+  margin: 0 0 0.45rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-width: 0;
+  margin-left: auto;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__controls:empty {
+  display: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__body {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+  line-height: var(--atg-line-height-body);
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+  -webkit-overflow-scrolling: touch;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__body > :first-child {
+  margin-top: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* The focus role is the lexical anchor, not a boxed card heading. */
+__ATG_CARD_SCOPE__ .atg-v4-content--focus .atg-v4-content__body {
+  color: var(--atg-color-text-strong);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 7vw, 4.2rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content--prompt .atg-v4-content__body {
+  color: var(--atg-color-text-strong);
+  font-size: var(--atg-font-size-body-large);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content--recall .atg-v4-content__item {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: var(--atg-font-size-body-large);
+  line-height: 1.55;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content--context .atg-v4-content__item {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: var(--atg-font-size-body);
+  line-height: 1.6;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content--hint .atg-v4-content__body {
+  color: var(--atg-color-text-secondary);
+  font-size: var(--atg-font-size-small);
+}
+
+/* List records remain open reading content with modest editorial markers. */
+__ATG_CARD_SCOPE__ .atg-v4-content__list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__item {
+  padding-left: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__item + .atg-v4-content__item {
+  margin-top: 0.55rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__item::marker {
+  color: var(--atg-color-accent-muted);
+}
+
+/* Generated Tables keep their own header and row rhythm. */
+__ATG_CARD_SCOPE__ .atg-v4-content__table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--atg-color-text);
+  font-size: var(--atg-font-size-small);
+  line-height: var(--atg-line-height-compact);
+  text-align: left;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__table th,
+__ATG_CARD_SCOPE__ .atg-v4-content__table td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--atg-color-border);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__table th {
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-label);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__table tbody tr:nth-child(even) {
+  background: var(--atg-color-surface-subtle);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Presentation controls stay quiet, aligned, and touch-friendly. */
+__ATG_CARD_SCOPE__ .atg-v4-content__previous,
+__ATG_CARD_SCOPE__ .atg-v4-content__next,
+__ATG_CARD_SCOPE__ .atg-v4-content__expand {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: var(--atg-control-min-height);
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: var(--atg-radius-control);
+  background: transparent;
+  color: var(--atg-color-control-muted);
+  font: inherit;
+  font-size: var(--atg-font-size-label);
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__previous:hover:not(:disabled),
+__ATG_CARD_SCOPE__ .atg-v4-content__next:hover:not(:disabled),
+__ATG_CARD_SCOPE__ .atg-v4-content__expand:hover:not(:disabled) {
+  background: var(--atg-color-accent-overlay);
+  color: var(--atg-color-accent-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__previous:disabled,
+__ATG_CARD_SCOPE__ .atg-v4-content__next:disabled {
+  color: var(--atg-color-text-muted);
+  opacity: 0.55;
+  cursor: default;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__counter {
+  flex: 0 0 auto;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__previous:focus-visible,
+__ATG_CARD_SCOPE__ .atg-v4-content__next:focus-visible,
+__ATG_CARD_SCOPE__ .atg-v4-content__expand:focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .atg-v4-content {
+    margin-top: 0.9rem;
+    margin-bottom: 0.9rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-content__header {
+    gap: 0.45rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-content__table th,
+  __ATG_CARD_SCOPE__ .atg-v4-content__table td {
+    padding: 0.45rem 0.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ .atg-v4-content,
+  __ATG_CARD_SCOPE__ .atg-v4-content__previous,
+  __ATG_CARD_SCOPE__ .atg-v4-content__next,
+  __ATG_CARD_SCOPE__ .atg-v4-content__expand {
+    transition: none;
+  }
+}
