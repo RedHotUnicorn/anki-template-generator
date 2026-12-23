@@ -100,7 +100,10 @@ jobs:
           v4_root = output_root.parent / "output-v4"
           generated_v4 = sorted(path for path in v4_root.iterdir() if path.is_dir())
           assert len(generated_v4) == 8, f"Expected eight v4 template bundles, found {len(generated_v4)}"
-          for template_dir in generated_v4:
+          for example_dir in generated_v4:
+              bundles = [path for path in example_dir.iterdir() if path.is_dir()]
+              assert len(bundles) == 1, f"Expected one template bundle under {example_dir}"
+              template_dir = bundles[0]
               for filename in ("front.html", "back.html", "styling.css", "INSTALL.txt"):
                   assert (template_dir / filename).is_file(), f"Missing v4 {filename}: {template_dir}"
               assert "Component Mode v4" in (template_dir / "INSTALL.txt").read_text(encoding="utf-8")
