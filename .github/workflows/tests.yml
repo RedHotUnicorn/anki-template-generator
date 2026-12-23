@@ -34,7 +34,7 @@ jobs:
         run: python -m unittest -v
 
   theme-preview:
-    name: Theme Preview Chromium smoke
+    name: Theme Preview visual regression
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,7 +48,7 @@ jobs:
         run: |
           python -m pip install -r requirements-preview.txt
           python -m playwright install --with-deps chromium
-      - name: Generate the full preview matrix
+      - name: Generate the preview matrix and compare visual baselines
         run: |
           python scripts/theme_preview.py --output "$RUNNER_TEMP/theme-preview"
       - name: Verify the gallery output
@@ -74,6 +74,23 @@ jobs:
           assert (output / "index.html").is_file(), "Gallery index was not generated"
           assert (output / "diagnostics.md").is_file(), "Diagnostics report was not generated"
 
+          visual_reports = [
+              report for report in reports
+              if report.get("visual_regression") is not None
+          ]
+          failed_visual_reports = [
+              report for report in visual_reports
+              if report["visual_regression"]["status"] != "passed"
+          ]
+          assert len(visual_reports) == 16, (
+              f"Expected 16 visual regression comparisons, got {len(visual_reports)}"
+          )
+
+          assert not failed_visual_reports, (
+              "Visual regression mismatches: "
+              + ", ".join(report["screenshot"] for report in failed_visual_reports)
+          )
+
           browser_errors = [
               (report["case"], report["side"], report["mode"], error)
               for report in reports
@@ -85,6 +102,7 @@ jobs:
               if report["layout"]["document"]["horizontalOverflow"]
           ]
           print(f"Generated {len(reports)} browser previews.")
+          print(f"Passed {len(visual_reports)} visual regression comparisons.")
           print(f"Recorded {len(browser_errors)} browser console/page errors.")
           print(f"Recorded {len(horizontal_overflows)} horizontal overflows.")
           for case, side, mode, error in browser_errors:
@@ -96,6 +114,7 @@ jobs:
           assert not horizontal_overflows, "Theme Preview reported horizontal overflow"
           PY
       - name: Upload preview gallery
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: theme-preview-gallery
