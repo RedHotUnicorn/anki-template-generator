@@ -89,7 +89,8 @@ __ATG_CARD_SCOPE__.anki-component-card--front {
   display: block;
 }
 __ATG_CARD_SCOPE__ .anki-component--term h1 {
-  max-width: 15ch;
+  /* Term is an Anki field, not guaranteed to contain a single word. */
+  max-width: 64ch;
   margin: 0;
   color: var(--atg-color-text-strong);
   font-size: clamp(2.8rem, 8vw, 5.25rem);

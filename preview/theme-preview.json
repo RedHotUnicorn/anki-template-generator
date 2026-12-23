@@ -114,6 +114,33 @@
       "config": "examples/v4/08-randomized-cloze/template.json",
       "fields_file": "examples/v4/08-randomized-cloze/note-fields.json",
       "theme": "aubade"
+    },
+    {
+      "name": "Editorial — generic Term with sentence-length field",
+      "config": "tests/fixtures/baseline/component_term_only.json",
+      "theme": "editorial",
+      "fields": {
+        "Term": "Obwohl ich mich seit Wochen auf den Umzug vorbereitet hatte, wurde mir erst am letzten Abend bewusst, wie viele Dinge noch erledigt werden mussten."
+      },
+      "sides": [
+        "front",
+        "back"
+      ],
+      "modes": [
+        "light"
+      ],
+      "viewports": [
+        {
+          "name": "compact-desktop",
+          "width": 651,
+          "height": 673
+        }
+      ],
+      "layout_assertions": {
+        "term_min_width_ratio": 0.8,
+        "term_no_internal_scroll": true,
+        "card_min_width_ratio": 0.9
+      }
     }
   ]
 }

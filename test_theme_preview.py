@@ -7,6 +7,7 @@ from pathlib import Path
 from scripts.theme_preview import (
     _load_bundle,
     _load_manifest,
+    _validate_layout_assertions,
     render_anki_template,
 )
 
@@ -131,6 +132,82 @@ class ThemePreviewTests(unittest.TestCase):
         self.assertIn("atg-v4-content", bundle["css"])
         self.assertIn("var(--atg-color-canvas)", bundle["css"])
         self.assertIn("Der Schlüssel steckt noch in der Haustür.", back)
+
+    def test_generic_term_case_covers_a_sentence_length_value_at_compact_desktop_width(self):
+        case = next(
+            item for item in self.cases
+            if item["name"] == "Editorial — generic Term with sentence-length field"
+        )
+
+        self.assertEqual(
+            case["config_path"],
+            ROOT / "tests" / "fixtures" / "baseline" / "component_term_only.json",
+        )
+        self.assertEqual(case["theme"], "editorial")
+        self.assertEqual(case["viewports"], [
+            {"name": "compact-desktop", "width": 651, "height": 673}
+        ])
+        self.assertEqual(case["layout_assertions"]["card_min_width_ratio"], 0.9)
+        self.assertEqual(case["layout_assertions"]["term_min_width_ratio"], 0.8)
+        self.assertTrue(case["layout_assertions"]["term_no_internal_scroll"])
+        self.assertIn("Obwohl ich mich seit Wochen", case["fields"]["Term"])
+
+    def test_term_layout_assertion_rejects_a_narrow_text_column(self):
+        case = {
+            "name": "Generic Term",
+            "layout_assertions": {
+                "card_min_width_ratio": 0.9,
+                "term_min_width_ratio": 0.8,
+                "term_no_internal_scroll": True,
+            },
+        }
+        narrow_layout = {
+            "card": {"viewportWidthRatio": 0.98},
+            "term": {"widthRatio": 0.43, "hasInternalVerticalScroll": False},
+        }
+        readable_layout = {
+            "card": {"viewportWidthRatio": 0.98},
+            "term": {"widthRatio": 0.94, "hasInternalVerticalScroll": False},
+        }
+        viewport = {"name": "compact-desktop"}
+
+        with self.assertRaisesRegex(ValueError, "uses 43.0%"):
+            _validate_layout_assertions(
+                case, narrow_layout, "front", viewport
+            )
+
+        _validate_layout_assertions(
+            case, readable_layout, "front", viewport
+        )
+
+        narrow_card_layout = {
+            "card": {"viewportWidthRatio": 0.48},
+            "term": {"widthRatio": 0.94, "hasInternalVerticalScroll": False},
+        }
+        with self.assertRaisesRegex(ValueError, "Card container uses 48.0%"):
+            _validate_layout_assertions(
+                case, narrow_card_layout, "front", viewport
+            )
+
+        scrollable_layout = {
+            "card": {"viewportWidthRatio": 0.98},
+            "term": {"widthRatio": 0.94, "hasInternalVerticalScroll": True},
+        }
+        with self.assertRaisesRegex(ValueError, "internal vertical scrollbar"):
+            _validate_layout_assertions(
+                case, scrollable_layout, "front", viewport
+            )
+
+    def test_term_layout_assertion_rejects_a_missing_term_heading(self):
+        case = {
+            "name": "Generic Term",
+            "layout_assertions": {"term_min_width_ratio": 0.8},
+        }
+        with self.assertRaisesRegex(ValueError, "Term heading is missing"):
+            _validate_layout_assertions(
+                case, {"term": None}, "front",
+                {"name": "compact-desktop"},
+            )
 
     def test_generate_all_examples_succeeds_without_preview_manifest(self):
         with tempfile.TemporaryDirectory() as directory:

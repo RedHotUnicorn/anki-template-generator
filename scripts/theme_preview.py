@@ -249,6 +249,40 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
         sides = case.get("sides", defaults.get("sides", ["front", "back"]))
         modes = case.get("modes", defaults.get("modes", ["light", "night"]))
         viewports = case.get("viewports", defaults.get("viewports", []))
+        layout_assertions = case.get("layout_assertions", {})
+        if not isinstance(layout_assertions, dict):
+            raise ValueError("Case '{}' layout_assertions must be an object".format(name))
+        unknown_assertions = set(layout_assertions) - {
+            "card_min_width_ratio",
+            "term_min_width_ratio",
+            "term_no_internal_scroll",
+        }
+        if unknown_assertions:
+            raise ValueError(
+                "Case '{}' has unsupported layout assertions: {}".format(
+                    name, ", ".join(sorted(unknown_assertions))
+                )
+            )
+        for assertion_name in ("card_min_width_ratio", "term_min_width_ratio"):
+            if assertion_name not in layout_assertions:
+                continue
+            ratio = layout_assertions[assertion_name]
+            if (
+                isinstance(ratio, bool)
+                or not isinstance(ratio, (int, float))
+                or not 0 < ratio <= 1
+            ):
+                raise ValueError(
+                    "Case '{}' {} must be a number in (0, 1]".format(
+                        name, assertion_name
+                    )
+                )
+        if "term_no_internal_scroll" in layout_assertions and not isinstance(
+            layout_assertions["term_no_internal_scroll"], bool
+        ):
+            raise ValueError(
+                "Case '{}' term_no_internal_scroll must be a boolean".format(name)
+            )
         if not isinstance(sides, list) or not sides or any(
             side not in ("front", "back") for side in sides
         ):
@@ -379,8 +413,24 @@ _LAYOUT_SCRIPT = r"""() => {
     };
   };
   const root = document.querySelector(".anki-component-card");
+  const rootCss = root ? getComputedStyle(root) : null;
+  const rootUsableWidth = root && rootCss
+    ? root.clientWidth -
+      parseFloat(rootCss.paddingLeft) -
+      parseFloat(rootCss.paddingRight)
+    : null;
   const term = root && root.querySelector(".anki-component--term h1");
   const termCss = styles(term);
+  const rootRect = root ? root.getBoundingClientRect() : null;
+  const termRect = term ? term.getBoundingClientRect() : null;
+  const termComponent = term && term.closest(".anki-component--term");
+  const termComponentCss = styles(termComponent);
+  const hasInternalVerticalScroll = (element) => {
+    if (!element) return false;
+    const overflowY = getComputedStyle(element).overflowY;
+    const scrollable = ["auto", "scroll", "overlay"].indexOf(overflowY) !== -1;
+    return scrollable && element.scrollHeight > element.clientHeight + 1;
+  };
   const components = root
     ? Array.from(root.querySelectorAll(".anki-component")).map((element) => {
         const heading = element.querySelector(".anki-component__title");
@@ -401,18 +451,98 @@ _LAYOUT_SCRIPT = r"""() => {
       height: document.documentElement.scrollHeight,
       horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1
     },
-    card: box(root),
+    card: root ? {
+      ...box(root),
+      viewportWidthRatio: Math.round((rootRect.width / window.innerWidth) * 1000) / 1000
+    } : null,
     term: term ? {
       text: term.innerText,
       box: box(term),
+      usableWidth: Math.round(rootUsableWidth * 10) / 10,
+      widthRatio: rootUsableWidth > 0
+        ? Math.round((termRect.width / rootUsableWidth) * 1000) / 1000
+        : null,
       fontFamily: termCss.fontFamily,
       fontSize: termCss.fontSize,
       lineHeight: termCss.lineHeight,
-      maxWidth: termCss.maxWidth
+      maxWidth: termCss.maxWidth,
+      componentBox: box(termComponent),
+      componentOverflowY: termComponentCss.overflowY,
+      componentScrollHeight: termComponent ? termComponent.scrollHeight : null,
+      componentClientHeight: termComponent ? termComponent.clientHeight : null,
+      hasInternalVerticalScroll:
+        hasInternalVerticalScroll(root) ||
+        hasInternalVerticalScroll(termComponent)
     } : null,
     components
   };
 }"""
+
+
+def _validate_layout_assertions(
+    case: dict[str, Any],
+    layout: dict[str, Any],
+    side: str,
+    viewport: dict[str, Any],
+) -> None:
+    """Fail Preview when a case's explicit layout expectations are not met."""
+    assertions = case.get("layout_assertions", {})
+    minimum_card_ratio = assertions.get("card_min_width_ratio")
+    minimum_term_ratio = assertions.get("term_min_width_ratio")
+    require_no_internal_scroll = assertions.get("term_no_internal_scroll", False)
+    if (
+        minimum_card_ratio is None
+        and minimum_term_ratio is None
+        and not require_no_internal_scroll
+    ):
+        return
+
+    card = layout.get("card")
+    if minimum_card_ratio is not None:
+        if not isinstance(card, dict) or not isinstance(
+            card.get("viewportWidthRatio"), (int, float)
+        ):
+            raise ValueError(
+                "Preview layout assertion failed for '{}': Card container is missing "
+                "on {} at {}.".format(case["name"], side, viewport["name"])
+            )
+        actual_card_ratio = card["viewportWidthRatio"]
+        if actual_card_ratio < minimum_card_ratio:
+            raise ValueError(
+                "Preview layout assertion failed for '{}': Card container uses {:.1%} "
+                "of the viewport width on {} at {}; expected at least {:.1%}.".format(
+                    case["name"], actual_card_ratio, side, viewport["name"],
+                    minimum_card_ratio
+                )
+            )
+
+    term = layout.get("term")
+    if minimum_term_ratio is not None or require_no_internal_scroll:
+        if not isinstance(term, dict) or not isinstance(
+            term.get("widthRatio"), (int, float)
+        ):
+            raise ValueError(
+                "Preview layout assertion failed for '{}': Term heading is missing "
+                "on {} at {}.".format(case["name"], side, viewport["name"])
+            )
+
+    if minimum_term_ratio is not None:
+        actual_ratio = term["widthRatio"]
+        if actual_ratio < minimum_term_ratio:
+            raise ValueError(
+                "Preview layout assertion failed for '{}': Term heading uses {:.1%} "
+                "of the card's content width on {} at {}; expected at least {:.1%}.".format(
+                    case["name"], actual_ratio, side, viewport["name"], minimum_term_ratio
+                )
+            )
+
+    if require_no_internal_scroll and term.get("hasInternalVerticalScroll"):
+        raise ValueError(
+            "Preview layout assertion failed for '{}': Term/card has an internal "
+            "vertical scrollbar on {} at {}.".format(
+                case["name"], side, viewport["name"]
+            )
+        )
 
 
 async def _render_variants(
@@ -535,6 +665,9 @@ async def _render_variants(
                                 await page.evaluate("document.fonts.ready")
                                 await page.wait_for_timeout(250)
                                 layout = await page.evaluate(_LAYOUT_SCRIPT)
+                                _validate_layout_assertions(
+                                    case, layout, side, viewport
+                                )
                                 await page.screenshot(
                                     path=str(screenshot_path),
                                     full_page=True,
@@ -651,8 +784,8 @@ __CARDS__
         "",
         "Computed in Chromium from the generated Front/Back HTML and generated CSS.",
         "",
-        "| Case | Side | Mode | Viewport | Card size | Term font | Term max-width | Overflow | JS errors |",
-        "| --- | --- | --- | --- | ---: | --- | --- | --- | ---: |",
+        "| Case | Side | Mode | Viewport | Card size | Term font | Term width | Internal scroll | Overflow | JS errors |",
+        "| --- | --- | --- | --- | ---: | --- | ---: | --- | --- | ---: |",
     ]
     for report in reports:
         layout = report["layout"]
@@ -662,19 +795,27 @@ __CARDS__
             round(card.get("width", 0)), round(card.get("height", 0))
         )
         term_font = term.get("fontSize", "—")
-        term_max = term.get("maxWidth", "—")
+        term_width = (
+            "{:.0%}".format(term["widthRatio"])
+            if isinstance(term.get("widthRatio"), (int, float))
+            else "—"
+        )
+        internal_scroll = (
+            "yes" if term.get("hasInternalVerticalScroll") else "no"
+        )
         overflow = (
             "yes" if layout.get("document", {}).get("horizontalOverflow") else "no"
         )
         lines.append(
-            "| {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
                 report["case"].replace("|", "/"),
                 report["side"],
                 report["mode"],
                 report["viewport"]["name"],
                 size,
                 term_font,
-                term_max,
+                term_width,
+                internal_scroll,
                 overflow,
                 len(report["browser_errors"]),
             )

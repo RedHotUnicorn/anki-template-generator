@@ -35,7 +35,7 @@ Open .preview-lab/index.html in a browser. The output contains:
 - layout-report.json — computed card/component geometry and key typography values.
 - diagnostics.md — a compact text summary suitable for pasting into an issue or chat.
 
-The manifest deliberately uses a curated matrix rather than generating every possible combination. Add cases for other Component Mode examples or alternate data conditions; use the per-case sides, modes, and viewports keys to keep the matrix focused. A case may load its Anki field strings from a repository-relative `fields_file` JSON sidecar; inline `fields` values override matching sidecar keys.
+The manifest deliberately uses a curated matrix rather than generating every possible combination. Add cases for other Component Mode examples or alternate data conditions; use the per-case sides, modes, and viewports keys to keep the matrix focused. Cases can also declare `layout_assertions`; these are evaluated against Chromium's measured geometry and fail the preview run when a required layout condition is not met. The generic Term regression case checks a minimum text-width ratio and rejects nested vertical scrollbars at a compact 651 × 673 viewport. A case may load its Anki field strings from a repository-relative `fields_file` JSON sidecar; inline `fields` values override matching sidecar keys.
 
 ## Rendering boundary
 
