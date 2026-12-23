@@ -8,7 +8,7 @@ organizes sections while tactile depth is reserved for presentation controls.
 __ATG_CARD_SCOPE__.anki-component-card {
   width: min(100%, 72rem);
   padding: clamp(1.25rem, 3vw, 2.5rem);
-  border: var(--atg-border-width) solid var(--atg-color-border-strong);
+  border: 0;
   background: var(--atg-color-surface-card);
 }
 
@@ -52,7 +52,7 @@ __ATG_CARD_SCOPE__ .atg-v4-content__label {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--atg-font-size-eyebrow);
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   line-height: 1.4;
   text-transform: uppercase;
   overflow-wrap: anywhere;
@@ -123,9 +123,15 @@ __ATG_CARD_SCOPE__ .atg-v4-content--hint .atg-v4-content__body {
 }
 
 /* Lists use a precise marker and open rows, not individual mini-panels. */
-__ATG_CARD_SCOPE__ .atg-v4-content__list {
+__ATG_CARD_SCOPE__ ul.atg-v4-content__list {
   margin: 0;
-  padding-left: 1.4rem;
+  padding-left: 0;
+  list-style: none;
+}
+
+__ATG_CARD_SCOPE__ ol.atg-v4-content__list {
+  margin: 0;
+  padding-left: 1.45rem;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__item {
@@ -137,7 +143,7 @@ __ATG_CARD_SCOPE__ .atg-v4-content__item + .atg-v4-content__item {
   margin-top: 0.65rem;
 }
 
-__ATG_CARD_SCOPE__ .atg-v4-content__item::marker {
+__ATG_CARD_SCOPE__ ol.atg-v4-content__list .atg-v4-content__item::marker {
   color: var(--atg-color-accent-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82em;
