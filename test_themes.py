@@ -33,12 +33,13 @@ class ThemeTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             theme.feature_stylesheets["answer"] = ()
 
-    def test_aubade_manifest_registers_only_the_content_feature_so_far(self):
+    def test_aubade_manifest_registers_content_and_relation_only(self):
         theme = get_theme("aubade")
         self.assertEqual(theme.name, "Aubade")
         self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
         self.assertEqual(theme.feature_stylesheets["content"], ("content-v4.css",))
-        for feature in ("relation", "reorder", "answer", "reveal", "anki_cloze", "randomized_cloze"):
+        self.assertEqual(theme.feature_stylesheets["relation"], ("relation-v4.css",))
+        for feature in ("reorder", "answer", "reveal", "anki_cloze", "randomized_cloze"):
             self.assertEqual(theme.feature_stylesheets[feature], ())
 
     def test_aubade_content_styles_are_scoped_and_cover_all_content_shapes(self):
@@ -64,6 +65,32 @@ class ThemeTests(unittest.TestCase):
         )
         self.assertIn("box-shadow: var(--atg-button-shadow-offset)", css)
         self.assertIn("@media (max-width: 34rem)", css)
+        self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+    def test_aubade_relation_styles_cover_front_navigation_overview_and_results(self):
+        css = load_theme_stylesheet(
+            "aubade",
+            features=("relation",),
+            scope_class="atg-aubade-relation-test",
+        )
+        for selector in (
+            ".atg-v4-relation__question-text",
+            ".atg-v4-relation__option.is-selected",
+            ".atg-v4-relation__option.is-focused",
+            ".atg-v4-relation__overview-row.is-current",
+            ".atg-v4-relation__result--correct",
+            ".atg-v4-relation__result-link.is-missing",
+            ".atg-v4-relation__result.is-focused",
+            ".atg-v4-relation__message",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn(
+            ".anki-component-card.atg-aubade-relation-test .atg-v4-relation",
+            css,
+        )
+        self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
+        self.assertIn("@media (max-width: 34rem)", css)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
     def test_base_stylesheet_is_scoped_and_excludes_opt_in_feature_styles(self):
@@ -93,26 +120,11 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(css.count("Component Mode v4 Relation"), 1)
         self.assertEqual(css.count("Component Mode v4 Reorder"), 1)
         self.assertEqual(css.count("Component Mode v4 Answer"), 1)
-        self.assertIn(
-            ".anki-component-card.atg-feature-test .atg-v4-content",
-            css,
-        )
-        self.assertIn(
-            ".anki-component-card.atg-feature-test .atg-v4-relation",
-            css,
-        )
-        self.assertIn(
-            ".anki-component-card.atg-feature-test .atg-v4-reorder",
-            css,
-        )
-        self.assertIn(
-            ".anki-component-card.atg-feature-test .atg-v4-answer",
-            css,
-        )
-        self.assertIn(
-            ".anki-component-card.atg-feature-test .atg-v4-reveal",
-            css,
-        )
+        self.assertIn(".anki-component-card.atg-feature-test .atg-v4-content", css)
+        self.assertIn(".anki-component-card.atg-feature-test .atg-v4-relation", css)
+        self.assertIn(".anki-component-card.atg-feature-test .atg-v4-reorder", css)
+        self.assertIn(".anki-component-card.atg-feature-test .atg-v4-answer", css)
+        self.assertIn(".anki-component-card.atg-feature-test .atg-v4-reveal", css)
 
     def test_relation_styles_cover_front_overview_and_result_states(self):
         css = load_theme_stylesheet(
@@ -130,10 +142,7 @@ class ThemeTests(unittest.TestCase):
             ".atg-v4-relation__result.is-focused",
         ):
             self.assertIn(selector, css)
-        self.assertIn(
-            ".anki-component-card.atg-relation-test .atg-v4-relation",
-            css,
-        )
+        self.assertIn(".anki-component-card.atg-relation-test .atg-v4-relation", css)
         self.assertIn("min-height: var(--atg-control-min-height)", css)
         self.assertIn("@media (max-width: 34rem)", css)
 
@@ -153,10 +162,7 @@ class ThemeTests(unittest.TestCase):
             ".atg-v4-reorder__result-row.is-focused",
         ):
             self.assertIn(selector, css)
-        self.assertIn(
-            ".anki-component-card.atg-reorder-test .atg-v4-reorder",
-            css,
-        )
+        self.assertIn(".anki-component-card.atg-reorder-test .atg-v4-reorder", css)
         self.assertIn("min-height: 2.75rem", css)
         self.assertIn("@media (max-width: 34rem)", css)
 
@@ -171,7 +177,7 @@ class ThemeTests(unittest.TestCase):
             ".anki-component-card--back .cloze",
             ".atg-v4-random-cloze__output",
             ".atg-v4-random-cloze__fallback",
-            ".atg-v4-random-cloze[data-atg-v4-error=\"true\"]",
+            '.atg-v4-random-cloze[data-atg-v4-error="true"]',
         ):
             self.assertIn(selector, css)
         self.assertIn(
