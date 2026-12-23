@@ -27,12 +27,14 @@
       "kind": "content",
       "source": { "field": "Definitions" },
       "role": "recall",
+      "label": "Meaning",
       "presentation": { "mode": "step" }
     },
     {
       "kind": "content",
       "source": { "field": "Examples" },
       "role": "context",
+      "label": "In context",
       "presentation": {
         "mode": "expand",
         "initial_visible": 1
@@ -42,6 +44,7 @@
       "kind": "content",
       "source": { "field": "Mnemonics" },
       "role": "hint",
+      "label": "Memory cue",
       "presentation": {
         "mode": "expand",
         "initial_visible": 1
