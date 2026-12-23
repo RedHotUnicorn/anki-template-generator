@@ -174,53 +174,6 @@ class _ComponentV4SemanticValidator:
                         path + ".evaluation", required={"kind", "pattern_source"},
                     )
 
-    def _validate_interaction(self):
-        interaction = self.config.get("interaction")
-        if interaction is None:
-            return
-        if not isinstance(interaction, Mapping):
-            self.error("interaction", "must be an object")
-            return
-        self._check_properties(
-            interaction, {"keyboard", "user_actions", "debug"}, "interaction"
-        )
-        if "debug" in interaction and not isinstance(interaction["debug"], bool):
-            self.error("interaction.debug", "must be a boolean")
-
-        keyboard = interaction.get("keyboard", [])
-        if not isinstance(keyboard, list):
-            self.error("interaction.keyboard", "must be an array")
-        else:
-            binding_properties = {
-                "key", "action", "ctrl", "alt", "shift", "prevent_default"
-            }
-            for index, binding in enumerate(keyboard):
-                path = "interaction.keyboard[{}]".format(index)
-                if not isinstance(binding, Mapping):
-                    self.error(path, "must be an object")
-                    continue
-                self._check_properties(
-                    binding, binding_properties, path, required={"key", "action"}
-                )
-                if not isinstance(binding.get("key"), str) or not binding.get("key") or len(binding["key"]) > 30:
-                    self.error(path + ".key", "must be text between 1 and 30 characters")
-                if not isinstance(binding.get("action"), str) or not binding.get("action"):
-                    self.error(path + ".action", "must be non-empty text")
-                for flag in ("ctrl", "alt", "shift", "prevent_default"):
-                    if flag in binding and not isinstance(binding[flag], bool):
-                        self.error(path + "." + flag, "must be a boolean")
-
-        user_actions = interaction.get("user_actions", {})
-        if not isinstance(user_actions, Mapping):
-            self.error("interaction.user_actions", "must be an object")
-        else:
-            for slot, action in user_actions.items():
-                path = "interaction.user_actions." + str(slot)
-                if slot not in {"1", "2", "3", "4", "5", "6", "7", "8"}:
-                    self.error(path, "slot must be a string from '1' through '8'")
-                if not isinstance(action, str) or not action:
-                    self.error(path, "action must be non-empty text")
-
     def _validate_root(self):
         if self.config.get("schema_version") != 4 or type(
             self.config.get("schema_version")
@@ -570,7 +523,7 @@ class _ComponentV4SemanticValidator:
         elif any(not isinstance(side, str) for side in show_on) or len(show_on) != len(set(show_on)):
             self.error("header.show_on", "must contain unique side names")
         elif any(side not in {"front", "back"} for side in show_on):
-            self.error("header.show_on", "values must be 'front' or 'back'")
+            self.error("header.show_on", "values must be front or back")
         items = header.get("items", [])
         if not isinstance(items, list):
             self.error("header.items", "must be an array")
