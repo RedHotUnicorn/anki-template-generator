@@ -66,6 +66,17 @@
           "height": 900
         }
       ]
+    },
+    {
+      "name": "Aubade — Vocabulary / Content",
+      "config": "examples/v4/01-vocabulary/template.json",
+      "theme": "aubade",
+      "fields": {
+        "Term": "die Entscheidung",
+        "Definitions": "a decision; a choice between alternatives|the act of deciding after considering possibilities",
+        "Examples": "Nach langem Überlegen traf sie eine klare Entscheidung.|Die Entscheidung fiel ihm nicht leicht.",
+        "Mnemonics": "entscheiden → die Entscheidung"
+      }
     }
   ]
 }
