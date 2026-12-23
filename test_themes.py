@@ -1,0 +1,71 @@
+"""Tests for manifest-backed Component Mode v4 theme assembly."""
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from anki_template_generator.themes import (
+    ThemeError,
+    available_themes,
+    get_theme,
+    load_theme_stylesheet,
+)
+
+
+class ThemeTests(unittest.TestCase):
+    def test_only_the_packaged_editorial_theme_is_currently_available(self):
+        self.assertEqual(available_themes(), ("editorial",))
+
+    def test_theme_manifest_is_validated_and_exposes_immutable_features(self):
+        theme = get_theme("editorial")
+        self.assertEqual(theme.name, "Editorial")
+        self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
+        self.assertEqual(theme.feature_stylesheets["answer"], ("answer-v4.css",))
+        self.assertEqual(theme.feature_stylesheets["reveal"], ("reveal-v4.css",))
+        with self.assertRaises(TypeError):
+            theme.feature_stylesheets["answer"] = ()
+
+    def test_base_stylesheet_is_scoped_and_excludes_opt_in_feature_styles(self):
+        css = load_theme_stylesheet("editorial", scope_class="atg-theme-test")
+        self.assertIn(".anki-component-card.atg-theme-test", css)
+        self.assertIn("--atg-color-text:", css)
+        self.assertIn("night_mode", css)
+        self.assertNotIn(".atg-v4-answer", css)
+        self.assertNotIn(".atg-v4-reveal", css)
+        self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+    def test_feature_stylesheets_are_manifest_ordered_and_deduplicated(self):
+        css = load_theme_stylesheet(
+            "editorial",
+            features=("reveal", "answer", "answer"),
+            scope_class="atg-feature-test",
+        )
+        self.assertLess(css.index(".atg-v4-answer"), css.index(".atg-v4-reveal"))
+        self.assertEqual(css.count("Component Mode v4 Answer"), 1)
+        self.assertIn(
+            ".anki-component-card.atg-feature-test .atg-v4-answer",
+            css,
+        )
+        self.assertIn(
+            ".anki-component-card.atg-feature-test .atg-v4-reveal",
+            css,
+        )
+
+    def test_invalid_theme_feature_and_scope_are_rejected(self):
+        with self.assertRaises(ThemeError):
+            get_theme("../editorial")
+        with self.assertRaises(ThemeError):
+            load_theme_stylesheet("unknown")
+        with self.assertRaises(ThemeError):
+            load_theme_stylesheet("editorial", features=("unknown",))
+        with self.assertRaises(ThemeError):
+            load_theme_stylesheet("editorial", scope_class="../outside")
+        with self.assertRaises(ThemeError):
+            load_theme_stylesheet("editorial", features="answer")
+
+
+if __name__ == "__main__":
+    unittest.main()

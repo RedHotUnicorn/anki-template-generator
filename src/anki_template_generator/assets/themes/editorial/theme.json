@@ -1,0 +1,25 @@
+{
+  "manifest_version": 1,
+  "id": "editorial",
+  "name": "Editorial",
+  "description": "Open, typography-led reading surfaces with restrained controls and semantic Light/Night tokens.",
+  "v4": {
+    "base_stylesheets": [
+      "base.css",
+      "night-mode.css"
+    ],
+    "feature_stylesheets": {
+      "content": [],
+      "relation": [],
+      "reorder": [],
+      "answer": [
+        "answer-v4.css"
+      ],
+      "reveal": [
+        "reveal-v4.css"
+      ],
+      "anki_cloze": [],
+      "randomized_cloze": []
+    }
+  }
+}

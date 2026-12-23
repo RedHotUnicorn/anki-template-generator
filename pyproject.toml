@@ -20,4 +20,4 @@ include-package-data = false
 where = ["src"]
 
 [tool.setuptools.package-data]
-anki_template_generator = ["assets/runtime/*.js", "assets/themes/editorial/*.css"]
+anki_template_generator = ["assets/runtime/*.js", "assets/themes/*/*.css", "assets/themes/*/*.json"]

@@ -278,6 +278,10 @@ Select-versus-multi-question Relation presentation remains data-driven: the futu
 
 ## 11. Implementation status
 
-> **ELI5 —** The contract now exists as a JSON Schema and examples. The generator still needs to learn how to validate and render it.
+> **ELI5 —** The v4 contract and its standalone building blocks are implemented. The remaining major step is connecting those pieces into end-to-end template generation.
 
-The JSON Schema is at [`schemas/component-v4.schema.json`](../schemas/component-v4.schema.json). Canonical fixtures are in [`examples/v4/`](../examples/v4/). The component-level generic Content renderer and List/Table Presentation runtime are implemented, but the v3 CLI remains unchanged; end-to-end v4 generation support is a subsequent implementation step.
+The JSON Schema is at [`schemas/component-v4.schema.json`](../schemas/component-v4.schema.json), and canonical fixtures are in [`examples/v4/`](../examples/v4/). The standalone implementation now covers Shape parsing and normalized field data, bounded CardConfig resolution, generic Content and Presentation, Relation, Reorder, Answer/Regex, Reveal, Native Cloze, and Randomized Cloze. The corresponding renderers/adapters and browser runtimes have focused Python/Node coverage.
+
+The manifest-backed v4 Theme API in `anki_template_generator.themes` discovers packaged themes and assembles card-scoped CSS. Editorial is currently the only registered theme; the manifest provides its shared foundation and dedicated Answer/Reveal styles, while other v4 feature styling remains to be designed and implemented. Theme identity is intentionally not part of this JSON contract or CardConfig.
+
+These v4 building blocks are not yet integrated into the existing v3 CLI. End-to-end v4 validation, field normalization, component rendering, runtime/theme assembly, and package generation remain the next integration stage. The current CLI continues to accept schema v3.

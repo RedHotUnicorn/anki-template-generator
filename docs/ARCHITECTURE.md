@@ -138,14 +138,22 @@ The embedded JSON preserves the configuration file itself, not files referenced 
 
 The package-owned assets are stored under `src/anki_template_generator/assets/`:
 
-- `themes/editorial/` contains the shared Editorial CSS assets and five ordered Lexicographic Entry source modules; `hint.css`, `regex-input.css`, `activity.css`, and `sequence.css` are appended only when their respective components are configured.
+- `themes/editorial/` contains the existing v3 Editorial CSS assets, five ordered Lexicographic Entry source modules, and standalone v4 Answer/Reveal reference styles. `themes/<theme-id>/theme.json` is the manifest entry point for the separate v4 theme loader; the v3 generator continues using its existing Editorial path.
 - `runtime/` contains `bootstrap.js`, `interactions.js`, `repeatable.js`, `hint.js`, `regex_input.js`, the shared `attempt_persistence.js` and `table_tokenizer.js` helpers, the standalone v4 `content_v4.js` renderer, the Categorize modules `activity.js`, `activity_state.js`, and `activity_ui.js`, and the separate Sequence modules `sequence.js`, `sequence_state.js`, and `sequence_ui.js`. The v4 Content loader pairs `content_v4.js` with `table_tokenizer.js` separately; this runtime is not included in the v3 bundle. In v3, both shared Activity helpers are included once whenever either Activity type is configured; each domain-specific parser/state/UI group remains conditional on its own Front/Back pair.
 
-Setuptools explicitly includes `assets/themes/editorial/*.css` and `assets/runtime/*.js` in the wheel. Python reads these package resources using `importlib.resources.files("anki_template_generator")`; resource lookup is independent of `Path.cwd()` and the repository checkout.
+Setuptools explicitly includes `assets/themes/*/*.css`, `assets/themes/*/*.json`, and `assets/runtime/*.js` in the wheel. Python reads these package resources using `importlib.resources.files("anki_template_generator")`; resource lookup is independent of `Path.cwd()` and the repository checkout.
 
 Custom HTML files and optional Component Mode user JavaScript are different: they are user resources named in JSON, must use relative paths, and are read relative to that JSON file. They are not loaded from Python package assets.
 
 The v4 Content asset loader lives in `runtime/content_v4.py`. It concatenates `table_tokenizer.js` before `content_v4.js` using `importlib.resources`; keeping it separate avoids changing the legacy v3 bundle assembly.
+
+## Component Mode v4 theme assembly
+
+The v4 theme layer is separate from the existing v3 stylesheet path. `anki_template_generator.themes` reads `assets/themes/<theme-id>/theme.json` and exposes theme discovery, immutable definitions, and scoped stylesheet assembly. A manifest declares ordered base CSS plus optional feature CSS; the loader emits base styles first, then feature styles in manifest order, and removes duplicate filenames. It resolves the same card-scope placeholder used by the existing assets.
+
+The current Editorial manifest is intentionally incomplete as a v4 visual theme: it declares the shared `base.css` and `night-mode.css` foundation, plus dedicated v4 CSS for Answer and Reveal. Content, Relation, Reorder, Native Cloze, and Randomized Cloze currently have empty feature stylesheet lists. This records the actual state rather than treating the old v3 component styles as completed v4 layouts.
+
+Theme identity is not part of the v4 template schema or CardConfig. A future v4 generator selects a theme outside the content/behavior contract and passes the features present on the card to this loader. The current v3 Component Mode generator and its CSS assembly remain unchanged. See [Component Mode v4 Theme Architecture](plans/COMPONENT_V4_THEME_ARCHITECTURE.md).
 
 ## Runtime assembly and output bundle
 
