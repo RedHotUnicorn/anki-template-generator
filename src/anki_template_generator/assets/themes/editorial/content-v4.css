@@ -6,7 +6,8 @@ adjust typographic emphasis without turning fields into nested cards.
 
 /* v4-only canvas override; legacy templates keep the shared base width. */
 __ATG_CARD_SCOPE__.anki-component-card {
-  width: min(100%, 68rem);
+  width: min(100%, 72rem);
+  padding: clamp(1.25rem, 3.5vw, 2.75rem);
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content {
@@ -227,6 +228,11 @@ __ATG_CARD_SCOPE__ .atg-v4-content__expand:focus-visible {
 }
 
 @media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__.anki-component-card {
+    width: 100%;
+    padding: 1.25rem;
+  }
+
   __ATG_CARD_SCOPE__ .atg-v4-content {
     margin-top: 0;
     margin-bottom: 0;
