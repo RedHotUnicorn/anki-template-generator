@@ -1,0 +1,70 @@
+/*
+Component Mode v4 Cloze — restrained emphasis for native Anki cloze spans.
+The same stylesheet serves the native Scalar adapter and randomized List
+adapter; their composition remains distinct.
+*/
+
+__ATG_CARD_SCOPE__ .anki-component-card--front .cloze {
+  padding: 0 0.12em 0.04em;
+  border-bottom: 2px solid var(--atg-color-accent);
+  border-radius: 0.12em 0.12em 0 0;
+  background: var(--atg-color-accent-soft);
+  color: var(--atg-color-accent-strong);
+  font-weight: 650;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+__ATG_CARD_SCOPE__ .anki-component-card--back .cloze {
+  padding: 0 0.1em 0.03em;
+  border-bottom: 1px solid var(--atg-color-accent-border);
+  color: var(--atg-color-accent-strong);
+  font-weight: 650;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Randomized Cloze is an open reading section, not a nested card. */
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze {
+  max-width: 64ch;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__output,
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback {
+  min-width: 0;
+  color: var(--atg-color-text-strong);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.15rem, 3.2vw, 1.55rem);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__output > :first-child,
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback > :first-child {
+  margin-top: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__output > :last-child,
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback > :last-child {
+  margin-bottom: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__output .cloze,
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback .cloze {
+  font-size: 0.96em;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze[data-atg-v4-error="true"] .atg-v4-random-cloze__output {
+  color: var(--atg-color-error-text);
+  font-family: inherit;
+  font-size: var(--atg-font-size-small);
+  line-height: var(--atg-line-height-body);
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .atg-v4-random-cloze__output,
+  __ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback {
+    font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+    line-height: 1.58;
+  }
+}

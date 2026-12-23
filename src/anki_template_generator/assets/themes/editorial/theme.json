@@ -24,8 +24,12 @@
       "reveal": [
         "reveal-v4.css"
       ],
-      "anki_cloze": [],
-      "randomized_cloze": []
+      "anki_cloze": [
+        "cloze-v4.css"
+      ],
+      "randomized_cloze": [
+        "cloze-v4.css"
+      ]
     }
   }
 }
