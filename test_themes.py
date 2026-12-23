@@ -142,7 +142,7 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(
-            ".anki-component-card.atg-cloze-test .cloze",
+            ".anki-component-card.atg-cloze-test .anki-component-card--front .cloze",
             css,
         )
         self.assertEqual(css.count("Component Mode v4 Cloze"), 1)
