@@ -1,0 +1,84 @@
+/*
+Component Mode v4 Cloze — Aubade native and randomized cloze emphasis.
+Cloze answers are marked by a crisp rule and restrained surface contrast;
+the surrounding sentence remains the primary reading surface.
+*/
+
+__ATG_CARD_SCOPE__ .anki-component-card--front .cloze {
+  padding: 0.02em 0.16em 0.08em;
+  border-bottom: 2px solid var(--atg-color-accent-strong);
+  border-radius: 0;
+  background: var(--atg-color-accent-soft);
+  color: var(--atg-color-accent-strong);
+  font-weight: 750;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+__ATG_CARD_SCOPE__ .anki-component-card--back .cloze {
+  padding: 0.02em 0.12em 0.06em;
+  border-bottom: 1px solid var(--atg-color-accent-border);
+  border-radius: 0;
+  color: var(--atg-color-text-strong);
+  font-weight: 750;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Randomized Cloze is an open reading passage, not a nested panel. */
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 46rem;
+  min-width: 0;
+  margin: 1.15rem 0;
+  padding: 0.85rem 0;
+  border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
+  border-bottom: var(--atg-border-width) solid var(--atg-color-border-strong);
+  color: var(--atg-color-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__output,
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback {
+  min-width: 0;
+  color: var(--atg-color-text-strong);
+  font-family: inherit;
+  font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__output > :first-child,
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback > :first-child {
+  margin-top: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__output > :last-child,
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback > :last-child {
+  margin-bottom: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__output .cloze,
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback .cloze {
+  font-size: 0.96em;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-random-cloze[data-atg-v4-error="true"] .atg-v4-random-cloze__output {
+  color: var(--atg-color-error-text);
+  font-size: var(--atg-font-size-small);
+  line-height: var(--atg-line-height-body);
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .atg-v4-random-cloze {
+    margin-top: 0.95rem;
+    margin-bottom: 0.95rem;
+    padding: 0.7rem 0;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-random-cloze__output,
+  __ATG_CARD_SCOPE__ .atg-v4-random-cloze__fallback {
+    font-size: var(--atg-font-size-body-large);
+    line-height: 1.58;
+  }
+}

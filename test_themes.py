@@ -33,7 +33,7 @@ class ThemeTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             theme.feature_stylesheets["answer"] = ()
 
-    def test_aubade_manifest_registers_content_relation_reorder_answer_and_reveal(self):
+    def test_aubade_manifest_registers_all_current_features(self):
         theme = get_theme("aubade")
         self.assertEqual(theme.name, "Aubade")
         self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
@@ -42,8 +42,8 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(theme.feature_stylesheets["reorder"], ("reorder-v4.css",))
         self.assertEqual(theme.feature_stylesheets["answer"], ("answer-v4.css",))
         self.assertEqual(theme.feature_stylesheets["reveal"], ("reveal-v4.css",))
-        for feature in ("anki_cloze", "randomized_cloze"):
-            self.assertEqual(theme.feature_stylesheets[feature], ())
+        self.assertEqual(theme.feature_stylesheets["anki_cloze"], ("cloze-v4.css",))
+        self.assertEqual(theme.feature_stylesheets["randomized_cloze"], ("cloze-v4.css",))
 
     def test_aubade_content_styles_are_scoped_and_cover_all_content_shapes(self):
         css = load_theme_stylesheet(
@@ -156,6 +156,30 @@ class ThemeTests(unittest.TestCase):
         self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
+        self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+    def test_aubade_cloze_styles_cover_native_and_randomized_rendering(self):
+        css = load_theme_stylesheet(
+            "aubade",
+            features=("anki_cloze", "randomized_cloze"),
+            scope_class="atg-aubade-cloze-test",
+        )
+        for selector in (
+            ".anki-component-card--front .cloze",
+            ".anki-component-card--back .cloze",
+            ".atg-v4-random-cloze",
+            ".atg-v4-random-cloze__output",
+            ".atg-v4-random-cloze__fallback",
+            '.atg-v4-random-cloze[data-atg-v4-error="true"] .atg-v4-random-cloze__output',
+        ):
+            self.assertIn(selector, css)
+        self.assertIn(
+            ".anki-component-card.atg-aubade-cloze-test .anki-component-card--front .cloze",
+            css,
+        )
+        self.assertIn("border-bottom: 2px solid var(--atg-color-accent-strong)", css)
+        self.assertIn("@media (max-width: 34rem)", css)
+        self.assertEqual(css.count("Component Mode v4 Cloze"), 1)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
     def test_base_stylesheet_is_scoped_and_excludes_opt_in_feature_styles(self):
