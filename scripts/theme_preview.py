@@ -256,6 +256,8 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
             "card_min_width_ratio",
             "term_min_width_ratio",
             "term_no_internal_scroll",
+            "content_min_width_ratio",
+            "content_no_internal_vertical_scroll",
         }
         if unknown_assertions:
             raise ValueError(
@@ -263,7 +265,11 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
                     name, ", ".join(sorted(unknown_assertions))
                 )
             )
-        for assertion_name in ("card_min_width_ratio", "term_min_width_ratio"):
+        for assertion_name in (
+            "card_min_width_ratio",
+            "term_min_width_ratio",
+            "content_min_width_ratio",
+        ):
             if assertion_name not in layout_assertions:
                 continue
             ratio = layout_assertions[assertion_name]
@@ -277,12 +283,16 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
                         name, assertion_name
                     )
                 )
-        if "term_no_internal_scroll" in layout_assertions and not isinstance(
-            layout_assertions["term_no_internal_scroll"], bool
+        for assertion_name in (
+            "term_no_internal_scroll",
+            "content_no_internal_vertical_scroll",
         ):
-            raise ValueError(
-                "Case '{}' term_no_internal_scroll must be a boolean".format(name)
-            )
+            if assertion_name in layout_assertions and not isinstance(
+                layout_assertions[assertion_name], bool
+            ):
+                raise ValueError(
+                    "Case '{}' {} must be a boolean".format(name, assertion_name)
+                )
         if not isinstance(sides, list) or not sides or any(
             side not in ("front", "back") for side in sides
         ):
@@ -409,7 +419,8 @@ _LAYOUT_SCRIPT = r"""() => {
       paddingBottom: css.paddingBottom,
       backgroundColor: css.backgroundColor,
       borderTopColor: css.borderTopColor,
-      borderTopWidth: css.borderTopWidth
+      borderTopWidth: css.borderTopWidth,
+      borderBottomWidth: css.borderBottomWidth
     };
   };
   const root = document.querySelector(".anki-component-card");
@@ -444,6 +455,28 @@ _LAYOUT_SCRIPT = r"""() => {
         };
       })
     : [];
+  const v4Content = root
+    ? Array.from(root.querySelectorAll(".atg-v4-content")).map((element) => {
+        const rect = element.getBoundingClientRect();
+        const body = element.querySelector(".atg-v4-content__body");
+        const label = element.querySelector(".atg-v4-content__label");
+        const roleClass = Array.from(element.classList).find((name) =>
+          name.indexOf("atg-v4-content--") === 0
+        );
+        return {
+          role: roleClass ? roleClass.replace("atg-v4-content--", "") : "",
+          label: label ? label.innerText : "",
+          box: box(element),
+          widthRatio: rootUsableWidth > 0
+            ? Math.round((rect.width / rootUsableWidth) * 1000) / 1000
+            : null,
+          bodyFontFamily: body ? getComputedStyle(body).fontFamily : null,
+          bodyFontSize: body ? getComputedStyle(body).fontSize : null,
+          hasInternalVerticalScroll:
+            hasInternalVerticalScroll(element) || hasInternalVerticalScroll(body)
+        };
+      })
+    : [];
   return {
     viewport: { width: window.innerWidth, height: window.innerHeight },
     document: {
@@ -474,7 +507,8 @@ _LAYOUT_SCRIPT = r"""() => {
         hasInternalVerticalScroll(root) ||
         hasInternalVerticalScroll(termComponent)
     } : null,
-    components
+    components,
+    v4Content
   };
 }"""
 
@@ -490,10 +524,16 @@ def _validate_layout_assertions(
     minimum_card_ratio = assertions.get("card_min_width_ratio")
     minimum_term_ratio = assertions.get("term_min_width_ratio")
     require_no_internal_scroll = assertions.get("term_no_internal_scroll", False)
+    minimum_content_ratio = assertions.get("content_min_width_ratio")
+    require_no_content_scroll = assertions.get(
+        "content_no_internal_vertical_scroll", False
+    )
     if (
         minimum_card_ratio is None
         and minimum_term_ratio is None
         and not require_no_internal_scroll
+        and minimum_content_ratio is None
+        and not require_no_content_scroll
     ):
         return
 
@@ -543,6 +583,46 @@ def _validate_layout_assertions(
                 case["name"], side, viewport["name"]
             )
         )
+
+    content = layout.get("v4Content")
+    if minimum_content_ratio is not None or require_no_content_scroll:
+        if not isinstance(content, list) or not content:
+            raise ValueError(
+                "Preview layout assertion failed for '{}': v4 Content sections are "
+                "missing on {} at {}.".format(case["name"], side, viewport["name"])
+            )
+
+    if minimum_content_ratio is not None:
+        for section in content:
+            actual_ratio = section.get("widthRatio")
+            if not isinstance(actual_ratio, (int, float)):
+                raise ValueError(
+                    "Preview layout assertion failed for '{}': Content role '{}' "
+                    "has no measurable width on {} at {}.".format(
+                        case["name"], section.get("role", "unknown"),
+                        side, viewport["name"]
+                    )
+                )
+            if actual_ratio < minimum_content_ratio:
+                raise ValueError(
+                    "Preview layout assertion failed for '{}': Content role '{}' "
+                    "uses {:.1%} of the card's content width on {} at {}; expected "
+                    "at least {:.1%}.".format(
+                        case["name"], section.get("role", "unknown"), actual_ratio,
+                        side, viewport["name"], minimum_content_ratio
+                    )
+                )
+
+    if require_no_content_scroll:
+        for section in content:
+            if section.get("hasInternalVerticalScroll"):
+                raise ValueError(
+                    "Preview layout assertion failed for '{}': Content role '{}' "
+                    "has an internal vertical scrollbar on {} at {}.".format(
+                        case["name"], section.get("role", "unknown"),
+                        side, viewport["name"]
+                    )
+                )
 
 
 async def _render_variants(
