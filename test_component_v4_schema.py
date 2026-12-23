@@ -143,19 +143,30 @@ class ComponentV4SchemaTests(unittest.TestCase):
                 self.assertEqual(set(values), set(config.get("field_content", {})))
                 self.assertTrue(all(isinstance(value, str) for value in values.values()))
 
-    def test_vocabulary_example_keeps_supported_audio_and_diagnostics_actions(self):
+    def test_vocabulary_example_restores_audio_list_and_section_bindings(self):
         interaction = self.examples["01-vocabulary"]["interaction"]
         keyboard = {
-            binding["key"]: binding["action"]
+            (binding["key"], binding.get("shift", False)): binding["action"]
             for binding in interaction["keyboard"]
         }
         self.assertEqual(keyboard, {
-            "r": "audio.replay",
-            "p": "audio.replay",
+            ("ArrowLeft", False): "list.active.previous",
+            ("ArrowRight", False): "list.active.next",
+            ("ArrowUp", True): "card.section_previous",
+            ("ArrowDown", True): "card.section_next",
+            ("r", False): "audio.replay",
+            ("p", False): "audio.replay",
         })
-        self.assertTrue(interaction["keyboard"][0]["prevent_default"])
+        self.assertTrue(all(
+            binding["prevent_default"]
+            for binding in interaction["keyboard"][:5]
+        ))
         self.assertEqual(interaction["user_actions"], {
             "1": "audio.replay",
+            "2": "card.section_previous",
+            "3": "card.section_next",
+            "4": "list.active.previous",
+            "5": "list.active.next",
             "6": "diagnostics.toggle",
         })
 
