@@ -44,7 +44,7 @@ class ThemeTests(unittest.TestCase):
             scope_class="atg-feature-test",
         )
         self.assertLess(css.index(".atg-v4-answer"), css.index(".atg-v4-reveal"))
-        self.assertEqual(css.count(".atg-v4-answer {"), 1)
+        self.assertEqual(css.count("Component Mode v4 Answer"), 1)
         self.assertIn(
             ".anki-component-card.atg-feature-test .atg-v4-answer",
             css,
