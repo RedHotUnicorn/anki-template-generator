@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="620" viewBox="0 0 390 620" role="img" aria-labelledby="title desc">
   <title id="title">Aubade — Vocabulary Back concept</title>
-  <desc id="desc">A precise, geometric vocabulary instrument with gunmetal surfaces, square corners, mono labels and one tactile primary control.</desc>
+  <desc id="desc">A precise, geometric vocabulary instrument. In Context is active, marked by a restrained warm index signal and a subtle surface shift.</desc>
   <rect width="390" height="620" fill="#d9e0df"/>
   <rect x="18" y="18" width="354" height="584" fill="#eef1ed" stroke="#283538" stroke-width="2"/>
   <rect x="18" y="18" width="7" height="584" fill="#d05a3b"/>
@@ -15,7 +15,9 @@
   <text x="42" y="211" fill="#59686a" font-family="monospace" font-size="10" letter-spacing="1">01 — MEANING</text>
   <text x="42" y="252" fill="#202c2f" font-family="Arial, sans-serif" font-size="23" font-weight="600">the front door</text>
   <line x1="42" y1="282" x2="348" y2="282" stroke="#879493" stroke-width="1"/>
-  <text x="42" y="313" fill="#59686a" font-family="monospace" font-size="10" letter-spacing="1">02 — IN CONTEXT</text>
+  <rect x="30" y="290" width="330" height="112" fill="#e5eae5"/>
+  <rect x="42" y="303" width="3" height="13" fill="#c65336"/>
+  <text x="52" y="313" fill="#283538" font-family="monospace" font-size="10" font-weight="700" letter-spacing="1">02 — IN CONTEXT</text>
   <g fill="#59686a" font-family="monospace" font-size="10">
     <text x="348" y="313" text-anchor="end">‹  1 / 2  ›</text>
   </g>
