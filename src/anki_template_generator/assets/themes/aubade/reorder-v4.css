@@ -130,7 +130,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__handle {
   border: 1px solid var(--atg-color-border-strong);
   border-radius: 0;
   background: var(--atg-color-surface-button);
-  box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+  box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong);
   color: var(--atg-color-text-strong);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 1.3rem;
