@@ -89,12 +89,11 @@ __ATG_CARD_SCOPE__ {
   --atg-button-shadow-offset: 4px;
 
   box-sizing: border-box;
-  width: min(100%, 68rem);
+  width: min(100%, 54rem);
   margin: 0 auto;
-  padding: clamp(1.25rem, 3vw, 2.5rem);
-  border: var(--atg-border-width) solid var(--atg-color-border-strong);
+  padding: clamp(1rem, 3.5vw, 2rem);
   color: var(--atg-color-text);
-  background: var(--atg-color-surface-card);
+  background: var(--atg-color-canvas);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: clamp(1rem, 2.2vw, 1.12rem);
   line-height: var(--atg-line-height-body);
