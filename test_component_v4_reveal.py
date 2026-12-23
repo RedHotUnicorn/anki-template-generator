@@ -46,7 +46,7 @@ class RevealRendererTests(unittest.TestCase):
         self.assertIn('data-atg-v4-reveal', markup)
         self.assertIn('data-anki-action-scope="reveal.progressive-hint"', markup)
         self.assertIn('<template data-atg-v4-reveal-source>{{Hints}}</template>', markup)
-        self.assertIn('data-atg-v4-reveal-next', markup)
+        self.assertIn('data-atg-v4-reveal-next hidden', markup)
         self.assertIn('data-atg-v4-reveal-value', markup)
         self.assertIn('0 / 0', markup)
 

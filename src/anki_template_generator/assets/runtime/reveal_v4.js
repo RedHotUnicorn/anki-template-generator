@@ -191,6 +191,7 @@
 
         var button = host.querySelector("[data-atg-v4-reveal-next]");
         if (!button) throw new Error("Reveal button is missing.");
+        button.hidden = false;
         button.addEventListener("click", controller.next);
 
         var interactionApi = root.AnkiTemplate;

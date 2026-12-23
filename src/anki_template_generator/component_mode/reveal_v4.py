@@ -79,7 +79,7 @@ def _render_reveal_host(config):
     )
     button = (
         '<button type="button" class="atg-v4-reveal__button" '
-        'data-atg-v4-reveal-next aria-label="Reveal next hint">'
+        'data-atg-v4-reveal-next hidden aria-label="Reveal next hint">'
         '<span class="atg-v4-reveal__value" data-atg-v4-reveal-value '
         'role="status" aria-live="polite">'
         + placeholder

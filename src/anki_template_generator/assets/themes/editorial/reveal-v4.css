@@ -12,6 +12,14 @@ __ATG_CARD_SCOPE__ .atg-v4-reveal {
   background: transparent;
 }
 
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal[data-atg-active-section="true"] {
+  border-top-color: var(--atg-color-active-marker);
+  border-bottom-color: var(--atg-color-active-marker);
+  background: var(--atg-color-surface-selected);
+  box-shadow: none;
+}
+
 __ATG_CARD_SCOPE__ .atg-v4-reveal__button {
   appearance: none;
   box-sizing: border-box;
