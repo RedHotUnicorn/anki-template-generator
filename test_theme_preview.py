@@ -113,6 +113,12 @@ class ThemePreviewTests(unittest.TestCase):
             bundle["back"], case["fields"], side="back"
         )
 
+        self.assertIn("atg-v4-content--prompt", back)
+        self.assertLess(
+            back.index("die Haustür"),
+            back.index('<span class="atg-v4-content__label">Meaning</span>'),
+        )
+
         for label in ("Meaning", "In context", "Memory cue"):
             with self.subTest(label=label):
                 self.assertIn(
