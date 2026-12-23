@@ -76,6 +76,30 @@ class ComponentV4GenerationTests(unittest.TestCase):
         self.assertIn(".atg-v4-reorder__expected", css)
         self.assertIn(".anki-component-card.atg-scope-", css)
 
+    def test_cli_applies_cloze_styles_to_native_and_randomized_cloze(self):
+        with tempfile.TemporaryDirectory() as directory:
+            native_dir = generate_config(
+                V4_EXAMPLES / "07-native-cloze" / "template.json",
+                Path(directory) / "native",
+            )[0]
+            randomized_dir = generate_config(
+                V4_EXAMPLES / "08-randomized-cloze" / "template.json",
+                Path(directory) / "randomized",
+            )[0]
+            native_front = (native_dir / "front.html").read_text(encoding="utf-8")
+            native_css = (native_dir / "styling.css").read_text(encoding="utf-8")
+            randomized_front = (randomized_dir / "front.html").read_text(encoding="utf-8")
+            randomized_back = (randomized_dir / "back.html").read_text(encoding="utf-8")
+            randomized_css = (randomized_dir / "styling.css").read_text(encoding="utf-8")
+
+        self.assertIn("{{cloze:Text}}", native_front)
+        self.assertIn(".anki-component-card--front .cloze", native_css)
+        self.assertIn(".anki-component-card--back .cloze", native_css)
+        self.assertIn("data-atg-v4-random-cloze", randomized_front)
+        self.assertIn("data-atg-v4-random-cloze", randomized_back)
+        self.assertIn(".atg-v4-random-cloze__output", randomized_css)
+        self.assertIn(".anki-component-card.atg-scope-", randomized_css)
+
     def test_generate_all_processes_templates_but_skips_note_field_sidecars(self):
         with tempfile.TemporaryDirectory() as directory:
             succeeded, failed = generate_all_configs(
