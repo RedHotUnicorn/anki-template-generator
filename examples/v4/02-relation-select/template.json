@@ -24,6 +24,14 @@
         }
       ]
     },
+    "OptionDistractors": {
+      "shape": "table",
+      "columns": [
+        {
+          "name": "id"
+        }
+      ]
+    },
     "CorrectRelations": {
       "shape": "table",
       "columns": [
@@ -49,6 +57,11 @@
       },
       "expected_relations": {
         "field": "CorrectRelations"
+      },
+      "distractors": {
+        "target": {
+          "field": "OptionDistractors"
+        }
       }
     }
   ],
