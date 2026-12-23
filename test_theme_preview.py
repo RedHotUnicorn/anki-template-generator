@@ -148,15 +148,19 @@ class ThemePreviewTests(unittest.TestCase):
             {"name": "compact-desktop", "width": 651, "height": 673}
         ])
         self.assertEqual(case["layout_assertions"]["term_min_width_ratio"], 0.8)
+        self.assertTrue(case["layout_assertions"]["term_no_internal_scroll"])
         self.assertIn("Obwohl ich mich seit Wochen", case["fields"]["Term"])
 
     def test_term_layout_assertion_rejects_a_narrow_text_column(self):
         case = {
             "name": "Generic Term",
-            "layout_assertions": {"term_min_width_ratio": 0.8},
+            "layout_assertions": {
+                "term_min_width_ratio": 0.8,
+                "term_no_internal_scroll": True,
+            },
         }
-        narrow_layout = {"term": {"widthRatio": 0.43}}
-        readable_layout = {"term": {"widthRatio": 0.94}}
+        narrow_layout = {"term": {"widthRatio": 0.43, "hasInternalVerticalScroll": False}}
+        readable_layout = {"term": {"widthRatio": 0.94, "hasInternalVerticalScroll": False}}
         viewport = {"name": "compact-desktop"}
 
         with self.assertRaisesRegex(ValueError, "uses 43.0%"):
@@ -167,6 +171,14 @@ class ThemePreviewTests(unittest.TestCase):
         _validate_layout_assertions(
             case, readable_layout, "front", viewport
         )
+
+        scrollable_layout = {
+            "term": {"widthRatio": 0.94, "hasInternalVerticalScroll": True}
+        }
+        with self.assertRaisesRegex(ValueError, "internal vertical scrollbar"):
+            _validate_layout_assertions(
+                case, scrollable_layout, "front", viewport
+            )
 
     def test_term_layout_assertion_rejects_a_missing_term_heading(self):
         case = {
