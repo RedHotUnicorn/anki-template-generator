@@ -49,10 +49,7 @@ jobs:
           python -m pip install -r requirements-preview.txt
           python -m playwright install --with-deps chromium
       - name: Generate the preview matrix and compare visual baselines
-        run: |
-          python scripts/theme_preview.py --update-visual-baselines --output "$RUNNER_TEMP/theme-preview"
-          mkdir -p "$RUNNER_TEMP/theme-preview/refreshed-baselines"
-          cp tests/visual_baselines/*.json "$RUNNER_TEMP/theme-preview/refreshed-baselines/"
+        run: python scripts/theme_preview.py --output "$RUNNER_TEMP/theme-preview"
       - name: Verify the gallery output
         run: |
           python - <<'PY'
@@ -82,7 +79,7 @@ jobs:
           ]
           failed_visual_reports = [
               report for report in visual_reports
-              if report["visual_regression"]["status"] not in {"passed", "baseline-updated"}
+              if report["visual_regression"]["status"] != "passed"
           ]
           assert len(visual_reports) == 16, (
               f"Expected 16 visual regression comparisons, got {len(visual_reports)}"
@@ -104,7 +101,7 @@ jobs:
               if report["layout"]["document"]["horizontalOverflow"]
           ]
           print(f"Generated {len(reports)} browser previews.")
-          print(f"Captured {len(visual_reports)} refreshed visual baselines.")
+          print(f"Compared {len(visual_reports)} committed visual baselines.")
           print(f"Recorded {len(browser_errors)} browser console/page errors.")
           print(f"Recorded {len(horizontal_overflows)} horizontal overflows.")
           for case, side, mode, error in browser_errors:
