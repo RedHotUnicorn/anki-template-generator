@@ -187,7 +187,37 @@ __ATG_CARD_SCOPE__ .atg-v4-content__table tbody tr:last-child td {
   border-bottom: 0;
 }
 
-/* Only actual controls receive Aubade's hard, directional shadow. */
+/* Navigation remains compact and flat; only expansion is tactile. */
+__ATG_CARD_SCOPE__ .atg-v4-content__previous,
+__ATG_CARD_SCOPE__ .atg-v4-content__next {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: var(--atg-control-min-height);
+  margin: 0;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atg-color-text-muted-strong);
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-label);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__previous:hover:not(:disabled),
+__ATG_CARD_SCOPE__ .atg-v4-content__next:hover:not(:disabled) {
+  color: var(--atg-color-accent-strong);
+  background: var(--atg-color-surface-subtle);
+}
+
+/* Only the primary expansion control receives Aubade's hard, directional shadow. */
 __ATG_CARD_SCOPE__ .atg-v4-content__previous,
 __ATG_CARD_SCOPE__ .atg-v4-content__next,
 __ATG_CARD_SCOPE__ .atg-v4-content__expand {
