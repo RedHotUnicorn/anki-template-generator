@@ -1,0 +1,312 @@
+/*
+Component Mode v4 Reorder — Aubade ordering exercise and evaluation.
+The sequence remains an open list. Position markers establish order;
+the handle is the tactile control, not a separate card around each row.
+*/
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 1.15rem 0;
+  color: var(--atg-color-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__header,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.8rem;
+  min-width: 0;
+  padding-bottom: 0.6rem;
+  border-bottom: var(--atg-border-width) solid var(--atg-color-border-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__title,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-title {
+  margin: 0;
+  color: var(--atg-color-text-strong);
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__counter,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__summary {
+  margin: 0;
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-label);
+  font-variant-numeric: tabular-nums;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__instruction {
+  margin: 0.7rem 0 0.9rem;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-small);
+  line-height: var(--atg-line-height-body);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__list,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__results {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
+  list-style: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 2.85rem;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  min-height: 3.65rem;
+  margin: 0;
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid var(--atg-color-border);
+  background: transparent;
+  transition: background-color 100ms ease, border-color 100ms ease;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__row.is-focused,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__row[aria-current="true"] {
+  border-bottom-color: var(--atg-color-border-strong);
+  background: var(--atg-color-surface-subtle);
+  box-shadow: inset 3px 0 0 var(--atg-color-active-marker-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__index,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-position {
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-meta);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__value {
+  appearance: none;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.85rem;
+  margin: 0;
+  padding: 0.55rem 0.35rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atg-color-text);
+  font: inherit;
+  font-size: var(--atg-font-size-body-large);
+  line-height: var(--atg-line-height-body);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__value[aria-pressed="true"] {
+  color: var(--atg-color-text-strong);
+  font-weight: 750;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  min-width: 2.85rem;
+  min-height: 2.85rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--atg-color-border-strong);
+  border-radius: 0;
+  background: var(--atg-color-surface-button);
+  box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+  color: var(--atg-color-text-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle:hover {
+  background: var(--atg-color-surface-soft);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+  cursor: grabbing;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__row.is-focused .atg-v4-reorder__handle {
+  border-color: var(--atg-color-border-selected);
+  background: var(--atg-color-accent-soft);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__value:focus-visible,
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle:focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
+}
+
+/* Back: submitted sequence first; expected value appears only on errors. */
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-header {
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.4rem 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 0.6rem;
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-value {
+  min-width: 0;
+  color: var(--atg-color-text);
+  font-size: var(--atg-font-size-body);
+  line-height: var(--atg-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-status {
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-meta);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-row.is-correct .atg-v4-reorder__result-status {
+  color: var(--atg-color-success-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-row.is-incorrect .atg-v4-reorder__result-status {
+  color: var(--atg-color-error-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__expected {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.3rem 0.55rem;
+  min-width: 0;
+  padding: 0.45rem 0 0.1rem;
+  border-top: 1px dashed var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__expected-label {
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-meta);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__expected-value {
+  min-width: 0;
+  color: var(--atg-color-text-secondary);
+  font-size: var(--atg-font-size-small);
+  line-height: var(--atg-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__result-row.is-focused {
+  background: var(--atg-color-surface-subtle);
+  box-shadow: inset 3px 0 0 var(--atg-color-active-marker-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__message {
+  margin: 0.85rem 0;
+  padding: 0.85rem 0;
+  border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
+  border-bottom: var(--atg-border-width) solid var(--atg-color-border-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__message h3 {
+  margin: 0;
+  color: var(--atg-color-text-strong);
+  font-size: var(--atg-font-size-body-large);
+  font-weight: 750;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__message p {
+  margin: 0.35rem 0 0;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-small);
+  line-height: var(--atg-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__handle:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--atg-color-border-strong);
+  }
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .atg-v4-reorder {
+    margin-top: 0.95rem;
+    margin-bottom: 0.95rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__row {
+    grid-template-columns: 1.65rem minmax(0, 1fr) 2.75rem;
+    gap: 0.3rem;
+    padding-right: 0.15rem;
+    padding-left: 0.15rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__handle {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    box-shadow: 2px 2px 0 var(--atg-color-border-strong);
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__result-row {
+    grid-template-columns: 1.65rem minmax(0, 1fr);
+    gap: 0.35rem 0.55rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__result-status {
+    grid-column: 2;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__expected {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__row,
+  __ATG_CARD_SCOPE__ .atg-v4-reorder__handle {
+    transition: none;
+  }
+}
