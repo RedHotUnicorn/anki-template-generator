@@ -70,5 +70,13 @@
       "kind": "task_result",
       "for": "capital-select"
     }
-  ]
+  ],
+  "interaction": {
+    "user_actions": {
+      "2": "relation.option_previous",
+      "3": "relation.option_next",
+      "6": "diagnostics.toggle",
+      "7": "relation.answer_toggle"
+    }
+  }
 }

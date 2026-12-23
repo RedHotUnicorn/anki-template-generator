@@ -67,5 +67,22 @@
         "initial_visible": 1
       }
     }
-  ]
+  ],
+  "interaction": {
+    "keyboard": [
+      {
+        "key": "r",
+        "action": "audio.replay",
+        "prevent_default": true
+      },
+      {
+        "key": "p",
+        "action": "audio.replay"
+      }
+    ],
+    "user_actions": {
+      "1": "audio.replay",
+      "6": "diagnostics.toggle"
+    }
+  }
 }

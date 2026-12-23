@@ -33,11 +33,36 @@
     }
   ],
   "interaction": {
+    "keyboard": [
+      {
+        "key": "ArrowUp",
+        "action": "reorder.item_focus_previous",
+        "prevent_default": true
+      },
+      {
+        "key": "ArrowDown",
+        "action": "reorder.item_focus_next",
+        "prevent_default": true
+      },
+      {
+        "key": "ArrowUp",
+        "shift": true,
+        "action": "reorder.item_move_up",
+        "prevent_default": true
+      },
+      {
+        "key": "ArrowDown",
+        "shift": true,
+        "action": "reorder.item_move_down",
+        "prevent_default": true
+      }
+    ],
     "user_actions": {
       "2": "reorder.item_focus_previous",
       "3": "reorder.item_focus_next",
       "4": "reorder.item_move_up",
-      "5": "reorder.item_move_down"
+      "5": "reorder.item_move_down",
+      "6": "diagnostics.toggle"
     }
   }
 }

@@ -18,12 +18,13 @@
   "back": [],
   "interaction": {
     "keyboard": [
-      { "key": "ArrowRight", "action": "reveal.progressive-hint.next" },
-      { "key": "ArrowLeft", "action": "reveal.progressive-hint.previous" }
+      { "key": "ArrowRight", "action": "reveal.progressive-hint.next", "prevent_default": true },
+      { "key": "ArrowLeft", "action": "reveal.progressive-hint.previous", "prevent_default": true }
     ],
     "user_actions": {
       "2": "reveal.progressive-hint.previous",
-      "3": "reveal.progressive-hint.next"
+      "3": "reveal.progressive-hint.next",
+      "6": "diagnostics.toggle"
     }
   }
 }

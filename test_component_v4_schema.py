@@ -143,13 +143,103 @@ class ComponentV4SchemaTests(unittest.TestCase):
                 self.assertEqual(set(values), set(config.get("field_content", {})))
                 self.assertTrue(all(isinstance(value, str) for value in values.values()))
 
-    def test_reorder_example_keeps_focus_and_move_actions_separate(self):
-        actions = self.examples["04-reorder"]["interaction"]["user_actions"]
+    def test_vocabulary_example_keeps_supported_audio_and_diagnostics_actions(self):
+        interaction = self.examples["01-vocabulary"]["interaction"]
+        keyboard = {
+            binding["key"]: binding["action"]
+            for binding in interaction["keyboard"]
+        }
+        self.assertEqual(keyboard, {
+            "r": "audio.replay",
+            "p": "audio.replay",
+        })
+        self.assertTrue(interaction["keyboard"][0]["prevent_default"])
+        self.assertEqual(interaction["user_actions"], {
+            "1": "audio.replay",
+            "6": "diagnostics.toggle",
+        })
+
+    def test_relation_select_binds_only_single_prompt_controls(self):
+        self.assertEqual(
+            self.examples["02-relation-select"]["interaction"]["user_actions"],
+            {
+                "2": "relation.option_previous",
+                "3": "relation.option_next",
+                "6": "diagnostics.toggle",
+                "7": "relation.answer_toggle",
+            },
+        )
+
+    def test_relation_many_to_many_maps_all_relation_controls(self):
+        self.assertEqual(
+            self.examples["03-relation-many-to-many"]["interaction"]["user_actions"],
+            {
+                "2": "relation.option_previous",
+                "3": "relation.option_next",
+                "4": "relation.question_previous",
+                "5": "relation.question_next",
+                "6": "diagnostics.toggle",
+                "7": "relation.answer_toggle",
+                "8": "relation.overview_toggle",
+            },
+        )
+
+    def test_reorder_example_keeps_keyboard_focus_and_move_actions_separate(self):
+        interaction = self.examples["04-reorder"]["interaction"]
+        actions = interaction["user_actions"]
         self.assertEqual(actions, {
             "2": "reorder.item_focus_previous",
             "3": "reorder.item_focus_next",
             "4": "reorder.item_move_up",
             "5": "reorder.item_move_down",
+            "6": "diagnostics.toggle",
+        })
+        self.assertEqual(interaction["keyboard"], [
+            {
+                "key": "ArrowUp",
+                "action": "reorder.item_focus_previous",
+                "prevent_default": True,
+            },
+            {
+                "key": "ArrowDown",
+                "action": "reorder.item_focus_next",
+                "prevent_default": True,
+            },
+            {
+                "key": "ArrowUp",
+                "shift": True,
+                "action": "reorder.item_move_up",
+                "prevent_default": True,
+            },
+            {
+                "key": "ArrowDown",
+                "shift": True,
+                "action": "reorder.item_move_down",
+                "prevent_default": True,
+            },
+        ])
+
+    def test_reveal_example_binds_task_navigation_and_diagnostics(self):
+        interaction = self.examples["06-reveal"]["interaction"]
+        self.assertEqual(
+            interaction["keyboard"],
+            [
+                {
+                    "key": "ArrowRight",
+                    "action": "reveal.progressive-hint.next",
+                    "prevent_default": True,
+                },
+                {
+                    "key": "ArrowLeft",
+                    "action": "reveal.progressive-hint.previous",
+                    "prevent_default": True,
+                },
+            ],
+        )
+        self.assertEqual(interaction["user_actions"], {
+            "2": "reveal.progressive-hint.previous",
+            "3": "reveal.progressive-hint.next",
+            "6": "diagnostics.toggle",
         })
 
     def test_v4_examples_do_not_use_legacy_collection_or_task_names(self):
