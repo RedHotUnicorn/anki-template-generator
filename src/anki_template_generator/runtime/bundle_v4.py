@@ -56,12 +56,16 @@ def build_component_v4_javascript(config, user_javascript=None):
     task_features = {"relation", "reorder", "answer", "reveal", "randomized_cloze"}
     has_task_runtime = bool(features.intersection(task_features))
     needs_content_runtime = _requires_list_or_table_content(config) or has_task_runtime
+    local_config = config.get("local_config")
+    needs_card_config = isinstance(local_config, Mapping) and needs_content_runtime
     interaction = config.get("interaction")
     user_source = user_javascript if isinstance(user_javascript, str) else ""
     if not (needs_content_runtime or interaction is not None or user_source.strip()):
         return None
 
     assets = ["bootstrap.js", "interactions.js"]
+    if needs_card_config:
+        assets.append("card_config_v4.js")
     if needs_content_runtime:
         assets.append("table_tokenizer.js")
     if features.intersection({"relation", "reorder", "answer", "randomized_cloze"}):
@@ -85,6 +89,11 @@ def build_component_v4_javascript(config, user_javascript=None):
     for filename in assets:
         source = package.joinpath(*_ASSET_ROOT, filename).read_bytes().decode("utf-8")
         sources.append("// ATG V4 RUNTIME: " + filename + "\n" + source)
+        if filename == "card_config_v4.js":
+            sources.append(
+                "// ATG V4 INITIALIZATION: resolve bounded per-note parser overrides\n"
+                "window.AnkiTemplateV4CardConfig.apply(document);\n"
+            )
 
     if "relation" in features:
         sources.append(
