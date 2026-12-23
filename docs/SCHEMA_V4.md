@@ -12,7 +12,7 @@ The normative machine-readable definition is [`schemas/component-v4.schema.json`
 - V3 remains the current generator's accepted format until the v4 implementation replaces it.
 - V4 is intentionally breaking. No automatic v3-to-v4 migration is part of this contract.
 - Custom HTML Mode is outside this schema.
-- The CLI does not yet accept or generate complete v4 configurations; component-level rendering/runtime modules are implemented but not integrated. This document and JSON Schema define the target public contract.
+- The CLI accepts schema v4 and generates template bundles. Component data parsing and task interaction remain in their standalone browser runtimes; Anki client rendering still requires focused manual verification.
 
 The root object requires `schema_version`, `name`, `front`, and `back`. It may also contain `field_content`, `header`, `interaction`, `javascript`, and `local_config`. It does not contain `theme` or a manually maintained `fields` array. The generator infers Anki fields from references.
 
@@ -278,10 +278,10 @@ Select-versus-multi-question Relation presentation remains data-driven: the futu
 
 ## 11. Implementation status
 
-> **ELI5 —** The v4 contract and its standalone building blocks are implemented. The remaining major step is connecting those pieces into end-to-end template generation.
+> **ELI5 —** The v4 contract is connected to the CLI. The generator combines validation, node rendering, required browser runtimes, theme CSS, and the install bundle.
 
 The JSON Schema is at [`schemas/component-v4.schema.json`](../schemas/component-v4.schema.json), and canonical fixtures are in [`examples/v4/`](../examples/v4/). The standalone implementation now covers Shape parsing and normalized field data, bounded CardConfig resolution, generic Content and Presentation, Relation, Reorder, Answer/Regex, Reveal, Native Cloze, and Randomized Cloze. The corresponding renderers/adapters and browser runtimes have focused Python/Node coverage.
 
 The manifest-backed v4 Theme API in `anki_template_generator.themes` discovers packaged themes and assembles card-scoped CSS. Editorial is currently the only registered theme; the manifest provides its shared foundation and dedicated Answer/Reveal styles, while other v4 feature styling remains to be designed and implemented. Theme identity is intentionally not part of this JSON contract or CardConfig.
 
-These v4 building blocks are not yet integrated into the existing v3 CLI. End-to-end v4 validation, field normalization, component rendering, runtime/theme assembly, and package generation remain the next integration stage. The current CLI continues to accept schema v3.
+The v4 generator is implemented in `component_mode/generator_v4.py` and is selected by the CLI when `schema_version: 4` is present. It validates the configuration, renders Front and Back independently, includes shared runtime dependencies once in dependency order, assembles scoped CSS from the selected theme manifest (Editorial by default), and writes the standard template bundle. The existing schema-v3 generator and Custom HTML Mode remain separate paths.\n\nThe `note-fields.json` files in `examples/v4/` are sample Anki field values for parser/runtime fixtures, not template configs or input to template generation. `generate-all` intentionally skips those sidecars. The generator does not read or package note data, create notes, or build decks.\n\nThe Python Normalized Field Data API remains a separate data-processing interface; template generation does not require note values because Anki substitutes them at review time. Anki Desktop/AnkiMobile rendering and interaction checks remain an owner-led follow-up.

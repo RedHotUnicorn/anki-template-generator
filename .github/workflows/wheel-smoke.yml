@@ -43,6 +43,11 @@ jobs:
               --output "$SMOKE_DIR/output/$example"
           done
 
+          "$VENV_DIR/bin/anki-template-generator" generate-all \
+            "$GITHUB_WORKSPACE/examples/v4" \
+            --output "$SMOKE_DIR/output-v4" \
+            --no-combined-css
+
           "$VENV_DIR/bin/python" - <<'PY'
           import importlib.util
           import json
@@ -63,8 +68,14 @@ jobs:
           )
 
           runtime_assets = files("anki_template_generator").joinpath("assets", "runtime")
-          for asset in ("activity.js", "sequence.js", "attempt_persistence.js", "table_tokenizer.js"):
+          for asset in (
+              "activity.js", "sequence.js", "attempt_persistence.js", "table_tokenizer.js",
+              "content_v4.js", "relation_v4.js", "reorder_v4.js", "answer_v4.js",
+              "reveal_v4.js", "randomized_cloze_v4.js",
+          ):
               assert runtime_assets.joinpath(asset).is_file(), f"Wheel is missing runtime asset: {asset}"
+          theme_assets = files("anki_template_generator").joinpath("assets", "themes", "editorial")
+          assert theme_assets.joinpath("theme.json").is_file(), "Wheel is missing the Editorial theme manifest"
 
           examples = (
               ("03-text-rich", "03 Rich Text", None),
@@ -86,5 +97,12 @@ jobs:
                   assert "AnkiTemplateTableTokenizer" in javascript, (
                       f"{slug} bundle is missing the shared table tokenizer"
                   )
+          v4_root = output_root.parent / "output-v4"
+          generated_v4 = sorted(path for path in v4_root.iterdir() if path.is_dir())
+          assert len(generated_v4) == 8, f"Expected eight v4 template bundles, found {len(generated_v4)}"
+          for template_dir in generated_v4:
+              for filename in ("front.html", "back.html", "styling.css", "INSTALL.txt"):
+                  assert (template_dir / filename).is_file(), f"Missing v4 {filename}: {template_dir}"
+              assert "Component Mode v4" in (template_dir / "INSTALL.txt").read_text(encoding="utf-8")
           print(f"Installed wheel smoke passed from {package_file}")
           PY
