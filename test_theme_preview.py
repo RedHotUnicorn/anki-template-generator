@@ -147,6 +147,7 @@ class ThemePreviewTests(unittest.TestCase):
         self.assertEqual(case["viewports"], [
             {"name": "compact-desktop", "width": 651, "height": 673}
         ])
+        self.assertEqual(case["layout_assertions"]["card_min_width_ratio"], 0.9)
         self.assertEqual(case["layout_assertions"]["term_min_width_ratio"], 0.8)
         self.assertTrue(case["layout_assertions"]["term_no_internal_scroll"])
         self.assertIn("Obwohl ich mich seit Wochen", case["fields"]["Term"])
@@ -155,12 +156,19 @@ class ThemePreviewTests(unittest.TestCase):
         case = {
             "name": "Generic Term",
             "layout_assertions": {
+                "card_min_width_ratio": 0.9,
                 "term_min_width_ratio": 0.8,
                 "term_no_internal_scroll": True,
             },
         }
-        narrow_layout = {"term": {"widthRatio": 0.43, "hasInternalVerticalScroll": False}}
-        readable_layout = {"term": {"widthRatio": 0.94, "hasInternalVerticalScroll": False}}
+        narrow_layout = {
+            "card": {"viewportWidthRatio": 0.98},
+            "term": {"widthRatio": 0.43, "hasInternalVerticalScroll": False},
+        }
+        readable_layout = {
+            "card": {"viewportWidthRatio": 0.98},
+            "term": {"widthRatio": 0.94, "hasInternalVerticalScroll": False},
+        }
         viewport = {"name": "compact-desktop"}
 
         with self.assertRaisesRegex(ValueError, "uses 43.0%"):
@@ -172,8 +180,18 @@ class ThemePreviewTests(unittest.TestCase):
             case, readable_layout, "front", viewport
         )
 
+        narrow_card_layout = {
+            "card": {"viewportWidthRatio": 0.48},
+            "term": {"widthRatio": 0.94, "hasInternalVerticalScroll": False},
+        }
+        with self.assertRaisesRegex(ValueError, "Card container uses 48.0%"):
+            _validate_layout_assertions(
+                case, narrow_card_layout, "front", viewport
+            )
+
         scrollable_layout = {
-            "term": {"widthRatio": 0.94, "hasInternalVerticalScroll": True}
+            "card": {"viewportWidthRatio": 0.98},
+            "term": {"widthRatio": 0.94, "hasInternalVerticalScroll": True},
         }
         with self.assertRaisesRegex(ValueError, "internal vertical scrollbar"):
             _validate_layout_assertions(
