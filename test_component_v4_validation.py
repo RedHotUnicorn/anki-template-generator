@@ -196,6 +196,32 @@ class ComponentV4SemanticValidationTests(unittest.TestCase):
         config["back"][0]["presentation"] = {"mode": "step"}
         self.assert_invalid(config, "list presentation options require a List source")
 
+    def test_unknown_root_properties_are_rejected(self):
+        config = self.config("01-vocabulary.json")
+        config["experimental"] = True
+        self.assert_invalid(config, "root.experimental.*not a supported property")
+
+    def test_unknown_content_properties_are_rejected(self):
+        config = self.config("01-vocabulary.json")
+        config["front"][0]["font"] = "serif"
+        self.assert_invalid(config, "front\\[0\\].font.*not a supported property")
+
+    def test_interaction_user_action_slots_are_validated(self):
+        config = self.config("06-reveal.json")
+        config["interaction"]["user_actions"]["9"] = "reveal.progressive-hint.next"
+        self.assert_invalid(config, "interaction.user_actions.9.*slot must be a string")
+
+    def test_interaction_keyboard_bindings_reject_unknown_properties(self):
+        config = self.config("06-reveal.json")
+        config["interaction"]["keyboard"][0]["repeat"] = True
+        self.assert_invalid(config, "interaction.keyboard\\[0\\].repeat.*not a supported property")
+
+    def test_header_show_on_rejects_unknown_sides(self):
+        config = self.config("01-vocabulary.json")
+        config["header"] = {"show_on": ["sideways"]}
+        self.assert_invalid(config, "header.show_on.*values must be front or back")
+
+
 
 if __name__ == "__main__":
     unittest.main()

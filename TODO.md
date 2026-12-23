@@ -16,8 +16,8 @@
 - [x] Implement the standalone Component Mode v4 Answer/Regex renderer/runtime: optional random Prompt List selection, text input, Scalar regex validation over the entire response, guarded prompt/answer persistence, and Back restoration/evaluation. CLI integration and full theme assembly remain separate.
 - [x] Implement the standalone Component Mode v4 Reveal renderer/runtime: progressive List disclosure, original/random ordering, stop/cycle behavior, previous/next actions, and a card-scoped Editorial CSS reference. Full CLI/theme integration remains separate.
 - [x] Implement the Native Cloze adapter and Randomized Cloze selection/restoration, including the native Cloze filter, random alternative selection/restoration, and consistent ordinal validation.
-- [x] Add the manifest-backed v4 Theme discovery and scoped stylesheet composition API. Editorial is the only registered theme; the API is not yet integrated into generation.
-- [ ] Integrate v4 validation and generation into the CLI/package output, with focused parser, runtime, theme assembly, and packaging tests.
+- [x] Add the manifest-backed v4 Theme discovery and scoped stylesheet composition API; integrate it into the v4 CLI generation path. Editorial is the only registered theme.
+- [x] Integrate v4 validation, rendering, dependency-aware runtime assembly, manifest-backed Editorial CSS, and template packaging into the CLI. `generate-all` skips the `note-fields.json` test fixtures.
 - [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
 
 The v4 contract is intentionally breaking. The current generator remains v3 until v4 generation replaces it; old Collection is retired legacy and is not part of v4.
