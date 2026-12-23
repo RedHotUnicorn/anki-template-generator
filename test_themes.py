@@ -89,8 +89,9 @@ class ThemeTests(unittest.TestCase):
         self.assertIn("border: 0;", css)
         self.assertIn(".atg-v4-content ~ .atg-v4-content", css)
         self.assertIn(".atg-v4-content__expand", css)
-        self.assertNotIn(".atg-v4-content__previous {", css)
-        self.assertNotIn(".atg-v4-content__next {", css)
+        self.assertIn(".atg-v4-content__previous", css)
+        self.assertIn(".atg-v4-content__next", css)
+        self.assertNotIn("box-shadow:", css.split(".atg-v4-content__expand {", 1)[0])
 
     def test_aubade_relation_styles_cover_front_navigation_overview_and_results(self):
         css = load_theme_stylesheet(
