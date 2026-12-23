@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="1040" viewBox="0 0 1280 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Editorial theme concept — an open lexicographic reading surface</title>
+  <desc id="desc">A warm, paper-like Anki vocabulary card concept. The front emphasizes the term with generous serif typography. The back presents meaning, context, and a memory cue as one open reading flow, using quiet labels and thin rules rather than nested cards.</desc>
+  <defs>
+    <style>
+      .eyebrow { font: 700 14px/1.2 Inter, Arial, sans-serif; letter-spacing: 2.2px; fill: #68747a; }
+      .meta { font: 500 15px/1.2 Inter, Arial, sans-serif; letter-spacing: 1.1px; fill: #68747a; }
+      .display { font-family: Georgia, "Times New Roman", serif; fill: #202b33; }
+      .body { font-family: Georgia, "Times New Roman", serif; fill: #26343b; }
+      .quiet { font-family: Georgia, "Times New Roman", serif; fill: #69757a; }
+      .rule { stroke: #cfd5d1; stroke-width: 1.5; }
+      .accent { stroke: #527365; stroke-width: 3; }
+      .action { font: 600 14px/1 Inter, Arial, sans-serif; letter-spacing: 1px; fill: #456456; }
+    </style>
+  </defs>
+  <rect width="1280" height="1040" fill="#f6f4ef"/>
+
+  <text x="88" y="94" class="eyebrow">ANKI THEME CONCEPT / 01</text>
+  <text x="88" y="160" class="display" font-size="58" letter-spacing="-1.6">Editorial</text>
+  <text x="90" y="195" font-family="Inter, Arial, sans-serif" font-size="19" fill="#5f6e75">Open, lexicographic, typography-led.</text>
+  <text x="1192" y="93" text-anchor="end" class="meta">LIGHT / NIGHT</text>
+  <rect x="1108" y="111" width="34" height="18" fill="#f6f4ef" stroke="#9ca8a3" stroke-width="1"/>
+  <rect x="1151" y="111" width="34" height="18" fill="#26333d" stroke="#26333d" stroke-width="1"/>
+  <text x="1108" y="151" class="meta" font-size="11">PAPER</text>
+  <text x="1151" y="151" class="meta" font-size="11">NIGHT</text>
+
+  <line x1="88" y1="240" x2="1192" y2="240" class="rule"/>
+  <text x="90" y="274" class="eyebrow">FRONT / RETRIEVAL</text>
+  <text x="1190" y="274" text-anchor="end" class="meta">TERM</text>
+  <text x="90" y="386" class="display" font-size="82" letter-spacing="-2.7">die Haustür</text>
+  <g transform="translate(1110 344)" fill="none" stroke="#527365" stroke-width="2.3" stroke-linecap="round">
+    <path d="M0 13h8l10-8v30l-10-8H0z"/>
+    <path d="M25 12q10 8 0 16M30 7q17 13 0 26"/>
+  </g>
+  <line x1="90" y1="433" x2="1190" y2="433" class="rule"/>
+  <text x="90" y="469" class="eyebrow">HINT</text>
+  <text x="90" y="501" class="quiet" font-size="23">A quiet prompt for recall, revealed only when requested.</text>
+  <text x="1190" y="469" text-anchor="end" class="action">REVEAL HINT <tspan font-size="18">↗</tspan></text>
+
+  <line x1="88" y1="548" x2="1192" y2="548" class="rule"/>
+  <text x="90" y="582" class="eyebrow">BACK / UNDERSTANDING</text>
+  <text x="1190" y="582" text-anchor="end" class="meta">SAME TERM, QUIETER</text>
+  <text x="90" y="638" class="display" font-size="40" letter-spacing="-0.8">die Haustür</text>
+
+  <line x1="90" y1="675" x2="1190" y2="675" class="rule"/>
+  <text x="90" y="713" class="eyebrow">MEANING</text>
+  <text x="90" y="765" class="body" font-size="39" letter-spacing="-0.6">the front door</text>
+  <line x1="90" y1="797" x2="1190" y2="797" class="rule"/>
+
+  <text x="90" y="834" class="eyebrow">IN CONTEXT</text>
+  <text x="1190" y="834" text-anchor="end" class="meta">‹ 1 / 2 ›</text>
+  <line x1="90" y1="848" x2="1190" y2="848" class="accent"/>
+  <text x="90" y="899" class="body" font-size="31" font-style="italic">Bitte schließ die <tspan font-weight="700">Haustür</tspan>.</text>
+  <text x="90" y="945" class="quiet" font-size="21">The example stays readable as prose; navigation remains quiet.</text>
+  <line x1="90" y1="970" x2="1190" y2="970" class="rule"/>
+  <text x="90" y="1007" class="eyebrow">MEMORY CUE</text>
+  <text x="250" y="1007" class="quiet" font-size="21">Haus + Tür: the door of the house</text>
+  <text x="1190" y="1007" text-anchor="end" class="meta">OPEN FLOW / THIN RULES / SERIF VOICE</text>
+</svg>
