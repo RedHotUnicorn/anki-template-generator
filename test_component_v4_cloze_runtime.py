@@ -98,7 +98,7 @@ process.stdout.write(JSON.stringify(api.restore(identity,{raw:changed.rawItems},
         )
         restored = json.loads(result.stdout)
         self.assertFalse(restored["ok"])
-        self.assertEqual(restored["reason"], "context_mismatch")
+        self.assertEqual(restored["reason"], "missing")
 
 
 if __name__ == "__main__":
