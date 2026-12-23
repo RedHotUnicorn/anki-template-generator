@@ -79,10 +79,21 @@ jobs:
               for report in reports
               for error in report["browser_errors"]
           ]
+          horizontal_overflows = [
+              (report["case"], report["side"], report["mode"], report["viewport"]["name"])
+              for report in reports
+              if report["layout"]["document"]["horizontalOverflow"]
+          ]
           print(f"Generated {len(reports)} browser previews.")
           print(f"Recorded {len(browser_errors)} browser console/page errors.")
+          print(f"Recorded {len(horizontal_overflows)} horizontal overflows.")
           for case, side, mode, error in browser_errors:
               print(f"[{case} / {side} / {mode}] {error}")
+          for case, side, mode, viewport in horizontal_overflows:
+              print(f"[{case} / {side} / {mode} / {viewport}] horizontal overflow")
+
+          assert not browser_errors, "Theme Preview reported browser console/page errors"
+          assert not horizontal_overflows, "Theme Preview reported horizontal overflow"
           PY
       - name: Upload preview gallery
         uses: actions/upload-artifact@v4
