@@ -33,6 +33,39 @@ class ThemeTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             theme.feature_stylesheets["answer"] = ()
 
+    def test_aubade_manifest_registers_only_the_content_feature_so_far(self):
+        theme = get_theme("aubade")
+        self.assertEqual(theme.name, "Aubade")
+        self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
+        self.assertEqual(theme.feature_stylesheets["content"], ("content-v4.css",))
+        for feature in ("relation", "reorder", "answer", "reveal", "anki_cloze", "randomized_cloze"):
+            self.assertEqual(theme.feature_stylesheets[feature], ())
+
+    def test_aubade_content_styles_are_scoped_and_cover_all_content_shapes(self):
+        css = load_theme_stylesheet(
+            "aubade",
+            features=("content",),
+            scope_class="atg-aubade-content-test",
+        )
+        for selector in (
+            ".atg-v4-content--focus .atg-v4-content__body",
+            ".atg-v4-content--prompt .atg-v4-content__body",
+            ".atg-v4-content__list",
+            ".atg-v4-content__table",
+            ".atg-v4-content__previous",
+            ".atg-v4-content__next",
+            ".atg-v4-content__expand",
+            ".atg-v4-content__counter",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn(
+            ".anki-component-card.atg-aubade-content-test .atg-v4-content",
+            css,
+        )
+        self.assertIn("box-shadow: var(--atg-button-shadow-offset)", css)
+        self.assertIn("@media (max-width: 34rem)", css)
+        self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
     def test_base_stylesheet_is_scoped_and_excludes_opt_in_feature_styles(self):
         css = load_theme_stylesheet("editorial", scope_class="atg-theme-test")
         self.assertIn(".anki-component-card.atg-theme-test", css)
