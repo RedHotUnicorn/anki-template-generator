@@ -200,6 +200,11 @@ class ThemeTests(unittest.TestCase):
             css,
         )
         self.assertNotIn("box-shadow: 3px 3px 0", css)
+        self.assertIn(
+            "box-shadow: calc(var(--atg-button-shadow-offset) + 1px) "
+            "calc(var(--atg-button-shadow-offset) + 1px) 0 var(--atg-color-border-strong)",
+            css,
+        )
 
     def test_base_stylesheet_is_scoped_and_excludes_opt_in_feature_styles(self):
         css = load_theme_stylesheet("editorial", scope_class="atg-theme-test")
