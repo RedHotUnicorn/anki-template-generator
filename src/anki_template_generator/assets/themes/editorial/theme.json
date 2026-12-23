@@ -12,7 +12,9 @@
       "content": [
         "content-v4.css"
       ],
-      "relation": [],
+      "relation": [
+        "relation-v4.css"
+      ],
       "reorder": [],
       "answer": [
         "answer-v4.css"

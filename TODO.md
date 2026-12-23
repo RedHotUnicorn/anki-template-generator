@@ -11,7 +11,7 @@
 - [x] Implement the standalone Shape-aware Scalar/List/Table parser and note-data validation: strict Table row widths and typed values, Relation pool ID uniqueness and expected-pair integrity, and finite unique Reorder positions. This normalized note-data API remains separate from CLI template generation.
 - [x] Define the normalized field-data model and CardConfig resolver. V4 supports per-field List/Table parser-separator overrides only; invalid entries fall back to template defaults with diagnostics. Component-specific overrides remain unsupported until their v4 contracts are defined.
 - [x] Implement the generic Content renderer and Presentation runtime for regular Anki HTML: Scalar pass-through, HTML-aware List rendering, typed text-output Tables, List All/Limit/Expand/Step, and Table sorting/show_columns. The renderer/runtime are integrated into v4 CLI generation and covered by Python/Node tests.
-- [x] Implement the Component Mode v4 Relation renderer/runtime: single-source Select and multi-source many-to-many, both directions, ID-resolved distractors, persisted pair attempts, and set-based Back evaluation. CLI generation and Python/Node tests are in place; dedicated Editorial styling remains separate.
+- [x] Implement the Component Mode v4 Relation renderer/runtime: single-source Select and multi-source many-to-many, both directions, ID-resolved distractors, persisted pair attempts, and set-based Back evaluation. CLI generation and Python/Node tests are in place; dedicated Editorial styling is provided by the Editorial theme.
 - [x] Implement the Component Mode v4 Reorder renderer/runtime: numeric canonical order, shuffled source-row IDs, persisted ordered attempts, focus-versus-move controls, drag/keyboard interaction, and per-position Back evaluation. CLI generation and Python/Node tests are in place; dedicated Editorial styling remains separate.
 - [x] Implement the standalone Component Mode v4 Answer/Regex renderer/runtime: optional random Prompt List selection, text input, Scalar regex validation over the entire response, guarded prompt/answer persistence, and Back restoration/evaluation. CLI integration and full theme assembly remain separate.
 - [x] Implement the Component Mode v4 Reveal renderer/runtime: progressive List disclosure, original/random ordering, stop/cycle behavior, previous/next actions, and card-scoped Editorial CSS. CLI generation and theme-manifest integration are in place.
@@ -19,7 +19,7 @@
 - [x] Add the manifest-backed v4 Theme discovery and scoped stylesheet composition API; integrate it into the v4 CLI generation path. Editorial is the only registered theme.
 - [x] Integrate v4 validation, rendering, dependency-aware runtime assembly, manifest-backed Editorial CSS, and template packaging into the CLI. `generate-all` skips the `note-fields.json` test fixtures.
 - [x] Add the Editorial v4 Content stylesheet for Scalar/List/Table content, role hierarchy, and List Presentation controls.
-- [ ] Add dedicated Editorial v4 styling for Relation.
+- [x] Add dedicated Editorial v4 styling for Relation: Front selection, multi-source Overview, and Back result states.
 - [ ] Add dedicated Editorial v4 styling for Reorder.
 - [ ] Review the Native and Randomized Cloze visual treatment in Editorial.
 - [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
