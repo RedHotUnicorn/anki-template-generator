@@ -3651,9 +3651,9 @@ class FakeElement {
   matches(selector) {
     return selector.split(",").some((part) => {
       const current = part.trim();
-      if (current[0] === ".") return this.className.split(/\\s+/).includes(current.slice(1));
+      if (current[0] === ".") return this.className.split(/\s+/).includes(current.slice(1));
       if (current[0] === "[") {
-        const attr = current.slice(1, current.indexOf("]")).split("=")[0].replace(/['\\"]|\\s/g, "");
+        const attr = current.slice(1, current.indexOf("]")).split("=")[0].replace(/['"]/g, "").trim();
         return this.hasAttribute(attr);
       }
       return this.tagName === current.toLowerCase();
