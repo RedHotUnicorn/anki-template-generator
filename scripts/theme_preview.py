@@ -381,7 +381,7 @@ async def _render_variants(
     html_dir.mkdir(parents=True, exist_ok=True)
 
     reports: list[dict[str, Any]] = []
-    bundle_cache: dict[Path, dict[str, str]] = {}
+    bundle_cache: dict[tuple[Path, str], dict[str, str]] = {}
     seen_names: dict[str, int] = {}
 
     async with async_playwright() as playwright:
@@ -395,9 +395,10 @@ async def _render_variants(
         try:
             for case in cases:
                 config_path = case["config_path"]
-                if config_path not in bundle_cache:
-                    bundle_cache[config_path] = _load_bundle(config_path, case["theme"])
-                bundle = bundle_cache[config_path]
+                cache_key = (config_path, case["theme"])
+                if cache_key not in bundle_cache:
+                    bundle_cache[cache_key] = _load_bundle(config_path, case["theme"])
+                bundle = bundle_cache[cache_key]
                 fields = case["fields"]
                 front_markup = render_anki_template(bundle["front"], fields)
 
