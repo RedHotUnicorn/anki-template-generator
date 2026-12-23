@@ -219,7 +219,7 @@ class ComponentV4SemanticValidationTests(unittest.TestCase):
     def test_header_show_on_rejects_unknown_sides(self):
         config = self.config("01-vocabulary.json")
         config["header"] = {"show_on": ["sideways"]}
-        self.assert_invalid(config, "header.show_on.*front or back")
+        self.assert_invalid(config, "header.show_on.*values must be front or back")
 
 
 
