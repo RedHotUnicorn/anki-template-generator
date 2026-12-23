@@ -252,7 +252,10 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
         layout_assertions = case.get("layout_assertions", {})
         if not isinstance(layout_assertions, dict):
             raise ValueError("Case '{}' layout_assertions must be an object".format(name))
-        unknown_assertions = set(layout_assertions) - {"term_min_width_ratio"}
+        unknown_assertions = set(layout_assertions) - {
+            "term_min_width_ratio",
+            "term_no_internal_scroll",
+        }
         if unknown_assertions:
             raise ValueError(
                 "Case '{}' has unsupported layout assertions: {}".format(
@@ -269,6 +272,12 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
                 raise ValueError(
                     "Case '{}' term_min_width_ratio must be a number in (0, 1]".format(name)
                 )
+        if "term_no_internal_scroll" in layout_assertions and not isinstance(
+            layout_assertions["term_no_internal_scroll"], bool
+        ):
+            raise ValueError(
+                "Case '{}' term_no_internal_scroll must be a boolean".format(name)
+            )
         if not isinstance(sides, list) or not sides or any(
             side not in ("front", "back") for side in sides
         ):
@@ -410,6 +419,12 @@ _LAYOUT_SCRIPT = r"""() => {
   const termRect = term ? term.getBoundingClientRect() : null;
   const termComponent = term && term.closest(".anki-component--term");
   const termComponentCss = styles(termComponent);
+  const hasInternalVerticalScroll = (element) => {
+    if (!element) return false;
+    const overflowY = getComputedStyle(element).overflowY;
+    const scrollable = ["auto", "scroll", "overlay"].indexOf(overflowY) !== -1;
+    return scrollable && element.scrollHeight > element.clientHeight + 1;
+  };
   const components = root
     ? Array.from(root.querySelectorAll(".anki-component")).map((element) => {
         const heading = element.querySelector(".anki-component__title");
@@ -445,7 +460,10 @@ _LAYOUT_SCRIPT = r"""() => {
       componentBox: box(termComponent),
       componentOverflowY: termComponentCss.overflowY,
       componentScrollHeight: termComponent ? termComponent.scrollHeight : null,
-      componentClientHeight: termComponent ? termComponent.clientHeight : null
+      componentClientHeight: termComponent ? termComponent.clientHeight : null,
+      hasInternalVerticalScroll:
+        hasInternalVerticalScroll(root) ||
+        hasInternalVerticalScroll(termComponent)
     } : null,
     components
   };
@@ -461,7 +479,8 @@ def _validate_layout_assertions(
     """Fail Preview when a case's explicit layout expectations are not met."""
     assertions = case.get("layout_assertions", {})
     minimum_ratio = assertions.get("term_min_width_ratio")
-    if minimum_ratio is None:
+    require_no_internal_scroll = assertions.get("term_no_internal_scroll", False)
+    if minimum_ratio is None and not require_no_internal_scroll:
         return
 
     term = layout.get("term")
@@ -471,12 +490,21 @@ def _validate_layout_assertions(
             "on {} at {}.".format(case["name"], side, viewport["name"])
         )
 
-    actual_ratio = term["widthRatio"]
-    if actual_ratio < minimum_ratio:
+    if minimum_ratio is not None:
+        actual_ratio = term["widthRatio"]
+        if actual_ratio < minimum_ratio:
+            raise ValueError(
+                "Preview layout assertion failed for '{}': Term heading uses {:.1%} "
+                "of the card's content width on {} at {}; expected at least {:.1%}.".format(
+                    case["name"], actual_ratio, side, viewport["name"], minimum_ratio
+                )
+            )
+
+    if require_no_internal_scroll and term.get("hasInternalVerticalScroll"):
         raise ValueError(
-            "Preview layout assertion failed for '{}': Term heading uses {:.1%} "
-            "of the card's content width on {} at {}; expected at least {:.1%}.".format(
-                case["name"], actual_ratio, side, viewport["name"], minimum_ratio
+            "Preview layout assertion failed for '{}': Term/card has an internal "
+            "vertical scrollbar on {} at {}.".format(
+                case["name"], side, viewport["name"]
             )
         )
 
