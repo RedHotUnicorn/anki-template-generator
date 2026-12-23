@@ -74,6 +74,33 @@ class ComponentV4GenerationTests(unittest.TestCase):
                 if markers[1]:
                     self.assertIn(markers[1], output, slug)
 
+    def test_local_config_is_carried_and_applied_before_v4_parsers(self):
+        config_path = V4_EXAMPLES / "01-vocabulary" / "template.json"
+        config = load_config(config_path)
+        config["local_config"] = {"field": "CardConfig"}
+        with tempfile.TemporaryDirectory() as directory:
+            output_dir, _ = generate_loaded_config(
+                config, config_path, Path(directory)
+            )
+            front = (output_dir / "front.html").read_text(encoding="utf-8")
+            back = (output_dir / "back.html").read_text(encoding="utf-8")
+            javascript = (output_dir / "javascript.js").read_text(encoding="utf-8")
+            install = (output_dir / "INSTALL.txt").read_text(encoding="utf-8")
+
+        self.assertIn("data-atg-local-config", front)
+        self.assertIn("data-atg-local-config", back)
+        self.assertIn("CardConfig", install)
+        self.assertIn("card_config_v4.js", javascript)
+        self.assertIn("AnkiTemplateV4CardConfig.apply(document)", javascript)
+
+    def test_v4_schema_dispatch_wins_over_a_conflicting_mode_value(self):
+        config_path = V4_EXAMPLES / "01-vocabulary" / "template.json"
+        config = load_config(config_path)
+        config["mode"] = "custom_html"
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "mode"):
+                generate_loaded_config(config, config_path, Path(directory))
+
     def test_native_cloze_does_not_add_a_javascript_runtime(self):
         config_path = V4_EXAMPLES / "07-native-cloze" / "template.json"
         config = load_config(config_path)
