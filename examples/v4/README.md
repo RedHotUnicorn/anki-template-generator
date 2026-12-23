@@ -22,3 +22,25 @@ V4-генерация подключена к CLI. Все восемь шабл�
 Сгенерированные файлы пока предназначены для проверки полноты генерации и runtime assembly. Это не означает, что все семейства прошли ручную проверку в Anki; целевые Desktop/AnkiMobile проверки остаются отдельным этапом.
 
 `note-fields.json` — компактные fixtures исходных Anki field values. Они помогают тестам читать те же сценарии, которые будут использоваться при будущей ручной проверке; это не формат генератора заметок.
+
+## Interactions in the examples
+
+> **ELI5 —** V4 examples keep the useful keyboard and Anki User Action bindings from v3 where the corresponding v4 runtime action exists. A binding is not copied when the new component has no equivalent action.
+
+| Example | Keyboard | Anki User Actions |
+|---|---|---|
+| [01-vocabulary](01-vocabulary/) | `R` and `P`: replay visible audio | `1`: replay audio; `6`: diagnostics |
+| [02-relation-select](02-relation-select/) | — | `2/3`: previous/next option; `6`: diagnostics; `7`: toggle focused option |
+| [03-relation-many-to-many](03-relation-many-to-many/) | — | `2/3`: previous/next option; `4/5`: previous/next question; `6`: diagnostics; `7`: toggle option; `8`: overview |
+| [04-reorder](04-reorder/) | Up/Down: focus row; Shift+Up/Down: move row | `2/3`: focus; `4/5`: move; `6`: diagnostics |
+| [06-reveal](06-reveal/) | Left/Right: previous/next hint | `2/3`: previous/next hint; `6`: diagnostics |
+
+The v3 `custom.replayWord` helper only forwarded to `audio.replay`; Vocabulary now binds that action directly to `P`, so it no longer needs a separate JavaScript file.
+
+Some v3 bindings are intentionally not copied:
+
+- `list.active.previous/next` targeted the v3 repeatable-list and Hint handlers. V4 Content has its own step buttons but does not yet register equivalent keyboard/User Action handlers.
+- `card.section_previous/next` navigates legacy `.anki-component` sections. V4 Content sections do not use that wrapper.
+- v3 Categorize question navigation and Overview are included only in the multi-source Relation example; the one-source Select example binds only the controls that apply to its single prompt.
+
+Answer and Cloze examples have no corresponding interaction bindings in their v3 source examples. Native Cloze remains Anki-native.

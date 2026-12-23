@@ -52,4 +52,16 @@
       "for": "city-categories"
     }
   ]
+,
+  "interaction": {
+    "user_actions": {
+      "2": "relation.option_previous",
+      "3": "relation.option_next",
+      "4": "relation.question_previous",
+      "5": "relation.question_next",
+      "6": "diagnostics.toggle",
+      "7": "relation.answer_toggle",
+      "8": "relation.overview_toggle"
+    }
+  }
 }
