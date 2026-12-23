@@ -33,14 +33,15 @@ class ThemeTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             theme.feature_stylesheets["answer"] = ()
 
-    def test_aubade_manifest_registers_content_relation_and_reorder_only(self):
+    def test_aubade_manifest_registers_content_relation_reorder_and_answer_only(self):
         theme = get_theme("aubade")
         self.assertEqual(theme.name, "Aubade")
         self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
         self.assertEqual(theme.feature_stylesheets["content"], ("content-v4.css",))
         self.assertEqual(theme.feature_stylesheets["relation"], ("relation-v4.css",))
         self.assertEqual(theme.feature_stylesheets["reorder"], ("reorder-v4.css",))
-        for feature in ("answer", "reveal", "anki_cloze", "randomized_cloze"):
+        self.assertEqual(theme.feature_stylesheets["answer"], ("answer-v4.css",))
+        for feature in ("reveal", "anki_cloze", "randomized_cloze"):
             self.assertEqual(theme.feature_stylesheets[feature], ())
 
     def test_aubade_content_styles_are_scoped_and_cover_all_content_shapes(self):
@@ -60,10 +61,7 @@ class ThemeTests(unittest.TestCase):
             ".atg-v4-content__counter",
         ):
             self.assertIn(selector, css)
-        self.assertIn(
-            ".anki-component-card.atg-aubade-content-test .atg-v4-content",
-            css,
-        )
+        self.assertIn(".anki-component-card.atg-aubade-content-test .atg-v4-content", css)
         self.assertIn("box-shadow: var(--atg-button-shadow-offset)", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
@@ -85,10 +83,7 @@ class ThemeTests(unittest.TestCase):
             ".atg-v4-relation__message",
         ):
             self.assertIn(selector, css)
-        self.assertIn(
-            ".anki-component-card.atg-aubade-relation-test .atg-v4-relation",
-            css,
-        )
+        self.assertIn(".anki-component-card.atg-aubade-relation-test .atg-v4-relation", css)
         self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
@@ -111,10 +106,29 @@ class ThemeTests(unittest.TestCase):
             ".atg-v4-reorder__message",
         ):
             self.assertIn(selector, css)
-        self.assertIn(
-            ".anki-component-card.atg-aubade-reorder-test .atg-v4-reorder",
-            css,
+        self.assertIn(".anki-component-card.atg-aubade-reorder-test .atg-v4-reorder", css)
+        self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
+        self.assertIn("@media (max-width: 34rem)", css)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", css)
+        self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+    def test_aubade_answer_styles_cover_input_and_evaluation_states(self):
+        css = load_theme_stylesheet(
+            "aubade",
+            features=("answer",),
+            scope_class="atg-aubade-answer-test",
         )
+        for selector in (
+            ".atg-v4-answer__prompt",
+            ".atg-v4-answer__input:focus",
+            '.atg-v4-answer__feedback[data-state="correct"]',
+            '.atg-v4-answer__feedback[data-state="incorrect"]',
+            '.atg-v4-answer__feedback[data-state="unanswered"]',
+            '.atg-v4-answer__feedback[data-state="invalid_pattern"]',
+            ".atg-v4-answer__storage-warning",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn(".anki-component-card.atg-aubade-answer-test .atg-v4-answer", css)
         self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)

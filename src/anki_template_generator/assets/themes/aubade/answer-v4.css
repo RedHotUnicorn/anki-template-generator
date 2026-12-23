@@ -1,0 +1,190 @@
+/*
+Component Mode v4 Answer — Aubade response input and evaluation.
+The prompt stays open and readable. The input is the one tactile,
+bounded control; submitted text and feedback return to the reading flow.
+*/
+
+__ATG_CARD_SCOPE__ .atg-v4-answer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 46rem;
+  min-width: 0;
+  margin: 1.15rem 0;
+  padding: 0.85rem 0 1rem;
+  border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
+  border-bottom: var(--atg-border-width) solid var(--atg-color-border-strong);
+  color: var(--atg-color-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__prompt {
+  margin: 0 0 1.1rem;
+  color: var(--atg-color-text-strong);
+  font-size: clamp(1.15rem, 3.2vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__form {
+  display: block;
+  width: 100%;
+  max-width: 38rem;
+  min-width: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__caption {
+  display: block;
+  margin: 0 0 0.5rem;
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-eyebrow);
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__input {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--atg-control-min-height);
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--atg-color-border-strong);
+  border-radius: 0;
+  background: var(--atg-color-surface-input);
+  box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+  color: var(--atg-color-text-strong);
+  font-family: inherit;
+  font-size: var(--atg-font-size-body-large);
+  line-height: 1.4;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__input::placeholder {
+  color: var(--atg-color-text-muted);
+  opacity: 1;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__input:focus {
+  border-color: var(--atg-color-focus);
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
+  background: var(--atg-color-surface);
+  box-shadow: 3px 3px 0 var(--atg-color-focus);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__submitted {
+  box-sizing: border-box;
+  max-width: 38rem;
+  min-width: 0;
+  margin: 0.85rem 0 0;
+  padding: 0.7rem 0.1rem;
+  border-bottom: 1px solid var(--atg-color-border);
+  color: var(--atg-color-text-strong);
+  font-size: var(--atg-font-size-body-large);
+  font-weight: 600;
+  line-height: var(--atg-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: 38rem;
+  min-width: 0;
+  margin: 0.8rem 0 0;
+  color: var(--atg-color-text-secondary);
+  font-size: var(--atg-font-size-body);
+  line-height: var(--atg-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback::before {
+  box-sizing: border-box;
+  flex: 0 0 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 1px solid currentColor;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback[data-state="correct"] {
+  color: var(--atg-color-success-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback[data-state="correct"]::before {
+  content: "✓";
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback[data-state="incorrect"],
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback[data-state="unanswered"] {
+  color: var(--atg-color-error-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback[data-state="incorrect"]::before {
+  content: "×";
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback[data-state="unanswered"]::before {
+  content: "—";
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback[data-state="invalid_pattern"] {
+  color: var(--atg-color-text-muted-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__feedback[data-state="invalid_pattern"]::before {
+  content: "!";
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-answer__storage-warning {
+  margin: 0.65rem 0;
+  padding: 0.55rem 0.65rem;
+  border-left: var(--atg-border-width) solid var(--atg-color-warning-border);
+  background: var(--atg-color-warning-bg);
+  color: var(--atg-color-warning-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-label);
+  line-height: var(--atg-line-height-body);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  __ATG_CARD_SCOPE__ .atg-v4-answer__input:hover {
+    background: var(--atg-color-surface);
+  }
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .atg-v4-answer {
+    margin-top: 0.95rem;
+    margin-bottom: 0.95rem;
+    padding-top: 0.7rem;
+    padding-bottom: 0.8rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-answer__prompt {
+    margin-bottom: 0.9rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-answer__input {
+    box-shadow: 2px 2px 0 var(--atg-color-border-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ .atg-v4-answer__input {
+    transition: none;
+  }
+}

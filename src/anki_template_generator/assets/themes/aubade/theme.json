@@ -18,7 +18,9 @@
       "reorder": [
         "reorder-v4.css"
       ],
-      "answer": [],
+      "answer": [
+        "answer-v4.css"
+      ],
       "reveal": [],
       "anki_cloze": [],
       "randomized_cloze": []
