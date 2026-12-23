@@ -16,8 +16,8 @@ from anki_template_generator.themes import (
 
 
 class ThemeTests(unittest.TestCase):
-    def test_only_the_packaged_editorial_theme_is_currently_available(self):
-        self.assertEqual(available_themes(), ("editorial",))
+    def test_packaged_themes_are_currently_available(self):
+        self.assertEqual(available_themes(), ("aubade", "editorial"))
 
     def test_theme_manifest_is_validated_and_exposes_immutable_features(self):
         theme = get_theme("editorial")
