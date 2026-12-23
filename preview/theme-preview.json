@@ -138,7 +138,8 @@
       ],
       "layout_assertions": {
         "term_min_width_ratio": 0.8,
-        "term_no_internal_scroll": true
+        "term_no_internal_scroll": true,
+        "card_min_width_ratio": 0.9
       }
     }
   ]
