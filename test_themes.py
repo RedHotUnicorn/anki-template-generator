@@ -67,6 +67,32 @@ class ThemeTests(unittest.TestCase):
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
+    def test_content_theme_lists_remove_unordered_markers_but_preserve_order(self):
+        for theme_name in ("editorial", "aubade"):
+            with self.subTest(theme=theme_name):
+                css = load_theme_stylesheet(
+                    theme_name,
+                    features=("content",),
+                    scope_class=f"atg-{theme_name}-list-test",
+                )
+                self.assertIn("ul.atg-v4-content__list", css)
+                self.assertIn("list-style: none", css)
+                self.assertIn("ol.atg-v4-content__list", css)
+                self.assertIn("ol.atg-v4-content__list .atg-v4-content__item::marker", css)
+
+    def test_aubade_content_uses_one_structural_language_not_a_boxed_shell(self):
+        css = load_theme_stylesheet(
+            "aubade",
+            features=("content",),
+            scope_class="atg-aubade-content-shell-test",
+        )
+        self.assertIn("border: 0;", css)
+        self.assertIn(".atg-v4-content ~ .atg-v4-content", css)
+        self.assertIn(".atg-v4-content__expand", css)
+        self.assertIn(".atg-v4-content__previous", css)
+        self.assertIn(".atg-v4-content__next", css)
+        self.assertNotIn("box-shadow:", css.split(".atg-v4-content__expand {", 1)[0])
+
     def test_aubade_relation_styles_cover_front_navigation_overview_and_results(self):
         css = load_theme_stylesheet(
             "aubade",
