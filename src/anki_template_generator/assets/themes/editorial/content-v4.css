@@ -7,22 +7,24 @@ adjust typographic emphasis without turning fields into nested cards.
 __ATG_CARD_SCOPE__ .atg-v4-content {
   box-sizing: border-box;
   width: 100%;
-  max-width: 64ch;
-  margin: 1.1rem 0;
-  padding: 0.65rem 0.15rem;
-  border-top: 1px solid var(--atg-color-border);
-  border-bottom: 1px solid var(--atg-color-border);
+  max-width: 100%;
+  margin: 0;
+  padding: 1.15rem 0;
+  border: 0;
   color: var(--atg-color-text);
   background: transparent;
 }
 
+/* One separator between sections; never a separate box around every field. */
+__ATG_CARD_SCOPE__ .atg-v4-content ~ .atg-v4-content {
+  border-top: 1px solid var(--atg-color-border);
+}
+
 __ATG_CARD_SCOPE__ .atg-v4-content--focus {
-  max-width: 32ch;
-  margin-top: 0;
-  margin-bottom: 1.5rem;
+  max-width: 100%;
+  margin: 0 0 1.8rem;
   padding: 0;
-  border-top-color: transparent;
-  border-bottom-color: transparent;
+  border: 0;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__header {
@@ -66,10 +68,9 @@ __ATG_CARD_SCOPE__ .atg-v4-content__body {
   min-width: 0;
   max-width: 100%;
   color: inherit;
+  font-family: Georgia, "Times New Roman", serif;
   line-height: var(--atg-line-height-body);
-  overflow-x: auto;
   overflow-wrap: anywhere;
-  -webkit-overflow-scrolling: touch;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__body > :first-child {
@@ -92,24 +93,27 @@ __ATG_CARD_SCOPE__ .atg-v4-content--focus .atg-v4-content__body {
 
 __ATG_CARD_SCOPE__ .atg-v4-content--prompt .atg-v4-content__body {
   color: var(--atg-color-text-strong);
-  font-size: var(--atg-font-size-body-large);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  line-height: 1.45;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content--recall .atg-v4-content__item {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: var(--atg-font-size-body-large);
-  line-height: 1.55;
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-weight: 400;
+  line-height: 1.42;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content--context .atg-v4-content__item {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: var(--atg-font-size-body);
-  line-height: 1.6;
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  line-height: 1.65;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content--hint .atg-v4-content__body {
   color: var(--atg-color-text-secondary);
-  font-size: var(--atg-font-size-small);
+  font-size: clamp(1rem, 1.5vw, 1.1rem);
+  line-height: 1.55;
 }
 
 /* List records remain open reading content with modest editorial markers. */
