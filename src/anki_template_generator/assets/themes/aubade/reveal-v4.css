@@ -1,0 +1,141 @@
+/*
+Component Mode v4 Reveal — Aubade progressive disclosure.
+The revealed content remains in the reading flow; the action is a tactile,
+high-contrast control with a compact progress indicator.
+*/
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 46rem;
+  min-width: 0;
+  margin: 1.15rem 0;
+  border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
+  border-bottom: var(--atg-border-width) solid var(--atg-color-border-strong);
+  background: transparent;
+  color: var(--atg-color-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal[data-atg-active-section="true"] {
+  background: var(--atg-color-surface-selected);
+  border-top-color: var(--atg-color-focus);
+  border-bottom-color: var(--atg-color-focus);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button {
+  appearance: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--atg-control-min-height);
+  margin: 0;
+  padding: 0.6rem 0.65rem;
+  border: 1px solid var(--atg-color-border-strong);
+  border-radius: 0;
+  background: var(--atg-color-surface-input);
+  box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+  color: var(--atg-color-text-strong);
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button:hover:not(:disabled) {
+  background: var(--atg-color-surface);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--atg-color-border-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button:focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button:disabled {
+  color: var(--atg-color-text-muted);
+  background: var(--atg-color-surface);
+  box-shadow: none;
+  cursor: default;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button::after {
+  flex: 0 0 auto;
+  margin-left: 0.15rem;
+  color: var(--atg-color-control-muted);
+  content: "+";
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__button:disabled::after {
+  content: "";
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 46rem;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--atg-font-size-body-large);
+  font-weight: 550;
+  line-height: var(--atg-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__counter {
+  flex: 0 0 auto;
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reveal__error,
+__ATG_CARD_SCOPE__ .atg-v4-reveal__noscript {
+  margin: 0.65rem 0;
+  color: var(--atg-color-text-secondary);
+  font-size: var(--atg-font-size-body);
+  line-height: var(--atg-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .atg-v4-reveal {
+    margin-top: 0.95rem;
+    margin-bottom: 0.95rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reveal__button {
+    gap: 0.55rem;
+    padding: 0.55rem 0.6rem;
+    box-shadow: 2px 2px 0 var(--atg-color-border-strong);
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reveal__button:active:not(:disabled) {
+    box-shadow: 1px 1px 0 var(--atg-color-border-strong);
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-reveal__value {
+    font-size: var(--atg-font-size-body);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ .atg-v4-reveal__button {
+    transition: none;
+  }
+}
