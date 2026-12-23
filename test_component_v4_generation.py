@@ -43,6 +43,23 @@ class ComponentV4GenerationTests(unittest.TestCase):
         self.assertIn(".atg-v4-content__table", css)
         self.assertIn("Theme: editorial", install)
 
+    def test_cli_applies_relation_styles_to_select_and_many_to_many(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for slug in ("02-relation-select", "03-relation-many-to-many"):
+                output_dir = generate_config(
+                    V4_EXAMPLES / slug / "template.json",
+                    Path(directory) / slug,
+                )[0]
+                front = (output_dir / "front.html").read_text(encoding="utf-8")
+                back = (output_dir / "back.html").read_text(encoding="utf-8")
+                css = (output_dir / "styling.css").read_text(encoding="utf-8")
+
+                self.assertIn("data-atg-v4-relation", front)
+                self.assertIn("data-atg-v4-relation-result", back)
+                self.assertIn(".atg-v4-relation__option", css)
+                self.assertIn(".atg-v4-relation__result", css)
+                self.assertIn(".anki-component-card.atg-scope-", css)
+
     def test_generate_all_processes_templates_but_skips_note_field_sidecars(self):
         with tempfile.TemporaryDirectory() as directory:
             succeeded, failed = generate_all_configs(

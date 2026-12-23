@@ -24,6 +24,7 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(theme.name, "Editorial")
         self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
         self.assertEqual(theme.feature_stylesheets["content"], ("content-v4.css",))
+        self.assertEqual(theme.feature_stylesheets["relation"], ("relation-v4.css",))
         self.assertEqual(theme.feature_stylesheets["answer"], ("answer-v4.css",))
         self.assertEqual(theme.feature_stylesheets["reveal"], ("reveal-v4.css",))
         with self.assertRaises(TypeError):
@@ -35,6 +36,7 @@ class ThemeTests(unittest.TestCase):
         self.assertIn("--atg-color-text:", css)
         self.assertIn("night_mode", css)
         self.assertNotIn(".atg-v4-content", css)
+        self.assertNotIn(".atg-v4-relation", css)
         self.assertNotIn(".atg-v4-answer", css)
         self.assertNotIn(".atg-v4-reveal", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
@@ -42,15 +44,21 @@ class ThemeTests(unittest.TestCase):
     def test_feature_stylesheets_are_manifest_ordered_and_deduplicated(self):
         css = load_theme_stylesheet(
             "editorial",
-            features=("reveal", "answer", "content", "answer"),
+            features=("reveal", "answer", "relation", "content", "relation", "answer"),
             scope_class="atg-feature-test",
         )
-        self.assertLess(css.index(".atg-v4-content"), css.index(".atg-v4-answer"))
+        self.assertLess(css.index(".atg-v4-content"), css.index(".atg-v4-relation"))
+        self.assertLess(css.index(".atg-v4-relation"), css.index(".atg-v4-answer"))
         self.assertLess(css.index(".atg-v4-answer"), css.index(".atg-v4-reveal"))
         self.assertEqual(css.count("Component Mode v4 Content"), 1)
+        self.assertEqual(css.count("Component Mode v4 Relation"), 1)
         self.assertEqual(css.count("Component Mode v4 Answer"), 1)
         self.assertIn(
             ".anki-component-card.atg-feature-test .atg-v4-content",
+            css,
+        )
+        self.assertIn(
+            ".anki-component-card.atg-feature-test .atg-v4-relation",
             css,
         )
         self.assertIn(
@@ -61,6 +69,29 @@ class ThemeTests(unittest.TestCase):
             ".anki-component-card.atg-feature-test .atg-v4-reveal",
             css,
         )
+
+    def test_relation_styles_cover_front_overview_and_result_states(self):
+        css = load_theme_stylesheet(
+            "editorial",
+            features=("relation",),
+            scope_class="atg-relation-test",
+        )
+        for selector in (
+            ".atg-v4-relation__question-text",
+            ".atg-v4-relation__option.is-selected",
+            ".atg-v4-relation__option.is-focused",
+            ".atg-v4-relation__overview-row",
+            ".atg-v4-relation__result--correct",
+            ".atg-v4-relation__result-link.is-missing",
+            ".atg-v4-relation__result.is-focused",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn(
+            ".anki-component-card.atg-relation-test .atg-v4-relation",
+            css,
+        )
+        self.assertIn("min-height: var(--atg-control-min-height)", css)
+        self.assertIn("@media (max-width: 34rem)", css)
 
     def test_invalid_theme_feature_and_scope_are_rejected(self):
         with self.assertRaises(ThemeError):
