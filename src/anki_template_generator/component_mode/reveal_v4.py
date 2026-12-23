@@ -48,11 +48,11 @@ def _reveal_config(node, field_content):
         raise RevealRenderError("Reveal placeholder must be text.")
 
     behavior = node.get("behavior", "stop")
-    if behavior not in {"stop", "cycle"}:
+    if not isinstance(behavior, str) or behavior not in {"stop", "cycle"}:
         raise RevealRenderError("Reveal behavior must be 'stop' or 'cycle'.")
 
     order = node.get("order", "original")
-    if order not in {"original", "random"}:
+    if not isinstance(order, str) or order not in {"original", "random"}:
         raise RevealRenderError("Reveal order must be 'original' or 'random'.")
 
     return {

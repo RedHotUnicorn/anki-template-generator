@@ -136,9 +136,8 @@
     var counter = host.querySelector("[data-atg-v4-reveal-counter]");
     if (!button || !value || !counter) return;
 
-    value.innerHTML = state.item === null
-      ? parsed.placeholder
-      : state.item;
+    if (state.item === null) value.textContent = parsed.placeholder;
+    else value.innerHTML = state.item;
     counter.textContent = state.revealed + " / " + state.count;
     button.disabled = parsed.behavior === "stop" &&
       state.index === state.count - 1;
