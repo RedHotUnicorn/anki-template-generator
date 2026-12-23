@@ -49,7 +49,7 @@ __ATG_CARD_SCOPE__ .atg-v4-content__label {
   color: var(--atg-color-text-muted);
   font-size: var(--atg-font-size-eyebrow);
   font-weight: 700;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.08em;
   line-height: 1.4;
   text-transform: uppercase;
   overflow-wrap: anywhere;
@@ -123,9 +123,15 @@ __ATG_CARD_SCOPE__ .atg-v4-content--hint .atg-v4-content__body {
 }
 
 /* List records remain open reading content with modest editorial markers. */
-__ATG_CARD_SCOPE__ .atg-v4-content__list {
+__ATG_CARD_SCOPE__ ul.atg-v4-content__list {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: 0;
+  list-style: none;
+}
+
+__ATG_CARD_SCOPE__ ol.atg-v4-content__list {
+  margin: 0;
+  padding-left: 1.35rem;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__item {
@@ -134,10 +140,10 @@ __ATG_CARD_SCOPE__ .atg-v4-content__item {
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__item + .atg-v4-content__item {
-  margin-top: 0.55rem;
+  margin-top: 0.45rem;
 }
 
-__ATG_CARD_SCOPE__ .atg-v4-content__item::marker {
+__ATG_CARD_SCOPE__ ol.atg-v4-content__list .atg-v4-content__item::marker {
   color: var(--atg-color-accent-muted);
 }
 
