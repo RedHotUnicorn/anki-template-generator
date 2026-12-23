@@ -249,6 +249,26 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
         sides = case.get("sides", defaults.get("sides", ["front", "back"]))
         modes = case.get("modes", defaults.get("modes", ["light", "night"]))
         viewports = case.get("viewports", defaults.get("viewports", []))
+        layout_assertions = case.get("layout_assertions", {})
+        if not isinstance(layout_assertions, dict):
+            raise ValueError("Case '{}' layout_assertions must be an object".format(name))
+        unknown_assertions = set(layout_assertions) - {"term_min_width_ratio"}
+        if unknown_assertions:
+            raise ValueError(
+                "Case '{}' has unsupported layout assertions: {}".format(
+                    name, ", ".join(sorted(unknown_assertions))
+                )
+            )
+        if "term_min_width_ratio" in layout_assertions:
+            ratio = layout_assertions["term_min_width_ratio"]
+            if (
+                isinstance(ratio, bool)
+                or not isinstance(ratio, (int, float))
+                or not 0 < ratio <= 1
+            ):
+                raise ValueError(
+                    "Case '{}' term_min_width_ratio must be a number in (0, 1]".format(name)
+                )
         if not isinstance(sides, list) or not sides or any(
             side not in ("front", "back") for side in sides
         ):
@@ -379,8 +399,17 @@ _LAYOUT_SCRIPT = r"""() => {
     };
   };
   const root = document.querySelector(".anki-component-card");
+  const rootCss = root ? getComputedStyle(root) : null;
+  const rootUsableWidth = root && rootCss
+    ? root.clientWidth -
+      parseFloat(rootCss.paddingLeft) -
+      parseFloat(rootCss.paddingRight)
+    : null;
   const term = root && root.querySelector(".anki-component--term h1");
   const termCss = styles(term);
+  const termRect = term ? term.getBoundingClientRect() : null;
+  const termComponent = term && term.closest(".anki-component--term");
+  const termComponentCss = styles(termComponent);
   const components = root
     ? Array.from(root.querySelectorAll(".anki-component")).map((element) => {
         const heading = element.querySelector(".anki-component__title");
@@ -405,14 +434,51 @@ _LAYOUT_SCRIPT = r"""() => {
     term: term ? {
       text: term.innerText,
       box: box(term),
+      usableWidth: Math.round(rootUsableWidth * 10) / 10,
+      widthRatio: rootUsableWidth > 0
+        ? Math.round((termRect.width / rootUsableWidth) * 1000) / 1000
+        : null,
       fontFamily: termCss.fontFamily,
       fontSize: termCss.fontSize,
       lineHeight: termCss.lineHeight,
-      maxWidth: termCss.maxWidth
+      maxWidth: termCss.maxWidth,
+      componentBox: box(termComponent),
+      componentOverflowY: termComponentCss.overflowY,
+      componentScrollHeight: termComponent ? termComponent.scrollHeight : null,
+      componentClientHeight: termComponent ? termComponent.clientHeight : null
     } : null,
     components
   };
 }"""
+
+
+def _validate_layout_assertions(
+    case: dict[str, Any],
+    layout: dict[str, Any],
+    side: str,
+    viewport: dict[str, Any],
+) -> None:
+    """Fail Preview when a case's explicit layout expectations are not met."""
+    assertions = case.get("layout_assertions", {})
+    minimum_ratio = assertions.get("term_min_width_ratio")
+    if minimum_ratio is None:
+        return
+
+    term = layout.get("term")
+    if not isinstance(term, dict) or not isinstance(term.get("widthRatio"), (int, float)):
+        raise ValueError(
+            "Preview layout assertion failed for '{}': Term heading is missing "
+            "on {} at {}.".format(case["name"], side, viewport["name"])
+        )
+
+    actual_ratio = term["widthRatio"]
+    if actual_ratio < minimum_ratio:
+        raise ValueError(
+            "Preview layout assertion failed for '{}': Term heading uses {:.1%} "
+            "of the card's content width on {} at {}; expected at least {:.1%}.".format(
+                case["name"], actual_ratio, side, viewport["name"], minimum_ratio
+            )
+        )
 
 
 async def _render_variants(
@@ -535,6 +601,9 @@ async def _render_variants(
                                 await page.evaluate("document.fonts.ready")
                                 await page.wait_for_timeout(250)
                                 layout = await page.evaluate(_LAYOUT_SCRIPT)
+                                _validate_layout_assertions(
+                                    case, layout, side, viewport
+                                )
                                 await page.screenshot(
                                     path=str(screenshot_path),
                                     full_page=True,
