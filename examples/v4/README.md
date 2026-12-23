@@ -29,7 +29,7 @@ V4-генерация подключена к CLI. Все восемь шабл�
 
 | Example | Keyboard | Anki User Actions |
 |---|---|---|
-| [01-vocabulary](01-vocabulary/) | `R` and `P`: replay visible audio | `1`: replay audio; `6`: diagnostics |
+| [01-vocabulary](01-vocabulary/) | `R/P`: replay visible audio; Left/Right: step through the active List; Shift+Up/Down: move between card sections | `1`: audio; `2/3`: section previous/next; `4/5`: List previous/next; `6`: diagnostics |
 | [02-relation-select](02-relation-select/) | — | `2/3`: previous/next option; `6`: diagnostics; `7`: toggle focused option |
 | [03-relation-many-to-many](03-relation-many-to-many/) | — | `2/3`: previous/next option; `4/5`: previous/next question; `6`: diagnostics; `7`: toggle option; `8`: overview |
 | [04-reorder](04-reorder/) | Up/Down: focus row; Shift+Up/Down: move row | `2/3`: focus; `4/5`: move; `6`: diagnostics |
@@ -39,8 +39,8 @@ The v3 `custom.replayWord` helper only forwarded to `audio.replay`; Vocabulary n
 
 Some v3 bindings are intentionally not copied:
 
-- `list.active.previous/next` targeted the v3 repeatable-list and Hint handlers. V4 Content has its own step buttons but does not yet register equivalent keyboard/User Action handlers.
-- `card.section_previous/next` navigates legacy `.anki-component` sections. V4 Content sections do not use that wrapper.
+- `list.active.previous/next` target the active v4 Content List only when its presentation mode is `step`; expanded and static lists have no previous/next state.
+- `card.section_previous/next` navigate both legacy v3 wrappers and standalone v4 component sections.
 - v3 Categorize question navigation and Overview are included only in the multi-source Relation example; the one-source Select example binds only the controls that apply to its single prompt.
 
 Answer and Cloze examples have no corresponding interaction bindings in their v3 source examples. Native Cloze remains Anki-native.
