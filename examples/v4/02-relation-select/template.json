@@ -70,8 +70,7 @@
       "kind": "task_result",
       "for": "capital-select"
     }
-  ]
-,
+  ],
   "interaction": {
     "user_actions": {
       "2": "relation.option_previous",

@@ -51,8 +51,7 @@
       "kind": "task_result",
       "for": "city-categories"
     }
-  ]
-,
+  ],
   "interaction": {
     "user_actions": {
       "2": "relation.option_previous",
