@@ -223,10 +223,10 @@ __ATG_CARD_SCOPE__ .atg-v4-content__expand:focus-visible {
 
 @media (max-width: 34rem) {
   __ATG_CARD_SCOPE__ .atg-v4-content {
-    margin-top: 0.9rem;
-    margin-bottom: 0.9rem;
-    padding-top: 0.55rem;
-    padding-bottom: 0.55rem;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
   }
 
   __ATG_CARD_SCOPE__ .atg-v4-content__header {
