@@ -21,7 +21,9 @@
       "answer": [
         "answer-v4.css"
       ],
-      "reveal": [],
+      "reveal": [
+        "reveal-v4.css"
+      ],
       "anki_cloze": [],
       "randomized_cloze": []
     }
