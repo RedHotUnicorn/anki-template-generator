@@ -132,7 +132,7 @@ def render_anki_template(
     return rendered
 
 
-def _load_bundle(config_path: Path) -> dict[str, str]:
+def _load_bundle(config_path: Path, theme_id: str = "editorial") -> dict[str, str]:
     """Generate a real bundle and keep its HTML/CSS in memory."""
     config = json.loads(config_path.read_text(encoding="utf-8"))
     if config.get("mode") == "custom_html":
@@ -142,7 +142,7 @@ def _load_bundle(config_path: Path) -> dict[str, str]:
         )
 
     with tempfile.TemporaryDirectory(prefix="atg-theme-preview-") as directory:
-        output_dir, _ = generate_config(config_path, Path(directory))
+        output_dir, _ = generate_config(config_path, Path(directory), theme_id=theme_id)
         bundle = {
             "front": (output_dir / "front.html").read_text(encoding="utf-8"),
             "back": (output_dir / "back.html").read_text(encoding="utf-8"),
@@ -172,11 +172,14 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
 
         name = case.get("name")
         config_value = case.get("config")
+        theme_id = case.get("theme", "editorial")
         fields = case.get("fields", {})
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Case {} needs a non-empty name".format(index))
         if not isinstance(config_value, str) or not config_value.strip():
             raise ValueError("Case '{}' needs a config path".format(name))
+        if not isinstance(theme_id, str) or not re.fullmatch(r"[a-z][a-z0-9_-]*", theme_id):
+            raise ValueError("Invalid theme ID for case {}".format(name))
         if not isinstance(fields, dict) or any(
             not isinstance(value, str) for value in fields.values()
         ):
@@ -228,6 +231,7 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
                 **case,
                 "name": name.strip(),
                 "config_path": config_path,
+                "theme": theme_id,
                 "fields": fields,
                 "sides": sides,
                 "modes": modes,
@@ -377,7 +381,7 @@ async def _render_variants(
     html_dir.mkdir(parents=True, exist_ok=True)
 
     reports: list[dict[str, Any]] = []
-    bundle_cache: dict[Path, dict[str, str]] = {}
+    bundle_cache: dict[tuple[Path, str], dict[str, str]] = {}
     seen_names: dict[str, int] = {}
 
     async with async_playwright() as playwright:
@@ -391,9 +395,10 @@ async def _render_variants(
         try:
             for case in cases:
                 config_path = case["config_path"]
-                if config_path not in bundle_cache:
-                    bundle_cache[config_path] = _load_bundle(config_path)
-                bundle = bundle_cache[config_path]
+                cache_key = (config_path, case["theme"])
+                if cache_key not in bundle_cache:
+                    bundle_cache[cache_key] = _load_bundle(config_path, case["theme"])
+                bundle = bundle_cache[cache_key]
                 fields = case["fields"]
                 front_markup = render_anki_template(bundle["front"], fields)
 

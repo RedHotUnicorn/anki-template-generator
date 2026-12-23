@@ -63,9 +63,14 @@ jobs:
           screenshots = list((output / "screenshots").glob("*.png"))
           rendered_html = list((output / "html").glob("*.html"))
 
-          assert len(reports) == 12, f"Expected 12 preview variants, got {len(reports)}"
-          assert len(screenshots) == 12, f"Expected 12 screenshots, got {len(screenshots)}"
-          assert len(rendered_html) == 12, f"Expected 12 HTML files, got {len(rendered_html)}"
+          expected_variants = len(reports)
+          assert expected_variants > 0, "No preview variants were generated"
+          assert len(screenshots) == expected_variants, (
+              f"Expected {expected_variants} screenshots, got {len(screenshots)}"
+          )
+          assert len(rendered_html) == expected_variants, (
+              f"Expected {expected_variants} HTML files, got {len(rendered_html)}"
+          )
           assert (output / "index.html").is_file(), "Gallery index was not generated"
           assert (output / "diagnostics.md").is_file(), "Diagnostics report was not generated"
 

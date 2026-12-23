@@ -85,7 +85,7 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(".anki-component-card.atg-aubade-relation-test .atg-v4-relation", css)
-        self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
+        self.assertIn("box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong)", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
@@ -108,7 +108,7 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(".anki-component-card.atg-aubade-reorder-test .atg-v4-reorder", css)
-        self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
+        self.assertIn("box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong)", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
@@ -130,7 +130,7 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(".anki-component-card.atg-aubade-answer-test .atg-v4-answer", css)
-        self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
+        self.assertIn("box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong)", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
@@ -153,7 +153,7 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(".anki-component-card.atg-aubade-reveal-test .atg-v4-reveal", css)
-        self.assertIn("box-shadow: 3px 3px 0 var(--atg-color-border-strong)", css)
+        self.assertIn("box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong)", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
@@ -181,6 +181,30 @@ class ThemeTests(unittest.TestCase):
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertEqual(css.count("Component Mode v4 Cloze"), 1)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+
+    def test_aubade_night_palette_and_control_shadow_tokens_match_design_contract(self):
+        css = load_theme_stylesheet(
+            "aubade",
+            features=(
+                "content", "relation", "reorder", "answer", "reveal",
+                "anki_cloze", "randomized_cloze",
+            ),
+            scope_class="atg-aubade-contract-test",
+        )
+        self.assertIn("--atg-color-border-strong: #4a5869", css)
+        self.assertIn("--atg-color-border: #3b4652", css)
+        self.assertIn(
+            "box-shadow: var(--atg-button-shadow-offset) "
+            "var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong)",
+            css,
+        )
+        self.assertNotIn("box-shadow: 3px 3px 0", css)
+        self.assertIn(
+            "box-shadow: calc(var(--atg-button-shadow-offset) + 1px) "
+            "calc(var(--atg-button-shadow-offset) + 1px) 0 var(--atg-color-border-strong)",
+            css,
+        )
 
     def test_base_stylesheet_is_scoped_and_excludes_opt_in_feature_styles(self):
         css = load_theme_stylesheet("editorial", scope_class="atg-theme-test")

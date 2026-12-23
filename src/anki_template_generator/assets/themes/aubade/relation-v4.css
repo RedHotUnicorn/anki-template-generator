@@ -56,7 +56,7 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button {
   border: 1px solid var(--atg-color-border-strong);
   border-radius: 0;
   background: var(--atg-color-surface-button);
-  box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+  box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong);
   color: var(--atg-color-text-strong);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--atg-font-size-label);
@@ -161,7 +161,7 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__option {
   border: 1px solid var(--atg-color-border-strong);
   border-radius: 0;
   background: var(--atg-color-surface);
-  box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+  box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong);
   color: var(--atg-color-text);
   font: inherit;
   font-size: var(--atg-font-size-body);
@@ -457,7 +457,7 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__option:focus-visible {
   __ATG_CARD_SCOPE__ .atg-v4-relation__overview-back:hover:not(:disabled),
   __ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button:hover:not(:disabled) {
     transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--atg-color-border-strong);
+    box-shadow: calc(var(--atg-button-shadow-offset) + 1px) calc(var(--atg-button-shadow-offset) + 1px) 0 var(--atg-color-border-strong);
   }
 }
 
