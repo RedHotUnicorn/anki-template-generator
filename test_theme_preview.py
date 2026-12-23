@@ -37,6 +37,18 @@ class ThemePreviewTests(unittest.TestCase):
         self.assertIn('class="anki-component-card anki-component-card--front', front)
         self.assertIn('class="anki-component-card anki-component-card--back', back)
 
+    def test_manifest_can_render_v4_case_with_aubade_theme(self):
+        cases = _load_manifest(ROOT / "preview" / "theme-preview.json")
+        case = next(item for item in cases if item["theme"] == "aubade")
+        bundle = _load_bundle(case["config_path"], case["theme"])
+        front = render_anki_template(bundle["front"], case["fields"])
+        back = render_anki_template(bundle["back"], case["fields"], front_side=front)
+
+        self.assertIn("die Entscheidung", front)
+        self.assertIn("atg-v4-content", bundle["css"])
+        self.assertIn("var(--atg-color-canvas)", bundle["css"])
+        self.assertIn("Die Entscheidung fiel ihm nicht leicht.", back)
+
     def test_generate_all_examples_succeeds_without_preview_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
