@@ -173,11 +173,22 @@ The `for` value must reference exactly one task on Front. IDs are unique across 
 
 ## 7. Anki Cloze
 
-> **ELI5 —** Native Cloze is still handled by Anki. Randomized Cloze chooses one alternative before Anki renders it.
+> **ELI5 —** Native Cloze delegates deletion and card creation to Anki. Randomized Cloze first lets Anki process the cloze markup, then chooses one of the alternative contexts and remembers that choice for Back.
 
-Native Cloze uses `kind: "anki_cloze"` and a Scalar field. The generator emits Anki's native Cloze filter; it does not implement Anki card generation.
+Native Cloze uses `kind: "anki_cloze"` and a Scalar field. The generator emits Anki's native `{{cloze:Field}}` filter; it does not parse or implement cloze markers. The note type must be a Cloze note type.
 
-Randomized Cloze is not a new task type. It is List content with `render: "anki_cloze"`, `select: "random_one"` on Front, and `select: "restore"` on Back. The selected alternative index must be persisted so Back renders the same wording.
+Randomized Cloze is not a new task type. It is List content with `render: "anki_cloze"`, `select: "random_one"` on Front, and `select: "restore"` on Back. The selected alternative index is persisted using the Anki Card ID and stable Content ID so Back renders the same wording.
+
+The rendering order is deliberate:
+
+1. Anki applies `{{cloze:Field}}` to the complete List field.
+2. The v4 List parser splits both the original field and Anki-filtered HTML into corresponding alternatives.
+3. Front randomly selects one alternative and stores its index; Back restores that index from the saved attempt.
+4. The selected Anki-filtered HTML is displayed. The generator does not reimplement Anki's cloze deletion renderer.
+
+**Constraint:** every alternative in a Randomized Cloze List must contain native Cloze markers and use the same set of cloze ordinals (for example, all alternatives use `c1`). This keeps Anki's generated cloze-card set consistent across alternatives. A note with mismatched ordinals is rejected at runtime with a diagnostic rather than silently creating alternatives that belong to different cards.
+
+Randomized Cloze uses the shared guarded attempt persistence primitives, but it is a Presentation selection pattern, not an Answer/Relation/Reorder task. It has no `task_result` and no grading step.
 
 ## 8. CardConfig, header, and interaction
 
