@@ -22,12 +22,12 @@ def load_config(config_path):
 
 
 def generate_loaded_config(config, config_path, output_root, theme_id="editorial"):
-    if isinstance(config, dict) and config.get("mode") == "custom_html":
-        return generate_custom_html(config, config_path, output_root), "templates"
     if isinstance(config, dict) and config.get("schema_version") == 4:
         return generate_component_v4_template(
             config, output_root, config_path, theme_id=theme_id
         ), "component template"
+    if isinstance(config, dict) and config.get("mode") == "custom_html":
+        return generate_custom_html(config, config_path, output_root), "templates"
     if isinstance(config, dict) and (
         config.get("mode") == "component"
         or ("front" in config and "back" in config and "fields" not in config)
