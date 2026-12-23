@@ -8,7 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from anki_template_generator.cli import generate_all_configs, generate_config, load_config
+from anki_template_generator.cli import (
+    generate_all_configs,
+    generate_config,
+    generate_loaded_config,
+    load_config,
+)
 from anki_template_generator.component_mode.generator_v4 import generate_component_v4_template
 from anki_template_generator.runtime.bundle_v4 import build_component_v4_javascript
 
