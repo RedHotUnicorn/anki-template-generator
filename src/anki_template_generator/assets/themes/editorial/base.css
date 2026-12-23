@@ -75,7 +75,7 @@ __ATG_CARD_SCOPE__ {
   --atg-focus-ring-width: 2px;
   --atg-focus-offset: 2px;
   box-sizing: border-box;
-  width: min(100%, 68rem);
+  width: min(100%, 54rem);
   margin: 0 auto;
   padding: clamp(1.25rem, 5vw, 3.75rem);
   color: var(--atg-color-text);
