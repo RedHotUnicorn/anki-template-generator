@@ -78,8 +78,9 @@ class ComponentV4GenerationTests(unittest.TestCase):
 
     def test_v3_generation_remains_on_the_existing_path(self):
         with tempfile.TemporaryDirectory() as directory:
-            output_dir, label = generate_config(V3_EXAMPLE, Path(directory))
-        front = (output_dir / "front.html").read_text(encoding="utf-8")
+            _, label = generate_config(V3_EXAMPLE, Path(directory))
+            front_path = next(Path(directory).rglob("front.html"))
+            front = front_path.read_text(encoding="utf-8")
         self.assertEqual(label, "component template")
         self.assertIn("anki-component--term", front)
         self.assertNotIn("atg-v4-content", front)
