@@ -1,0 +1,513 @@
+/*
+Component Mode v4 Relation — Aubade geometric interaction surface.
+The prompt and option pool stay open; hard geometry and tactile depth
+identify actionable choices without turning every option into a separate card.
+*/
+
+__ATG_CARD_SCOPE__ .atg-v4-relation {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 1.15rem 0;
+  color: var(--atg-color-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__mount {
+  min-width: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__header,
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
+  min-width: 0;
+  padding-bottom: 0.55rem;
+  border-bottom: var(--atg-border-width) solid var(--atg-color-border-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__eyebrow,
+__ATG_CARD_SCOPE__ .atg-v4-relation__pool-title,
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-kind,
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-status {
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-button,
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-back,
+__ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: var(--atg-control-min-height);
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--atg-color-border-strong);
+  border-radius: 0;
+  background: var(--atg-color-surface-button);
+  box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+  color: var(--atg-color-text-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-label);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button {
+  width: 44px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1.25rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-button:hover:not(:disabled),
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-back:hover:not(:disabled),
+__ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button:hover:not(:disabled) {
+  background: var(--atg-color-surface-soft);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-button:active:not(:disabled),
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-back:active:not(:disabled),
+__ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button:disabled {
+  color: var(--atg-color-text-muted);
+  background: var(--atg-color-surface-subtle);
+  box-shadow: none;
+  opacity: 0.65;
+  cursor: default;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__question {
+  max-width: 42rem;
+  min-width: 0;
+  margin: 1.35rem auto 1.6rem;
+  padding: 0 0.15rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__question-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__question-position {
+  min-width: 3.2rem;
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-label);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__question-text {
+  margin: 0;
+  color: var(--atg-color-text-strong);
+  font-size: clamp(1.55rem, 5vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__pool {
+  min-width: 0;
+  padding-top: 0.85rem;
+  border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__pool-title {
+  margin: 0 0 0.7rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__option {
+  appearance: none;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--atg-control-min-height);
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--atg-color-border-strong);
+  border-radius: 0;
+  background: var(--atg-color-surface);
+  box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+  color: var(--atg-color-text);
+  font: inherit;
+  font-size: var(--atg-font-size-body);
+  line-height: var(--atg-line-height-body);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__option:hover {
+  background: var(--atg-color-surface-soft);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__option:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__option.is-selected {
+  border-width: 2px;
+  border-color: var(--atg-color-border-selected);
+  background: var(--atg-color-surface-selected);
+  box-shadow: 2px 2px 0 var(--atg-color-border-selected);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__option.is-focused {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__option-marker {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1px solid var(--atg-color-border-strong);
+  background: var(--atg-color-surface-button);
+  color: var(--atg-color-text-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__option.is-selected .atg-v4-relation__option-marker {
+  border-color: var(--atg-color-border-selected);
+  background: var(--atg-color-accent-soft);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__presentation {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__presentation--rich > :first-child {
+  margin-top: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__presentation--rich > :last-child {
+  margin-bottom: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__presentation--rich img,
+__ATG_CARD_SCOPE__ .atg-v4-relation__presentation--rich video,
+__ATG_CARD_SCOPE__ .atg-v4-relation__presentation--rich svg {
+  max-width: 100%;
+  height: auto;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__empty,
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-empty {
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-small);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-header {
+  margin-bottom: 0.4rem;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__title,
+__ATG_CARD_SCOPE__ .atg-v4-relation__summary-title {
+  margin: 0;
+  color: var(--atg-color-text-strong);
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-list,
+__ATG_CARD_SCOPE__ .atg-v4-relation__results {
+  min-width: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-row {
+  appearance: none;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 0.55rem 1rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.7rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--atg-color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--atg-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-row:hover {
+  background: var(--atg-color-surface-soft);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-row.is-current {
+  border-left: var(--atg-border-width) solid var(--atg-color-border-strong);
+  background: var(--atg-color-surface-subtle);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-prompt,
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-answers {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  min-width: 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-index {
+  flex: 0 0 auto;
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-answer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--atg-color-text-secondary);
+  font-size: var(--atg-font-size-small);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__marker {
+  flex: 0 0 auto;
+  color: var(--atg-color-accent-muted);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__summary {
+  margin: 0 0 0.9rem;
+  padding: 0.15rem 0 0.85rem;
+  border-bottom: var(--atg-border-width) solid var(--atg-color-border-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__summary-text {
+  margin: 0.35rem 0 0;
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--atg-font-size-label);
+  font-variant-numeric: tabular-nums;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result {
+  min-width: 0;
+  padding: 0.75rem 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--atg-color-border);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result.is-focused,
+__ATG_CARD_SCOPE__ .atg-v4-relation__result[aria-current="true"] {
+  border-left: var(--atg-border-width) solid var(--atg-color-border-strong);
+  background: var(--atg-color-surface-subtle);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-question {
+  margin: 0 0 0.45rem;
+  color: var(--atg-color-text-strong);
+  font-size: var(--atg-font-size-body-large);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-links {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-link {
+  display: grid;
+  grid-template-columns: 1.1rem auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.3rem 0.5rem;
+  min-width: 0;
+  padding: 0.2rem 0;
+  color: var(--atg-color-text);
+  font-size: var(--atg-font-size-small);
+  line-height: var(--atg-line-height-body);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-marker {
+  color: var(--atg-color-text-muted-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 800;
+  text-align: center;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-link.is-correct,
+__ATG_CARD_SCOPE__ .atg-v4-relation__result--correct .atg-v4-relation__result-status {
+  color: var(--atg-color-success-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-link.is-missing,
+__ATG_CARD_SCOPE__ .atg-v4-relation__result--partial .atg-v4-relation__result-status {
+  color: var(--atg-color-warning-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-link.is-incorrect,
+__ATG_CARD_SCOPE__ .atg-v4-relation__result--incorrect .atg-v4-relation__result-status {
+  color: var(--atg-color-error-text);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-status {
+  margin: 0.45rem 0 0;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__result-empty {
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-small);
+  list-style: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__message {
+  padding: 0.8rem 0;
+  border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
+  border-bottom: var(--atg-border-width) solid var(--atg-color-border-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__message h3 {
+  margin: 0;
+  color: var(--atg-color-text-strong);
+  font-size: var(--atg-font-size-body-large);
+  font-weight: 750;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__message p {
+  margin: 0.35rem 0 0;
+  color: var(--atg-color-text-muted-strong);
+  font-size: var(--atg-font-size-small);
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__noscript {
+  padding: 0.8rem 0;
+  color: var(--atg-color-text-muted);
+  font-size: var(--atg-font-size-small);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__noscript pre {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-button:focus-visible,
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-back:focus-visible,
+__ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button:focus-visible,
+__ATG_CARD_SCOPE__ .atg-v4-relation__overview-row:focus-visible,
+__ATG_CARD_SCOPE__ .atg-v4-relation__option:focus-visible {
+  outline: var(--atg-focus-ring-width) solid var(--atg-color-focus);
+  outline-offset: var(--atg-focus-offset);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  __ATG_CARD_SCOPE__ .atg-v4-relation__option:hover,
+  __ATG_CARD_SCOPE__ .atg-v4-relation__overview-button:hover:not(:disabled),
+  __ATG_CARD_SCOPE__ .atg-v4-relation__overview-back:hover:not(:disabled),
+  __ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--atg-color-border-strong);
+  }
+}
+
+@media (max-width: 34rem) {
+  __ATG_CARD_SCOPE__ .atg-v4-relation {
+    margin-top: 0.95rem;
+    margin-bottom: 0.95rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-relation__question {
+    margin-top: 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-relation__options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-relation__overview-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-relation__result-link {
+    grid-template-columns: 1.1rem minmax(0, 1fr);
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-relation__result-kind {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-relation__result-link .atg-v4-relation__presentation {
+    grid-column: 2;
+  }
+
+  __ATG_CARD_SCOPE__ .atg-v4-relation__option,
+  __ATG_CARD_SCOPE__ .atg-v4-relation__overview-button,
+  __ATG_CARD_SCOPE__ .atg-v4-relation__overview-back,
+  __ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button {
+    box-shadow: 2px 2px 0 var(--atg-color-border-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  __ATG_CARD_SCOPE__ .atg-v4-relation__option,
+  __ATG_CARD_SCOPE__ .atg-v4-relation__overview-button,
+  __ATG_CARD_SCOPE__ .atg-v4-relation__overview-back,
+  __ATG_CARD_SCOPE__ .atg-v4-relation__question-nav-button {
+    transition: none;
+  }
+}
