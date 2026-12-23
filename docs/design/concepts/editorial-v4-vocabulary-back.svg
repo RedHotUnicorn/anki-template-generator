@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="620" viewBox="0 0 390 620" role="img" aria-labelledby="title desc">
   <title id="title">Editorial — Vocabulary Back concept</title>
-  <desc id="desc">An open, warm lexicographic reading page with serif vocabulary typography, quiet labels and thin section rules.</desc>
+  <desc id="desc">An open, warm lexicographic reading page. In Context is the active section, shown with a subtle paper tint and a stronger label.</desc>
   <rect width="390" height="620" fill="#f3f0e8"/>
   <rect x="18" y="18" width="354" height="584" fill="#fbfaf6"/>
   <g fill="#77736b" font-family="Arial, sans-serif" font-size="9" letter-spacing="1.7">
@@ -14,7 +14,8 @@
   <text x="42" y="211" fill="#8a847a" font-family="Arial, sans-serif" font-size="10" letter-spacing="1.25">MEANING</text>
   <text x="42" y="254" fill="#24231f" font-family="Georgia, 'Times New Roman', serif" font-size="27">the front door</text>
   <line x1="42" y1="286" x2="348" y2="286" stroke="#d8d3c8" stroke-width="1"/>
-  <text x="42" y="317" fill="#8a847a" font-family="Arial, sans-serif" font-size="10" letter-spacing="1.25">IN CONTEXT</text>
+  <rect x="30" y="294" width="330" height="112" fill="#f3f0e8"/>
+  <text x="42" y="317" fill="#5f574b" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.25">IN CONTEXT</text>
   <g fill="#77736b" font-family="Arial, sans-serif" font-size="11">
     <text x="348" y="317" text-anchor="end">‹  1 / 2  ›</text>
   </g>
