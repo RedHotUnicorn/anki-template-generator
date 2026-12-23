@@ -35,11 +35,11 @@ Open .preview-lab/index.html in a browser. The output contains:
 - layout-report.json — computed card/component geometry and key typography values.
 - diagnostics.md — a compact text summary suitable for pasting into an issue or chat.
 
-The manifest deliberately uses a curated matrix rather than generating every possible combination. Add cases for other Component Mode examples or alternate data conditions; use the per-case sides, modes, and viewports keys to keep the matrix focused.
+The manifest deliberately uses a curated matrix rather than generating every possible combination. Add cases for other Component Mode examples or alternate data conditions; use the per-case sides, modes, and viewports keys to keep the matrix focused. A case may load its Anki field strings from a repository-relative `fields_file` JSON sidecar; inline `fields` values override matching sidecar keys.
 
 ## Rendering boundary
 
-The tool uses the generator's actual front.html, back.html, and styling.css; it does not recreate component markup or theme CSS. Its small Anki template adapter supports nested field guards, inverted guards, text: fields, and FrontSide. It currently targets Component Mode rather than arbitrary Custom HTML templates.
+The tool uses the generator's actual front.html, back.html, and styling.css; it does not recreate component markup or theme CSS. Its small Anki template adapter supports nested field guards, inverted guards, `text:` fields, `cloze:` fields, and FrontSide. Cloze rendering is an intentionally limited approximation of the first generated card for the basic `{{cN::text}}` and `{{cN::text::hint}}` forms; it is not a complete implementation of Anki's template engine or nested/newer cloze syntax. It currently targets Component Mode rather than arbitrary Custom HTML templates.
 
 Chromium is a repeatable browser renderer, not a byte-for-byte substitute for Anki Desktop or mobile WebViews. The preview shell includes the known Anki Desktop global button margin, but client/version differences can remain. Treat the gallery and computed-style report as fast design feedback; final client acceptance still belongs in Anki.
 

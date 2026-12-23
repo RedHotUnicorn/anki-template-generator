@@ -14,17 +14,29 @@ from anki_template_generator.cli import generate_all_configs
 
 
 ROOT = Path(__file__).resolve().parent
+V4_PREVIEW_FEATURES = {
+    "01-vocabulary": ("data-atg-v4-content", "atg-v4-content"),
+    "02-relation-select": ("data-atg-v4-relation", "atg-v4-relation"),
+    "03-relation-many-to-many": ("data-atg-v4-relation", "atg-v4-relation"),
+    "04-reorder": ("data-atg-v4-reorder", "atg-v4-reorder"),
+    "05-answer-regex": ("data-atg-v4-answer", "atg-v4-answer"),
+    "06-reveal": ("data-atg-v4-reveal", "atg-v4-reveal"),
+    "07-native-cloze": ('class="cloze"', ".cloze"),
+    "08-randomized-cloze": ("data-atg-v4-random-cloze", "atg-v4-random-cloze"),
+}
 
 
 class ThemePreviewTests(unittest.TestCase):
 
+    def setUp(self):
+        self.cases = _load_manifest(ROOT / "preview" / "theme-preview.json")
+
     def test_default_manifest_renders_a_real_generated_card_bundle(self):
-        cases = _load_manifest(ROOT / "preview" / "theme-preview.json")
-        case = cases[0]
+        case = self.cases[0]
         bundle = _load_bundle(case["config_path"])
         front = render_anki_template(bundle["front"], case["fields"])
         back = render_anki_template(
-            bundle["back"], case["fields"], front_side=front
+            bundle["back"], case["fields"], front_side=front, side="back"
         )
 
         self.assertIn(case["fields"]["Term"], front)
@@ -37,17 +49,88 @@ class ThemePreviewTests(unittest.TestCase):
         self.assertIn('class="anki-component-card anki-component-card--front', front)
         self.assertIn('class="anki-component-card anki-component-card--back', back)
 
+    def test_aubade_manifest_covers_all_canonical_v4_examples_and_sidecars(self):
+        aubade_cases = [case for case in self.cases if case["theme"] == "aubade"]
+        expected_configs = {
+            "examples/v4/{}/template.json".format(slug)
+            for slug in V4_PREVIEW_FEATURES
+        }
+        actual_configs = {
+            case["config_path"].relative_to(ROOT).as_posix()
+            for case in aubade_cases
+        }
+
+        self.assertEqual(actual_configs, expected_configs)
+        self.assertEqual(len(aubade_cases), 8)
+        for case in aubade_cases:
+            expected_sidecar = (
+                case["config_path"].parent / "note-fields.json"
+            )
+            self.assertEqual(case["fields_file"], str(expected_sidecar.relative_to(ROOT)))
+            self.assertTrue(case["fields"])
+            self.assertEqual(case["sides"], ["front", "back"])
+            self.assertEqual(case["modes"], ["light", "night"])
+            self.assertEqual(
+                {(item["name"], item["width"], item["height"]) for item in case["viewports"]},
+                {("desktop", 1280, 900), ("phone", 390, 844)},
+            )
+
+    def test_all_aubade_examples_generate_front_back_and_feature_styles(self):
+        aubade_cases = {
+            case["config_path"].parent.name: case
+            for case in self.cases
+            if case["theme"] == "aubade"
+        }
+
+        self.assertEqual(set(aubade_cases), set(V4_PREVIEW_FEATURES))
+        for slug, (markup_marker, css_marker) in V4_PREVIEW_FEATURES.items():
+            with self.subTest(example=slug):
+                case = aubade_cases[slug]
+                bundle = _load_bundle(case["config_path"], case["theme"])
+                front = render_anki_template(
+                    bundle["front"], case["fields"], side="front"
+                )
+                back = render_anki_template(
+                    bundle["back"],
+                    case["fields"],
+                    front_side=front,
+                    side="back",
+                )
+
+                self.assertIn("anki-component-card--front", front)
+                self.assertIn("anki-component-card--back", back)
+                self.assertIn(markup_marker, front)
+                self.assertIn(css_marker, bundle["css"])
+
+        native_case = aubade_cases["07-native-cloze"]
+        native_bundle = _load_bundle(native_case["config_path"], "aubade")
+        native_front = render_anki_template(
+            native_bundle["front"], native_case["fields"], side="front"
+        )
+        native_back = render_anki_template(
+            native_bundle["back"],
+            native_case["fields"],
+            front_side=native_front,
+            side="back",
+        )
+        self.assertIn('<span class="cloze">[...]</span>', native_front)
+        self.assertIn('<span class="cloze">bellt</span>', native_back)
+
     def test_manifest_can_render_v4_case_with_aubade_theme(self):
-        cases = _load_manifest(ROOT / "preview" / "theme-preview.json")
-        case = next(item for item in cases if item["theme"] == "aubade")
+        case = next(
+            item for item in self.cases
+            if item["config_path"].parent.name == "01-vocabulary"
+        )
         bundle = _load_bundle(case["config_path"], case["theme"])
         front = render_anki_template(bundle["front"], case["fields"])
-        back = render_anki_template(bundle["back"], case["fields"], front_side=front)
+        back = render_anki_template(
+            bundle["back"], case["fields"], front_side=front, side="back"
+        )
 
-        self.assertIn("die Entscheidung", front)
+        self.assertIn("die Haustür", front)
         self.assertIn("atg-v4-content", bundle["css"])
         self.assertIn("var(--atg-color-canvas)", bundle["css"])
-        self.assertIn("Die Entscheidung fiel ihm nicht leicht.", back)
+        self.assertIn("Der Schlüssel steckt noch in der Haustür.", back)
 
     def test_generate_all_examples_succeeds_without_preview_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -88,6 +171,36 @@ class ThemePreviewTests(unittest.TestCase):
             "<div><em>Entscheidung</em></div><p>choice &amp; selection</p>",
         )
 
+    def test_renders_native_cloze_filter_for_the_first_card(self):
+        value = "Canberra was founded in {{c1::1913}}; {{c2::Australia}}."
+        front = render_anki_template(
+            "{{cloze:Text}}", {"Text": value}, side="front"
+        )
+        back = render_anki_template(
+            "{{cloze:Text}}", {"Text": value}, side="back"
+        )
+
+        self.assertEqual(
+            front,
+            'Canberra was founded in <span class="cloze">[...]</span>; Australia.',
+        )
+        self.assertEqual(
+            back,
+            'Canberra was founded in <span class="cloze">1913</span>; '
+            '<span class="cloze">Australia</span>.',
+        )
+
+    def test_renders_native_cloze_hint_on_the_front(self):
+        rendered = render_anki_template(
+            "{{cloze:Text}}",
+            {"Text": "The {{c1::Canberra::capital}} is in Australia."},
+            side="front",
+        )
+        self.assertEqual(
+            rendered,
+            'The <span class="cloze">[capital]</span> is in Australia.',
+        )
+
     def test_renders_nested_positive_and_inverted_field_guards(self):
         template = (
             "{{#Present}}<b>{{Present}}</b>"
@@ -98,8 +211,7 @@ class ThemePreviewTests(unittest.TestCase):
             "{{^Present}}<span>not shown</span>{{/Present}}"
         )
         rendered = render_anki_template(
-            template,
-            {"Present": "ready", "Nested": "inside", "Missing": ""},
+            template, {"Present": "ready", "Nested": "inside", "Missing": ""},
         )
         self.assertEqual(
             rendered,
@@ -112,6 +224,7 @@ class ThemePreviewTests(unittest.TestCase):
             "<small>{{Card}} / {{Type}} / {{Deck}}</small>",
             {},
             front_side="<h1>Front</h1>",
+            side="back",
         )
         self.assertEqual(
             rendered,

@@ -23,8 +23,13 @@ from anki_template_generator.cli import generate_config  # noqa: E402
 
 _TOKEN_RE = re.compile(
     r"{{\s*(?:(?P<marker>[#^/])\s*(?P<condition>[^{}]+?)"
-    r"|(?:(?P<filter>text):\s*)?(?P<field>[^{}]+?))\s*}}"
+    r"|(?:(?P<filter>text|cloze):\s*)?(?P<field>[^{}]+?))\s*}}"
 )
+_CLOZE_RE = re.compile(
+    r"{{c(?P<ordinal>[1-9][0-9]*)::(?P<text>.*?)(?:::(?P<hint>.*?))?}}",
+    re.DOTALL,
+)
+_PREVIEW_CLOZE_ORDINAL = 1
 _SPECIAL_FIELDS = {
     "Card": "Preview",
     "Type": "Basic",
@@ -64,10 +69,27 @@ def _field_value(
     return fields.get(field_name, "")
 
 
+def _render_cloze_field(value: str, side: str) -> str:
+    """Approximate Anki's cloze filter for the first generated cloze card."""
+    def replace(match: re.Match[str]) -> str:
+        ordinal = int(match.group("ordinal"))
+        text = match.group("text")
+        hint = match.group("hint")
+        if side == "front" and ordinal == _PREVIEW_CLOZE_ORDINAL:
+            label = hint if hint is not None else "..."
+            return '<span class="cloze">[{}]</span>'.format(label)
+        if side == "back":
+            return '<span class="cloze">{}</span>'.format(text)
+        return text
+
+    return _CLOZE_RE.sub(replace, value)
+
+
 def _render_region(
     template: str,
     fields: dict[str, str],
     front_side: str,
+    side: str,
     start: int = 0,
     closing_field: str | None = None,
 ) -> tuple[str, int]:
@@ -104,6 +126,7 @@ def _render_region(
                 template,
                 fields,
                 front_side,
+                side,
                 match.end(),
                 closing_field=field_name,
             )
@@ -117,6 +140,8 @@ def _render_region(
         value = _field_value(field_name, fields, front_side)
         if match.group("filter") == "text":
             value = html.escape(_plain_text(value), quote=False)
+        elif match.group("filter") == "cloze":
+            value = _render_cloze_field(value, side)
         output.append(value)
         position = match.end()
 
@@ -126,9 +151,12 @@ def render_anki_template(
     fields: dict[str, str],
     *,
     front_side: str = "",
+    side: str = "front",
 ) -> str:
-    """Substitute the Anki field, text filter and conditional subset."""
-    rendered, _ = _render_region(template, fields, front_side)
+    """Substitute fields; cloze previews model the first card only."""
+    if side not in {"front", "back"}:
+        raise ValueError("Preview side must be 'front' or 'back'.")
+    rendered, _ = _render_region(template, fields, front_side, side)
     return rendered
 
 
@@ -174,6 +202,7 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
         config_value = case.get("config")
         theme_id = case.get("theme", "editorial")
         fields = case.get("fields", {})
+        fields_file_value = case.get("fields_file")
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Case {} needs a non-empty name".format(index))
         if not isinstance(config_value, str) or not config_value.strip():
@@ -184,6 +213,30 @@ def _load_manifest(path: Path) -> list[dict[str, Any]]:
             not isinstance(value, str) for value in fields.values()
         ):
             raise ValueError("Case '{}' fields must map names to strings".format(name))
+
+        if fields_file_value is not None:
+            if not isinstance(fields_file_value, str) or not fields_file_value.strip():
+                raise ValueError("Case '{}' fields_file must be a non-empty path".format(name))
+            fields_file_path = (ROOT / fields_file_value).resolve()
+            if ROOT not in fields_file_path.parents or not fields_file_path.is_file():
+                raise ValueError(
+                    "Case '{}' fields_file must be an existing file inside the repository: {}".format(
+                        name, fields_file_value
+                    )
+                )
+            try:
+                fixture_fields = json.loads(fields_file_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as error:
+                raise ValueError(
+                    "Cannot read fields_file for case '{}': {}".format(name, error)
+                ) from error
+            if not isinstance(fixture_fields, dict) or any(
+                not isinstance(value, str) for value in fixture_fields.values()
+            ):
+                raise ValueError(
+                    "Case '{}' fields_file must contain a JSON object of string values".format(name)
+                )
+            fields = {**fixture_fields, **fields}
 
         config_path = (ROOT / config_value).resolve()
         if ROOT not in config_path.parents or not config_path.is_file():
@@ -400,7 +453,9 @@ async def _render_variants(
                     bundle_cache[cache_key] = _load_bundle(config_path, case["theme"])
                 bundle = bundle_cache[cache_key]
                 fields = case["fields"]
-                front_markup = render_anki_template(bundle["front"], fields)
+                front_markup = render_anki_template(
+                    bundle["front"], fields, side="front"
+                )
 
                 for side in case["sides"]:
                     source = bundle[side]
@@ -408,7 +463,7 @@ async def _render_variants(
                         front_markup
                         if side == "front"
                         else render_anki_template(
-                            source, fields, front_side=front_markup
+                            source, fields, front_side=front_markup, side="back"
                         )
                     )
 

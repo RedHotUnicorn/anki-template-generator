@@ -10,5 +10,10 @@
       "source": { "field": "Text" }
     }
   ],
-  "back": []
+  "back": [
+    {
+      "kind": "anki_cloze",
+      "source": { "field": "Text" }
+    }
+  ]
 }
