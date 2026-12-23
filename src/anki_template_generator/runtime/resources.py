@@ -6,7 +6,7 @@ from importlib.resources import files
 
 _PACKAGE = "anki_template_generator"
 _CARD_SCOPE_TOKEN = "__ATG_CARD_SCOPE__"
-_CARD_SCOPE_CLASS_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*\Z")
+_CARD_SCOPE_CLASS_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 
 
 def _scoped_css(css, scope_class=None):
@@ -78,6 +78,12 @@ def load_hint_css(scope_class=None):
     return _scoped_css(css, scope_class)
 
 
+def load_reveal_v4_css(scope_class=None):
+    """Return the standalone Editorial reference styles for v4 Reveal."""
+    css = _read_asset(("assets", "themes", "editorial", "reveal-v4.css"))
+    return _scoped_css(css, scope_class)
+
+
 def load_regex_input_css(scope_class=None):
     """Return card-scoped styles used only by templates containing Regex Input."""
     css = _read_asset(("assets", "themes", "editorial", "regex-input.css"))
@@ -100,6 +106,7 @@ def load_sequence_css(scope_class=None):
     """Return card-scoped styles used only by Sequence Activity."""
     css = _read_asset(("assets", "themes", "editorial", "sequence.css"))
     return _scoped_css(css, scope_class)
+
 
 def load_collection_css(scope_class=None):
     """Return card-scoped styles used only by templates containing Collection."""
