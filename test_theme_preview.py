@@ -76,6 +76,50 @@ class ThemePreviewTests(unittest.TestCase):
                 {("desktop", 1280, 900), ("phone", 390, 844)},
             )
 
+    def test_editorial_and_aubade_share_the_same_v4_vocabulary_fixture(self):
+        paired_cases = [
+            case for case in self.cases
+            if case["name"] in {
+                "Editorial — Vocabulary / Content",
+                "Aubade — Vocabulary / Content",
+            }
+        ]
+
+        self.assertEqual({case["theme"] for case in paired_cases}, {"editorial", "aubade"})
+        self.assertEqual(len(paired_cases), 2)
+        self.assertEqual(
+            {case["config_path"] for case in paired_cases},
+            {ROOT / "examples" / "v4" / "01-vocabulary" / "template.json"},
+        )
+        self.assertEqual(
+            {case["fields_file"] for case in paired_cases},
+            {"examples/v4/01-vocabulary/note-fields.json"},
+        )
+        self.assertEqual(paired_cases[0]["fields"], paired_cases[1]["fields"])
+        for case in paired_cases:
+            self.assertEqual(case["layout_assertions"]["card_min_width_ratio"], 0.9)
+            self.assertEqual(case["layout_assertions"]["content_min_width_ratio"], 0.9)
+            self.assertTrue(
+                case["layout_assertions"]["content_no_internal_vertical_scroll"]
+            )
+
+    def test_vocabulary_labels_are_part_of_the_existing_content_markup(self):
+        case = next(
+            item for item in self.cases
+            if item["name"] == "Editorial — Vocabulary / Content"
+        )
+        bundle = _load_bundle(case["config_path"], case["theme"])
+        back = render_anki_template(
+            bundle["back"], case["fields"], side="back"
+        )
+
+        for label in ("Meaning", "In context", "Memory cue"):
+            with self.subTest(label=label):
+                self.assertIn(
+                    '<span class="atg-v4-content__label">{}</span>'.format(label),
+                    back,
+                )
+
     def test_all_aubade_examples_generate_front_back_and_feature_styles(self):
         aubade_cases = {
             case["config_path"].parent.name: case
@@ -197,6 +241,63 @@ class ThemePreviewTests(unittest.TestCase):
             _validate_layout_assertions(
                 case, scrollable_layout, "front", viewport
             )
+
+    def test_content_layout_assertions_reject_narrow_sections_and_nested_scroll(self):
+        case = {
+            "name": "Vocabulary / Content",
+            "layout_assertions": {
+                "content_min_width_ratio": 0.9,
+                "content_no_internal_vertical_scroll": True,
+            },
+        }
+        narrow_layout = {
+            "v4Content": [
+                {
+                    "role": "focus",
+                    "widthRatio": 0.62,
+                    "hasInternalVerticalScroll": False,
+                }
+            ]
+        }
+        with self.assertRaisesRegex(ValueError, "uses 62.0%"):
+            _validate_layout_assertions(
+                case, narrow_layout, "front",
+                {"name": "desktop"},
+            )
+
+        scrollable_layout = {
+            "v4Content": [
+                {
+                    "role": "recall",
+                    "widthRatio": 0.98,
+                    "hasInternalVerticalScroll": True,
+                }
+            ]
+        }
+        with self.assertRaisesRegex(ValueError, "internal vertical scrollbar"):
+            _validate_layout_assertions(
+                case, scrollable_layout, "back",
+                {"name": "phone"},
+            )
+
+        readable_layout = {
+            "v4Content": [
+                {
+                    "role": "focus",
+                    "widthRatio": 0.98,
+                    "hasInternalVerticalScroll": False,
+                },
+                {
+                    "role": "context",
+                    "widthRatio": 0.98,
+                    "hasInternalVerticalScroll": False,
+                },
+            ]
+        }
+        _validate_layout_assertions(
+            case, readable_layout, "back",
+            {"name": "desktop"},
+        )
 
     def test_term_layout_assertion_rejects_a_missing_term_heading(self):
         case = {
