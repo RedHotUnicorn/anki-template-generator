@@ -60,6 +60,22 @@ class ComponentV4GenerationTests(unittest.TestCase):
                 self.assertIn(".atg-v4-relation__result", css)
                 self.assertIn(".anki-component-card.atg-scope-", css)
 
+    def test_cli_applies_reorder_styles_to_front_and_back(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_dir = generate_config(
+                V4_EXAMPLES / "04-reorder" / "template.json",
+                Path(directory),
+            )[0]
+            front = (output_dir / "front.html").read_text(encoding="utf-8")
+            back = (output_dir / "back.html").read_text(encoding="utf-8")
+            css = (output_dir / "styling.css").read_text(encoding="utf-8")
+
+        self.assertIn("data-atg-v4-reorder", front)
+        self.assertIn("data-atg-v4-reorder-result", back)
+        self.assertIn(".atg-v4-reorder__row", css)
+        self.assertIn(".atg-v4-reorder__expected", css)
+        self.assertIn(".anki-component-card.atg-scope-", css)
+
     def test_generate_all_processes_templates_but_skips_note_field_sidecars(self):
         with tempfile.TemporaryDirectory() as directory:
             succeeded, failed = generate_all_configs(

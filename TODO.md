@@ -20,7 +20,7 @@
 - [x] Integrate v4 validation, rendering, dependency-aware runtime assembly, manifest-backed Editorial CSS, and template packaging into the CLI. `generate-all` skips the `note-fields.json` test fixtures.
 - [x] Add the Editorial v4 Content stylesheet for Scalar/List/Table content, role hierarchy, and List Presentation controls.
 - [x] Add dedicated Editorial v4 styling for Relation: Front selection, multi-source Overview, and Back result states.
-- [ ] Add dedicated Editorial v4 styling for Reorder.
+- [x] Add dedicated Editorial v4 styling for Reorder: Front ordered rows and drag handles, plus Back position-by-position evaluation.
 - [ ] Review the Native and Randomized Cloze visual treatment in Editorial.
 - [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
 

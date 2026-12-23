@@ -25,6 +25,7 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(theme.base_stylesheets, ("base.css", "night-mode.css"))
         self.assertEqual(theme.feature_stylesheets["content"], ("content-v4.css",))
         self.assertEqual(theme.feature_stylesheets["relation"], ("relation-v4.css",))
+        self.assertEqual(theme.feature_stylesheets["reorder"], ("reorder-v4.css",))
         self.assertEqual(theme.feature_stylesheets["answer"], ("answer-v4.css",))
         self.assertEqual(theme.feature_stylesheets["reveal"], ("reveal-v4.css",))
         with self.assertRaises(TypeError):
@@ -37,6 +38,7 @@ class ThemeTests(unittest.TestCase):
         self.assertIn("night_mode", css)
         self.assertNotIn(".atg-v4-content", css)
         self.assertNotIn(".atg-v4-relation", css)
+        self.assertNotIn(".atg-v4-reorder", css)
         self.assertNotIn(".atg-v4-answer", css)
         self.assertNotIn(".atg-v4-reveal", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
@@ -44,14 +46,16 @@ class ThemeTests(unittest.TestCase):
     def test_feature_stylesheets_are_manifest_ordered_and_deduplicated(self):
         css = load_theme_stylesheet(
             "editorial",
-            features=("reveal", "answer", "relation", "content", "relation", "answer"),
+            features=("reveal", "answer", "relation", "reorder", "content", "relation", "reorder", "answer"),
             scope_class="atg-feature-test",
         )
         self.assertLess(css.index(".atg-v4-content"), css.index(".atg-v4-relation"))
-        self.assertLess(css.index(".atg-v4-relation"), css.index(".atg-v4-answer"))
+        self.assertLess(css.index(".atg-v4-relation"), css.index(".atg-v4-reorder"))
+        self.assertLess(css.index(".atg-v4-reorder"), css.index(".atg-v4-answer"))
         self.assertLess(css.index(".atg-v4-answer"), css.index(".atg-v4-reveal"))
         self.assertEqual(css.count("Component Mode v4 Content"), 1)
         self.assertEqual(css.count("Component Mode v4 Relation"), 1)
+        self.assertEqual(css.count("Component Mode v4 Reorder"), 1)
         self.assertEqual(css.count("Component Mode v4 Answer"), 1)
         self.assertIn(
             ".anki-component-card.atg-feature-test .atg-v4-content",
@@ -59,6 +63,10 @@ class ThemeTests(unittest.TestCase):
         )
         self.assertIn(
             ".anki-component-card.atg-feature-test .atg-v4-relation",
+            css,
+        )
+        self.assertIn(
+            ".anki-component-card.atg-feature-test .atg-v4-reorder",
             css,
         )
         self.assertIn(
@@ -91,6 +99,29 @@ class ThemeTests(unittest.TestCase):
             css,
         )
         self.assertIn("min-height: var(--atg-control-min-height)", css)
+        self.assertIn("@media (max-width: 34rem)", css)
+
+    def test_reorder_styles_cover_front_rows_and_back_evaluation(self):
+        css = load_theme_stylesheet(
+            "editorial",
+            features=("reorder",),
+            scope_class="atg-reorder-test",
+        )
+        for selector in (
+            ".atg-v4-reorder__row.is-focused",
+            ".atg-v4-reorder__value",
+            ".atg-v4-reorder__handle",
+            ".atg-v4-reorder__result-row.is-correct",
+            ".atg-v4-reorder__result-row.is-incorrect",
+            ".atg-v4-reorder__expected",
+            ".atg-v4-reorder__result-row.is-focused",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn(
+            ".anki-component-card.atg-reorder-test .atg-v4-reorder",
+            css,
+        )
+        self.assertIn("min-height: 2.75rem", css)
         self.assertIn("@media (max-width: 34rem)", css)
 
     def test_invalid_theme_feature_and_scope_are_rejected(self):
