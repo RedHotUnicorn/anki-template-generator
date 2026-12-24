@@ -114,7 +114,7 @@ class ThemeTests(unittest.TestCase):
             ROOT / "src" / "anki_template_generator" / "assets"
             / "themes" / "editorial" / "repeatable.css"
         ).read_text(encoding="utf-8")
-        self.assertIn(".anki-field-list__controls--expand", css)
+        self.assertIn("[data-anki-expand-controls]", css)
         self.assertIn("color: var(--atg-color-control-muted);", css)
         self.assertIn("font-weight: 500;", css)
         self.assertIn("font-size: var(--atg-font-size-label);", css)
