@@ -10,7 +10,7 @@
 | [02-relation-select](02-relation-select/) | Select | Relation с единственной Source-записью |
 | [03-relation-many-to-many](03-relation-many-to-many/) | City relations | Relation many-to-many, связи по ID и distractors |
 | [04-reorder](04-reorder/) | SQL clause order | Table с числовыми позициями, перемешивание, порядок попытки и User Actions |
-| [05-answer-regex](05-answer-regex/) | Question and answer | List prompts, Scalar regex и Term |
+| [05-answer-regex](05-answer-regex/) | Question and answer | List prompts, Scalar regex, ввод ответа и оценка на Back |
 | [06-reveal](06-reveal/) | Progressive hint | Постепенное раскрытие списка подсказок |
 | [07-native-cloze](07-native-cloze/) | Native Cloze | Scalar и нативный Anki Cloze |
 | [08-randomized-cloze](08-randomized-cloze/) | Randomized Cloze | Выбор одного Cloze-контекста на Front и восстановление на Back |
@@ -33,7 +33,12 @@ V4-генерация подключена к CLI. Все восемь шабл�
 | [02-relation-select](02-relation-select/) | — | `2/3`: previous/next option; `6`: diagnostics; `7`: toggle focused option |
 | [03-relation-many-to-many](03-relation-many-to-many/) | — | `2/3`: previous/next option; `4/5`: previous/next question; `6`: diagnostics; `7`: toggle option; `8`: overview |
 | [04-reorder](04-reorder/) | Up/Down: focus row; Shift+Up/Down: move row | `2/3`: focus; `4/5`: move; `6`: diagnostics |
+| [05-answer-regex](05-answer-regex/) | — | — |
 | [06-reveal](06-reveal/) | Left/Right: previous/next hint | `2/3`: previous/next hint; `6`: diagnostics |
+| [07-native-cloze](07-native-cloze/) | — | — |
+| [08-randomized-cloze](08-randomized-cloze/) | — | — |
+
+The empty mappings are intentional: Answer uses a text input, Native Cloze delegates to Anki, and Randomized Cloze selects/restores context automatically. See the [v4 Interaction Action Audit](../../docs/INTERACTION_ACTION_AUDIT.md) for the complete inventory and known gaps.
 
 The v3 `custom.replayWord` helper only forwarded to `audio.replay`; Vocabulary now binds that action directly to `P`, so it no longer needs a separate JavaScript file.
 

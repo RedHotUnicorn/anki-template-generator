@@ -193,22 +193,46 @@ The persisted attempt shape remains at `schemaVersion: 1`, and the existing stor
 
 ## Interaction action resolution
 
-The Interaction Runtime exposes `window.AnkiTemplate.registerGlobalAction(name, handler)` for registering global actions. The registry remains an internal implementation detail; components must not mutate `_globalActions` directly. A duplicate name does not replace the existing handler and produces a warning diagnostic. `dispatchAction(name)` and `getAvailableActions()` are the public dispatch/introspection methods.
+> **ELI5 —** A binding names an action; the shared dispatcher routes it either to a global operation or to a control registered by a component/task.
 
-Repeatable components register scoped handlers (`<scope>.next`, `<scope>.previous`, and `<scope>.expand`). Their own on-card controls use these handlers, and the universal active-list actions dispatch to the appropriate handler. The example does not require separate keyboard or User Action bindings for individual lists.
+The Interaction Runtime exposes `window.AnkiTemplate.registerGlobalAction(name, handler)` for global actions and `registerAction(element, name, handler)` for scoped actions. The registry remains an internal implementation detail; components must not mutate `_globalActions` directly. A duplicate registration does not replace the existing handler and produces a warning diagnostic. `dispatchAction(name)` and `getAvailableActions()` are the public dispatch/introspection methods.
 
-The Interaction Layer provides four universal navigation actions:
+### Global actions
 
-- `card.section_next` / `card.section_previous` scroll to the adjacent `.anki-component` in document order, centered in the viewport. They stop at the first and last component.
-- `list.active.next` / `list.active.previous` operate on the navigable control inside the active visible component: a repeatable list in `display.mode: "step"` moves to the next/previous item; a list in `display.mode: "expand"` expands/collapses (`Show more` / `Show less`); a progressive Hint on Front reveals the next level and moves backward only among revealed levels; the initial placeholder is an initial-only state and is never restored by previous navigation. The active component is selected on initial render and recalculated when the card scrolls or resizes, or when the active card side changes. Only components intersecting the viewport are considered; a component containing the viewport's vertical center line takes priority, otherwise the nearest visible component is selected. Content-only actions keep the current section selected even if showing a different item changes its height. The active component drives both the subtle normal-mode marker and the active-list target. Navigation does not wrap at the boundaries.
-- `audio.replay` plays one visible audio target: it prefers the first visible audio in the active component, then checks following visible components in document order. Hidden list items and hidden components are skipped; it does not wrap backward. The example's `custom.replayWord` is an alias for this same action.
-- `card.scroll_up` / `card.scroll_down` remain available for free scrolling by a viewport-relative amount.
+The shared runtime registers:
 
-The Interaction Runtime always initializes a hidden diagnostics collector and overlay when it is included in a generated template. The panel is closed by default and is exposed as the global action `diagnostics.toggle`, so it can be assigned to any configured User Action slot. The Component Mode example assigns it to User Action 6. No card tap region or reserved keyboard shortcut is intercepted by default. Desktop users may opt into a keyboard binding in `interaction.keyboard`, for example `{"key":"F8","action":"diagnostics.toggle","prevent_default":true}`; choose a key that is free in the target Anki client. Escape or the panel's Close button dismisses the overlay. Explicit `interaction.debug: true` remains available to open the panel immediately for focused troubleshooting. The overlay does not occupy card layout space. It reports configured User Action bridge status, the last callback and result, active section/list target, and the last 20 of up to 50 INFO/WARNING/ERROR events. Runtime code can report structured diagnostics through `window.AnkiTemplate.reportDiagnostic(level, code, message, context)`, inspect them with `getDiagnostics()`, or clear them with `clearDiagnostics()`. Unhandled JavaScript errors and promise rejections are captured when the WebView exposes the corresponding window events. Opening diagnostics outlines the active component in red; normal cards retain only the subtle inset active-section marker. All diagnostic labels and messages are in English.
+- `audio.replay` — plays one visible audio target in the active section, then searches later visible sections in document order. Hidden components and hidden list items are skipped; it does not wrap backward.
+- `diagnostics.toggle` — opens or closes the diagnostics overlay.
+- `card.section_next` / `card.section_previous` — moves to the adjacent discoverable section and centers it in the viewport. The selector includes legacy v3 `.anki-component` wrappers and standalone v4 Content, Relation, Reorder, Answer, Reveal, and Randomized Cloze roots.
+- `list.active.next` / `list.active.previous` — dispatches to the active list-like control when that control has registered handlers.
+- `card.scroll_up` / `card.scroll_down` — scrolls by a viewport-relative amount.
 
-The standard Component Mode example keyboard bindings use the same content/section split: Left/Right for content and Shift+Up/Shift+Down for sections. User Action slots 2/3 move the active section up/down; slots 4/5 move content left/right. The separate Sequence example binds Up/Down to row focus and Shift+Up/Shift+Down to move the selected row. Its User Action slots 2/3 focus the previous/next row and slots 4/5 move that row up/down. For a `step` list they go to the previous/next item; for an `expand` list they collapse/expand; for Hint, previous moves backward among already revealed levels (stopping at the first), while next reveals another level and follows the configured `stop` or `cycle` behavior. The initial `?` placeholder is never restored by previous navigation. User Actions do not synthesize button clicks, so content navigation should not move focus or change the active section.
+The current section is selected on initialization and recalculated after card scrolling/resizing. Only visible sections are eligible. A section crossing the viewport's vertical center line takes priority; otherwise the nearest visible section is selected.
 
-The global actions operate on the active card root. When FrontSide content and Back components coexist in the WebView, the Back root takes priority. Configuration validation rejects `list.active.*` when neither a `step`- or `expand`-mode repeatable component nor a Hint component is configured.
+### V3 component actions
+
+V3 repeatable components register scoped `<scope>.next`, `<scope>.previous`, and `<scope>.expand` handlers. The shared `list.active.previous/next` actions dispatch to a v3 repeatable List in `step` or `expand` mode, or to a progressive Hint on Front. Hint previous navigation moves only among already revealed levels and never restores the initial placeholder. These semantics describe the v3 component runtime.
+
+### V4 task and Content actions
+
+V4 uses its own standalone roots and task-specific registrations:
+
+- **Content List — step:** the Content runtime registers `atg-v4-content-list.previous/next` on the List root and marks it as the active list target. The shared `list.active.previous/next` actions therefore work for a v4 Content List in `presentation.mode: "step"`.
+- **Content List — expand:** Show more/Show less works through its on-card button. The current v4 runtime does not register active-list action handlers for `expand`; `list.active.previous/next` therefore does not control these Lists yet.
+- **Relation:** `relation.option_previous`, `relation.option_next`, `relation.question_previous`, `relation.question_next`, `relation.answer_toggle`, and `relation.overview_toggle`. Option-focus actions are view-aware: on Front they move through options; on Back they move through result cards. Question navigation and Overview apply to the Front task.
+- **Reorder:** `reorder.item_focus_previous/next` separates focus from `reorder.item_move_up/down`. Focus actions work on Front and Back; movement applies to the Front attempt.
+- **Reveal:** each Reveal task registers `reveal.<task-id>.previous/next`. These actions are task-scoped rather than aliases of the shared active-list actions.
+- **Answer, Native Cloze, and Randomized Cloze:** the canonical examples have no learner-operated task actions. Answer uses a text input, Native Cloze delegates to Anki, and Randomized Cloze chooses/restores an alternative automatically.
+
+Native Cloze currently emits the Anki cloze filter without a section wrapper. It is therefore not independently discoverable by the shared section/audio selector in a mixed composition. See [Interaction Action Audit](INTERACTION_ACTION_AUDIT.md) for the current inventory, exact example mappings, and follow-up items.
+
+### Bindings and validation
+
+The canonical v4 example mappings are documented in [examples/v4/README.md](../examples/v4/README.md). Vocabulary binds Left/Right to active step navigation, Shift+Up/Down to section navigation, R/P to audio replay, and User Actions 1–6 to audio, section, list, and diagnostics actions. Relation, Reorder, and Reveal show task-specific User Action mappings.
+
+The v4 config validator currently checks that keyboard actions and User Action values are non-empty strings and that User Action slots are 1–8. It does not yet check that an action name is registered or compatible with the configured nodes; a typo can pass validation. The v3 configuration validator has separate component-aware checks. See the audit for this v4 validation gap.
+
+The diagnostics collector initializes automatically when the Interaction Runtime is included. Its overlay is hidden by default and exposed through `diagnostics.toggle`; no tap hotspot or reserved keyboard shortcut is intercepted. Desktop users may bind a free key in `interaction.keyboard`. The overlay reports User Action bridge status, the last callback/result, active section/list target, and recent INFO/WARNING/ERROR events. Runtime code can report diagnostics through `window.AnkiTemplate.reportDiagnostic(level, code, message, context)`.
 
 ## Architecture history
 

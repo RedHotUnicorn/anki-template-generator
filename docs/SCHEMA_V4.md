@@ -9,7 +9,7 @@ The normative machine-readable definition is [`schemas/component-v4.schema.json`
 > **ELI5 —** V3 and v4 are two different formats. V4 does not need to preserve old component names or old JSON structure.
 
 - Component Mode v4 uses `schema_version: 4`.
-- V3 remains the current generator's accepted format until the v4 implementation replaces it.
+- V3 remains a separately supported generation path; the CLI accepts both schema v3 and schema v4 configurations.
 - V4 is intentionally breaking. No automatic v3-to-v4 migration is part of this contract.
 - Custom HTML Mode is outside this schema.
 - The CLI accepts schema v4 and generates template bundles. Component data parsing and task interaction remain in their standalone browser runtimes; Anki client rendering still requires focused manual verification.
@@ -195,7 +195,7 @@ Randomized Cloze uses the shared guarded attempt persistence primitives, but it 
 > **ELI5 —** Optional card-level settings stay outside the content model. They configure metadata, controls, or limited per-note overrides.
 
 - `header` remains an optional metadata strip, with literal text or field references, placement, and optional style tokens.
-- `interaction` keeps keyboard bindings, Anki User Action slots 1–8, and an opt-in diagnostics flag.
+- `interaction` keeps keyboard bindings, Anki User Action slots 1–8, and an opt-in diagnostics flag. Global actions include `audio.replay`, `diagnostics.toggle`, card-section navigation, active-list navigation, and viewport scrolling. Relation, Reorder, and Reveal register task-specific actions; the complete inventory is in [Interaction Action Audit](INTERACTION_ACTION_AUDIT.md).
 - `javascript` remains a path to user-authored JavaScript relative to the template file.
 - `local_config.field` references the Anki field containing CardConfig JSON.
 
@@ -227,7 +227,7 @@ The standard-library validator in `src/anki_template_generator/config/component_
 8. Randomized content has one Front `random_one` selector and one Back `restore` node with the same ID, source field, and render mode.
 9. `local_config.field` is separate from all referenced data fields. `name` is a safe single output-directory name; `javascript`, when present, is relative to the template file.
 
-This validator uses no third-party dependency and is not wired into the current v3 CLI. V4 generation integration remains a later task.
+This validator uses no third-party dependency. The v4 CLI invokes it after JSON Schema validation; the v3 generation path remains separate.
 
 ### 9.2 Note-data parsing and validation
 
@@ -257,11 +257,11 @@ The standalone runtime is `src/anki_template_generator/assets/runtime/content_v4
 - List records retain Anki HTML. The runtime supports `all`, `limit`, `expand`, and `step`; `expand` toggles Show more/Show less, while `step` provides Previous/Next controls and a position counter.
 - Table rows are parsed against their declared column types. Table cells are output as text, not HTML. `show_columns` controls visible columns; `order` can preserve, randomize, or sort by a typed column.
 - Empty parsed List/Table sources are hidden. A malformed Table is not partially rendered; the runtime clears its output and reports a warning/diagnostic.
-- This generic path supports `render: "anki_html"`. Native Cloze and Randomized Cloze selection/restoration remain separate task/runtime work.
+- This generic path supports `render: "anki_html"`. Native Cloze is emitted through Anki's native cloze filter; Randomized Cloze has a separate runtime for alternative selection and Back restoration.
 
-These modules and their Python/Node tests are implemented, but they are not yet connected to full v4 template generation or the CLI. They do not generate or transform Anki note data.
+The Content renderer and browser runtime are integrated into v4 template generation and the CLI. Anki substitutes note fields at review time, then the browser runtime parses and presents List/Table values. This path does not generate or transform note data.
 
-Select-versus-multi-question Relation presentation remains data-driven: the future runtime chooses the one-source Select UI or the multi-source Relation UI from the number of parsed Source records. No separate task setting or config-time cardinality flag is introduced.
+Select-versus-multi-question Relation presentation remains data-driven: the implemented Relation runtime chooses the one-source Select UI or the multi-source Relation UI from the number of parsed Source records. No separate task setting or config-time cardinality flag is introduced.
 
 ## 10. Explicitly excluded from v4
 
