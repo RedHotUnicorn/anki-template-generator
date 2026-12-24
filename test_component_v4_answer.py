@@ -41,6 +41,7 @@ class AnswerRendererTests(unittest.TestCase):
         self.assertEqual(config["id"], "main-qa")
         self.assertEqual(config["prompt"]["field"], "Questions")
         self.assertEqual(config["pattern"]["field"], "AnswerRegex")
+        self.assertEqual(config["response"], {"kind": "text", "show_label": False})
         self.assertIn("data-atg-v4-answer-mount", markup)
         self.assertIn("{{Questions}}", markup)
         self.assertIn("{{AnswerRegex}}", markup)
@@ -78,6 +79,53 @@ class AnswerRendererTests(unittest.TestCase):
         invalid = dict(self.shapes, AnswerRegex={"shape": "list"})
         with self.assertRaises(AnswerRenderError):
             render_answer_task(self.task, invalid)
+
+    def test_response_placeholder_and_label_are_independent_opt_ins(self):
+        task = dict(
+            self.task,
+            response={
+                "kind": "text",
+                "placeholder": "Enter answer",
+                "label": "Your response",
+                "show_label": True,
+            },
+        )
+        markup = render_answer_task(task, self.shapes)
+        config = self.config_from_markup(markup)
+        self.assertEqual(
+            config["response"],
+            {
+                "kind": "text",
+                "show_label": True,
+                "placeholder": "Enter answer",
+                "label": "Your response",
+            },
+        )
+
+        hidden_task = dict(
+            self.task,
+            response={"kind": "text", "placeholder": "Enter answer"},
+        )
+        hidden_config = self.config_from_markup(render_answer_task(hidden_task, self.shapes))
+        self.assertFalse(hidden_config["response"]["show_label"])
+        self.assertEqual(hidden_config["response"]["placeholder"], "Enter answer")
+
+    def test_response_rejects_invalid_label_placeholder_and_visibility(self):
+        for response in (
+            {"kind": "text", "placeholder": " "},
+            {"kind": "text", "label": ""},
+            {"kind": "text", "show_label": "yes"},
+        ):
+            with self.subTest(response=response):
+                task = dict(self.task, response=response)
+                with self.assertRaises(AnswerRenderError):
+                    render_answer_task(task, self.shapes)
+
+    def test_runtime_keeps_labels_opt_in_and_placeholder_in_field(self):
+        runtime = load_component_v4_answer_runtime()
+        self.assertIn("response.show_label === true", runtime)
+        self.assertIn('input.setAttribute("placeholder", response.placeholder)', runtime)
+        self.assertIn('showLabel ? responseLabel : (response.placeholder || "Answer")', runtime)
 
     def test_no_javascript_fallback_keeps_original_field_values(self):
         markup = render_answer_task(self.task, self.shapes)
