@@ -211,6 +211,38 @@ class ComponentV4SemanticValidationTests(unittest.TestCase):
         config["interaction"]["user_actions"]["9"] = "reveal.progressive-hint.next"
         self.assert_invalid(config, "interaction.user_actions.9.*slot must be a string")
 
+    def test_interaction_rejects_unknown_builtin_action_names(self):
+        config = self.config("02-relation-select.json")
+        config["interaction"]["user_actions"]["7"] = "relation.answer_togle"
+        self.assert_invalid(config, "unknown action")
+
+    def test_relation_actions_require_a_relation_task(self):
+        config = self.config("01-vocabulary.json")
+        config["interaction"]["user_actions"]["2"] = "relation.option_next"
+        self.assert_invalid(config, "requires a Relation task on Front")
+
+    def test_reorder_actions_require_a_reorder_task(self):
+        config = self.config("01-vocabulary.json")
+        config["interaction"]["keyboard"] = [
+            {"key": "ArrowUp", "action": "reorder.item_focus_previous"}
+        ]
+        self.assert_invalid(config, "requires a Reorder task on Front")
+
+    def test_reveal_actions_must_reference_an_existing_reveal_task(self):
+        config = self.config("06-reveal.json")
+        config["interaction"]["user_actions"]["4"] = "reveal.missing-hint.next"
+        self.assert_invalid(config, "references a Reveal task that does not exist on Front")
+
+    def test_custom_action_namespace_remains_available(self):
+        config = self.config("01-vocabulary.json")
+        config["interaction"]["user_actions"]["5"] = "custom.replayWord"
+        validate_component_v4_semantics(config)
+
+    def test_custom_action_requires_a_name(self):
+        config = self.config("01-vocabulary.json")
+        config["interaction"]["user_actions"]["5"] = "custom."
+        self.assert_invalid(config, "custom action requires a non-empty name")
+
     def test_interaction_keyboard_bindings_reject_unknown_properties(self):
         config = self.config("06-reveal.json")
         config["interaction"]["keyboard"][0]["repeat"] = True
