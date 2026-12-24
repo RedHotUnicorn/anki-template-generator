@@ -29,12 +29,12 @@ V4-генерация подключена к CLI. Все восемь шабл�
 
 | Example | Keyboard | Anki User Actions |
 |---|---|---|
-| [01-vocabulary](01-vocabulary/) | `R/P`: replay visible audio; Left/Right: step through the active List; Shift+Up/Down: move between card sections | `1`: audio; `2/3`: section previous/next; `4/5`: List previous/next; `6`: diagnostics |
+| [01-vocabulary](01-vocabulary/) | `R/P`: replay visible audio; Left/Right: navigate the active List; Shift+Up/Down: move between card sections | `1`: audio; `2/3`: section previous/next; `4/5`: active List (Step: previous/next item; Expand: collapse/expand); `6`: diagnostics |
 | [02-relation-select](02-relation-select/) | — | `2/3`: previous/next option; `6`: diagnostics; `7`: toggle focused option |
 | [03-relation-many-to-many](03-relation-many-to-many/) | — | `2/3`: previous/next option; `4/5`: previous/next question; `6`: diagnostics; `7`: toggle option; `8`: overview |
 | [04-reorder](04-reorder/) | Up/Down: focus row; Shift+Up/Down: move row | `2/3`: focus; `4/5`: move; `6`: diagnostics |
 | [05-answer-regex](05-answer-regex/) | — | — |
-| [06-reveal](06-reveal/) | Left/Right: previous/next hint | `2/3`: previous/next hint; `6`: diagnostics |
+| [06-reveal](06-reveal/) | Left/Right: previous/next hint | `4/5`: previous/next hint; `6`: diagnostics |
 | [07-native-cloze](07-native-cloze/) | — | — |
 | [08-randomized-cloze](08-randomized-cloze/) | — | — |
 
