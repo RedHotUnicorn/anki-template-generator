@@ -649,6 +649,8 @@ class _ComponentV4SemanticValidator:
                     self.error(path + ".key", "must be text between 1 and 30 characters")
                 if not isinstance(action, str) or not action:
                     self.error(path + ".action", "must be non-empty text")
+                else:
+                    self._validate_interaction_action(action, path + ".action")
                 for flag in ("ctrl", "alt", "shift", "prevent_default"):
                     if flag in binding and not isinstance(binding[flag], bool):
                         self.error(path + "." + flag, "must be a boolean")
@@ -663,6 +665,72 @@ class _ComponentV4SemanticValidator:
                     self.error(path, "slot must be a string from '1' through '8'")
                 if not isinstance(action, str) or not action:
                     self.error(path, "action must be non-empty text")
+                else:
+                    self._validate_interaction_action(action, path)
+
+    def _validate_interaction_action(self, action, path):
+        """Validate a configured action against the v4 runtime contract."""
+        if action.strip() != action:
+            self.error(path, "action must not contain surrounding whitespace")
+            return
+
+        global_actions = {
+            "audio.replay",
+            "diagnostics.toggle",
+            "card.scroll_up",
+            "card.scroll_down",
+            "card.section_previous",
+            "card.section_next",
+            "list.active.previous",
+            "list.active.next",
+        }
+        relation_actions = {
+            "relation.option_previous",
+            "relation.option_next",
+            "relation.question_previous",
+            "relation.question_next",
+            "relation.answer_toggle",
+            "relation.overview_toggle",
+        }
+        reorder_actions = {
+            "reorder.item_focus_previous",
+            "reorder.item_focus_next",
+            "reorder.item_move_up",
+            "reorder.item_move_down",
+        }
+
+        if action in global_actions:
+            return
+
+        if action in relation_actions:
+            if not any(task_type == "relation" for task_type, _ in self.front_tasks.values()):
+                self.error(path, "requires a Relation task on Front")
+            return
+
+        if action in reorder_actions:
+            if not any(task_type == "reorder" for task_type, _ in self.front_tasks.values()):
+                self.error(path, "requires a Reorder task on Front")
+            return
+
+        reveal_match = re.fullmatch(
+            r"reveal\.([a-z][a-z0-9_-]*)\.(?:previous|next)", action
+        )
+        if reveal_match:
+            task = self.front_tasks.get(reveal_match.group(1))
+            if task is None or task[0] != "reveal":
+                self.error(path, "references a Reveal task that does not exist on Front")
+            return
+
+        if action.startswith("custom."):
+            custom_name = action[len("custom."):]
+            if not custom_name or custom_name.strip() != custom_name:
+                self.error(path, "custom action requires a non-empty name without surrounding whitespace")
+            return
+
+        self.error(
+            path,
+            "references unknown action {!r}; use custom.<name> for custom actions".format(action),
+        )
 
     def _validate_references(self):
         for field_name in self.field_content:
