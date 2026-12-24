@@ -16,7 +16,8 @@
         "choose": "random_one"
       },
       "response": {
-        "kind": "text"
+        "kind": "text",
+        "placeholder": "Enter answer"
       },
       "evaluation": {
         "kind": "regex",
