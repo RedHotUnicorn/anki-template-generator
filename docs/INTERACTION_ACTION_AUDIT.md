@@ -54,7 +54,7 @@ The lack of task-specific bindings for Answer and Cloze is intentional in the cu
 
 ### Validation gap — V4 interaction names are not semantically validated
 
-`config/component_v4.py` currently validates that keyboard and User Action values are non-empty strings and that User Action slot names are between 1 and 8. The JSON Schema does the same structural check. Neither checks that an action name exists, that its task ID is present, or that the configured node actually registers that action.
+`config/component_v4.py` currently validates that keyboard and User Action values are non-empty strings and that User Action slot names are between 1 and 8. The JSON Schema does the same structural check. Neither checks that a built-in action name is known, that a task-scoped Reveal ID exists, or that the configured node actually registers the requested action. The shared dispatcher also supports the intentional dynamic `custom.<name>` namespace through `window.customActions`; validation should preserve that extension point rather than reject all non-built-in names.
 
 **Impact:** a typo such as an unknown Relation action can pass configuration validation and fail only when the action is invoked.
 
@@ -105,5 +105,5 @@ It does not cover:
 2. Add v4 audio-replay integration tests.
 3. Decide whether v4 Content Expand should expose `list.active.previous/next`, then implement or explicitly close that gap.
 4. Decide whether Native Cloze needs a wrapper for section/audio discovery.
-5. Add semantic action-name and target-availability validation to the v4 config validator.
+5. Add semantic action-name and target-availability validation to the v4 config validator, while preserving the `custom.<name>` extension point.
 6. Extend visual baselines beyond Vocabulary when the v4 layouts are ready for visual acceptance.
