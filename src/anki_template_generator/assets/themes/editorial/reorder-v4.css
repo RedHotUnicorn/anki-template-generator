@@ -130,12 +130,21 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__handle {
   background: transparent;
   color: var(--atg-color-control-muted);
   font: inherit;
-  font-size: 1.35rem;
-  line-height: 1;
   cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 18px;
+  background-image: radial-gradient(currentColor 1.2px, transparent 1.4px);
+  background-position: center;
+  background-size: 6px 6px;
+  background-repeat: repeat;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__handle:active {
