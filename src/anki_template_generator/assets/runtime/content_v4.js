@@ -390,12 +390,38 @@
           nextButton.disabled = current === prepared.items.length - 1;
           counter.textContent = (current + 1) + " / " + prepared.items.length;
         }
+        function moveStep(delta) {
+          var nextIndex = current + delta;
+          if (nextIndex < 0 || nextIndex >= prepared.items.length) return false;
+          current = nextIndex;
+          updateStep();
+          return true;
+        }
         previousButton.addEventListener("click", function () {
-          if (current > 0) { current -= 1; updateStep(); }
+          moveStep(-1);
         });
         nextButton.addEventListener("click", function () {
-          if (current < prepared.items.length - 1) { current += 1; updateStep(); }
+          moveStep(1);
         });
+
+        // Expose the same step navigation to Anki User Actions and keyboard
+        // bindings. The shared dispatcher targets the list in the active card
+        // section, so multiple Content lists do not compete with one another.
+        list.setAttribute("data-anki-list", "true");
+        list.setAttribute("data-anki-action-scope", "atg-v4-content-list");
+        var interactionApi = root.AnkiTemplate;
+        if (interactionApi && typeof interactionApi.registerAction === "function") {
+          interactionApi.registerAction(
+            list,
+            "atg-v4-content-list.previous",
+            function () { return moveStep(-1); }
+          );
+          interactionApi.registerAction(
+            list,
+            "atg-v4-content-list.next",
+            function () { return moveStep(1); }
+          );
+        }
         controls.appendChild(previousButton);
         controls.appendChild(counter);
         controls.appendChild(nextButton);

@@ -17,6 +17,21 @@
     api._globalActions = globalActions;
   }
 
+  // V3 components keep their wrapper class. V4 feature roots are standalone
+  // sections and must participate in the same active-section navigation.
+  var COMPONENT_SELECTOR = [
+    ".anki-component",
+    "[data-atg-v4-content]",
+    "[data-atg-v4-relation]",
+    "[data-atg-v4-relation-result]",
+    "[data-atg-v4-reorder]",
+    "[data-atg-v4-reorder-result]",
+    "[data-atg-v4-answer]",
+    "[data-atg-v4-answer-result]",
+    "[data-atg-v4-reveal]",
+    "[data-atg-v4-random-cloze]"
+  ].join(", ");
+
   function registerGlobalAction(actionName, handler) {
     if (typeof actionName !== "string" || !actionName ||
         actionName.trim() !== actionName || typeof handler !== "function") {
@@ -178,7 +193,7 @@
     var root = currentCardRoot();
     if (!root || typeof root.querySelectorAll !== "function") return false;
 
-    var sections = Array.prototype.slice.call(root.querySelectorAll(".anki-component"));
+    var sections = renderedComponents(root);
     var activeSection = activeSectionElement();
     var activeIndex = sections.indexOf(activeSection);
     if (activeIndex < 0) {
@@ -261,7 +276,7 @@
   function renderedComponents(root) {
     if (!root || typeof root.querySelectorAll !== "function") return [];
     return Array.prototype.filter.call(
-      root.querySelectorAll(".anki-component"),
+      root.querySelectorAll(COMPONENT_SELECTOR),
       function (element) { return isRenderedComponent(element, root); }
     );
   }

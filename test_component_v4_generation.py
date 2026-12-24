@@ -174,7 +174,7 @@ class ComponentV4GenerationTests(unittest.TestCase):
             front = front_path.read_text(encoding="utf-8")
         self.assertEqual(label, "component template")
         self.assertIn("anki-component--term", front)
-        self.assertNotIn("atg-v4-content", front)
+        self.assertNotIn('<section class="atg-v4-content', front)
 
     def test_cli_rejects_an_unknown_theme_before_writing_a_bundle(self):
         config = load_config(V4_EXAMPLES / "01-vocabulary" / "template.json")

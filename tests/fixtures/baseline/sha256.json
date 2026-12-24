@@ -1,9 +1,9 @@
 {
   "component_example": {
     "INSTALL.txt": "e274ef75a04b304b826cb016ffd2093965c0cfde10f16375e846a509fae874c8",
-    "back.html": "7f99299e8994d0e8f0d0ce5ac2c8567c387f3de0a13c58824ded32b6c5fb7373",
-    "front.html": "e02e74e916d293c026c290a5fda10666c40a9f9d00afc566692ac6fca0a5d07d",
-    "javascript.js": "a141782814ce16f7538c3e9060fef50c324220243dba98e913469224976f478e",
+    "back.html": "a92483e73e3e0c5b69bbcdf19a3db905c5b9a66fbd99b7b10b012a9b81cd7b7c",
+    "front.html": "4de17df654d8dd5f077e8abed6d811f2fddec37b807ad3b65420dd9c05839e7f",
+    "javascript.js": "752ddf93be5824a9fcd49004c5e959d63020bf033aa80ea204dbc5609e2dfc0d",
     "styling.css": "df6263f7ccd1360ef4d630ace6e83e10698eeb4d851f9914111f99ecca6772a8"
   },
   "component_term_only": {
