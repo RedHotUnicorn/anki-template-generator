@@ -218,15 +218,25 @@
       mount.appendChild(note);
     }
     appendPrompt(mount, state.promptIndex >= 0 ? data.parsed.prompts[state.promptIndex] : null);
+    var response = data.config.response || {};
+    var showLabel = response.show_label === true;
+    var responseLabel = response.label || "Your answer";
     var label = mount.ownerDocument.createElement("label");
     label.className = "atg-v4-answer__form";
-    var caption = mount.ownerDocument.createElement("span");
-    caption.className = "atg-v4-answer__caption";
-    caption.textContent = "Your answer";
+    if (showLabel) {
+      var caption = mount.ownerDocument.createElement("span");
+      caption.className = "atg-v4-answer__caption";
+      caption.textContent = responseLabel;
+      label.appendChild(caption);
+    }
     var input = mount.ownerDocument.createElement("input");
     input.className = "atg-v4-answer__input";
     input.type = "text"; input.autocomplete = "off"; input.autocapitalize = "off"; input.spellcheck = false;
-    input.setAttribute("aria-label", "Your answer");
+    if (response.placeholder) input.setAttribute("placeholder", response.placeholder);
+    input.setAttribute(
+      "aria-label",
+      showLabel ? responseLabel : (response.placeholder || "Answer")
+    );
     input.addEventListener("input", function () {
       var updated = updateAnswer(state, input.value);
       if (!updated.valid) return;
@@ -236,7 +246,7 @@
       }
       state = updated.state;
     });
-    label.appendChild(caption); label.appendChild(input); mount.appendChild(label);
+    label.appendChild(input); mount.appendChild(label);
   }
 
   function renderBack(host) {
