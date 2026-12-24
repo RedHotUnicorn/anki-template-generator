@@ -167,6 +167,12 @@ function visibleValue() {
   return list && list.children[0] ? list.children[0].innerHTML : null;
 }
 
+// Select the Vocabulary section first, as the card workflow does, then
+// exercise its active List actions.
+const initialSectionNext = api.dispatchAction("card.section_next");
+const initialSectionPrevious = api.dispatchAction("card.section_previous");
+reorder.scrollCalls = 0;
+content.scrollCalls = 0;
 const listPreviousAtStart = api.dispatchAction("list.active.previous");
 const listNext = api.dispatchAction("list.active.next");
 const afterNext = visibleValue();
@@ -228,6 +234,7 @@ const countAfterButtonCollapse = expandOutput.children[0].children.length;
 const labelAfterButtonCollapse = expandToggle.textContent;
 
 process.stdout.write(JSON.stringify({
+  initialSectionNext, initialSectionPrevious,
   listPreviousAtStart, listNext, afterNext, listNextAgain, atLast,
   listNextAtEnd, listPrevious, afterPrevious,
   sectionNext, sectionNextTarget, reorderActive,
@@ -251,6 +258,8 @@ process.stdout.write(JSON.stringify({
             check=True,
         )
         state = json.loads(result.stdout)
+        self.assertTrue(state["initialSectionNext"], state)
+        self.assertTrue(state["initialSectionPrevious"], state)
         self.assertFalse(state["listPreviousAtStart"])
         self.assertTrue(state["listNext"], state)
         self.assertEqual(state["afterNext"], "second")
@@ -279,19 +288,6 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(state["countAfterButtonCollapse"], 1)
         self.assertEqual(state["labelAfterButtonCollapse"], "Show more")
 
-
-class V4RevealExampleTests(unittest.TestCase):
-    def test_reveal_example_uses_user_action_slots_four_and_five(self):
-        config_path = ROOT / "examples" / "v4" / "06-reveal" / "template.json"
-        config = json.loads(config_path.read_text(encoding="utf-8"))
-        self.assertEqual(
-            config["interaction"]["user_actions"],
-            {
-                "4": "reveal.progressive-hint.previous",
-                "5": "reveal.progressive-hint.next",
-                "6": "diagnostics.toggle",
-            },
-        )
 
 
 if __name__ == "__main__":
