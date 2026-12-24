@@ -34,8 +34,8 @@ V4-генерация подключена к CLI. Все восемь шабл�
 | [02-relation-select](02-relation-select/) | — | `2/3`: previous/next option; `6`: diagnostics; `7`: toggle focused option |
 | [03-relation-many-to-many](03-relation-many-to-many/) | — | `2/3`: previous/next option; `4/5`: previous/next question; `6`: diagnostics; `7`: toggle option; `8`: overview |
 | [04-reorder](04-reorder/) | Up/Down: focus row; Shift+Up/Down: move row | `2/3`: focus; `4/5`: move; `6`: diagnostics |
-| [06-reveal](06-reveal/) | Left/Right: previous/next hint | `2/3`: previous/next hint; `6`: diagnostics |
 | [05-answer-regex](05-answer-regex/) | — | — |
+| [06-reveal](06-reveal/) | Left/Right: previous/next hint | `2/3`: previous/next hint; `6`: diagnostics |
 | [07-native-cloze](07-native-cloze/) | — | — |
 | [08-randomized-cloze](08-randomized-cloze/) | — | — |
 
