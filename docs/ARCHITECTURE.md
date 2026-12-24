@@ -217,8 +217,8 @@ V3 repeatable components register scoped `<scope>.next`, `<scope>.previous`, and
 
 V4 uses its own standalone roots and task-specific registrations:
 
-- **Content List — step:** the Content runtime registers `atg-v4-content-list.previous/next` on the List root and marks it as the active list target. The shared `list.active.previous/next` actions therefore work for a v4 Content List in `presentation.mode: "step"`.
-- **Content List — expand:** Show more/Show less works through its on-card button. The current v4 runtime does not register active-list action handlers for `expand`; `list.active.previous/next` therefore does not control these Lists yet.
+- **Content List — step:** the Content runtime registers `atg-v4-content-list.previous/next` on the List root and marks it as the active list target. The shared `list.active.previous/next` actions move through a v4 Content List in `presentation.mode: "step"`.
+- **Content List — expand:** the on-card Show more/Show less button and the shared `list.active.previous/next` actions use the same expand state. `list.active.next` expands the list; `list.active.previous` collapses it.
 - **Relation:** `relation.option_previous`, `relation.option_next`, `relation.question_previous`, `relation.question_next`, `relation.answer_toggle`, and `relation.overview_toggle`. Option-focus actions are view-aware: on Front they move through options; on Back they move through result cards. Question navigation and Overview apply to the Front task.
 - **Reorder:** `reorder.item_focus_previous/next` separates focus from `reorder.item_move_up/down`. Focus actions work on Front and Back; movement applies to the Front attempt.
 - **Reveal:** each Reveal task registers `reveal.<task-id>.previous/next`. These actions are task-scoped rather than aliases of the shared active-list actions.
@@ -228,7 +228,7 @@ Native Cloze currently emits the Anki cloze filter without a section wrapper. It
 
 ### Bindings and validation
 
-The canonical v4 example mappings are documented in [examples/v4/README.md](../examples/v4/README.md). Vocabulary binds Left/Right to active step navigation, Shift+Up/Down to section navigation, R/P to audio replay, and User Actions 1–6 to audio, section, list, and diagnostics actions. Relation, Reorder, and Reveal show task-specific User Action mappings.
+The canonical v4 example mappings are documented in [examples/v4/README.md](../examples/v4/README.md). Vocabulary binds Left/Right to active-list navigation, Shift+Up/Down to section navigation, R/P to audio replay, and User Actions 1–6 to audio, section, list, and diagnostics actions. Slots 4/5 move through Step lists and expand/collapse Expand lists. Relation, Reorder, and Reveal show task-specific User Action mappings.
 
 The v4 config validator currently checks that keyboard actions and User Action values are non-empty strings and that User Action slots are 1–8. It does not yet check that an action name is registered or compatible with the configured nodes; a typo can pass validation. The v3 configuration validator has separate component-aware checks. See the audit for this v4 validation gap.
 
