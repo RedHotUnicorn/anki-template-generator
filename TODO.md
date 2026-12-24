@@ -23,6 +23,16 @@
 - [x] Add dedicated Editorial v4 styling for Reorder: Front ordered rows and drag handles, plus Back position-by-position evaluation.
 - [x] Add the shared Editorial v4 Cloze stylesheet for native cloze spans and Randomized Cloze output; cover manifest loading and generated bundles.
 - [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
+- [ ] **Manually verify PR #183 in Anki Desktop and AnkiMobile.** PR #183 was merged into `dev` on 2026-12-24 and its automated checks passed, but the project owner has not yet tested the merged result in Anki.
+  - Generate `examples/v4/01-vocabulary/template.json` and install the bundle in a separate Anki profile.
+  - Record Anki Desktop version and OS; check Front/Back, Light/Night Mode, and a narrow/mobile-sized layout.
+  - Verify Left/Right for active step List navigation, Shift+Up/Down for section navigation, and R/P for audio replay.
+  - Verify User Actions 1–6: audio replay, section previous/next, active List previous/next, and diagnostics.
+  - Check first/last item boundaries, active section after scrolling, and that hidden List audio is skipped.
+  - Repeat the relevant checks in AnkiMobile and record version/device.
+  - Record any failures before marking the item complete.
+
+See [v4 interaction and client QA](docs/TESTING.md#component-mode-v4-interaction-and-client-qa).
 
 The v4 contract is intentionally breaking. Schema-v3 and schema-v4 Component Mode templates use separate generation paths; Custom HTML remains separate. Old Collection is retired legacy and is not part of v4.
 
