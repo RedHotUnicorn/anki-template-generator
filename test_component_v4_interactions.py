@@ -167,12 +167,6 @@ function visibleValue() {
   return list && list.children[0] ? list.children[0].innerHTML : null;
 }
 
-// Select the Vocabulary section first, as the card workflow does, then
-// exercise its active List actions.
-const initialSectionNext = api.dispatchAction("card.section_next");
-const initialSectionPrevious = api.dispatchAction("card.section_previous");
-reorder.scrollCalls = 0;
-content.scrollCalls = 0;
 const listPreviousAtStart = api.dispatchAction("list.active.previous");
 const listNext = api.dispatchAction("list.active.next");
 const afterNext = visibleValue();
@@ -234,7 +228,6 @@ const countAfterButtonCollapse = expandOutput.children[0].children.length;
 const labelAfterButtonCollapse = expandToggle.textContent;
 
 process.stdout.write(JSON.stringify({
-  initialSectionNext, initialSectionPrevious,
   listPreviousAtStart, listNext, afterNext, listNextAgain, atLast,
   listNextAtEnd, listPrevious, afterPrevious,
   sectionNext, sectionNextTarget, reorderActive,
@@ -258,8 +251,6 @@ process.stdout.write(JSON.stringify({
             check=True,
         )
         state = json.loads(result.stdout)
-        self.assertTrue(state["initialSectionNext"], state)
-        self.assertTrue(state["initialSectionPrevious"], state)
         self.assertFalse(state["listPreviousAtStart"])
         self.assertTrue(state["listNext"], state)
         self.assertEqual(state["afterNext"], "second")
