@@ -103,7 +103,7 @@ __ATG_CARD_SCOPE__ .anki-field-list__controls {
 __ATG_CARD_SCOPE__ .anki-field-list__controls:empty {
   display: none;
 }
-__ATG_CARD_SCOPE__ .anki-field-list__controls--expand {
+__ATG_CARD_SCOPE__ [data-anki-expand-controls] {
   padding: 0;
   border-color: transparent;
   background: transparent;
