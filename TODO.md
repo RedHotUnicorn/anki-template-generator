@@ -103,6 +103,7 @@ The Collection procedures are retained only for targeted maintenance of the froz
 
 ## Deliberately deferred
 
+- **Possible future capability — theme-only regeneration.** Explore whether a user could switch the selected theme and regenerate/update only `Styling` (the theme CSS bundle), without regenerating the Front and Back templates. This is an idea to evaluate, not a committed requirement or a change to the current generation contract.
 - **Retired legacy component — Collection.** It is excluded from active work and from v4. Do not design a one-to-one replacement for it. A v3 legacy implementation may remain in the repository temporarily, but it does not constrain the breaking v4 model. Relation, not Collection, is the v4 model for Select and multi-source categorization.
 - Audit and simplify the configuration surface after the visual composition is established. Look for redundant or derivable options (for example, whether `show_label` can be inferred from the presence of `label`). Preserve an option only when it supports a distinct, real use case; do not combine this cleanup with the current design-composition review.
 
