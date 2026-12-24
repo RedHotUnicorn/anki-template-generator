@@ -15,6 +15,7 @@ from anki_template_generator.component_mode.answer_v4 import (
     render_task_result_node,
 )
 from anki_template_generator.runtime.answer_v4 import load_component_v4_answer_runtime
+from anki_template_generator.config.component_v4 import validate_component_v4_semantics
 
 
 class AnswerRendererTests(unittest.TestCase):
@@ -120,6 +121,31 @@ class AnswerRendererTests(unittest.TestCase):
                 task = dict(self.task, response=response)
                 with self.assertRaises(AnswerRenderError):
                     render_answer_task(task, self.shapes)
+
+    def test_v4_semantic_validator_accepts_optional_response_presentation(self):
+        config_path = ROOT / "examples" / "v4" / "05-answer-regex" / "template.json"
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        config["front"][0]["response"] = {
+            "kind": "text",
+            "placeholder": "Enter answer",
+            "label": "Answer",
+            "show_label": True,
+        }
+        validate_component_v4_semantics(config)
+
+    def test_v4_semantic_validator_rejects_invalid_response_options(self):
+        config_path = ROOT / "examples" / "v4" / "05-answer-regex" / "template.json"
+        base = json.loads(config_path.read_text(encoding="utf-8"))
+        for response, expected in (
+            ({"kind": "text", "show_label": "yes"}, "show_label"),
+            ({"kind": "text", "placeholder": " "}, "placeholder"),
+            ({"kind": "text", "label": ""}, "label"),
+        ):
+            config = json.loads(json.dumps(base))
+            config["front"][0]["response"] = response
+            with self.subTest(response=response):
+                with self.assertRaisesRegex(ValueError, expected):
+                    validate_component_v4_semantics(config)
 
     def test_runtime_keeps_labels_opt_in_and_placeholder_in_field(self):
         runtime = load_component_v4_answer_runtime()
