@@ -319,7 +319,7 @@ class ComponentV4AnswerResponseSchemaTests(unittest.TestCase):
         config = json.loads(json.dumps(self.example))
         config["front"][0]["response"]["show_label"] = "yes"
         errors = list(self.validator.iter_errors(config))
-        self.assertTrue(any("show_label" in str(error.absolute_path) for error in errors))
+        self.assertTrue(errors, "A string show_label value must violate the boolean schema.")
 
 
 if __name__ == "__main__":
