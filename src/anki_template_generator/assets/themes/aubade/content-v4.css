@@ -24,6 +24,13 @@ __ATG_CARD_SCOPE__ .atg-v4-content {
 }
 
 /* Keep the content open; structural rules separate sections, not paragraphs. */
+/* Keep the selected section visible without changing its layout. */
+__ATG_CARD_SCOPE__ .atg-v4-content[data-atg-active-section="true"] {
+  box-shadow:
+    inset 0 1px 0 var(--atg-color-active-marker-strong),
+    inset 0 -1px 0 var(--atg-color-active-marker-strong);
+}
+
 __ATG_CARD_SCOPE__ .atg-v4-content ~ .atg-v4-content {
   border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
 }
