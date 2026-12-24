@@ -28,7 +28,7 @@ The active section is selected from visible sections after initialization and re
 | Content List, `expand` | `list.active.previous` collapses; `list.active.next` expands; on-card button shares the same state | Vocabulary Examples and Mnemonics; User Actions 4/5 |
 | Relation | `relation.option_previous`, `relation.option_next`, `relation.question_previous`, `relation.question_next`, `relation.answer_toggle`, `relation.overview_toggle` | Select binds 2/3, 6, 7. Many-to-many binds 2/3, 4/5, 6, 7, 8 |
 | Reorder | `reorder.item_focus_previous`, `reorder.item_focus_next`, `reorder.item_move_up`, `reorder.item_move_down` | User Actions 2/3 focus and 4/5 move; Up/Down and Shift+Up/Down keyboard bindings |
-| Reveal | `reveal.<task-id>.previous`, `reveal.<task-id>.next` | User Actions 2/3; Left/Right |
+| Reveal | `reveal.<task-id>.previous`, `reveal.<task-id>.next` | User Actions 4/5; Left/Right |
 | Answer | No task-specific action; the learner types into the native text input and Back evaluates it | No custom binding in the canonical example |
 | Native Cloze | No custom action; rendering and cloze card creation are delegated to Anki | No custom binding |
 | Randomized Cloze | No learner-operated action; the runtime chooses one alternative on Front and restores it on Back | No custom binding |
