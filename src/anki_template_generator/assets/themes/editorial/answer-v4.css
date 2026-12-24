@@ -49,6 +49,10 @@ __ATG_CARD_SCOPE__ .atg-v4-answer__input {
   font-size: clamp(1.05rem, 2vw, 1.2rem);
   line-height: 1.4;
 }
+__ATG_CARD_SCOPE__ .atg-v4-answer__input::placeholder {
+  color: var(--atg-color-text-muted);
+  opacity: 1;
+}
 __ATG_CARD_SCOPE__ .atg-v4-answer__input:focus {
   border-bottom: 2px solid var(--atg-color-focus);
   outline: none;
