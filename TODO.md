@@ -1,42 +1,44 @@
 # Follow-up register
 
-## Active phase — Component Mode v4
+## Active phase — v4 family design completion
 
-- [x] Publish the machine-readable v4 JSON Schema and canonical examples.
-- [x] Separate the example tree into `examples/v3/` and `examples/v4/`; keep all v3 examples intact and give each v4 configuration matching raw `note-fields.json` values.
-- [x] Model Select as the one-source case of Relation; keep legacy Collection and standalone Select/Categorize out of v4.
-- [x] Restore automatic GitHub Actions triggers for pushes and pull requests targeting `dev` after the repository became public.
-- [x] Add standard-library configuration-time semantic validation for field references, Shape compatibility, Table descriptors, task/result pairing, Randomized Cloze pairing, Presentation references, and CardConfig field separation.
-- [x] Formally validate the Draft 2020-12 schema against its meta-schema and all eight canonical fixtures in CI using test-only `jsonschema`; no runtime dependency is added.
-- [x] Implement the standalone Shape-aware Scalar/List/Table parser and note-data validation: strict Table row widths and typed values, Relation pool ID uniqueness and expected-pair integrity, and finite unique Reorder positions. This normalized note-data API remains separate from CLI template generation.
-- [x] Define the normalized field-data model and CardConfig resolver. V4 supports per-field List/Table parser-separator overrides only; invalid entries fall back to template defaults with diagnostics. Component-specific overrides remain unsupported until their v4 contracts are defined.
-- [x] Implement the generic Content renderer and Presentation runtime for regular Anki HTML: Scalar pass-through, HTML-aware List rendering, typed text-output Tables, List All/Limit/Expand/Step, and Table sorting/show_columns. The renderer/runtime are integrated into v4 CLI generation and covered by Python/Node tests.
-- [x] Implement the Component Mode v4 Relation renderer/runtime: single-source Select and multi-source many-to-many, both directions, ID-resolved distractors, persisted pair attempts, and set-based Back evaluation. CLI generation and Python/Node tests are in place; dedicated Editorial styling is provided by the Editorial theme.
-- [x] Implement the Component Mode v4 Reorder renderer/runtime: numeric canonical order, shuffled source-row IDs, persisted ordered attempts, focus-versus-move controls, drag/keyboard interaction, and per-position Back evaluation. CLI generation and Python/Node tests are in place; dedicated Editorial styling remains separate.
-- [x] Implement the standalone Component Mode v4 Answer/Regex renderer/runtime: optional random Prompt List selection, text input, Scalar regex validation over the entire response, guarded prompt/answer persistence, and Back restoration/evaluation. CLI integration and full theme assembly remain separate.
-- [x] Implement the Component Mode v4 Reveal renderer/runtime: progressive List disclosure, original/random ordering, stop/cycle behavior, previous/next actions, and card-scoped Editorial CSS. CLI generation and theme-manifest integration are in place.
-- [x] Implement the Native Cloze adapter and Randomized Cloze selection/restoration, including the native Cloze filter, random alternative selection/restoration, and consistent ordinal validation.
-- [x] Add the manifest-backed v4 Theme discovery and scoped stylesheet composition API; integrate it into the v4 CLI generation path. Editorial is the only registered theme.
-- [x] Integrate v4 validation, rendering, dependency-aware runtime assembly, manifest-backed Editorial CSS, and template packaging into the CLI. `generate-all` skips the `note-fields.json` test fixtures.
-- [x] Add the Editorial v4 Content stylesheet for Scalar/List/Table content, role hierarchy, and List Presentation controls.
-- [x] Add dedicated Editorial v4 styling for Relation: Front selection, multi-source Overview, and Back result states.
-- [x] Add dedicated Editorial v4 styling for Reorder: Front ordered rows and drag handles, plus Back position-by-position evaluation.
-- [x] Add the shared Editorial v4 Cloze stylesheet for native cloze spans and Randomized Cloze output; cover manifest loading and generated bundles.
-- [ ] Complete owner-led Anki Desktop and AnkiMobile checks for the generated v4 card families.
-- [ ] **Manually verify PR #183 in Anki Desktop and AnkiMobile.** PR #183 was merged into `dev` on 2026-12-24 and its automated checks passed, but the project owner has not yet tested the merged result in Anki.
-  - Generate `examples/v4/01-vocabulary/template.json` and install the bundle in a separate Anki profile.
-  - Record Anki Desktop version and OS; check Front/Back, Light/Night Mode, and a narrow/mobile-sized layout.
-  - Verify Left/Right for active step List navigation, Shift+Up/Down for section navigation, and R/P for audio replay.
-  - Verify User Actions 1–6: audio replay, section previous/next, active List previous/next, and diagnostics.
-  - Check first/last item boundaries, active section after scrolling, and that hidden List audio is skipped.
-  - Repeat the relevant checks in AnkiMobile and record version/device.
-  - Record any failures before marking the item complete.
+> **ELI5 —** The v4 engine and both visual themes are in place. The next job is to make the individual card families feel finished in both themes, one family at a time.
 
-See [v4 interaction and client QA](docs/TESTING.md#component-mode-v4-interaction-and-client-qa).
+### Delivered foundation
 
-The v4 contract is intentionally breaking. Schema-v3 and schema-v4 Component Mode templates use separate generation paths; Custom HTML remains separate. Old Collection is retired legacy and is not part of v4.
+- [x] Implement the v4 Content, Relation, Reorder, Answer, Reveal, Native Cloze, and Randomized Cloze renderers/runtimes and canonical examples.
+- [x] Register both v4 themes: Editorial and Aubade. Both provide styles for the current seven v4 feature IDs.
+- [x] Integrate v4 validation, rendering, dependency-aware runtime assembly, theme CSS, and install-bundle generation into the CLI.
+- [x] Wire v4 Content Step and Expand lists to active-list User Actions; update the Vocabulary and Reveal example bindings and the 06-reveal User Action slots (PRs #183 and #185).
+- [x] Make Regex Input / Answer Reveal captions optional, add independent input placeholders, quiet Show more controls, and replace the platform-dependent Reorder glyph with a CSS grip (PR #185).
+- [x] Keep automated Python/Node tests, generated-output hashes, and the Theme Preview screenshot checks aligned with the accepted changes.
 
-The post-Activity technical stabilization audit was closed on 2026-12-19. This file tracks the work that remains; completed stabilization items are recorded in [the audit](docs/plans/POST_ACTIVITY_ARCHITECTURE_AUDIT.md).
+### Completed owner verification
+
+- [x] **Verify the merged v4 Vocabulary changes in Anki Desktop and AnkiMobile.** On 2026-12-24 the owner confirmed that the combined interaction and visual changes from PRs #183 and #185 work correctly in Anki. Client and application versions were not recorded.
+- [ ] Verify the remaining v4 families in Anki as each family reaches its visual acceptance checkpoint. This is targeted QA, not a requirement to run a full client/version matrix before unrelated work.
+
+### Next design and delivery steps
+
+The family-by-family scope, visual states, deliverables, and acceptance criteria are in [V4 Family Design Roadmap](docs/plans/V4_FAMILY_DESIGN_ROADMAP.md).
+
+1. **Relation — next.** Review Select and many-to-many concepts in Editorial and Aubade. Cover Front selection, focus versus selected state, question navigation, Overview, and Back result states before making CSS changes.
+2. **Reorder.** Review Front ordering/drag/focus states and Back position-by-position evaluation in both themes.
+3. **Answer.** Review prompt hierarchy, the quiet input/placeholder, focus, and Back feedback states.
+4. **Reveal.** Review progressive disclosure, progress, stop/cycle behavior, and the terminal state.
+5. **Cloze.** Review Native and Randomized Cloze together for typographic consistency while preserving their different rendering/runtime contracts.
+
+For each family: approve the concept first, refine only its existing theme CSS, add Theme Preview coverage and stable visual baselines, then perform the relevant Anki checks. Do not redesign the accepted Vocabulary composition as part of this work.
+
+### Separate technical follow-ups
+
+- [ ] Add direct v4 `audio.replay` integration coverage, including skipping audio inside hidden Content List items.
+- [ ] Add semantic validation for built-in interaction action names and task-scoped targets while preserving the `custom.<name>` extension point.
+- [ ] Keep Native Cloze's lack of a discoverable section root as an explicit integration boundary. Consider a wrapper only for a demonstrated mixed-composition use case and only after testing Anki's native cloze substitution.
+
+The v4 contract is intentionally breaking. Schema-v3 and schema-v4 Component Mode templates use separate generation paths; Custom HTML remains separate. Collection is retired legacy scope and is not part of v4.
+
+The post-Activity technical stabilization audit was closed on 2026-12-19. Completed stabilization items are recorded in [the audit](docs/plans/POST_ACTIVITY_ARCHITECTURE_AUDIT.md).
 
 ## Post-PR #134 maintenance — 2026-12-22
 
@@ -91,7 +93,7 @@ PR #86's shared repeatable-list control rail is already merged. Treat it as the 
 - Preserve established schema, field parsing, Front/Back ordering, User Action slot mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless a separate product decision explicitly changes them.
 - Reuse the shared visual contract, not Concept A's reading layout. Relation and Reorder remain distinct task models with their own UI compositions. Collection is retired and excluded.
 - Do not combine visual delivery with configuration cleanup, broad refactors, or speculative abstractions.
-- **Closure:** the source-level Editorial integration review is complete and recorded in [Integrated Editorial Review](docs/plans/INTEGRATED_EDITORIAL_REVIEW.md). The first Editorial theme is a completed direction. Retro / Brutalist remains a separate future theme and does not block the v4 schema work.
+- **Closure:** the Editorial foundation and the second registered theme, Aubade, are implemented. The next design milestone is family-by-family visual acceptance across both existing themes, starting with Relation; see [V4 Family Design Roadmap](docs/plans/V4_FAMILY_DESIGN_ROADMAP.md).
 
 The detailed behavior-preservation requirements and design references are in [Visual Redesign](docs/plans/VISUAL_REDESIGN.md).
 
@@ -101,6 +103,7 @@ The Collection procedures are retained only for targeted maintenance of the froz
 
 ## Deliberately deferred
 
+- **Possible future capability — theme-only regeneration.** Explore whether a user could switch the selected theme and regenerate/update only `Styling` (the theme CSS bundle), without regenerating the Front and Back templates. This is an idea to evaluate, not a committed requirement or a change to the current generation contract.
 - **Retired legacy component — Collection.** It is excluded from active work and from v4. Do not design a one-to-one replacement for it. A v3 legacy implementation may remain in the repository temporarily, but it does not constrain the breaking v4 model. Relation, not Collection, is the v4 model for Select and multi-source categorization.
 - Audit and simplify the configuration surface after the visual composition is established. Look for redundant or derivable options (for example, whether `show_label` can be inferred from the presence of `label`). Preserve an option only when it supports a distinct, real use case; do not combine this cleanup with the current design-composition review.
 

@@ -84,7 +84,7 @@ The current User Action bridge is documented for AnkiMobile. AnkiDroid-specific 
 
 ## 5. Verification state
 
-PR #183 was merged into `dev` on 2026-12-24. Its CI jobs passed, but the project owner has not yet manually checked the merged changes in Anki Desktop or AnkiMobile. That check is recorded in the root [TODO](../TODO.md) and the [manual QA procedure](TESTING.md#component-mode-v4-interaction-and-client-qa).
+PRs #183 and #185 were merged into `dev` on 2026-12-24. After PR #185, the owner manually checked the combined v4 Vocabulary interaction and visual changes in Anki Desktop and AnkiMobile and confirmed that they work. Client/application versions were not recorded. This closes the previously pending Vocabulary QA item; it does not claim that every v4 family or every Anki client/version has been tested.
 
 The focused integration test currently covers:
 - v4 Content List `step` next/previous behavior and boundary returns;
@@ -100,8 +100,7 @@ It does not cover:
 
 ## 6. Recommended order
 
-1. Complete the manual Anki check for PR #183 and record client versions.
-2. Add v4 audio-replay integration tests.
-3. Decide whether Native Cloze needs a wrapper for section/audio discovery.
-4. Add semantic action-name and target-availability validation to the v4 config validator, while preserving the `custom.<name>` extension point.
-5. Extend visual baselines beyond Vocabulary when the v4 layouts are ready for visual acceptance.
+1. Add direct v4 audio-replay integration tests for standalone v4 roots and hidden Content List items.
+2. Add semantic validation for built-in action names and task-scoped targets, preserving the `custom.<name>` extension point.
+3. Keep Native Cloze's no-wrapper behavior unless a concrete mixed-composition use case requires section/audio discovery; any wrapper must be proven compatible with Anki's native cloze filter.
+4. Extend visual coverage family by family after concept and CSS acceptance: Relation first, then Reorder, Answer, Reveal, and Cloze. Add committed baselines only for stable, reviewed layouts.

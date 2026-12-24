@@ -60,7 +60,7 @@ python3 generator.py generate-all examples/v4 --output /tmp/anki-template-v4-qa
 
 For each example, install the generated Front, Back, and Styling according to its `INSTALL.txt`. Use the corresponding `note-fields.json` as the source for manual test-note values; those fixtures are examples of Anki field contents, not input to the generator. Record the Anki client/version, OS/device, and Light/Night Mode used.
 
-### Vocabulary — PR #183 verification
+### Vocabulary — PR #183 / #185 verification
 
 Use `01-vocabulary` and verify:
 
@@ -71,7 +71,7 @@ Use `01-vocabulary` and verify:
 5. Assign User Actions 1–6: audio replay; section previous/next; active List previous/next; diagnostics toggle. Confirm each configured slot reaches the expected action and that a boundary no-op does not move the section.
 6. Check the Show more/Show less buttons on Examples and Mnemonics. For `expand` Lists, User Action 5 expands (Show more) and User Action 4 collapses (Show less); the on-card button uses the same state.
 
-The manual Anki verification recorded for PR #183 remains pending. Node tests cover v4 Step and Expand list actions plus section navigation, but not audio replay in v4 or the native Anki User Action bridge.
+The owner manually verified the combined v4 Vocabulary changes from PRs #183 and #185 in Anki Desktop and AnkiMobile on 2026-12-24 and confirmed that they work. Client/application versions were not recorded. Node tests cover v4 Step and Expand list actions plus section navigation, but direct audio-replay discovery and Anki's native User Action bridge still lack dedicated automated integration coverage.
 
 ### Relation — Select and many-to-many
 
