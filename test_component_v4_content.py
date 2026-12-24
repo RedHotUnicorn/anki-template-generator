@@ -19,6 +19,20 @@ from anki_template_generator.component_mode.content_v4 import (
 from anki_template_generator.runtime.content_v4 import load_component_v4_content_runtime
 
 
+class V4ActiveSectionThemeTests(unittest.TestCase):
+    def test_selected_content_section_marker_is_defined_in_both_v4_themes(self):
+        selector = '.atg-v4-content[data-atg-active-section="true"]'
+        for theme in ("editorial", "aubade"):
+            stylesheet = (
+                ROOT / "src" / "anki_template_generator" / "assets"
+                / "themes" / theme / "content-v4.css"
+            )
+            css = stylesheet.read_text(encoding="utf-8")
+            with self.subTest(theme=theme):
+                self.assertIn(selector, css)
+                self.assertIn("var(--atg-color-active-marker-strong)", css)
+
+
 class ContentRendererTests(unittest.TestCase):
     def setUp(self):
         self.shapes = {

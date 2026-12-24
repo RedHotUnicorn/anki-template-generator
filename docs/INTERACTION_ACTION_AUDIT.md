@@ -15,7 +15,7 @@ The shared Interaction Runtime exposes these global action names:
 | `audio.replay` | Plays one eligible visible audio target, preferring the active section and then later visible sections. Hidden content is skipped. |
 | `diagnostics.toggle` | Opens or closes the diagnostics overlay. Hidden by default. |
 | `card.section_previous` / `card.section_next` | Moves to the adjacent discoverable card section. The v4 selector covers Content, Relation, Reorder, Answer, Reveal, and Randomized Cloze roots, as well as v3 component wrappers. |
-| `list.active.previous` / `list.active.next` | Dispatches to the active list-like control. V3 repeatable lists support Step and Expand, and v3 Hint has progressive reveal behavior. V4 Content currently registers these actions only for `presentation.mode: "step"`. |
+| `list.active.previous` / `list.active.next` | Dispatches to the active list-like control. V3 repeatable lists support Step and Expand, and v3 Hint has progressive reveal behavior. V4 Content supports both Step item navigation and Expand collapse/expand. |
 | `card.scroll_up` / `card.scroll_down` | Scrolls the card by a viewport-relative amount. Available globally; not bound in the canonical v4 examples. |
 
 The active section is selected from visible sections after initialization and recalculated as the card is scrolled. The v4 selector currently does not include Native Cloze, because that node is emitted as a bare Anki cloze filter rather than a section wrapper.
@@ -25,10 +25,10 @@ The active section is selected from visible sections after initialization and re
 | V4 node / task | Available semantic actions | Canonical example mapping |
 |---|---|---|
 | Content List, `step` | `list.active.previous`, `list.active.next` | Vocabulary: User Actions 4/5; Left/Right |
-| Content List, `expand` | No registered global action at present; the on-card Show more/Show less button works | Vocabulary Examples and Mnemonics use the local button |
+| Content List, `expand` | `list.active.previous` collapses; `list.active.next` expands; on-card button shares the same state | Vocabulary Examples and Mnemonics; User Actions 4/5 |
 | Relation | `relation.option_previous`, `relation.option_next`, `relation.question_previous`, `relation.question_next`, `relation.answer_toggle`, `relation.overview_toggle` | Select binds 2/3, 6, 7. Many-to-many binds 2/3, 4/5, 6, 7, 8 |
 | Reorder | `reorder.item_focus_previous`, `reorder.item_focus_next`, `reorder.item_move_up`, `reorder.item_move_down` | User Actions 2/3 focus and 4/5 move; Up/Down and Shift+Up/Down keyboard bindings |
-| Reveal | `reveal.<task-id>.previous`, `reveal.<task-id>.next` | User Actions 2/3; Left/Right |
+| Reveal | `reveal.<task-id>.previous`, `reveal.<task-id>.next` | User Actions 4/5; Left/Right |
 | Answer | No task-specific action; the learner types into the native text input and Back evaluates it | No custom binding in the canonical example |
 | Native Cloze | No custom action; rendering and cloze card creation are delegated to Anki | No custom binding |
 | Randomized Cloze | No learner-operated action; the runtime chooses one alternative on Front and restores it on Back | No custom binding |
@@ -39,12 +39,12 @@ The Relation examples intentionally use User Actions rather than default keyboar
 
 | Example | Keyboard | Anki User Actions |
 |---|---|---|
-| `01-vocabulary` | R/P: audio replay; Left/Right: active step List; Shift+Up/Down: previous/next section | 1: audio; 2/3: section; 4/5: active step List; 6: diagnostics |
+| `01-vocabulary` | R/P: audio replay; Left/Right: active List; Shift+Up/Down: previous/next section | 1: audio; 2/3: section; 4/5: active List (Step: item navigation; Expand: collapse/expand); 6: diagnostics |
 | `02-relation-select` | — | 2/3: option focus; 6: diagnostics; 7: toggle focused option |
 | `03-relation-many-to-many` | — | 2/3: option focus; 4/5: question; 6: diagnostics; 7: toggle; 8: Overview |
 | `04-reorder` | Up/Down: focus; Shift+Up/Down: move | 2/3: focus; 4/5: move; 6: diagnostics |
 | `05-answer-regex` | — | — |
-| `06-reveal` | Left/Right: previous/next hint | 2/3: previous/next hint; 6: diagnostics |
+| `06-reveal` | Left/Right: previous/next hint | 4/5: previous/next hint; 6: diagnostics |
 | `07-native-cloze` | — | — |
 | `08-randomized-cloze` | — | — |
 
@@ -58,11 +58,9 @@ The lack of task-specific bindings for Answer and Cloze is intentional in the cu
 
 **Impact:** a typo such as an unknown Relation action can pass configuration validation and fail only when the action is invoked.
 
-### V4 behavior boundary — Content Expand is not wired to active User Actions
+### Resolved — Content Expand active-list actions
 
-The v4 Content runtime registers scoped `.previous` and `.next` handlers only inside its `step` branch. In `expand` mode, Show more/Show less is implemented as an on-card button, but no corresponding active-list action is registered. PR #183 explicitly scoped the global v4 List actions to `step` mode; this is therefore a documented v3/v4 behavior difference, not a binding accidentally omitted from the Vocabulary example.
-
-**Impact:** `list.active.next/previous` works for Vocabulary Definitions (`step`) but does not expand/collapse the Examples or Mnemonics lists (`expand`). Decide whether v4 should preserve v3 interaction parity, keep the current narrower contract, or expose a distinct semantic action for expansion.
+The v4 Content runtime now registers the shared active-list actions for both `step` and `expand` Lists. For `step`, previous/next changes the visible item; for `expand`, previous collapses and next expands. The on-card Show more/Show less button calls the same state transition. A Node-backed integration test covers action boundaries and both button directions.
 
 ### Native Cloze integration boundary — no discoverable section root
 
@@ -90,6 +88,7 @@ PR #183 was merged into `dev` on 2026-12-24. Its CI jobs passed, but the project
 
 The focused integration test currently covers:
 - v4 Content List `step` next/previous behavior and boundary returns;
+- v4 Content List `expand` through User Actions and the on-card button, including collapse/expand boundaries;
 - section navigation from one standalone v4 root to another;
 - active-section state updates during those movements.
 
@@ -103,7 +102,6 @@ It does not cover:
 
 1. Complete the manual Anki check for PR #183 and record client versions.
 2. Add v4 audio-replay integration tests.
-3. Decide whether v4 Content Expand should expose `list.active.previous/next`, then implement or explicitly close that gap.
-4. Decide whether Native Cloze needs a wrapper for section/audio discovery.
-5. Add semantic action-name and target-availability validation to the v4 config validator, while preserving the `custom.<name>` extension point.
-6. Extend visual baselines beyond Vocabulary when the v4 layouts are ready for visual acceptance.
+3. Decide whether Native Cloze needs a wrapper for section/audio discovery.
+4. Add semantic action-name and target-availability validation to the v4 config validator, while preserving the `custom.<name>` extension point.
+5. Extend visual baselines beyond Vocabulary when the v4 layouts are ready for visual acceptance.

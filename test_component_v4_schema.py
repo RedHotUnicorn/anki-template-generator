@@ -248,8 +248,8 @@ class ComponentV4SchemaTests(unittest.TestCase):
             ],
         )
         self.assertEqual(interaction["user_actions"], {
-            "2": "reveal.progressive-hint.previous",
-            "3": "reveal.progressive-hint.next",
+            "4": "reveal.progressive-hint.previous",
+            "5": "reveal.progressive-hint.next",
             "6": "diagnostics.toggle",
         })
 
@@ -290,6 +290,36 @@ class ComponentV4JsonSchemaValidationTests(unittest.TestCase):
                     [],
                     "\\n".join(error.message for error in errors),
                 )
+
+
+class ComponentV4AnswerResponseSchemaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from jsonschema import Draft202012Validator
+        cls.validator = Draft202012Validator(
+            json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        )
+        cls.example = json.loads(
+            (EXAMPLES_DIR / "05-answer-regex" / "template.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+    def test_answer_response_accepts_optional_label_and_placeholder(self):
+        config = json.loads(json.dumps(self.example))
+        config["front"][0]["response"] = {
+            "kind": "text",
+            "placeholder": "Enter answer",
+            "label": "Answer",
+            "show_label": True,
+        }
+        self.assertEqual(list(self.validator.iter_errors(config)), [])
+
+    def test_answer_response_rejects_invalid_show_label_type(self):
+        config = json.loads(json.dumps(self.example))
+        config["front"][0]["response"]["show_label"] = "yes"
+        errors = list(self.validator.iter_errors(config))
+        self.assertTrue(errors, "A string show_label value must violate the boolean schema.")
 
 
 if __name__ == "__main__":

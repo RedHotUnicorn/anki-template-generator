@@ -1227,6 +1227,7 @@
           button.setAttribute("aria-label", "Show " + (itemCount - visibleCount) + " more items");
           button.textContent = "Show " + (itemCount - visibleCount) + " more";
           var controls = getListControlHost(container, true);
+          controls.setAttribute("data-anki-expand-controls", "");
           controls.appendChild(button);
         }
         if (displayMode === "step") {

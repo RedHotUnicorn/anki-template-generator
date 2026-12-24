@@ -93,6 +93,32 @@ class ThemeTests(unittest.TestCase):
         self.assertIn(".atg-v4-content__next", css)
         self.assertNotIn("box-shadow:", css.split(".atg-v4-content__expand {", 1)[0])
 
+    def test_content_expand_controls_remain_secondary_in_both_themes(self):
+        for theme in ("editorial", "aubade"):
+            css = load_theme_stylesheet(
+                theme,
+                features=("content",),
+                scope_class="atg-{}-content-expand-test".format(theme),
+            )
+            with self.subTest(theme=theme):
+                self.assertIn(".atg-v4-content__expand", css)
+                self.assertIn("font-weight: 500;", css)
+                if theme == "aubade":
+                    self.assertIn("box-shadow: none;", css)
+                    self.assertIn("background: transparent;", css)
+                else:
+                    self.assertIn("color: var(--atg-color-text-muted);", css)
+
+    def test_v3_expand_controls_are_flat_and_muted(self):
+        css = (
+            ROOT / "src" / "anki_template_generator" / "assets"
+            / "themes" / "editorial" / "repeatable.css"
+        ).read_text(encoding="utf-8")
+        self.assertIn("[data-anki-expand-controls]", css)
+        self.assertIn("color: var(--atg-color-control-muted);", css)
+        self.assertIn("font-weight: 500;", css)
+        self.assertIn("font-size: var(--atg-font-size-label);", css)
+
     def test_aubade_relation_styles_cover_front_navigation_overview_and_results(self):
         css = load_theme_stylesheet(
             "aubade",

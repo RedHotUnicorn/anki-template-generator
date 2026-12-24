@@ -128,6 +128,22 @@ class ReorderRendererTests(unittest.TestCase):
         self.assertIn("{{Clauses}}", front.split("<noscript>", 1)[1])
         self.assertIn("{{Clauses}}", back.split("<noscript>", 1)[1])
 
+    def test_mobile_drag_handle_uses_css_grip_not_a_font_glyph(self):
+        runtime = (
+            ROOT / "src" / "anki_template_generator" / "assets"
+            / "runtime" / "reorder_v4.js"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn("↕", runtime)
+        self.assertIn('makeElement(doc, "button", "atg-v4-reorder__handle", "")', runtime)
+        for theme in ("editorial", "aubade"):
+            css = (
+                ROOT / "src" / "anki_template_generator" / "assets"
+                / "themes" / theme / "reorder-v4.css"
+            ).read_text(encoding="utf-8")
+            with self.subTest(theme=theme):
+                self.assertIn(".atg-v4-reorder__handle::before", css)
+                self.assertIn("radial-gradient(currentColor", css)
+
     def test_runtime_loader_includes_v4_dependencies_in_order(self):
         runtime = load_component_v4_reorder_runtime()
         tokenizer = runtime.index("AnkiTemplateTableTokenizer")

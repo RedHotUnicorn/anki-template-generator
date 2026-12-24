@@ -28,6 +28,16 @@ __ATG_CARD_SCOPE__ .atg-v4-content ~ .atg-v4-content {
   border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
 }
 
+/* Keep the selected section visible without changing its layout. */
+__ATG_CARD_SCOPE__ .atg-v4-content[data-atg-active-section="true"] {
+  background-image:
+    linear-gradient(var(--atg-color-active-marker-strong), var(--atg-color-active-marker-strong)),
+    linear-gradient(var(--atg-color-active-marker-strong), var(--atg-color-active-marker-strong));
+  background-position: top left, bottom left;
+  background-repeat: no-repeat;
+  background-size: 100% 1px, 100% 1px;
+}
+
 __ATG_CARD_SCOPE__ .atg-v4-content--focus {
   max-width: 100%;
   margin: 0 0 2rem;
@@ -244,16 +254,30 @@ __ATG_CARD_SCOPE__ .atg-v4-content__expand {
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__previous:hover:not(:disabled),
-__ATG_CARD_SCOPE__ .atg-v4-content__next:hover:not(:disabled),
-__ATG_CARD_SCOPE__ .atg-v4-content__expand:hover:not(:disabled) {
+__ATG_CARD_SCOPE__ .atg-v4-content__next:hover:not(:disabled) {
   background: var(--atg-color-surface-soft);
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__previous:active:not(:disabled),
-__ATG_CARD_SCOPE__ .atg-v4-content__next:active:not(:disabled),
-__ATG_CARD_SCOPE__ .atg-v4-content__expand:active:not(:disabled) {
+__ATG_CARD_SCOPE__ .atg-v4-content__next:active:not(:disabled) {
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--atg-color-border-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__expand {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--atg-color-text-muted-strong);
+  font-weight: 500;
+}
+__ATG_CARD_SCOPE__ .atg-v4-content__expand:hover:not(:disabled),
+__ATG_CARD_SCOPE__ .atg-v4-content__expand:active:not(:disabled) {
+  transform: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--atg-color-text-strong);
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__previous:disabled,
@@ -283,8 +307,7 @@ __ATG_CARD_SCOPE__ .atg-v4-content__expand:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   __ATG_CARD_SCOPE__ .atg-v4-content__previous:hover:not(:disabled),
-  __ATG_CARD_SCOPE__ .atg-v4-content__next:hover:not(:disabled),
-  __ATG_CARD_SCOPE__ .atg-v4-content__expand:hover:not(:disabled) {
+  __ATG_CARD_SCOPE__ .atg-v4-content__next:hover:not(:disabled) {
     transform: translate(-1px, -1px);
     box-shadow: calc(var(--atg-button-shadow-offset) + 1px) calc(var(--atg-button-shadow-offset) + 1px) 0 var(--atg-color-border-strong);
   }
@@ -313,8 +336,7 @@ __ATG_CARD_SCOPE__ .atg-v4-content__expand:focus-visible {
   }
 
   __ATG_CARD_SCOPE__ .atg-v4-content__previous,
-  __ATG_CARD_SCOPE__ .atg-v4-content__next,
-  __ATG_CARD_SCOPE__ .atg-v4-content__expand {
+  __ATG_CARD_SCOPE__ .atg-v4-content__next {
     box-shadow: 2px 2px 0 var(--atg-color-border-strong);
   }
 }

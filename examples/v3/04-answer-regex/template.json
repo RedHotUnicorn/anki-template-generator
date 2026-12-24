@@ -14,7 +14,7 @@
       "id": "main_qa",
       "field": "AnswerRegex",
       "questions_field": "Questions",
-      "placeholder": "Введите ответ"
+      "placeholder": "Enter answer"
     }
   ],
   "back": [

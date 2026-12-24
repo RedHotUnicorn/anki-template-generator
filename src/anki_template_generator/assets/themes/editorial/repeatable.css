@@ -103,22 +103,28 @@ __ATG_CARD_SCOPE__ .anki-field-list__controls {
 __ATG_CARD_SCOPE__ .anki-field-list__controls:empty {
   display: none;
 }
+__ATG_CARD_SCOPE__ [data-anki-expand-controls] {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
 __ATG_CARD_SCOPE__ .anki-field-list__toggle {
   box-sizing: border-box;
   min-height: var(--atg-control-min-height);
   margin: 0;
-  padding: 0.25rem 0.75rem;
+  padding: 0.25rem 0.5rem;
   border: 0;
-  border-radius: var(--atg-radius-pill);
+  border-radius: var(--atg-radius-control);
   background: transparent;
-  color: var(--atg-color-accent-strong);
+  color: var(--atg-color-control-muted);
   font: inherit;
-  font-size: var(--atg-font-size-caption);
-  font-weight: 600;
+  font-size: var(--atg-font-size-label);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
-__ATG_CARD_SCOPE__ .anki-field-list__toggle:hover { color: var(--atg-color-accent-deep); }
+__ATG_CARD_SCOPE__ .anki-field-list__toggle:hover { color: var(--atg-color-text-muted-strong); }
 __ATG_CARD_SCOPE__ .anki-field-list__step-navigation {
   display: flex;
   align-items: center;

@@ -7,7 +7,13 @@ from anki_template_generator.rendering.html import _component_field_guard
 
 def render_regex_input_component(component):
     """Render a plain answer input and optional equivalent question prompts."""
-    placeholder = html.escape(component.get("placeholder", "Введите ответ"), quote=True)
+    placeholder_value = component.get("placeholder")
+    placeholder = (
+        ' placeholder="' + html.escape(placeholder_value, quote=True) + '"'
+        if placeholder_value is not None else ""
+    )
+    show_label = component.get("show_label", False)
+    answer_label = html.escape(component.get("label", "Your answer"), quote=True)
 
     questions_markup = ""
     questions_field = component.get("questions_field")
@@ -18,8 +24,11 @@ def render_regex_input_component(component):
         questions_markup = (
             "{{#" + questions_field + "}}"
             '<section class="anki-regex-input__questions">'
-            '<span class="anki-regex-input__caption">Question</span>'
-            '<div class="anki-field-list anki-regex-input__questions-list" '
+            + (
+                '<span class="anki-regex-input__caption">Question</span>'
+                if show_label else ""
+            )
+            + '<div class="anki-field-list anki-regex-input__questions-list" '
             'data-anki-list data-anki-random-question '
             'data-anki-field="' + html.escape(questions_field, quote=True) + '" '
             'data-separator="' + separator + '" '
@@ -44,10 +53,16 @@ def render_regex_input_component(component):
         'data-anki-regex-input' + state_attributes + '>'
         + questions_markup
         + '<label class="anki-regex-input__form">'
-        '<span class="anki-regex-input__caption">Your answer</span>'
-        '<input class="anki-regex-input__answer" type="text" '
-        'data-anki-regex-answer placeholder="' + placeholder + '" '
-        'autocomplete="off" autocapitalize="off" spellcheck="false">'
+        + (
+            '<span class="anki-regex-input__caption">' + answer_label + '</span>'
+            if show_label else ""
+        )
+        + '<input class="anki-regex-input__answer" type="text" '
+        'data-anki-regex-answer' + placeholder
+        + ' aria-label="' + (
+            answer_label if show_label else
+            html.escape(placeholder_value, quote=True) if placeholder_value else "Answer"
+        ) + '" autocomplete="off" autocapitalize="off" spellcheck="false">'
         '</label></section>'
     )
     return _component_field_guard(component["field"], markup)

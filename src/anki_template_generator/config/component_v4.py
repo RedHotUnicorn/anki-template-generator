@@ -165,8 +165,27 @@ class _ComponentV4SemanticValidator:
                 response = node.get("response")
                 if isinstance(response, Mapping):
                     self._check_properties(
-                        response, {"kind"}, path + ".response", required={"kind"}
+                        response,
+                        {"kind", "placeholder", "label", "show_label"},
+                        path + ".response",
+                        required={"kind"},
                     )
+                    for option in ("placeholder", "label"):
+                        value = response.get(option)
+                        if option in response and (
+                            not isinstance(value, str) or not value.strip()
+                        ):
+                            self.error(
+                                path + ".response." + option,
+                                "must be non-empty text",
+                            )
+                    if "show_label" in response and not isinstance(
+                        response["show_label"], bool
+                    ):
+                        self.error(
+                            path + ".response.show_label",
+                            "must be a boolean",
+                        )
                 evaluation = node.get("evaluation")
                 if isinstance(evaluation, Mapping):
                     self._check_properties(

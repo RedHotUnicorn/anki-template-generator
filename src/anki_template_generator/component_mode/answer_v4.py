@@ -63,9 +63,28 @@ def _answer_config(node, field_content):
     response = node.get("response")
     if not isinstance(response, Mapping) or response.get("kind") != "text":
         raise AnswerRenderError("Answer response must use kind 'text'.")
+    response_config = {
+        "kind": "text",
+        "show_label": response.get("show_label", False),
+    }
+    if not isinstance(response_config["show_label"], bool):
+        raise AnswerRenderError("Answer response.show_label must be a boolean.")
+    for option in ("label", "placeholder"):
+        value = response.get(option)
+        if value is not None:
+            if not isinstance(value, str) or not value.strip():
+                raise AnswerRenderError(
+                    "Answer response.{} must be non-empty text.".format(option)
+                )
+            response_config[option] = value
     if prompt and prompt.get("choose", "random_one") != "random_one":
         raise AnswerRenderError("Answer prompt supports only choose 'random_one'.")
-    return {"id": task_id, "prompt": prompt_field, "pattern": pattern_field}
+    return {
+        "id": task_id,
+        "prompt": prompt_field,
+        "pattern": pattern_field,
+        "response": response_config,
+    }
 
 
 def _field_ref(reference, field_content, path, shape, optional=False):

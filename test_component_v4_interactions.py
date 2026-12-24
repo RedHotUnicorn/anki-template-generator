@@ -183,11 +183,60 @@ const sectionPrevious = api.dispatchAction("card.section_previous");
 const sectionPreviousTarget = content.scrollCalls || 0;
 const contentActive = content.getAttribute("data-atg-active-section");
 
+// A second Content List uses Expand presentation. Its button and active-list
+// actions must share the same state, with no-op boundaries in both directions.
+const expandContent = new Element("section", "atg-v4-content", { top: 560, bottom: 600 });
+expandContent.setAttribute("data-atg-v4-content", "");
+expandContent.setAttribute("data-atg-v4-field", "Mnemonics");
+root.appendChild(expandContent);
+const expandSource = new Element("template");
+expandSource.setAttribute("data-atg-v4-source", "");
+expandSource.innerHTML = "alpha|beta|gamma";
+const expandOutput = new Element("div");
+expandOutput.setAttribute("data-atg-v4-output", "");
+const expandControls = new Element("div");
+expandControls.setAttribute("data-atg-v4-controls", "");
+expandContent.appendChild(expandSource);
+expandContent.appendChild(expandOutput);
+expandContent.appendChild(expandControls);
+expandContent.map["[data-atg-v4-source]"] = expandSource;
+expandContent.map["[data-atg-v4-output]"] = expandOutput;
+expandContent.map["[data-atg-v4-controls]"] = expandControls;
+expandContent.setAttribute("data-atg-v4-config", JSON.stringify({
+  field: "Mnemonics",
+  shape: "list",
+  separator: "|",
+  role: "hint",
+  presentation: { mode: "expand", initial_visible: 1 }
+}));
+window.AnkiTemplateV4Content.initializeNode(expandContent);
+const sectionNextToReorder = api.dispatchAction("card.section_next");
+const sectionNextToExpand = api.dispatchAction("card.section_next");
+const expandActive = expandContent.getAttribute("data-atg-active-section");
+const expandedByAction = api.dispatchAction("list.active.next");
+const countAfterActionExpand = expandOutput.children[0].children.length;
+const labelAfterActionExpand = expandControls.children[0].textContent;
+const collapsedByAction = api.dispatchAction("list.active.previous");
+const countAfterActionCollapse = expandOutput.children[0].children.length;
+const collapsedAtBoundary = api.dispatchAction("list.active.previous");
+const expandToggle = expandControls.children[0];
+expandToggle.click();
+const countAfterButtonExpand = expandOutput.children[0].children.length;
+const labelAfterButtonExpand = expandToggle.textContent;
+expandToggle.click();
+const countAfterButtonCollapse = expandOutput.children[0].children.length;
+const labelAfterButtonCollapse = expandToggle.textContent;
+
 process.stdout.write(JSON.stringify({
   listPreviousAtStart, listNext, afterNext, listNextAgain, atLast,
   listNextAtEnd, listPrevious, afterPrevious,
   sectionNext, sectionNextTarget, reorderActive,
-  sectionPrevious, sectionPreviousTarget, contentActive
+  sectionPrevious, sectionPreviousTarget, contentActive,
+  sectionNextToReorder, sectionNextToExpand, expandActive,
+  expandedByAction, countAfterActionExpand, labelAfterActionExpand,
+  collapsedByAction, countAfterActionCollapse, collapsedAtBoundary,
+  countAfterButtonExpand, labelAfterButtonExpand,
+  countAfterButtonCollapse, labelAfterButtonCollapse
 }));
 """
         result = subprocess.run(
@@ -216,6 +265,20 @@ process.stdout.write(JSON.stringify({
         self.assertTrue(state["sectionPrevious"])
         self.assertEqual(state["sectionPreviousTarget"], 1)
         self.assertEqual(state["contentActive"], "true")
+        self.assertTrue(state["sectionNextToReorder"], state)
+        self.assertTrue(state["sectionNextToExpand"], state)
+        self.assertEqual(state["expandActive"], "true")
+        self.assertTrue(state["expandedByAction"], state)
+        self.assertEqual(state["countAfterActionExpand"], 3)
+        self.assertEqual(state["labelAfterActionExpand"], "Show less")
+        self.assertTrue(state["collapsedByAction"], state)
+        self.assertEqual(state["countAfterActionCollapse"], 1)
+        self.assertFalse(state["collapsedAtBoundary"])
+        self.assertEqual(state["countAfterButtonExpand"], 3)
+        self.assertEqual(state["labelAfterButtonExpand"], "Show less")
+        self.assertEqual(state["countAfterButtonCollapse"], 1)
+        self.assertEqual(state["labelAfterButtonCollapse"], "Show more")
+
 
 
 if __name__ == "__main__":

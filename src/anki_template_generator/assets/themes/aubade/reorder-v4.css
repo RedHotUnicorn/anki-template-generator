@@ -132,10 +132,6 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__handle {
   background: var(--atg-color-surface-button);
   box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong);
   color: var(--atg-color-text-strong);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 1.3rem;
-  font-weight: 800;
-  line-height: 1;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -145,6 +141,17 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__handle {
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__handle:hover {
   background: var(--atg-color-surface-soft);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-reorder__handle::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 18px;
+  background-image: radial-gradient(currentColor 1.2px, transparent 1.4px);
+  background-position: center;
+  background-size: 6px 6px;
+  background-repeat: repeat;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__handle:active {

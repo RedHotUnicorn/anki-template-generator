@@ -133,7 +133,8 @@ The initial contract supports:
 
 - optional Prompt source, normally a List;
 - `choose: "random_one"` when one prompt is selected from alternatives;
-- text response;
+- text response with an optional in-field `placeholder`;
+- optional visible response caption through `response.show_label` (default `false`) and `response.label`;
 - Regex evaluation using a pattern from a Scalar field.
 
 The attempt stores the chosen prompt index and entered text. `task_result` on Back restores the same prompt and evaluation result.
