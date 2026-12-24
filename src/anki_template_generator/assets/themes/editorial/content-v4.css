@@ -215,10 +215,18 @@ __ATG_CARD_SCOPE__ .atg-v4-content__expand {
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__previous:hover:not(:disabled),
-__ATG_CARD_SCOPE__ .atg-v4-content__next:hover:not(:disabled),
-__ATG_CARD_SCOPE__ .atg-v4-content__expand:hover:not(:disabled) {
+__ATG_CARD_SCOPE__ .atg-v4-content__next:hover:not(:disabled) {
   background: var(--atg-color-accent-overlay);
   color: var(--atg-color-accent-strong);
+}
+
+__ATG_CARD_SCOPE__ .atg-v4-content__expand {
+  color: var(--atg-color-text-muted);
+  font-weight: 500;
+}
+__ATG_CARD_SCOPE__ .atg-v4-content__expand:hover:not(:disabled) {
+  background: transparent;
+  color: var(--atg-color-text-muted-strong);
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__previous:disabled,
