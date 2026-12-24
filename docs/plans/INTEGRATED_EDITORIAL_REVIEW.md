@@ -1,7 +1,7 @@
 # Integrated Editorial review
 
 **Date:** 2026-12-22  
-**Status:** source-level review completed; no immediate production change identified.
+**Status:** Editorial source-level review completed on 2026-12-22; no immediate production change identified. This report is scoped to Editorial and predates the later implementation of Aubade.
 
 ## ELI5 summary
 
@@ -109,7 +109,7 @@ The existing testing procedures remain regression references. Do not repeat thes
 1. **No independent Anki rendering in this review.** Source inspection cannot replace Anki’s template renderer/WebView. The owner-confirmed checks above remain the evidence for the specific behaviors tested.
 2. **No full client matrix.** Not every Anki client/version, especially AnkiDroid User Action behavior, is covered. This is a known platform boundary, not a reason to block unrelated work.
 3. **Authored Rich Content is trusted.** The generator wraps the field but does not sanitize arbitrary user HTML or manage media files. This is the documented product contract.
-4. **No second theme yet.** Only Editorial is implemented. Retro / Brutalist remains a separate future theme design/implementation phase; avoid building a speculative theme framework first.
+4. **This is not a cross-theme review.** The findings here concern Editorial only. Aubade has since been registered and implemented as the second v4 theme; family-by-family visual acceptance across both themes is tracked in [V4 Family Design Roadmap](V4_FAMILY_DESIGN_ROADMAP.md).
 5. **Repeatable-list no-JavaScript presentation.** Basic Text keeps the original Anki field content visible when JavaScript is unavailable, but the delimited source is not transformed into individual list items. This preserves the information, not the enhanced list presentation. Whether that is sufficient for the product’s “readable without JS” requirement is a product-level acceptance question, not a confirmed defect in the current runtime.
 6. **No need for a broad refactor.** The CSS and runtime boundaries are already sufficiently explicit for the current component families. Extend only in response to a concrete use case or a demonstrated defect.
 
@@ -117,4 +117,4 @@ The existing testing procedures remain regression references. Do not repeat thes
 
 The integrated source-level review is complete. No immediate production CSS, JavaScript, schema, or dependency change is recommended.
 
-Keep schema v3 and the current component boundaries. Keep Collection frozen for its planned future deactivation; do not remove its implementation or example before an approved replacement/migration decision. The next substantive design milestone, when prioritized by the owner, is the separate Retro / Brutalist theme—not a generic component engine or a redesign of already accepted components.
+Keep schema v3 and the current component boundaries. Keep Collection frozen for its planned future deactivation; do not remove its implementation or example before an approved replacement/migration decision. This review remains an Editorial-only source review. The next substantive design milestone is family-by-family concept and visual acceptance across the existing Editorial and Aubade themes, starting with Relation; see [V4 Family Design Roadmap](V4_FAMILY_DESIGN_ROADMAP.md).
