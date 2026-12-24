@@ -172,7 +172,7 @@ const hiddenAudio = new Element("audio", "", { top: 265, bottom: 285 });
 let hiddenAudioPlays = 0;
 hiddenAudio.play = () => { hiddenAudioPlays += 1; };
 hiddenAudioItem.appendChild(hiddenAudio);
-output.appendChild(hiddenAudioItem);
+output.children[0].appendChild(hiddenAudioItem);
 
 const visibleAudioItem = new Element("div", "", { top: 490, bottom: 520 });
 const visibleAudio = new Element("audio", "", { top: 495, bottom: 515 });
