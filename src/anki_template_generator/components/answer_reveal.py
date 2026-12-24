@@ -13,11 +13,16 @@ def render_answer_reveal_component(component):
     separator = html.escape(content["separator"], quote=True)
     field_substitution = "{{" + questions_field + "}}"
     component_id = html.escape(component["for"], quote=True)
+    show_label = component.get("show_label", False)
+    caption = html.escape(component.get("label", "Question"), quote=True)
     question_markup = (
         "{{#" + questions_field + "}}"
         '<section class="anki-answer-reveal__question">'
-        '<span class="anki-answer-reveal__caption">Question</span>'
-        '<div class="anki-field-list anki-answer-reveal__question-list" '
+        + (
+            '<span class="anki-answer-reveal__caption">' + caption + '</span>'
+            if show_label else ""
+        )
+        + '<div class="anki-field-list anki-answer-reveal__question-list" '
         'data-anki-list data-anki-answer-question-list '
         'data-order="original" data-display-mode="all" '
         'data-item-style="question" '
