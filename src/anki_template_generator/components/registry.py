@@ -78,14 +78,14 @@ COMPONENT_REGISTRY = {
     "regex_input": ComponentDefinition(
         identifier="regex_input",
         repeatable=False,
-        allowed_options=frozenset({"placeholder", "questions_field", "id"}),
+        allowed_options=frozenset({"placeholder", "questions_field", "id", "label", "show_label"}),
         default_item_style=None,
         renderer=render_regex_input_component,
     ),
     "answer_reveal": ComponentDefinition(
         identifier="answer_reveal",
         repeatable=False,
-        allowed_options=frozenset({"for"}),
+        allowed_options=frozenset({"for", "label", "show_label"}),
         default_item_style=None,
         renderer=render_answer_reveal_component,
     ),
