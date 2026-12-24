@@ -66,12 +66,12 @@ Use `01-vocabulary` and verify:
 
 1. Front shows the Term. Back shows the configured Term, Definitions, Examples, and Mnemonics sections in order.
 2. Left/Right navigate the Definitions step List. The first/last item boundaries do nothing and do not wrap.
-3. Shift+Up/Shift+Down move between discoverable sections. Scroll the card and confirm that the active section follows the visible section rather than staying attached to the previous one.
+3. Shift+Up/Shift+Down move between discoverable sections. Confirm that the selected section is visibly marked by horizontal rules in both themes and Light/Night; scrolling should move that marker to the visible section.
 4. R and P both invoke `audio.replay`. Add at least two known audio targets to the note so you can verify target order, and include one inside a hidden List item to confirm hidden audio is skipped.
 5. Assign User Actions 1–6: audio replay; section previous/next; active List previous/next; diagnostics toggle. Confirm each configured slot reaches the expected action and that a boundary no-op does not move the section.
 6. Check the Show more/Show less buttons on Examples and Mnemonics. For `expand` Lists, User Action 5 expands (Show more) and User Action 4 collapses (Show less); the on-card button uses the same state.
 
-This is the manual verification task for merged PR #183. Its Node test covers v4 step-list movement and section navigation, but not audio replay in v4 or the native Anki User Action bridge.
+The manual Anki verification recorded for PR #183 remains pending. Node tests cover v4 Step and Expand list actions plus section navigation, but not audio replay in v4 or the native Anki User Action bridge.
 
 ### Relation — Select and many-to-many
 
