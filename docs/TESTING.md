@@ -48,6 +48,59 @@ Review the changed JSON files under `tests/visual_baselines/` before committing 
 
 Chromium preview and screenshot regression do not run Anki's template engine or establish Anki Desktop/Mobile acceptance. Manual client checks remain separate.
 
+## Component Mode v4 interaction and client QA
+
+> **ELI5 —** CI verifies generated output and selected browser behavior. This checklist verifies the generated cards in Anki itself, including native User Action callbacks and WebView behavior.
+
+Generate the canonical examples:
+
+~~~bash
+python3 generator.py generate-all examples/v4 --output /tmp/anki-template-v4-qa
+~~~
+
+For each example, install the generated Front, Back, and Styling according to its `INSTALL.txt`. Use the corresponding `note-fields.json` as the source for manual test-note values; those fixtures are examples of Anki field contents, not input to the generator. Record the Anki client/version, OS/device, and Light/Night Mode used.
+
+### Vocabulary — PR #183 verification
+
+Use `01-vocabulary` and verify:
+
+1. Front shows the Term. Back shows the configured Term, Definitions, Examples, and Mnemonics sections in order.
+2. Left/Right navigate the Definitions step List. The first/last item boundaries do nothing and do not wrap.
+3. Shift+Up/Shift+Down move between discoverable sections. Scroll the card and confirm that the active section follows the visible section rather than staying attached to the previous one.
+4. R and P both invoke `audio.replay`. Add at least two known audio targets to the note so you can verify target order, and include one inside a hidden List item to confirm hidden audio is skipped.
+5. Assign User Actions 1–6: audio replay; section previous/next; active List previous/next; diagnostics toggle. Confirm each configured slot reaches the expected action and that a boundary no-op does not move the section.
+6. Check the Show more/Show less buttons on Examples and Mnemonics. Note that v4 `expand` Lists currently use their on-card controls; active `list.active.previous/next` bindings are registered only for `step` Lists.
+
+This is the manual verification task for merged PR #183. Its Node test covers v4 step-list movement and section navigation, but not audio replay in v4 or the native Anki User Action bridge.
+
+### Relation — Select and many-to-many
+
+For `02-relation-select`, assign User Actions 2/3 to move option focus, 6 to diagnostics, and 7 to toggle the focused option. Check focus separately from selected state, both boundaries, touch/tap selection, and Back evaluation.
+
+For `03-relation-many-to-many`, additionally assign 4/5 to previous/next question and 8 to Overview. Confirm that assignments survive question changes and Overview transitions; on Back, verify matched, missing, and extra pairs. Check that the same 2/3 focus actions move through result cards on Back.
+
+### Reorder
+
+For `04-reorder`, assign 2/3 to focus and 4/5 to move the focused row. Check the first/last boundaries, keyboard Up/Down focus, Shift+Up/Down movement, pointer-handle dragging, and exact Front-to-Back order restoration. Try numeric positions such as 2 and 10 to confirm numeric rather than lexical evaluation.
+
+### Reveal
+
+For `06-reveal`, test the on-card reveal button, Left/Right, and User Actions 2/3. Check that Previous never restores the initial placeholder, and verify both `stop` and `cycle` behavior with representative configurations.
+
+### Answer and Cloze
+
+For `05-answer-regex`, enter correct, incorrect, and empty answers; confirm that Back restores the same randomly selected prompt and reports the expected result.
+
+For `07-native-cloze`, use an Anki Cloze note type and confirm that Anki performs its native cloze deletion and card generation.
+
+For `08-randomized-cloze`, confirm that Front selects one alternative and Back restores the same alternative. Keep the same set of cloze ordinals in every alternative. These three examples intentionally have no custom User Action mapping in the current contract.
+
+### Shared client checks
+
+Repeat the relevant interactions in AnkiMobile, Night Mode, and a narrow phone layout. Verify that controls remain tappable, focus/selected states are distinct, section headings do not collide with controls, and the card can still scroll normally. AnkiDroid-specific User Action integration is not implemented; do not treat AnkiMobile coverage as AnkiDroid coverage.
+
+Use [Interaction Action Audit](INTERACTION_ACTION_AUDIT.md) for the complete mapping and known runtime/test gaps. Chromium preview and Node tests are not substitutes for these Anki checks.
+
 ## Repeatable step-navigation visibility
 
 The `step` display mode adds Previous/Next controls to the component heading. When `show_label` is false, the heading text remains hidden but the navigation controls must still be visible and keyboard/User Action navigation must continue to work. Verify this on Definition List and Example List with labels both enabled and disabled.
