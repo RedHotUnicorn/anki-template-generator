@@ -292,5 +292,35 @@ class ComponentV4JsonSchemaValidationTests(unittest.TestCase):
                 )
 
 
+class ComponentV4AnswerResponseSchemaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from jsonschema import Draft202012Validator
+        cls.validator = Draft202012Validator(
+            json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        )
+        cls.example = json.loads(
+            (EXAMPLES_DIR / "05-answer-regex" / "template.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+    def test_answer_response_accepts_optional_label_and_placeholder(self):
+        config = json.loads(json.dumps(self.example))
+        config["front"][0]["response"] = {
+            "kind": "text",
+            "placeholder": "Enter answer",
+            "label": "Answer",
+            "show_label": True,
+        }
+        self.assertEqual(list(self.validator.iter_errors(config)), [])
+
+    def test_answer_response_rejects_invalid_show_label_type(self):
+        config = json.loads(json.dumps(self.example))
+        config["front"][0]["response"]["show_label"] = "yes"
+        errors = list(self.validator.iter_errors(config))
+        self.assertTrue(any("show_label" in str(error.absolute_path) for error in errors))
+
+
 if __name__ == "__main__":
     unittest.main()
