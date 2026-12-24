@@ -28,9 +28,12 @@ __ATG_CARD_SCOPE__ .atg-v4-content ~ .atg-v4-content {
 
 /* Keep the selected section visible without changing its layout. */
 __ATG_CARD_SCOPE__ .atg-v4-content[data-atg-active-section="true"] {
-  box-shadow:
-    inset 0 1px 0 var(--atg-color-active-marker-strong),
-    inset 0 -1px 0 var(--atg-color-active-marker-strong);
+  background-image:
+    linear-gradient(var(--atg-color-active-marker-strong), var(--atg-color-active-marker-strong)),
+    linear-gradient(var(--atg-color-active-marker-strong), var(--atg-color-active-marker-strong));
+  background-position: top left, bottom left;
+  background-repeat: no-repeat;
+  background-size: 100% 1px, 100% 1px;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content--focus {
