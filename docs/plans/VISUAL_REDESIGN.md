@@ -1,6 +1,6 @@
 # Editorial Visual Redesign
 
-**Status:** Concept A / Lexicographic Entry is accepted in production; the shared Editorial foundation is consolidated; Categorize and Sequence have task-specific Editorial compositions. The supporting-component phase is complete: Hint, Regex Input, and Rich Content have owner-confirmed Anki checks. The integrated source-level Editorial review was completed on 2026-12-22 and is recorded in [Integrated Editorial Review](INTEGRATED_EDITORIAL_REVIEW.md). Collection is frozen legacy scope with future deactivation intended; its implementation and schema v3 behavior remain in place during migration planning. No full Anki client matrix is claimed.
+**Status:** The accepted Vocabulary / Lexicographic Entry composition and shared Editorial foundation are in production. Categorize and Sequence retain task-specific Editorial layouts. Aubade is the second registered v4 theme and provides styles for the current v4 feature families. On 2026-12-24 the owner confirmed the latest v4 Vocabulary interaction and visual changes in Anki Desktop and AnkiMobile. The next design cycle is family-by-family concept and visual acceptance across the two existing themes, starting with Relation. Collection remains frozen legacy scope; no full Anki client matrix is claimed.
 
 **Started:** 2026-12-19  
 **Predecessor:** Visual Polish (completed 2026-12-19)  
@@ -853,52 +853,49 @@ The review found no source-level release blocker and no justified immediate CSS/
 
 **Exit condition met for source review:** the retained card families are internally consistent at the implementation level, with focused owner Anki checks recorded. This does not claim that an assistant independently ran Anki or that every client/version combination has passed a full matrix.
 
-### Phase 8 — Design the Retro / Brutalist theme
+### Phase 8 — Extend family-specific design coverage across Editorial and Aubade
 
-Start this phase only after the Editorial theme is complete and accepted. The owner identified [Obsidian Aubade](https://github.com/DuckTapeKiller/obsidian-aubade) as a reference. Treat it as a source of design principles, not a stylesheet to transplant.
+Both visual themes are already registered and implemented. The next design task is to bring the remaining v4 families to the same level of deliberate composition as Vocabulary, without forcing them into the Lexicographic Entry layout.
 
-Explore and agree a distinct Anki-card visual direction based on selected principles:
+Use [V4 Family Design Roadmap](V4_FAMILY_DESIGN_ROADMAP.md) as the working sequence:
 
-- Strict geometry and square corners rather than rounded, soft surfaces.
-- Strong, deliberate borders and high contrast, with colour used semantically.
-- Tactile controls with offset, hard-edged shadows and a clear pressed state.
-- Monospaced typography for selected interface/meta roles, paired with a body face that remains comfortable for reading.
-- Optional restrained pinstripe / patterned heading details where they reinforce hierarchy rather than decorate every section.
-- Its own coherent Light and Night palettes.
+1. **Relation:** start with single-source Select and multi-source many-to-many. Review Front selection, distinct focus/selected states, question navigation, Overview, and Back result states.
+2. **Reorder:** review the Front ordered rows, grip/focus/move behavior, and Back position-by-position comparison.
+3. **Answer:** review prompt hierarchy, the optional quiet label and placeholder, input focus, and Back feedback states.
+4. **Reveal:** review progressive disclosure, progress, stop/cycle behavior, and the terminal state.
+5. **Cloze:** review Native and Randomized Cloze as related visual treatments while preserving their different rendering/runtime contracts.
 
-Aubade styles the entire Obsidian application; this project styles only the content region inside an Anki card. Do not reproduce Obsidian panes, tabs, sidebars, workspace chrome, or mobile navigation. Do not copy the full Aubade CSS bundle or embed its entire font collection. Select only suitable typefaces after checking their licence, offline availability, and generated bundle-size cost.
+For every family, prepare the same representative content and interaction states for Editorial and Aubade. Concept boards are review artifacts: do not change production CSS until the composition is accepted.
 
-**Deliverable:** an approved Retro / Brutalist card concept using the same representative content and interaction cases as Editorial, before production CSS is changed.
+**Deliverable:** an owner-approved family concept that shows the important reading/task states at phone and desktop sizes and defines how the family uses the existing shared active, focus, selected, disabled, and result-state contract.
 
-### Phase 9 — Implement the second theme
+### Phase 9 — Implement and visually protect each accepted family
 
-Add the Retro / Brutalist theme as a separate CSS asset set. Reuse existing component HTML, field parsing, JS runtime, semantic component classes, and interaction-state attributes. The second theme must not inherit Editorial's typography, palette, corner radii, heading layout, or surface decisions accidentally.
+After a concept is accepted, refine only the relevant existing theme CSS. Reuse component markup, semantic classes, and runtime state hooks. Do not introduce a new schema option, renderer, runtime branch, generic composition engine, or theme abstraction to reproduce a drawing.
 
-Only when its visual design is accepted, extend the existing `theme` selection from the current `editorial` value to a second explicit theme identifier. Keep theme selection simple and validated; do not add a generic theme API, per-component skin DSL, or a proliferation of visual configuration settings.
+Add or extend Theme Preview cases for the accepted family. Commit screenshot baselines only after the generated layout is visually reviewed and stable; include both themes, Front/Back, phone/desktop, and Light/Night where the preview can represent the state. Keep baselines tied to real canonical examples rather than hand-authored mock data.
 
-Deliver the same card families under the second theme, preserving their task-specific compositions and all existing Anki interaction semantics.
+**Exit condition:** the same canonical configuration renders as a coherent task-specific card in both themes, automated visual coverage protects the accepted layout, and no existing Vocabulary baseline regresses.
 
-**Exit condition:** both themes can generate the same representative card families from the same configs and data, with each theme maintaining its own coherent visual identity.
+### Phase 10 — Owner verification and cross-theme review
 
-### Phase 10 — Multi-theme release review
+For each family whose CSS or interaction behavior changes, install the generated card in Anki and run the focused procedure in [Testing](../TESTING.md). Check the relevant Front/Back states, Light/Night Mode, narrow/mobile and desktop layouts, keyboard/User Actions, first/last boundaries, and long content. Record client/application versions when available. This is targeted acceptance, not a requirement to test every Anki client/version combination for every unrelated change.
 
-Review both themes side by side across Vocabulary Starter, Collection, Categorize, Sequence, and supporting components. Check Light/Night Mode, narrow and desktop layouts, focus/selected/error states, touch targets, reduced motion, media, and long content. Confirm that shared component/runtime changes do not cause visual regressions in either theme.
-
-**Exit condition:** the owner confirms both distinct theme directions work in Anki and remain recognisably different without diverging in component behavior.
+**Exit condition:** the owner confirms the accepted family in Anki Desktop and AnkiMobile, both visual themes remain recognizably distinct, and the existing interaction semantics still work.
 
 ### Working rules and scope control
 
 - A phase is complete only when its generated Anki card meets its exit conditions; a mockup alone does not count.
 - Work one family at a time, with focused PRs and explicit affected behavior.
 - Preserve established schema, field parsing, Front/Back order, User Action mappings, focus/selected semantics, Anki answer-scroll behavior, reduced-motion support, and 44px minimum interactive targets unless separately agreed.
-- Reuse component markup and semantic state hooks across themes, not one theme's visual treatment or composition. Editorial and Retro / Brutalist must remain distinct visual systems.
-- Keep the first theme focused: finish Editorial before starting Retro / Brutalist.
+- Reuse component markup and semantic state hooks across themes, not one theme's visual treatment or composition. Editorial and Aubade must remain distinct visual systems.
+- Both themes already exist. Keep the work focused on family-specific acceptance; do not start a third theme as part of this phase.
 - Do not bundle visual delivery with configuration cleanup, broad refactors, or speculative architecture.
 - Phase 0 closed with the owner's representative Anki review on **2026-12-21**; the Vocabulary Starter / Concept A production baseline was accepted after PR #116 corrected CSS scope selectors. This is focused acceptance, not exhaustive cross-client QA.
 - Phase 2 — Consolidate the Editorial foundation — completed on **2026-12-21** after PR #119 split Lexicographic Entry CSS into ordered source modules without changing generated stylesheet behavior. Categorize's information architecture and Editorial harmonization were delivered in PRs #123/#124; Sequence's Editorial harmonization was delivered in PR #125.
 - Phase 3 — Collection legacy freeze — closed by scope decision on **2026-12-22**. Its current implementation remains available; future deactivation requires a separate approved replacement/migration plan. PR #136 fixed the no-JavaScript source exposure.
 - Phases 6 and 7 — supporting components and integrated Editorial source review — completed on **2026-12-22**. The owner confirmed Hint, Regex Input, and Rich Content in Anki; Activity/client-specific checks are recorded in [Integrated Editorial Review](INTEGRATED_EDITORIAL_REVIEW.md). No full client matrix is claimed.
-- The planned second theme is **Retro / Brutalist**, inspired by selected principles in [Obsidian Aubade](https://github.com/DuckTapeKiller/obsidian-aubade). It is a separate future theme, not a variant of Editorial. The project reuses component markup and runtime, while each theme owns its CSS and visual language.
-- The generator currently supports only `theme: "editorial"`. Add a second theme identifier only when the Retro / Brutalist design is ready to implement; do not build a speculative theme framework in advance.
+- The second theme, **Aubade**, is already registered alongside Editorial. It uses its own CSS assets and visual language while reusing the existing component markup and runtime.
+- The generator currently supports `theme: "editorial"` and `theme: "aubade"`. Do not add a third theme identifier or a generic theme framework as part of the family-design work.
 - Keep the shared Editorial layer distinct from Lexicographic-specific composition; do not copy the vocabulary heading/control layout onto Collection, Categorize, or Sequence.
 - The Theme Preview Lab is a development-only aid. Its initial implementation is present, but further development is parked; it is not part of the normal generator or its runtime dependencies.
