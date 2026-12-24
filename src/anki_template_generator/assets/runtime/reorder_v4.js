@@ -642,7 +642,7 @@
       value.setAttribute("aria-pressed", focused ? "true" : "false");
       value.addEventListener("click", function () { controller.select(id); });
       row.appendChild(value);
-      var handle = makeElement(doc, "button", "atg-v4-reorder__handle", "↕");
+      var handle = makeElement(doc, "button", "atg-v4-reorder__handle", "");
       handle.type = "button";
       handle.setAttribute("aria-label", "Drag to reorder " + item.display);
       handle.addEventListener("keydown", function (event) {
