@@ -484,11 +484,12 @@ def validate_component_config(config):
                     )
                 normalized_component["font_size"] = font_size
             elif component_type == "regex_input":
-                placeholder = component.get("placeholder", "Введите ответ")
-                must_string(placeholder, label + ".placeholder")
-                if not placeholder.strip():
-                    raise ValueError("'{}.placeholder' must not be empty".format(label))
-                normalized_component["placeholder"] = placeholder
+                if "placeholder" in component:
+                    placeholder = component["placeholder"]
+                    must_string(placeholder, label + ".placeholder")
+                    if not placeholder.strip():
+                        raise ValueError("'{}.placeholder' must not be empty".format(label))
+                    normalized_component["placeholder"] = placeholder
 
                 component_id = component.get("id")
                 if component_id is not None:
