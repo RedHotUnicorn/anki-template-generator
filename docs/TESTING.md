@@ -69,7 +69,7 @@ Use `01-vocabulary` and verify:
 3. Shift+Up/Shift+Down move between discoverable sections. Scroll the card and confirm that the active section follows the visible section rather than staying attached to the previous one.
 4. R and P both invoke `audio.replay`. Add at least two known audio targets to the note so you can verify target order, and include one inside a hidden List item to confirm hidden audio is skipped.
 5. Assign User Actions 1–6: audio replay; section previous/next; active List previous/next; diagnostics toggle. Confirm each configured slot reaches the expected action and that a boundary no-op does not move the section.
-6. Check the Show more/Show less buttons on Examples and Mnemonics. Note that v4 `expand` Lists currently use their on-card controls; active `list.active.previous/next` bindings are registered only for `step` Lists.
+6. Check the Show more/Show less buttons on Examples and Mnemonics. For `expand` Lists, User Action 5 expands (Show more) and User Action 4 collapses (Show less); the on-card button uses the same state.
 
 This is the manual verification task for merged PR #183. Its Node test covers v4 step-list movement and section navigation, but not audio replay in v4 or the native Anki User Action bridge.
 
@@ -85,7 +85,7 @@ For `04-reorder`, assign 2/3 to focus and 4/5 to move the focused row. Check the
 
 ### Reveal
 
-For `06-reveal`, test the on-card reveal button, Left/Right, and User Actions 2/3. Check that Previous never restores the initial placeholder, and verify both `stop` and `cycle` behavior with representative configurations.
+For `06-reveal`, test the on-card reveal button, Left/Right, and User Actions 4/5. Check that Previous never restores the initial placeholder, and verify both `stop` and `cycle` behavior with representative configurations.
 
 ### Answer and Cloze
 
