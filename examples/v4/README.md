@@ -10,7 +10,7 @@
 | [02-relation-select](02-relation-select/) | Select | Relation с единственной Source-записью |
 | [03-relation-many-to-many](03-relation-many-to-many/) | City relations | Relation many-to-many, связи по ID и distractors |
 | [04-reorder](04-reorder/) | SQL clause order | Table с числовыми позициями, перемешивание, порядок попытки и User Actions |
-| [05-answer-regex](05-answer-regex/) | Question and answer | List prompts, Scalar regex, ввод ответа и оценка на Back |
+| [05-answer-regex](05-answer-regex/) | Question and answer | List prompts, Scalar regex, placeholder внутри поля без обязательной подписи, оценка на Back |
 | [06-reveal](06-reveal/) | Progressive hint | Постепенное раскрытие списка подсказок |
 | [07-native-cloze](07-native-cloze/) | Native Cloze | Scalar и нативный Anki Cloze |
 | [08-randomized-cloze](08-randomized-cloze/) | Randomized Cloze | Выбор одного Cloze-контекста на Front и восстановление на Back |
