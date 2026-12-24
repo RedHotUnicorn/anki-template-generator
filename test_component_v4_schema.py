@@ -248,8 +248,8 @@ class ComponentV4SchemaTests(unittest.TestCase):
             ],
         )
         self.assertEqual(interaction["user_actions"], {
-            "2": "reveal.progressive-hint.previous",
-            "3": "reveal.progressive-hint.next",
+            "4": "reveal.progressive-hint.previous",
+            "5": "reveal.progressive-hint.next",
             "6": "diagnostics.toggle",
         })
 
