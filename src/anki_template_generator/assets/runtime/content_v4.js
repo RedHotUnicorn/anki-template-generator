@@ -360,6 +360,15 @@
       });
     }
 
+    function registerActiveListActions(previous, next) {
+      list.setAttribute("data-anki-list", "true");
+      list.setAttribute("data-anki-action-scope", "atg-v4-content-list");
+      var interactionApi = root.AnkiTemplate;
+      if (!interactionApi || typeof interactionApi.registerAction !== "function") return;
+      interactionApi.registerAction(list, "atg-v4-content-list.previous", previous);
+      interactionApi.registerAction(list, "atg-v4-content-list.next", next);
+    }
+
     if (prepared.mode === "step") {
       var current = 0;
       var previousButton = null;
@@ -404,24 +413,12 @@
           moveStep(1);
         });
 
-        // Expose the same step navigation to Anki User Actions and keyboard
-        // bindings. The shared dispatcher targets the list in the active card
-        // section, so multiple Content lists do not compete with one another.
-        list.setAttribute("data-anki-list", "true");
-        list.setAttribute("data-anki-action-scope", "atg-v4-content-list");
-        var interactionApi = root.AnkiTemplate;
-        if (interactionApi && typeof interactionApi.registerAction === "function") {
-          interactionApi.registerAction(
-            list,
-            "atg-v4-content-list.previous",
-            function () { return moveStep(-1); }
-          );
-          interactionApi.registerAction(
-            list,
-            "atg-v4-content-list.next",
-            function () { return moveStep(1); }
-          );
-        }
+        // The shared dispatcher targets the list inside the active section.
+        registerActiveListActions(
+          list,
+          function () { return moveStep(-1); },
+          function () { return moveStep(1); }
+        );
         controls.appendChild(previousButton);
         controls.appendChild(counter);
         controls.appendChild(nextButton);
@@ -438,12 +435,23 @@
       toggle.textContent = "Show more";
       toggle.setAttribute("aria-expanded", "false");
       draw(prepared.visibleCount);
-      toggle.addEventListener("click", function () {
-        expanded = !expanded;
+
+      function setExpanded(nextExpanded) {
+        if (expanded === nextExpanded) return false;
+        expanded = nextExpanded;
         draw(expanded ? prepared.items.length : prepared.visibleCount);
         toggle.textContent = expanded ? "Show less" : "Show more";
         toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+        return true;
+      }
+
+      toggle.addEventListener("click", function () {
+        setExpanded(!expanded);
       });
+      registerActiveListActions(
+        function () { return setExpanded(false); },
+        function () { return setExpanded(true); }
+      );
       controls.appendChild(toggle);
       return;
     }
