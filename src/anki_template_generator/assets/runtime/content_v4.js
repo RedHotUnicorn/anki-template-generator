@@ -415,7 +415,6 @@
 
         // The shared dispatcher targets the list inside the active section.
         registerActiveListActions(
-          list,
           function () { return moveStep(-1); },
           function () { return moveStep(1); }
         );
