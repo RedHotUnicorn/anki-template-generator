@@ -2714,10 +2714,18 @@ class ClozeAndRegexInputTests(unittest.TestCase):
                 "id": "main_qa",
                 "field": "AnswerRegex",
                 "questions_field": "Questions",
+                "placeholder": "Enter answer",
+                "label": "Answer",
+                "show_label": True,
             }],
             "back": [
                 {"type": "term", "field": "Term", "appearance": "compact"},
-                {"type": "answer_reveal", "for": "main_qa"},
+                {
+                    "type": "answer_reveal",
+                    "for": "main_qa",
+                    "label": "Prompt",
+                    "show_label": True,
+                },
             ],
         }
         with tempfile.TemporaryDirectory() as directory:
@@ -2729,8 +2737,9 @@ class ClozeAndRegexInputTests(unittest.TestCase):
 
             self.assertIn('<span class="anki-regex-input__caption">Question</span>', front)
             self.assertIn('<label class="anki-regex-input__form">', front)
-            self.assertIn('<span class="anki-regex-input__caption">Your answer</span>', front)
-            self.assertIn('<span class="anki-answer-reveal__caption">Question</span>', back)
+            self.assertIn('<span class="anki-regex-input__caption">Answer</span>', front)
+            self.assertIn('placeholder="Enter answer"', front)
+            self.assertIn('<span class="anki-answer-reveal__caption">Prompt</span>', back)
 
             self.assertIn(
                 scope_selector + " .anki-regex-input__questions-list "
@@ -3466,7 +3475,12 @@ Math.random = originalRandom;
         with tempfile.TemporaryDirectory() as directory:
             output = self._generate(config, directory)
             front = (output / "front.html").read_text(encoding="utf-8")
+            back = (output / "back.html").read_text(encoding="utf-8")
             self.assertIn('type="text"', front)
+            self.assertNotIn("anki-regex-input__caption", front)
+            self.assertNotIn("Your answer", front)
+            self.assertNotIn("placeholder=", front)
+            self.assertNotIn("anki-answer-reveal__caption", back)
             self.assertIn('data-anki-answer-storage-key="atg:qa:qa:answer"', front)
             self.assertNotIn("<button", front)
             self.assertNotIn("<form", front)
