@@ -128,7 +128,7 @@ class ThemeTests(unittest.TestCase):
                 )
                 self.assertIsNotNone(glyph_controls)
                 self.assertNotIn("expand", glyph_controls.group(0))
-                self.assertIn("font-size:", glyph_controls.group(1))
+                self.assertIn("font-size: 1.35rem;" if theme == "editorial" else "font-size: 1.2rem;", glyph_controls.group(1))
 
     def test_content_stepper_uses_centered_arrow_glyph_typography_in_both_themes(self):
         expected_font_sizes = {"editorial": "1.35rem", "aubade": "1.2rem"}
