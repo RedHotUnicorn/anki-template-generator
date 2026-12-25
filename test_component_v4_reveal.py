@@ -48,10 +48,12 @@ class RevealRendererTests(unittest.TestCase):
         self.assertIn('<template data-atg-v4-reveal-source>{{Hints}}</template>', markup)
         self.assertIn('data-atg-v4-reveal-previous hidden disabled', markup)
         self.assertIn('data-atg-v4-reveal-next hidden', markup)
-        self.assertIn('class="atg-v4-reveal__label">Hint</span>', markup)
+        self.assertNotIn('class="atg-v4-reveal__label"', markup)
         self.assertIn('class="atg-v4-reveal__controls"', markup)
         self.assertIn('data-atg-v4-reveal-value', markup)
         self.assertIn('0 / 0', markup)
+        self.assertIn('aria-label="Previous hint"', markup)
+        self.assertIn('aria-label="Reveal next hint"', markup)
 
     def test_custom_placeholder_behavior_order_and_separator_are_carried(self):
         shapes = {"Hints": {"shape": "list", "separator": "##"}}
