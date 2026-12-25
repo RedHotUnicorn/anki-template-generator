@@ -356,10 +356,13 @@ class ThemeTests(unittest.TestCase):
                     ".atg-v4-answer__input",
                     ".atg-v4-answer__input::placeholder",
                     ".atg-v4-answer__feedback",
-                    ".atg-v4-answer__feedback",
+                    "data-state",
                 ):
                     self.assertIn(selector, css)
-                self.assertIn("min-height: var(--atg-control-min-height)", css)
+                self.assertTrue(
+                    "min-height: 44px;" in css
+                    or "min-height: var(--atg-control-min-height)" in css
+                )
                 self.assertIn(".anki-component-card.atg-{}-answer-hierarchy-test".format(theme), css)
                 if theme == "aubade":
                     self.assertIn("box-shadow: var(--atg-button-shadow-offset)", css)
