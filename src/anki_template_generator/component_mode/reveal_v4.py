@@ -77,14 +77,21 @@ def _render_reveal_host(config):
         + "{{" + field_name + "}}"
         + "</template>"
     )
-    button = (
+    controls = (
+        '<span class="atg-v4-reveal__label">Hint</span>'
+        '<div class="atg-v4-reveal__controls">'
+        '<button type="button" class="atg-v4-reveal__previous" '
+        'data-atg-v4-reveal-previous hidden disabled aria-label="Previous hint">'
+        '<span class="atg-v4-reveal__glyph" aria-hidden="true">‹</span></button>'
+        '<div class="atg-v4-reveal__body">'
+        '<span class="atg-v4-reveal__value" data-atg-v4-reveal-value '
+        'role="status" aria-live="polite">' + placeholder + '</span>'
+        '<span class="atg-v4-reveal__counter" '
+        'data-atg-v4-reveal-counter>0 / 0</span></div>'
         '<button type="button" class="atg-v4-reveal__button" '
         'data-atg-v4-reveal-next hidden aria-label="Reveal next hint">'
-        '<span class="atg-v4-reveal__value" data-atg-v4-reveal-value '
-        'role="status" aria-live="polite">'
-        + placeholder
-        + '</span><span class="atg-v4-reveal__counter" '
-        'data-atg-v4-reveal-counter>0 / 0</span></button>'
+        '<span class="atg-v4-reveal__glyph" aria-hidden="true">›</span></button>'
+        '</div>'
     )
     fallback = (
         '<noscript><div class="atg-v4-reveal__noscript">'
@@ -98,7 +105,7 @@ def _render_reveal_host(config):
             config_attribute, scope
         )
         + carrier
-        + button
+        + controls
         + fallback
         + "</section>"
     )
