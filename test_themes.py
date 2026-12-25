@@ -411,7 +411,7 @@ class ThemeTests(unittest.TestCase):
                 self.assertIn(".atg-v4-random-cloze[data-atg-v4-error", css)
                 self.assertIn(".anki-component-card.atg-{}-cloze-contract-test".format(theme), css)
                 self.assertNotIn("__ATG_CARD_SCOPE__", css)
-        self.assertIn("border-radius: 0.12em 0.12em 0 0;", editorial)
+        self.assertIn("border-radius: 0;", editorial)
         self.assertIn("border-radius: 0;", aubade)
         self.assertIn("border-bottom: 1px solid var(--atg-color-accent-border);", editorial)
         self.assertIn("border-bottom: 1px solid var(--atg-color-accent-border);", aubade)
