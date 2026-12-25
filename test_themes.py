@@ -291,6 +291,39 @@ class ThemeTests(unittest.TestCase):
         self.assertIn(".anki-component-card.atg-feature-test .atg-v4-answer", css)
         self.assertIn(".anki-component-card.atg-feature-test .atg-v4-reveal", css)
 
+    def test_relation_layout_is_single_column_and_result_status_aligns_with_prompt(self):
+        for theme in ("editorial", "aubade"):
+            css = load_theme_stylesheet(
+                theme,
+                features=("relation",),
+                scope_class="atg-{}-relation-layout-test".format(theme),
+            )
+            with self.subTest(theme=theme):
+                self.assertIn(
+                    "grid-template-columns: minmax(0, 1fr);",
+                    css,
+                )
+                self.assertNotIn("repeat(auto-fit", css)
+                self.assertIn(".atg-v4-relation__option.is-selected", css)
+                self.assertIn(".atg-v4-relation__option.is-focused", css)
+                self.assertIn(".atg-v4-relation__result {", css)
+                self.assertIn("grid-template-columns: minmax(0, 1fr) auto;", css)
+                self.assertIn("grid-column: 1 / -1;", css)
+                self.assertIn("grid-column: 2;", css)
+                self.assertIn("min-height: var(--atg-control-min-height)", css)
+                self.assertIn(
+                    ".anki-component-card.atg-{}-relation-layout-test .atg-v4-relation".format(theme),
+                    css,
+                )
+                self.assertNotIn("__ATG_CARD_SCOPE__", css)
+                if theme == "aubade":
+                    self.assertIn("border-radius: 0;", css)
+                    self.assertIn("box-shadow: var(--atg-button-shadow-offset)", css)
+                    self.assertIn("outline-offset: var(--atg-focus-offset);", css)
+                else:
+                    self.assertNotIn("box-shadow: var(--atg-button-shadow-offset)", css)
+                    self.assertIn("outline-offset: var(--atg-focus-offset);", css)
+
     def test_relation_styles_cover_front_overview_and_result_states(self):
         css = load_theme_stylesheet(
             "editorial",
