@@ -13,7 +13,6 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder {
   color: var(--atg-color-text);
 }
 
-__ATG_CARD_SCOPE__ .atg-v4-reorder__header,
 __ATG_CARD_SCOPE__ .atg-v4-reorder__result-header {
   display: flex;
   align-items: baseline;
@@ -25,7 +24,6 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__result-header {
   border-bottom: 1px solid var(--atg-color-border);
 }
 
-__ATG_CARD_SCOPE__ .atg-v4-reorder__title,
 __ATG_CARD_SCOPE__ .atg-v4-reorder__result-title {
   margin: 0;
   color: var(--atg-color-text-heading);
@@ -36,7 +34,6 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__result-title {
   line-height: 1.25;
 }
 
-__ATG_CARD_SCOPE__ .atg-v4-reorder__counter,
 __ATG_CARD_SCOPE__ .atg-v4-reorder__summary {
   margin: 0;
   color: var(--atg-color-text-muted);
@@ -47,7 +44,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__summary {
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__instruction {
-  margin: 0.65rem 0 0.85rem;
+  margin: 0 0 0.85rem;
   color: var(--atg-color-text-muted);
   font-size: var(--atg-font-size-small);
   line-height: var(--atg-line-height-body);
