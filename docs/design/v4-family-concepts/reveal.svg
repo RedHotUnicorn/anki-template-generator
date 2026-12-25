@@ -35,7 +35,7 @@
 <line x1="116" y1="579" x2="756" y2="579" stroke="#d8e0db" stroke-width="1"/>
 <text x="116" y="605" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="#7a8580">HINT</text>
 <text x="116" y="643" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="400" fill="#25353c">It is a common pet.</text>
-<text x="634" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#87938d">‹</text>
+<text x="634" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#527365">‹</text>
 <text x="678" y="643" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#748078">2 / 3</text>
 <text x="724" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#527365">›</text>
 <line x1="116" y1="663" x2="756" y2="663" stroke="#d8e0db" stroke-width="1"/>
@@ -53,7 +53,7 @@
 <line x1="116" y1="797" x2="756" y2="797" stroke="#d8e0db" stroke-width="1"/>
 <text x="116" y="823" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="#7a8580">HINT</text>
 <text x="116" y="861" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="400" fill="#25353c">It often barks.</text>
-<text x="634" y="863" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#87938d">‹</text>
+<text x="634" y="863" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#527365">‹</text>
 <text x="678" y="861" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#748078">3 / 3</text>
 <text x="724" y="863" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#c7cfca">›</text>
 <line x1="116" y1="881" x2="756" y2="881" stroke="#d8e0db" stroke-width="1"/>
