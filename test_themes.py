@@ -1,5 +1,6 @@
 """Tests for manifest-backed Component Mode v4 theme assembly."""
 
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -108,11 +109,26 @@ class ThemeTests(unittest.TestCase):
                     self.assertIn("background: transparent;", css)
                 else:
                     self.assertIn("color: var(--atg-color-text-muted);", css)
-                    self.assertIn("font-size: var(--atg-font-size-label);", css)
-                    self.assertNotIn(
-                        ".atg-v4-content__expand {\\n  color: var(--atg-color-text-muted);\\n  font-weight: 500;\\n  font-size: 1.35rem;",
-                        css,
-                    )
+
+                shared_controls = re.search(
+                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__previous,\\s*"
+                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__next,\\s*"
+                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__expand\\s*\\{([^}]*)\\}",
+                    css,
+                )
+                self.assertIsNotNone(shared_controls)
+                self.assertIn("font-size: var(--atg-font-size-label);", shared_controls.group(1))
+
+                glyph_controls = re.search(
+                    r"/\\* Chevron labels.*?\\*/\\s*"
+                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__previous,\\s*"
+                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__next\\s*\\{([^}]*)\\}",
+                    css,
+                    flags=re.DOTALL,
+                )
+                self.assertIsNotNone(glyph_controls)
+                self.assertNotIn("expand", glyph_controls.group(0))
+                self.assertIn("font-size:", glyph_controls.group(1))
 
     def test_content_stepper_uses_centered_arrow_glyph_typography_in_both_themes(self):
         expected_font_sizes = {"editorial": "1.35rem", "aubade": "1.2rem"}
