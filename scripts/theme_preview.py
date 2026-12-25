@@ -33,6 +33,7 @@ _CLOZE_RE = re.compile(
 _PREVIEW_CLOZE_ORDINAL = 1
 _SPECIAL_FIELDS = {
     "Card": "Preview",
+    "CardID": "Preview",
     "Type": "Basic",
     "Tags": "",
     "Deck": "",
