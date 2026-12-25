@@ -10,7 +10,7 @@
 <rect x="64" y="174" width="744" height="976" rx="14" fill="#f6f4ef" stroke="#d8e0db" stroke-width="1"/>
 <text x="92" y="211" text-anchor="start" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#25353c">EDITORIAL</text>
 <text x="92" y="236" text-anchor="start" font-family="Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0.6" fill="#5f6e75">Open reading layout · restrained sage states</text>
-<rect x="88" y="260" width="696" height="900" rx="12" fill="#ffffff" stroke="#d8e0db" stroke-width="1"/>
+<rect x="88" y="260" width="696" height="890" rx="12 fill="#ffffff" stroke="#d8e0db" stroke-width="1"/>
 <text x="114" y="290" text-anchor="start" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.7" fill="#5f6e75">RELATION / SELECT</text>
 <text x="114" y="325" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" letter-spacing="0" fill="#25353c">Capital of France</text>
 <text x="654" y="291" text-anchor="start" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#5f6e75">‹   1 / 4   ›</text>
@@ -67,7 +67,7 @@
 <rect x="872" y="174" width="744" height="976" rx="0" fill="#bfc8cf" stroke="#323232" stroke-width="2"/>
 <text x="900" y="211" text-anchor="start" font-family="'Courier New', monospace" font-size="15" font-weight="700" letter-spacing="2" fill="#202326">AUBADE</text>
 <text x="900" y="236" text-anchor="start" font-family="'Courier New', monospace" font-size="12" font-weight="400" letter-spacing="0.5" fill="#505a60">Geometric structure · tactile controls · clear states</text>
-<rect x="896" y="260" width="696" height="900" rx="0" fill="#cbd3d9" stroke="#323232" stroke-width="2"/>
+<rect x="896" y="260" width="696" height="890" rx="0" fill="#cbd3d9" stroke="#323232" stroke-width="2"/>
 <text x="922" y="290" text-anchor="start" font-family="'Courier New', monospace" font-size="10" font-weight="700" letter-spacing="1.7" fill="#505a60">RELATION / SELECT</text>
 <text x="922" y="325" text-anchor="start" font-family="Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="0" fill="#202326">Capital of France</text>
 <rect x="1412" y="268" width="44" height="44" rx="0" fill="#c4cfd6" stroke="#87949b" stroke-width="1"/>
