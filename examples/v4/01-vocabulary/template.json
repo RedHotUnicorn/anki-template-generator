@@ -38,7 +38,6 @@
         "field": "Definitions"
       },
       "role": "recall",
-      "label": "Meaning",
       "presentation": {
         "mode": "step"
       }
@@ -49,7 +48,6 @@
         "field": "Examples"
       },
       "role": "context",
-      "label": "In context",
       "presentation": {
         "mode": "expand",
         "initial_visible": 1
@@ -61,7 +59,6 @@
         "field": "Mnemonics"
       },
       "role": "hint",
-      "label": "Memory cue",
       "presentation": {
         "mode": "expand",
         "initial_visible": 1
