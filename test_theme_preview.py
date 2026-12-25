@@ -49,7 +49,7 @@ class ThemePreviewTests(unittest.TestCase):
         )
 
         self.assertIn(case["fields"]["Term"], front)
-        self.assertIn("Meaning", back)
+        self.assertIn("the front door", back)
         self.assertIn(
             "Erst kurz vor dem Termin wurde mir bewusst",
             back,
@@ -255,7 +255,7 @@ class ThemePreviewTests(unittest.TestCase):
                         checked += 1
         self.assertEqual(checked, 16)
 
-    def test_vocabulary_labels_are_part_of_the_existing_content_markup(self):
+    def test_vocabulary_example_omits_redundant_role_labels_by_default(self):
         case = next(
             item for item in self.cases
             if item["name"] == "Editorial — Vocabulary / Content"
@@ -266,17 +266,9 @@ class ThemePreviewTests(unittest.TestCase):
         )
 
         self.assertIn("atg-v4-content--prompt", back)
-        self.assertLess(
-            back.index("die Haustür"),
-            back.index('<span class="atg-v4-content__label">Meaning</span>'),
-        )
-
-        for label in ("Meaning", "In context", "Memory cue"):
-            with self.subTest(label=label):
-                self.assertIn(
-                    '<span class="atg-v4-content__label">{}</span>'.format(label),
-                    back,
-                )
+        self.assertIn("die Haustür", back)
+        self.assertIn("the front door", back)
+        self.assertNotIn('class="atg-v4-content__label"', back)
 
     def test_all_aubade_examples_generate_front_back_and_feature_styles(self):
         aubade_cases = {
