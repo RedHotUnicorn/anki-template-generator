@@ -41,6 +41,8 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__summary {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--atg-font-size-label);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__instruction {
@@ -229,8 +231,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__expected-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--atg-font-size-meta);
   font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__expected-value {
