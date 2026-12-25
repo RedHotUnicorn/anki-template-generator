@@ -135,7 +135,16 @@ if (input.action === "step") {
   const previous = buttonByClass("atg-v4-content__previous");
   const next = buttonByClass("atg-v4-content__next");
   const counter = controls.children.filter(item => item.className === "atg-v4-content__counter")[0];
-  const initial = { items: listItems(), previousDisabled: previous.disabled, nextDisabled: next.disabled, counter: counter.textContent };
+  const initial = {
+    items: listItems(),
+    previousText: previous.textContent,
+    nextText: next.textContent,
+    previousLabel: previous.getAttribute("aria-label"),
+    nextLabel: next.getAttribute("aria-label"),
+    previousDisabled: previous.disabled,
+    nextDisabled: next.disabled,
+    counter: counter.textContent
+  };
   next.click();
   const afterNext = { items: listItems(), counter: counter.textContent };
   previous.click();
@@ -323,6 +332,10 @@ process.stdout.write(JSON.stringify(result));
         result = self.run_dom_runtime(config, "first|second|third")
         self.assertEqual(result["initial"], {
             "items": ["first"],
+            "previousText": "‹",
+            "nextText": "›",
+            "previousLabel": "Previous item",
+            "nextLabel": "Next item",
             "previousDisabled": True,
             "nextDisabled": False,
             "counter": "1 / 3",

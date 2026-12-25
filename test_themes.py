@@ -109,6 +109,22 @@ class ThemeTests(unittest.TestCase):
                 else:
                     self.assertIn("color: var(--atg-color-text-muted);", css)
 
+    def test_content_stepper_uses_centered_arrow_glyph_typography_in_both_themes(self):
+        expected_font_sizes = {"editorial": "1.35rem", "aubade": "1.2rem"}
+        for theme, font_size in expected_font_sizes.items():
+            css = load_theme_stylesheet(
+                theme,
+                features=("content",),
+                scope_class="atg-{}-content-stepper-test".format(theme),
+            )
+            with self.subTest(theme=theme):
+                self.assertIn(".atg-v4-content__previous", css)
+                self.assertIn(".atg-v4-content__next", css)
+                self.assertIn("min-width: 44px;", css)
+                self.assertIn("font-size: {};".format(font_size), css)
+                self.assertIn("line-height: 1;", css)
+                self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
     def test_v3_expand_controls_are_flat_and_muted(self):
         css = (
             ROOT / "src" / "anki_template_generator" / "assets"
