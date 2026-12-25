@@ -4,7 +4,7 @@ The same stylesheet serves the native Scalar adapter and randomized List
 adapter; their composition remains distinct.
 */
 
-__ATG_CARD_SCOPE__ .anki-component-card--front .cloze {
+__ATG_CARD_SCOPE__.anki-component-card--front .cloze {
   padding: 0 0.12em 0.04em;
   border-bottom: 2px solid var(--atg-color-accent);
   border-radius: 0;
@@ -15,7 +15,7 @@ __ATG_CARD_SCOPE__ .anki-component-card--front .cloze {
   box-decoration-break: clone;
 }
 
-__ATG_CARD_SCOPE__ .anki-component-card--back .cloze {
+__ATG_CARD_SCOPE__.anki-component-card--back .cloze {
   padding: 0 0.1em 0.03em;
   border-bottom: 1px solid var(--atg-color-accent-border);
   color: var(--atg-color-accent-strong);
