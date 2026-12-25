@@ -111,18 +111,18 @@ class ThemeTests(unittest.TestCase):
                     self.assertIn("color: var(--atg-color-text-muted);", css)
 
                 shared_controls = re.search(
-                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__previous,\\s*"
-                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__next,\\s*"
-                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__expand\\s*\\{([^}]*)\\}",
+                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__previous,\s*"
+                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__next,\s*"
+                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__expand\s*\{([^}]*)\}",
                     css,
                 )
                 self.assertIsNotNone(shared_controls)
                 self.assertIn("font-size: var(--atg-font-size-label);", shared_controls.group(1))
 
                 glyph_controls = re.search(
-                    r"/\\* Chevron labels.*?\\*/\\s*"
-                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__previous,\\s*"
-                    r"__ATG_CARD_SCOPE__ \\.atg-v4-content__next\\s*\\{([^}]*)\\}",
+                    r"/\* Chevron labels.*?\*/\s*"
+                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__previous,\s*"
+                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__next\s*\{([^}]*)\}",
                     css,
                     flags=re.DOTALL,
                 )
