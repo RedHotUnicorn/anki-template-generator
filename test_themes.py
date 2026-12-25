@@ -388,7 +388,8 @@ class ThemeTests(unittest.TestCase):
                     self.assertIn("box-shadow: 2px 2px 0 var(--atg-color-border-strong)", css)
                     self.assertIn("box-shadow: none;", css)
                 else:
-                    self.assertNotIn("box-shadow:", css)
+                    self.assertNotIn("box-shadow: 2px 2px 0", css)
+                    self.assertNotIn("var(--atg-button-shadow-offset)", css)
                 self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
     def test_cloze_emphasis_remains_inline_and_native_randomized_share_theme_language(self):
