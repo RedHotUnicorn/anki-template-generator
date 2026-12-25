@@ -1,14 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="920" viewBox="0 0 1680 920" role="img" aria-labelledby="title desc">
-<title id="title">Reveal concept — one current hint with a step switcher</title>
-<desc id="desc">A single hint is visible at a time. The previous, position, next control navigates through three ordered hints; changing position replaces the visible hint rather than adding another card.</desc>
-<rect x="0" y="0" width="1680" height="920" rx="0" fill="#e9e8e3" stroke="#e9e8e3" stroke-width="0"/>
-<text x="64" y="68" text-anchor="start" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#68716f">V4 FAMILY CONCEPT / 04</text>
-<text x="64" y="122" text-anchor="start" font-family="Georgia, serif" font-size="52" font-weight="700" letter-spacing="0" fill="#202b33">Reveal</text>
-<text x="64" y="156" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="400" letter-spacing="0" fill="#5f6e75">One current hint · One quiet step switcher</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1035" viewBox="0 0 1680 1035" role="img" aria-labelledby="title desc">
+<title id="title">Reveal — three separate snapshots</title>
+<desc id="desc">Three independent card snapshots show the same Hint component at reveal steps one, two, and three. The navigation control sits inside the Hint area in both themes.</desc>
+<rect width="1680" height="1035" fill="#e9e8e3"/>
+<text x="64" y="68" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#68716f">V4 FAMILY CONCEPT / 04</text>
+<text x="64" y="122" font-family="Georgia, serif" font-size="52" font-weight="700" fill="#202b33">Reveal</text>
+<text x="64" y="156" font-family="Arial, sans-serif" font-size="18" fill="#5f6e75">Same card in three moments · one hint visible at a time</text>
 <text x="1616" y="70" text-anchor="end" font-family="'Courier New', monospace" font-size="12" font-weight="700" letter-spacing="1.2" fill="#5f6e75">SIMPLIFIED / FOR REVIEW</text>
-<rect x="64" y="190" width="744" height="660" rx="12" fill="#f6f4ef" stroke="#d8e0db" stroke-width="1"/><text x="92" y="230" text-anchor="start" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#25353c">EDITORIAL</text><text x="92" y="255" text-anchor="start" font-family="Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#5f6e75">Open reading surface · quiet navigation</text><rect x="88" y="280" width="696" height="540" rx="12" fill="#ffffff" stroke="#d8e0db" stroke-width="1"/><text x="122" y="330" text-anchor="start" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.8" fill="#5f6e75">HINT</text><line x1="122" y1="355" x2="750" y2="355" stroke="#d8e0db" stroke-width="1"/><text x="122" y="430" text-anchor="start" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="500" letter-spacing="0" fill="#25353c">It is a common pet.</text><line x1="122" y1="475" x2="750" y2="475" stroke="#d8e0db" stroke-width="1"/><text x="594" y="531" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="0" fill="#5f6e75">‹</text><text x="664" y="528" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.25" fill="#5f6e75">2 / 3</text><text x="734" y="531" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="0" fill="#527365">›</text><text x="122" y="610" text-anchor="start" font-family="Arial, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#5f6e75">One hint is visible. Moving Next replaces it with the next hint.</text>
-<rect x="872" y="190" width="744" height="660" rx="0" fill="#bfc8cf" stroke="#323232" stroke-width="2"/><text x="900" y="230" text-anchor="start" font-family="'Courier New', monospace" font-size="15" font-weight="700" letter-spacing="2" fill="#202326">AUBADE</text><text x="900" y="255" text-anchor="start" font-family="'Courier New', monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#505a60">Square controls · direct interaction</text><rect x="896" y="280" width="696" height="540" rx="0" fill="#cbd3d9" stroke="#323232" stroke-width="2"/><text x="930" y="330" text-anchor="start" font-family="'Courier New', monospace" font-size="10" font-weight="700" letter-spacing="1.8" fill="#505a60">HINT</text><line x1="930" y1="355" x2="1558" y2="355" stroke="#323232" stroke-width="1"/><text x="930" y="430" text-anchor="start" font-family="Arial, sans-serif" font-size="27" font-weight="600" letter-spacing="0" fill="#202326">It is a common pet.</text><line x1="930" y1="475" x2="1558" y2="475" stroke="#323232" stroke-width="1"/><rect x="1392" y="493" width="164" height="54" rx="0" fill="#202326" stroke="#202326" stroke-width="1"/><text x="1410" y="529" text-anchor="start" font-family="'Courier New', monospace" font-size="23" font-weight="400" letter-spacing="0" fill="#cbd3d9">‹</text><text x="1474" y="527" text-anchor="middle" font-family="'Courier New', monospace" font-size="13" font-weight="700" letter-spacing="0.3" fill="#cbd3d9">2 / 3</text><text x="1538" y="529" text-anchor="start" font-family="'Courier New', monospace" font-size="23" font-weight="700" letter-spacing="0" fill="#cbd3d9">›</text><text x="930" y="610" text-anchor="start" font-family="'Courier New', monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#505a60">One hint is visible. Moving Next replaces it with the next hint.</text>
-<line x1="64" y1="878" x2="1616" y2="878" stroke="#c9ccc7" stroke-width="1"/>
-<text x="64" y="901" text-anchor="start" font-family="'Courier New', monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#5f6e75">A sequence of three hints is stored in one List; only the current item appears on the card.</text>
-<text x="1616" y="901" text-anchor="end" font-family="'Courier New', monospace" font-size="11" font-weight="700" letter-spacing="0.8" fill="#5f6e75">NO STACKED HINTS · NO EXTRA PANELS</text>
+<rect x="64" y="190" width="744" height="760" rx="12" fill="#f6f4ef" stroke="#d8e0db" stroke-width="1"/>
+<text x="92" y="230" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#25353c">EDITORIAL</text>
+<text x="92" y="255" font-family="Arial, sans-serif" font-size="12" fill="#5f6e75">Quiet rules · restrained navigation</text>
+<rect x="872" y="190" width="744" height="760" fill="#bfc8cf" stroke="#323232" stroke-width="2"/>
+<text x="900" y="230" font-family="'Courier New', monospace" font-size="15" font-weight="700" letter-spacing="2" fill="#202326">AUBADE</text>
+<text x="900" y="255" font-family="'Courier New', monospace" font-size="12" fill="#505a60">Square geometry · quiet navigation</text>
+<rect x="88" y="282" width="696" height="194" rx="10" fill="#ffffff" stroke="#d8e0db" stroke-width="1"/>
+<text x="116" y="342" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" fill="#25353c">der Hund</text>
+<line x1="116" y1="361" x2="756" y2="361" stroke="#d8e0db" stroke-width="1"/>
+<text x="116" y="387" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="#7a8580">HINT</text>
+<text x="116" y="425" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="400" fill="#25353c">It is an animal.</text>
+<text x="634" y="427" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#87938d">‹</text>
+<text x="678" y="425" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#748078">1 / 3</text>
+<text x="724" y="427" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#527365">›</text>
+<line x1="116" y1="445" x2="756" y2="445" stroke="#d8e0db" stroke-width="1"/>
+<rect x="896" y="282" width="696" height="194" fill="#cbd3d9" stroke="#323232" stroke-width="1"/>
+<text x="924" y="342" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#202326">der Hund</text>
+<line x1="924" y1="361" x2="1564" y2="361" stroke="#78838a" stroke-width="1"/>
+<text x="924" y="387" font-family="'Courier New', monospace" font-size="9" font-weight="700" letter-spacing="1.4" fill="#68747b">HINT</text>
+<text x="924" y="425" font-family="Arial, sans-serif" font-size="17" font-weight="500" fill="#202326">It is an animal.</text>
+<text x="1442" y="427" text-anchor="middle" font-family="'Courier New', monospace" font-size="16" font-weight="400" fill="#7a858b">‹</text>
+<text x="1486" y="425" text-anchor="middle" font-family="'Courier New', monospace" font-size="10" font-weight="400" fill="#68747b">1 / 3</text>
+<text x="1530" y="427" text-anchor="middle" font-family="'Courier New', monospace" font-size="16" font-weight="400" fill="#68747b">›</text>
+<line x1="924" y1="445" x2="1564" y2="445" stroke="#78838a" stroke-width="1"/>
+<rect x="88" y="500" width="696" height="194" rx="10" fill="#ffffff" stroke="#d8e0db" stroke-width="1"/>
+<text x="116" y="560" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" fill="#25353c">der Hund</text>
+<line x1="116" y1="579" x2="756" y2="579" stroke="#d8e0db" stroke-width="1"/>
+<text x="116" y="605" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="#7a8580">HINT</text>
+<text x="116" y="643" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="400" fill="#25353c">It is a common pet.</text>
+<text x="634" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#87938d">‹</text>
+<text x="678" y="643" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#748078">2 / 3</text>
+<text x="724" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#527365">›</text>
+<line x1="116" y1="663" x2="756" y2="663" stroke="#d8e0db" stroke-width="1"/>
+<rect x="896" y="500" width="696" height="194" fill="#cbd3d9" stroke="#323232" stroke-width="1"/>
+<text x="924" y="560" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#202326">der Hund</text>
+<line x1="924" y1="579" x2="1564" y2="579" stroke="#78838a" stroke-width="1"/>
+<text x="924" y="605" font-family="'Courier New', monospace" font-size="9" font-weight="700" letter-spacing="1.4" fill="#68747b">HINT</text>
+<text x="924" y="643" font-family="Arial, sans-serif" font-size="17" font-weight="500" fill="#202326">It is a common pet.</text>
+<text x="1442" y="645" text-anchor="middle" font-family="'Courier New', monospace" font-size="16" font-weight="400" fill="#7a858b">‹</text>
+<text x="1486" y="643" text-anchor="middle" font-family="'Courier New', monospace" font-size="10" font-weight="400" fill="#68747b">2 / 3</text>
+<text x="1530" y="645" text-anchor="middle" font-family="'Courier New', monospace" font-size="16" font-weight="400" fill="#68747b">›</text>
+<line x1="924" y1="663" x2="1564" y2="663" stroke="#78838a" stroke-width="1"/>
+<rect x="88" y="718" width="696" height="194" rx="10" fill="#ffffff" stroke="#d8e0db" stroke-width="1"/>
+<text x="116" y="778" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="600" fill="#25353c">der Hund</text>
+<line x1="116" y1="797" x2="756" y2="797" stroke="#d8e0db" stroke-width="1"/>
+<text x="116" y="823" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="#7a8580">HINT</text>
+<text x="116" y="861" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="400" fill="#25353c">It often barks.</text>
+<text x="634" y="863" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#87938d">‹</text>
+<text x="678" y="861" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#748078">3 / 3</text>
+<text x="724" y="863" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#c7cfca">›</text>
+<line x1="116" y1="881" x2="756" y2="881" stroke="#d8e0db" stroke-width="1"/>
+<rect x="896" y="718" width="696" height="194" fill="#cbd3d9" stroke="#323232" stroke-width="1"/>
+<text x="924" y="778" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#202326">der Hund</text>
+<line x1="924" y1="797" x2="1564" y2="797" stroke="#78838a" stroke-width="1"/>
+<text x="924" y="823" font-family="'Courier New', monospace" font-size="9" font-weight="700" letter-spacing="1.4" fill="#68747b">HINT</text>
+<text x="924" y="861" font-family="Arial, sans-serif" font-size="17" font-weight="500" fill="#202326">It often barks.</text>
+<text x="1442" y="863" text-anchor="middle" font-family="'Courier New', monospace" font-size="16" font-weight="400" fill="#7a858b">‹</text>
+<text x="1486" y="861" text-anchor="middle" font-family="'Courier New', monospace" font-size="10" font-weight="400" fill="#68747b">3 / 3</text>
+<text x="1530" y="863" text-anchor="middle" font-family="'Courier New', monospace" font-size="16" font-weight="400" fill="#aeb8be">›</text>
+<line x1="924" y1="881" x2="1564" y2="881" stroke="#78838a" stroke-width="1"/>
+<line x1="64" y1="980" x2="1616" y2="980" stroke="#c9ccc7" stroke-width="1"/>
+<text x="64" y="1005" font-family="'Courier New', monospace" font-size="11" fill="#5f6e75">CONCEPT ONLY · Each card is a separate snapshot of the same sequence.</text>
 </svg>
