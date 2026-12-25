@@ -110,19 +110,20 @@ class ThemeTests(unittest.TestCase):
                 else:
                     self.assertIn("color: var(--atg-color-text-muted);", css)
 
+                scope_selector = r"\.anki-component-card\.atg-[A-Za-z0-9_-]+"
                 shared_controls = re.search(
-                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__previous,\s*"
-                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__next,\s*"
-                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__expand\s*\{([^}]*)\}",
+                    scope_selector + r" \.atg-v4-content__previous,\s*"
+                    + scope_selector + r" \.atg-v4-content__next,\s*"
+                    + scope_selector + r" \.atg-v4-content__expand\s*\{([^}]*)\}",
                     css,
                 )
                 self.assertIsNotNone(shared_controls)
                 self.assertIn("font-size: var(--atg-font-size-label);", shared_controls.group(1))
 
                 glyph_controls = re.search(
-                    r"/\* Chevron labels.*?\*/\s*"
-                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__previous,\s*"
-                    r"__ATG_CARD_SCOPE__ \.atg-v4-content__next\s*\{([^}]*)\}",
+                    r"/\* Chevron (?:labels|glyphs).*?\*/\s*"
+                    + scope_selector + r" \.atg-v4-content__previous,\s*"
+                    + scope_selector + r" \.atg-v4-content__next\s*\{([^}]*)\}",
                     css,
                     flags=re.DOTALL,
                 )
