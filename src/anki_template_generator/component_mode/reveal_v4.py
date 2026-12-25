@@ -78,7 +78,6 @@ def _render_reveal_host(config):
         + "</template>"
     )
     controls = (
-        '<span class="atg-v4-reveal__label">Hint</span>'
         '<div class="atg-v4-reveal__controls">'
         '<button type="button" class="atg-v4-reveal__previous" '
         'data-atg-v4-reveal-previous hidden disabled aria-label="Previous hint">'
