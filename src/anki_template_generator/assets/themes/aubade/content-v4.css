@@ -253,6 +253,15 @@ __ATG_CARD_SCOPE__ .atg-v4-content__expand {
   transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease;
 }
 
+/* Chevron labels are glyphs, not words; keep them visually centered in the 44px hit areas. */
+__ATG_CARD_SCOPE__ .atg-v4-content__previous,
+__ATG_CARD_SCOPE__ .atg-v4-content__next {
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
 __ATG_CARD_SCOPE__ .atg-v4-content__previous:hover:not(:disabled),
 __ATG_CARD_SCOPE__ .atg-v4-content__next:hover:not(:disabled) {
   background: var(--atg-color-surface-soft);

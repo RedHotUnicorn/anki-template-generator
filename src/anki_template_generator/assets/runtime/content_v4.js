@@ -379,12 +379,12 @@
         previousButton = root.document.createElement("button");
         previousButton.type = "button";
         previousButton.className = "atg-v4-content__previous";
-        previousButton.textContent = "Previous";
+        previousButton.textContent = "‹";
         previousButton.setAttribute("aria-label", "Previous item");
         nextButton = root.document.createElement("button");
         nextButton.type = "button";
         nextButton.className = "atg-v4-content__next";
-        nextButton.textContent = "Next";
+        nextButton.textContent = "›";
         nextButton.setAttribute("aria-label", "Next item");
         counter = root.document.createElement("span");
         counter.className = "atg-v4-content__counter";
