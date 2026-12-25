@@ -237,7 +237,7 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(
-            ".anki-component-card.atg-aubade-cloze-test .anki-component-card--front .cloze",
+            ".anki-component-card.atg-aubade-cloze-test.anki-component-card--front .cloze",
             css,
         )
         self.assertIn("border-bottom: 2px solid var(--atg-color-accent-strong)", css)
@@ -433,6 +433,7 @@ class ThemeTests(unittest.TestCase):
                 self.assertIn(".atg-v4-random-cloze__fallback", css)
                 self.assertIn(".atg-v4-random-cloze[data-atg-v4-error", css)
                 self.assertIn(".anki-component-card.atg-{}-cloze-contract-test".format(theme), css)
+                self.assertIn(".anki-component-card.atg-{}-cloze-contract-test.anki-component-card--front .cloze".format(theme), css)
                 self.assertNotIn("__ATG_CARD_SCOPE__", css)
         self.assertIn("border-radius: 0;", editorial)
         self.assertIn("border-radius: 0;", aubade)
@@ -494,7 +495,7 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(
-            ".anki-component-card.atg-cloze-test .anki-component-card--front .cloze",
+            ".anki-component-card.atg-cloze-test.anki-component-card--front .cloze",
             css,
         )
         self.assertEqual(css.count("Component Mode v4 Cloze"), 1)
