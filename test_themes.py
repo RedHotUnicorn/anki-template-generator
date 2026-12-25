@@ -108,6 +108,11 @@ class ThemeTests(unittest.TestCase):
                     self.assertIn("background: transparent;", css)
                 else:
                     self.assertIn("color: var(--atg-color-text-muted);", css)
+                    self.assertIn("font-size: var(--atg-font-size-label);", css)
+                    self.assertNotIn(
+                        ".atg-v4-content__expand {\\n  color: var(--atg-color-text-muted);\\n  font-weight: 500;\\n  font-size: 1.35rem;",
+                        css,
+                    )
 
     def test_content_stepper_uses_centered_arrow_glyph_typography_in_both_themes(self):
         expected_font_sizes = {"editorial": "1.35rem", "aubade": "1.2rem"}
