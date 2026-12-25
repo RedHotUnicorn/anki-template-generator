@@ -7,7 +7,7 @@ adapter; their composition remains distinct.
 __ATG_CARD_SCOPE__ .anki-component-card--front .cloze {
   padding: 0 0.12em 0.04em;
   border-bottom: 2px solid var(--atg-color-accent);
-  border-radius: 0.12em 0.12em 0 0;
+  border-radius: 0;
   background: var(--atg-color-accent-soft);
   color: var(--atg-color-accent-strong);
   font-weight: 650;
