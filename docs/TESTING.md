@@ -65,7 +65,7 @@ For each example, install the generated Front, Back, and Styling according to it
 Use `01-vocabulary` and verify:
 
 1. Front shows the Term. Back shows the configured Term, Definitions, Examples, and Mnemonics sections in order.
-2. Left/Right navigate the Definitions step List. The first/last item boundaries do nothing and do not wrap.
+2. Left/Right navigate the Definitions step List. The first/last item boundaries do nothing and do not wrap. The visible stepper uses the canonical `‹ 1 / N ›` form: chevrons around the counter, with no visible `Previous` / `Next` words; accessible button labels remain descriptive.
 3. Shift+Up/Shift+Down move between discoverable sections. Confirm that the selected section is visibly marked by horizontal rules in both themes and Light/Night; scrolling should move that marker to the visible section.
 4. R and P both invoke `audio.replay`. Add at least two known audio targets to the note so you can verify target order, and include one inside a hidden List item to confirm hidden audio is skipped.
 5. Assign User Actions 1–6: audio replay; section previous/next; active List previous/next; diagnostics toggle. Confirm each configured slot reaches the expected action and that a boundary no-op does not move the section.
