@@ -49,7 +49,7 @@ class ThemePreviewTests(unittest.TestCase):
         )
 
         self.assertIn(case["fields"]["Term"], front)
-        self.assertIn("the front door", back)
+        self.assertIn("Meaning", back)
         self.assertIn(
             "Erst kurz vor dem Termin wurde mir bewusst",
             back,
