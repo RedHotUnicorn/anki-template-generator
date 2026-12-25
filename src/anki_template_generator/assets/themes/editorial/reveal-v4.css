@@ -20,18 +20,6 @@ __ATG_CARD_SCOPE__ .atg-v4-reveal[data-atg-active-section="true"] {
   box-shadow: none;
 }
 
-__ATG_CARD_SCOPE__ .atg-v4-reveal__label {
-  display: block;
-  padding: 0.55rem 0.1rem 0;
-  color: var(--atg-color-text-muted);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: var(--atg-font-size-eyebrow);
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
 __ATG_CARD_SCOPE__ .atg-v4-reveal__controls {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
