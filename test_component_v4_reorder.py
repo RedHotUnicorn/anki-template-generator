@@ -58,6 +58,12 @@ class ReorderRendererTests(unittest.TestCase):
             markup,
         )
 
+    def test_front_copy_avoids_redundant_title_and_count(self):
+        runtime = load_component_v4_reorder_runtime()
+        self.assertIn("Drag a handle or use move actions to reorder.", runtime)
+        self.assertNotIn("Arrange the items", runtime)
+        self.assertNotIn('state.orderIds.length + " items"', runtime)
+
     def test_back_result_resolves_front_reorder_task(self):
         markup = render_task_result_node(
             {"kind": "task_result", "for": "sql-order"},
