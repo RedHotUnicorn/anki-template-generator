@@ -208,10 +208,18 @@ __ATG_CARD_SCOPE__ .atg-v4-content__expand {
   background: transparent;
   color: var(--atg-color-control-muted);
   font: inherit;
+  font-size: var(--atg-font-size-label);
+  font-weight: 400;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+/* Chevron glyphs are larger; the text-based Show more action keeps label sizing. */
+__ATG_CARD_SCOPE__ .atg-v4-content__previous,
+__ATG_CARD_SCOPE__ .atg-v4-content__next {
   font-size: 1.35rem;
   font-weight: 400;
   line-height: 1;
-  cursor: pointer;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-content__previous:hover:not(:disabled),
