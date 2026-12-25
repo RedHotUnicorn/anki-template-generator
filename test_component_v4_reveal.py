@@ -46,7 +46,10 @@ class RevealRendererTests(unittest.TestCase):
         self.assertIn('data-atg-v4-reveal', markup)
         self.assertIn('data-anki-action-scope="reveal.progressive-hint"', markup)
         self.assertIn('<template data-atg-v4-reveal-source>{{Hints}}</template>', markup)
+        self.assertIn('data-atg-v4-reveal-previous hidden disabled', markup)
         self.assertIn('data-atg-v4-reveal-next hidden', markup)
+        self.assertIn('class="atg-v4-reveal__label">Hint</span>', markup)
+        self.assertIn('class="atg-v4-reveal__controls"', markup)
         self.assertIn('data-atg-v4-reveal-value', markup)
         self.assertIn('0 / 0', markup)
 
@@ -109,11 +112,20 @@ class RevealRendererTests(unittest.TestCase):
         self.assertLess(content, reveal)
         self.assertNotIn("AnkiTemplateAttemptPersistence", runtime)
 
+    def test_reveal_runtime_wires_both_visible_navigation_controls(self):
+        runtime = load_component_v4_reveal_runtime()
+        self.assertIn('data-atg-v4-reveal-previous', runtime)
+        self.assertIn('previous.addEventListener("click", controller.previous)', runtime)
+        self.assertIn('button.addEventListener("click", controller.next)', runtime)
+        self.assertIn('previous.disabled = state.index <= 0', runtime)
+
     def test_editorial_css_is_card_scoped_and_uses_shared_tokens(self):
         css = load_reveal_v4_css("atg-test-card")
         self.assertIn(".anki-component-card.atg-test-card .atg-v4-reveal", css)
         self.assertIn("var(--atg-color-border)", css)
-        self.assertIn("min-height: var(--atg-control-min-height)", css)
+        self.assertIn(".atg-v4-reveal__previous", css)
+        self.assertIn(".atg-v4-reveal__button", css)
+        self.assertIn("width: 44px;", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
 
 
