@@ -348,6 +348,10 @@ class ThemeTests(unittest.TestCase):
                 self.assertIn("min-width: 2.75rem;", css)
                 self.assertIn("min-height: 2.75rem;", css)
                 self.assertIn(".anki-component-card.atg-{}-reorder-grip-test".format(theme), css)
+                counter_rules = css.split(".atg-v4-reorder__counter,", 1)[1].split("}", 1)[0]
+                expected_rules = css.split(".atg-v4-reorder__expected-label {", 1)[1].split("}", 1)[0]
+                self.assertIn("text-transform: uppercase;", counter_rules)
+                self.assertNotIn("text-transform:", expected_rules)
                 if theme == "aubade":
                     self.assertIn("box-shadow: var(--atg-button-shadow-offset)", css)
                     self.assertIn("border-radius: 0;", css)
