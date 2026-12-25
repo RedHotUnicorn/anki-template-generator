@@ -32,8 +32,8 @@ For each family: approve the concept first, refine only its existing theme CSS, 
 
 ### Separate technical follow-ups
 
-- [ ] Add direct v4 `audio.replay` integration coverage, including skipping audio inside hidden Content List items.
-- [ ] Add semantic validation for built-in interaction action names and task-scoped targets while preserving the `custom.<name>` extension point.
+- [x] Add direct v4 `audio.replay` integration coverage, including skipping audio inside hidden Content List items (PR #187; CI passed).
+- [x] Add semantic validation for built-in interaction action names and task-scoped targets while preserving the `custom.<name>` extension point (PR #187; CI passed).
 - [ ] Keep Native Cloze's lack of a discoverable section root as an explicit integration boundary. Consider a wrapper only for a demonstrated mixed-composition use case and only after testing Anki's native cloze substitution.
 
 The v4 contract is intentionally breaking. Schema-v3 and schema-v4 Component Mode templates use separate generation paths; Custom HTML remains separate. Collection is retired legacy scope and is not part of v4.

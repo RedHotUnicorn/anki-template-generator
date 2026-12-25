@@ -61,6 +61,7 @@ class Element {
       if (current.charAt(0) === ".") {
         return this.className.split(/\s+/).includes(current.slice(1));
       }
+      if (current.toUpperCase() === this.tagName) return true;
       const match = current.match(/^\[([^\]=]+)(?:=["']?([^"']+)["']?)?\]$/);
       if (!match) return false;
       if (!Object.prototype.hasOwnProperty.call(this.attributes, match[1])) return false;
@@ -162,6 +163,30 @@ content.setAttribute("data-atg-v4-config", JSON.stringify({
 eval(fs.readFileSync(process.argv[3], "utf8"));
 const api = window.AnkiTemplate;
 
+// Audio replay must skip a hidden item in a v4 Content List and continue to
+// the next visible v4 section. This exercises the shared runtime against
+// v4 section roots rather than the older v3 component wrappers.
+const hiddenAudioItem = new Element("li", "", { top: 260, bottom: 290 });
+hiddenAudioItem.hidden = true;
+const hiddenAudio = new Element("audio", "", { top: 265, bottom: 285 });
+let hiddenAudioPlays = 0;
+hiddenAudio.play = () => { hiddenAudioPlays += 1; };
+hiddenAudioItem.appendChild(hiddenAudio);
+output.children[0].appendChild(hiddenAudioItem);
+
+const visibleAudioItem = new Element("div", "", { top: 490, bottom: 520 });
+const visibleAudio = new Element("audio", "", { top: 495, bottom: 515 });
+let visibleAudioPlays = 0;
+visibleAudio.play = () => { visibleAudioPlays += 1; };
+visibleAudioItem.appendChild(visibleAudio);
+reorder.appendChild(visibleAudioItem);
+
+const audioReplaySkipsHiddenAndFindsLaterSection = api.dispatchAction("audio.replay");
+const hiddenAudioPlaysAfterReplay = hiddenAudioPlays;
+const visibleAudioPlaysAfterReplay = visibleAudioPlays;
+visibleAudio.hidden = true;
+const audioReplayReturnsFalseWhenOnlyHiddenTargetsRemain = api.dispatchAction("audio.replay");
+
 function visibleValue() {
   const list = output.children[0];
   return list && list.children[0] ? list.children[0].innerHTML : null;
@@ -228,6 +253,8 @@ const countAfterButtonCollapse = expandOutput.children[0].children.length;
 const labelAfterButtonCollapse = expandToggle.textContent;
 
 process.stdout.write(JSON.stringify({
+  audioReplaySkipsHiddenAndFindsLaterSection, hiddenAudioPlaysAfterReplay,
+  visibleAudioPlaysAfterReplay, audioReplayReturnsFalseWhenOnlyHiddenTargetsRemain,
   listPreviousAtStart, listNext, afterNext, listNextAgain, atLast,
   listNextAtEnd, listPrevious, afterPrevious,
   sectionNext, sectionNextTarget, reorderActive,
@@ -251,6 +278,10 @@ process.stdout.write(JSON.stringify({
             check=True,
         )
         state = json.loads(result.stdout)
+        self.assertTrue(state["audioReplaySkipsHiddenAndFindsLaterSection"], state)
+        self.assertEqual(state["hiddenAudioPlaysAfterReplay"], 0)
+        self.assertEqual(state["visibleAudioPlaysAfterReplay"], 1)
+        self.assertFalse(state["audioReplayReturnsFalseWhenOnlyHiddenTargetsRemain"])
         self.assertFalse(state["listPreviousAtStart"])
         self.assertTrue(state["listNext"], state)
         self.assertEqual(state["afterNext"], "second")

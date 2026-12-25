@@ -24,20 +24,22 @@ Vocabulary is the current accepted reference for the shared v4 visual contract. 
 
 ## 2. Delivery order
 
-### 0. Keep the interaction contract protected
+### 0. Keep the interaction contract protected — automated coverage added
 
-Before or alongside visual work, close the two focused automation gaps recorded in [Interaction Action Audit](../INTERACTION_ACTION_AUDIT.md):
+The two focused automation gaps are covered in [PR #187](https://github.com/RedHotUnicorn/anki-template-generator/pull/187), with Unit tests and Wheel smoke passing:
 
-- Add direct v4 `audio.replay` integration coverage. Include audio targets inside visible sections and hidden Content List items; hidden audio must not be replayed.
-- Add semantic validation for built-in interaction action names and task-scoped targets. Preserve the supported `custom.<name>` namespace.
+- [x] Direct v4 `audio.replay` integration coverage, including skipping audio inside hidden Content List items and continuing to a later visible v4 component root.
+- [x] Semantic validation for built-in action names and task-scoped targets, while preserving the supported `custom.<name>` namespace.
 
-Native Cloze currently delegates output to Anki's native `{{cloze:Field}}` filter and has no discoverable v4 section root. Keep that boundary unless a concrete mixed-composition use case proves that section/audio discovery is needed. Any proposed wrapper must first be tested against Anki's native cloze substitution and card-generation behavior.
+Native Cloze still delegates output to Anki's native `{{cloze:Field}}` filter and has no discoverable v4 section root. Keep that boundary unless a concrete mixed-composition use case proves that section/audio discovery is needed. Any proposed wrapper must first be tested against Anki's native cloze substitution and card-generation behavior.
 
 ### 1. Relation — first design checkpoint
 
 **Canonical examples:** `02-relation-select` and `03-relation-many-to-many`.
 
-Prepare side-by-side Editorial and Aubade concepts using the same representative note data. Do not start with CSS edits; first decide how the task should read and how its states should be distinguished.
+The first paired Editorial/Aubade concept is available in [PR #188](https://github.com/RedHotUnicorn/anki-template-generator/pull/188). It covers Select, Many-to-many Overview, and Back result states. The Select sidecar's target pool was also corrected so its distractor IDs resolve.
+
+The remaining family concept boards are staged separately: [Reorder, PR #189](https://github.com/RedHotUnicorn/anki-template-generator/pull/189), [Answer, PR #190](https://github.com/RedHotUnicorn/anki-template-generator/pull/190), [Reveal, PR #191](https://github.com/RedHotUnicorn/anki-template-generator/pull/191), and [Cloze, PR #192](https://github.com/RedHotUnicorn/anki-template-generator/pull/192). These are review drafts, not accepted visual specifications. Do not start production CSS edits until the concepts are reviewed and approved.
 
 Cover these views and states:
 

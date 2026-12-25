@@ -52,11 +52,11 @@ The lack of task-specific bindings for Answer and Cloze is intentional in the cu
 
 ## 4. Findings, gaps, and boundaries
 
-### Validation gap — V4 interaction names are not semantically validated
+### Resolved — Semantic validation for V4 interaction actions
 
-`config/component_v4.py` currently validates that keyboard and User Action values are non-empty strings and that User Action slot names are between 1 and 8. The JSON Schema does the same structural check. Neither checks that a built-in action name is known, that a task-scoped Reveal ID exists, or that the configured node actually registers the requested action. The shared dispatcher also supports the intentional dynamic `custom.<name>` namespace through `window.customActions`; validation should preserve that extension point rather than reject all non-built-in names.
+`config/component_v4.py` now validates every configured keyboard and User Action name against the shared runtime contract. Unknown built-in names are rejected. Relation and Reorder actions require a matching task on Front; `reveal.<task-id>.previous|next` must identify an existing Reveal task. The intentional dynamic `custom.<name>` namespace remains valid and is not statically resolved against `window.customActions`, because custom functions are late-bound at runtime.
 
-**Impact:** a typo such as an unknown Relation action can pass configuration validation and fail only when the action is invoked.
+Focused tests cover unknown names, missing Relation/Reorder targets, a missing Reveal target, and preservation of the custom namespace.
 
 ### Resolved — Content Expand active-list actions
 
@@ -68,11 +68,11 @@ The Native Cloze renderer emits Anki's `{{cloze:Field}}` filter directly. It doe
 
 **Impact:** in a mixed composition, section navigation skips the Native Cloze node and `audio.replay` cannot scope audio discovery to it. This may be an intentional consequence of keeping Native Cloze entirely Anki-native. Do not add a wrapper without verifying that it preserves Anki's native cloze substitution and card-generation behavior.
 
-### Test coverage gap — V4 audio replay lacks direct integration coverage
+### Resolved — V4 audio replay integration coverage
 
-PR #183 changed audio discovery to use the common v3/v4 section selector. Its Node-backed integration test verifies v4 Content step navigation and movement between v4 sections, but does not exercise audio playback discovery in a standalone v4 section or verify hidden audio filtering across those roots.
+The Node-backed v4 interaction test now dispatches `audio.replay` from an active Content section, verifies that audio nested in a hidden Content List item is skipped, and verifies that playback continues to a visible audio target in the next v4 component root. It also checks that replay returns false when every remaining target is hidden.
 
-**Impact:** CI proves the selector and section navigation path, not the v4 audio-replay behavior changed by the same PR. Add a focused runtime test before treating that path as regression-covered.
+This covers the shared runtime's v4 discovery/filtering path. It does not claim that Anki's actual media subsystem or client-specific WebView behavior has been tested.
 
 ### Visual regression gap — committed baselines cover Vocabulary only
 
@@ -86,21 +86,20 @@ The current User Action bridge is documented for AnkiMobile. AnkiDroid-specific 
 
 PRs #183 and #185 were merged into `dev` on 2026-12-24. After PR #185, the owner manually checked the combined v4 Vocabulary interaction and visual changes in Anki Desktop and AnkiMobile and confirmed that they work. Client/application versions were not recorded. This closes the previously pending Vocabulary QA item; it does not claim that every v4 family or every Anki client/version has been tested.
 
-The focused integration test currently covers:
+The focused integration tests currently cover:
 - v4 Content List `step` next/previous behavior and boundary returns;
 - v4 Content List `expand` through User Actions and the on-card button, including collapse/expand boundaries;
 - section navigation from one standalone v4 root to another;
-- active-section state updates during those movements.
+- active-section state updates during those movements;
+- `audio.replay` from an active v4 Content section, skipping hidden list-item audio and continuing to a later visible v4 root;
+- the semantic contract for global, Relation, Reorder, Reveal, and `custom.<name>` action names.
 
-It does not cover:
-- `audio.replay` against standalone v4 roots;
-- hidden audio filtering in v4 Content Lists;
+They do not cover:
 - keyboard/User Action callbacks running inside Anki's actual client bridge;
-- Anki WebView rendering, touch/scroll behavior, or Night Mode acceptance.
+- Anki's actual media subsystem, WebView rendering, touch/scroll behavior, or Night Mode acceptance.
 
 ## 6. Recommended order
 
-1. Add direct v4 audio-replay integration tests for standalone v4 roots and hidden Content List items.
-2. Add semantic validation for built-in action names and task-scoped targets, preserving the `custom.<name>` extension point.
-3. Keep Native Cloze's no-wrapper behavior unless a concrete mixed-composition use case requires section/audio discovery; any wrapper must be proven compatible with Anki's native cloze filter.
-4. Extend visual coverage family by family after concept and CSS acceptance: Relation first, then Reorder, Answer, Reveal, and Cloze. Add committed baselines only for stable, reviewed layouts.
+1. Keep Native Cloze's no-wrapper behavior unless a concrete mixed-composition use case requires section/audio discovery; any wrapper must be proven compatible with Anki's native cloze filter.
+2. Extend visual coverage family by family after concept and CSS acceptance: Relation first, then Reorder, Answer, Reveal, and Cloze. Add committed baselines only for stable, reviewed layouts.
+3. Keep client-specific Anki verification targeted to concrete compatibility risks; Node-backed tests are not a substitute for checking the actual Anki bridge.
