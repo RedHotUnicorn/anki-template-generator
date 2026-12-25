@@ -7,6 +7,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from scripts.theme_preview import (
+    _field_value,
     _load_bundle,
     _load_manifest,
     _slug,
@@ -35,6 +36,9 @@ class ThemePreviewTests(unittest.TestCase):
 
     def setUp(self):
         self.cases = _load_manifest(ROOT / "preview" / "theme-preview.json")
+
+    def test_preview_supplies_the_anki_card_id_special_field(self):
+        self.assertEqual(_field_value("CardID", {}, ""), "Preview")
 
     def test_default_manifest_renders_a_real_generated_card_bundle(self):
         case = self.cases[0]
@@ -106,6 +110,105 @@ class ThemePreviewTests(unittest.TestCase):
             self.assertTrue(
                 case["layout_assertions"]["content_no_internal_vertical_scroll"]
             )
+
+    def test_relation_preview_cases_pair_both_themes_for_both_task_shapes(self):
+        expected = {
+            "02-relation-select": {
+                "Editorial — Relation / Select",
+                "Aubade — Relation / Select",
+            },
+            "03-relation-many-to-many": {
+                "Editorial — Relation / Many-to-many",
+                "Aubade — Relation / Many-to-many",
+            },
+        }
+        for slug, names in expected.items():
+            paired_cases = [case for case in self.cases if case["name"] in names]
+            with self.subTest(example=slug):
+                self.assertEqual({case["name"] for case in paired_cases}, names)
+                self.assertEqual({case["theme"] for case in paired_cases}, {"editorial", "aubade"})
+                self.assertEqual(len(paired_cases), 2)
+                self.assertEqual(
+                    {case["config_path"] for case in paired_cases},
+                    {ROOT / "examples" / "v4" / slug / "template.json"},
+                )
+                self.assertEqual(
+                    {case["fields_file"] for case in paired_cases},
+                    {"examples/v4/" + slug + "/note-fields.json"},
+                )
+                self.assertEqual(paired_cases[0]["fields"], paired_cases[1]["fields"])
+                for case in paired_cases:
+                    self.assertEqual(case["sides"], ["front", "back"])
+                    self.assertEqual(case["modes"], ["light", "night"])
+                    self.assertEqual(
+                        {(item["name"], item["width"], item["height"]) for item in case["viewports"]},
+                        {("desktop", 1280, 900), ("phone", 390, 844)},
+                    )
+                    bundle = _load_bundle(case["config_path"], case["theme"])
+                    front = render_anki_template(
+                        bundle["front"], case["fields"], side="front"
+                    )
+                    back = render_anki_template(
+                        bundle["back"],
+                        case["fields"],
+                        front_side=front,
+                        side="back",
+                    )
+                    self.assertIn("data-atg-v4-relation", front)
+                    self.assertIn("data-atg-v4-relation-result", back)
+                    self.assertIn("atg-v4-relation", bundle["css"])
+
+    def test_all_v4_families_have_paired_theme_previews(self):
+        expected_names = {
+            "02-relation-select": ("Editorial — Relation / Select", "Aubade — Relation / Select"),
+            "03-relation-many-to-many": ("Editorial — Relation / Many-to-many", "Aubade — Relation / Many-to-many"),
+            "04-reorder": ("Editorial — Reorder", "Aubade — Reorder"),
+            "05-answer-regex": ("Editorial — Answer / Regex", "Aubade — Answer / Regex"),
+            "06-reveal": ("Editorial — Reveal", "Aubade — Reveal"),
+            "07-native-cloze": ("Editorial — Native Cloze", "Aubade — Native Cloze"),
+            "08-randomized-cloze": ("Editorial — Randomized Cloze", "Aubade — Randomized Cloze"),
+        }
+        for slug, names in expected_names.items():
+            paired = [case for case in self.cases if case["name"] in names]
+            with self.subTest(example=slug):
+                self.assertEqual({case["name"] for case in paired}, set(names))
+                self.assertEqual({case["theme"] for case in paired}, {"editorial", "aubade"})
+                self.assertEqual(len(paired), 2)
+                self.assertEqual(
+                    {case["config_path"] for case in paired},
+                    {ROOT / "examples" / "v4" / slug / "template.json"},
+                )
+                self.assertEqual(
+                    {case["fields_file"] for case in paired},
+                    {"examples/v4/" + slug + "/note-fields.json"},
+                )
+                self.assertEqual(paired[0]["fields"], paired[1]["fields"])
+                for case in paired:
+                    self.assertEqual(case["sides"], ["front", "back"])
+                    self.assertEqual(case["modes"], ["light", "night"])
+                    self.assertEqual(
+                        {(item["name"], item["width"], item["height"]) for item in case["viewports"]},
+                        {("desktop", 1280, 900), ("phone", 390, 844)},
+                    )
+                    bundle = _load_bundle(case["config_path"], case["theme"])
+                    front = render_anki_template(
+                        bundle["front"], case["fields"], side="front"
+                    )
+                    back = render_anki_template(
+                        bundle["back"],
+                        case["fields"],
+                        front_side=front,
+                        side="back",
+                    )
+                    self.assertIn("anki-component-card--front", front)
+                    self.assertIn("anki-component-card--back", back)
+                    self.assertTrue(bundle["css"].strip())
+                    if slug == "06-reveal":
+                        self.assertIn("data-atg-v4-reveal-previous", front)
+                        self.assertIn("data-atg-v4-reveal-next", front)
+                    elif slug == "07-native-cloze":
+                        self.assertIn('class="cloze"', front)
+                        self.assertIn('class="cloze"', back)
 
     def test_visual_regression_is_enabled_for_both_vocabulary_themes_only(self):
         visual_cases = [case for case in self.cases if case["visual_regression"]]

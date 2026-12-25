@@ -141,7 +141,8 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__pool-title {
 
 __ATG_CARD_SCOPE__ .atg-v4-relation__options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  /* Relation is one answer pool, not a responsive card grid. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.7rem;
   min-width: 0;
 }
@@ -150,9 +151,9 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__option {
   appearance: none;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 1.35rem minmax(0, 1fr);
+  grid-template-columns: 1.1rem minmax(0, 1fr);
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.75rem;
   width: 100%;
   min-width: 0;
   min-height: var(--atg-control-min-height);
@@ -160,7 +161,7 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__option {
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--atg-color-border-strong);
   border-radius: 0;
-  background: var(--atg-color-surface);
+  background: var(--atg-color-canvas);
   box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong);
   color: var(--atg-color-text);
   font: inherit;
@@ -197,8 +198,8 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__option-marker {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 1.1rem;
+  height: 1.1rem;
   border: 1px solid var(--atg-color-border-strong);
   background: var(--atg-color-surface-button);
   color: var(--atg-color-text-strong);
@@ -287,7 +288,7 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__overview-row:hover {
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-relation__overview-row.is-current {
-  border-left: var(--atg-border-width) solid var(--atg-color-border-strong);
+  box-shadow: inset 3px 0 0 var(--atg-color-border-strong);
   background: var(--atg-color-surface-subtle);
 }
 
@@ -337,6 +338,10 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__summary-text {
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-relation__result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.35rem 1rem;
   min-width: 0;
   padding: 0.75rem 0.65rem 0.85rem;
   border-bottom: 1px solid var(--atg-color-border);
@@ -344,12 +349,15 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__result {
 
 __ATG_CARD_SCOPE__ .atg-v4-relation__result.is-focused,
 __ATG_CARD_SCOPE__ .atg-v4-relation__result[aria-current="true"] {
-  border-left: var(--atg-border-width) solid var(--atg-color-border-strong);
+  box-shadow: inset 3px 0 0 var(--atg-color-border-strong);
   background: var(--atg-color-surface-subtle);
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-relation__result-question {
-  margin: 0 0 0.45rem;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
   color: var(--atg-color-text-strong);
   font-size: var(--atg-font-size-body-large);
   font-weight: 700;
@@ -358,6 +366,7 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__result-question {
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-relation__result-links {
+  grid-column: 1 / -1;
   display: grid;
   gap: 0.25rem;
   margin: 0;
@@ -400,7 +409,11 @@ __ATG_CARD_SCOPE__ .atg-v4-relation__result--incorrect .atg-v4-relation__result-
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-relation__result-status {
-  margin: 0.45rem 0 0;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  justify-self: end;
+  margin: 0;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-relation__result-empty {

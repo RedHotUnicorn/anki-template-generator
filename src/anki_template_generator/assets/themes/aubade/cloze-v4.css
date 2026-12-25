@@ -4,7 +4,7 @@ Cloze answers are marked by a crisp rule and restrained surface contrast;
 the surrounding sentence remains the primary reading surface.
 */
 
-__ATG_CARD_SCOPE__ .anki-component-card--front .cloze {
+__ATG_CARD_SCOPE__.anki-component-card--front .cloze {
   padding: 0.02em 0.16em 0.08em;
   border-bottom: 2px solid var(--atg-color-accent-strong);
   border-radius: 0;
@@ -15,7 +15,7 @@ __ATG_CARD_SCOPE__ .anki-component-card--front .cloze {
   box-decoration-break: clone;
 }
 
-__ATG_CARD_SCOPE__ .anki-component-card--back .cloze {
+__ATG_CARD_SCOPE__.anki-component-card--back .cloze {
   padding: 0.02em 0.12em 0.06em;
   border-bottom: 1px solid var(--atg-color-accent-border);
   border-radius: 0;

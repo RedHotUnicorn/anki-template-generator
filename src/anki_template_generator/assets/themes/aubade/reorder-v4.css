@@ -41,6 +41,8 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__summary {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--atg-font-size-label);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__instruction {
@@ -62,7 +64,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__results {
 __ATG_CARD_SCOPE__ .atg-v4-reorder__row {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) 2.85rem;
+  grid-template-columns: 2rem minmax(0, 1fr) 2.75rem;
   align-items: center;
   gap: 0.55rem;
   min-width: 0;
@@ -96,7 +98,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__value {
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 2.85rem;
+  min-height: 2.75rem;
   margin: 0;
   padding: 0.55rem 0.35rem;
   border: 0;
@@ -122,9 +124,9 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__handle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.85rem;
-  min-width: 2.85rem;
-  min-height: 2.85rem;
+  width: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   margin: 0;
   padding: 0;
   border: 1px solid var(--atg-color-border-strong);
@@ -229,8 +231,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__expected-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--atg-font-size-meta);
   font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__expected-value {

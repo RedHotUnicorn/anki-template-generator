@@ -121,7 +121,9 @@
 
   function showError(host, message) {
     host.setAttribute("data-atg-v4-error", "true");
+    var previous = host.querySelector("[data-atg-v4-reveal-previous]");
     var button = host.querySelector("[data-atg-v4-reveal-next]");
+    if (previous) previous.hidden = true;
     if (button) button.hidden = true;
     var status = host.ownerDocument.createElement("p");
     status.className = "atg-v4-reveal__error";
@@ -131,18 +133,28 @@
   }
 
   function renderState(host, parsed, state) {
+    var previous = host.querySelector("[data-atg-v4-reveal-previous]");
     var button = host.querySelector("[data-atg-v4-reveal-next]");
     var value = host.querySelector("[data-atg-v4-reveal-value]");
     var counter = host.querySelector("[data-atg-v4-reveal-counter]");
-    if (!button || !value || !counter) return;
+    if (!previous || !button || !value || !counter) return;
 
     if (state.item === null) value.textContent = parsed.placeholder;
     else value.innerHTML = state.item;
     counter.textContent = state.revealed + " / " + state.count;
+
+    previous.disabled = state.index <= 0;
+    previous.setAttribute(
+      "aria-label",
+      state.index <= 0
+        ? "No previous hint"
+        : "Previous hint (" + state.index + " of " + state.count + ")"
+    );
+
     button.disabled = parsed.behavior === "stop" &&
       state.index === state.count - 1;
     if (state.index < 0) {
-      button.setAttribute("aria-label", "Reveal hint (0 of " + state.count + ")");
+      button.setAttribute("aria-label", "Reveal first hint (0 of " + state.count + ")");
     } else if (button.disabled) {
       button.setAttribute("aria-label", "Last hint (" + state.count + " of " + state.count + ")");
     } else {
@@ -189,9 +201,12 @@
         });
         renderState(host, parsed, controller.getState());
 
+        var previous = host.querySelector("[data-atg-v4-reveal-previous]");
         var button = host.querySelector("[data-atg-v4-reveal-next]");
-        if (!button) throw new Error("Reveal button is missing.");
+        if (!previous || !button) throw new Error("Reveal navigation controls are missing.");
+        previous.hidden = false;
         button.hidden = false;
+        previous.addEventListener("click", controller.previous);
         button.addEventListener("click", controller.next);
 
         var interactionApi = root.AnkiTemplate;

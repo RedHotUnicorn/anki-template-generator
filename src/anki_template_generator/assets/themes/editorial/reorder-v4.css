@@ -42,6 +42,8 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__summary {
   color: var(--atg-color-text-muted);
   font-size: var(--atg-font-size-small);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__instruction {
@@ -222,8 +224,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reorder__expected-label {
   color: var(--atg-color-text-muted);
   font-size: var(--atg-font-size-meta);
   font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 __ATG_CARD_SCOPE__ .atg-v4-reorder__expected-value {

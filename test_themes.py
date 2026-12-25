@@ -205,7 +205,18 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(".anki-component-card.atg-aubade-reveal-test .atg-v4-reveal", css)
-        self.assertIn("box-shadow: var(--atg-button-shadow-offset) var(--atg-button-shadow-offset) 0 var(--atg-color-border-strong)", css)
+        self.assertIn("--atg-reveal-glyph-shadow-offset: 2px;", css)
+        self.assertIn(
+            "box-shadow: var(--atg-reveal-glyph-shadow-offset) "
+            "var(--atg-reveal-glyph-shadow-offset) 0 var(--atg-color-border-strong)",
+            css,
+        )
+        self.assertIn(
+            "box-shadow: calc(var(--atg-reveal-glyph-shadow-offset) + 1px) "
+            "calc(var(--atg-reveal-glyph-shadow-offset) + 1px) 0 var(--atg-color-border-strong)",
+            css,
+        )
+        self.assertIn("box-shadow: none;", css)
         self.assertIn("@media (max-width: 34rem)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
         self.assertNotIn("__ATG_CARD_SCOPE__", css)
@@ -226,7 +237,7 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(
-            ".anki-component-card.atg-aubade-cloze-test .anki-component-card--front .cloze",
+            ".anki-component-card.atg-aubade-cloze-test.anki-component-card--front .cloze",
             css,
         )
         self.assertIn("border-bottom: 2px solid var(--atg-color-accent-strong)", css)
@@ -291,6 +302,144 @@ class ThemeTests(unittest.TestCase):
         self.assertIn(".anki-component-card.atg-feature-test .atg-v4-answer", css)
         self.assertIn(".anki-component-card.atg-feature-test .atg-v4-reveal", css)
 
+    def test_relation_layout_is_single_column_and_result_status_aligns_with_prompt(self):
+        for theme in ("editorial", "aubade"):
+            css = load_theme_stylesheet(
+                theme,
+                features=("relation",),
+                scope_class="atg-{}-relation-layout-test".format(theme),
+            )
+            with self.subTest(theme=theme):
+                self.assertIn(
+                    "grid-template-columns: minmax(0, 1fr);",
+                    css,
+                )
+                self.assertNotIn("repeat(auto-fit", css)
+                self.assertIn(".atg-v4-relation__option.is-selected", css)
+                self.assertIn(".atg-v4-relation__option.is-focused", css)
+                self.assertIn(".atg-v4-relation__result {", css)
+                self.assertIn("grid-template-columns: minmax(0, 1fr) auto;", css)
+                self.assertIn("grid-column: 1 / -1;", css)
+                self.assertIn("grid-column: 2;", css)
+                self.assertIn("min-height: var(--atg-control-min-height)", css)
+                self.assertIn(
+                    ".anki-component-card.atg-{}-relation-layout-test .atg-v4-relation".format(theme),
+                    css,
+                )
+                self.assertNotIn("__ATG_CARD_SCOPE__", css)
+                if theme == "aubade":
+                    self.assertIn("border-radius: 0;", css)
+                    self.assertIn("box-shadow: var(--atg-button-shadow-offset)", css)
+                    self.assertIn("outline-offset: var(--atg-focus-offset);", css)
+                else:
+                    self.assertNotIn("box-shadow: var(--atg-button-shadow-offset)", css)
+                    self.assertIn("outline-offset: var(--atg-focus-offset);", css)
+
+    def test_reorder_grips_match_44px_target_in_both_themes(self):
+        for theme in ("editorial", "aubade"):
+            css = load_theme_stylesheet(
+                theme,
+                features=("reorder",),
+                scope_class="atg-{}-reorder-grip-test".format(theme),
+            )
+            with self.subTest(theme=theme):
+                self.assertIn(".atg-v4-reorder__handle", css)
+                self.assertIn("width: 2.75rem;", css)
+                self.assertIn("min-width: 2.75rem;", css)
+                self.assertIn("min-height: 2.75rem;", css)
+                self.assertIn(".anki-component-card.atg-{}-reorder-grip-test".format(theme), css)
+                counter_rules = css.split(".atg-v4-reorder__counter,", 1)[1].split("}", 1)[0]
+                expected_rules = css.split(".atg-v4-reorder__expected-label {", 1)[1].split("}", 1)[0]
+                self.assertIn("text-transform: uppercase;", counter_rules)
+                self.assertNotIn("text-transform:", expected_rules)
+                if theme == "aubade":
+                    self.assertIn("box-shadow: var(--atg-button-shadow-offset)", css)
+                    self.assertIn("border-radius: 0;", css)
+                else:
+                    self.assertNotIn("box-shadow: var(--atg-button-shadow-offset)", css)
+
+    def test_answer_input_remains_primary_and_feedback_stays_inline(self):
+        for theme in ("editorial", "aubade"):
+            css = load_theme_stylesheet(
+                theme,
+                features=("answer",),
+                scope_class="atg-{}-answer-hierarchy-test".format(theme),
+            )
+            with self.subTest(theme=theme):
+                for selector in (
+                    ".atg-v4-answer__prompt",
+                    ".atg-v4-answer__input",
+                    ".atg-v4-answer__input::placeholder",
+                    ".atg-v4-answer__feedback",
+                    "data-state",
+                ):
+                    self.assertIn(selector, css)
+                self.assertTrue(
+                    "min-height: 44px;" in css
+                    or "min-height: var(--atg-control-min-height)" in css
+                )
+                self.assertIn(".anki-component-card.atg-{}-answer-hierarchy-test".format(theme), css)
+                if theme == "aubade":
+                    self.assertIn("box-shadow: var(--atg-button-shadow-offset)", css)
+                    self.assertIn("border-radius: 0;", css)
+                else:
+                    self.assertNotIn("box-shadow:", css)
+
+    def test_reveal_stepper_has_two_equal_touch_targets_in_both_themes(self):
+        for theme in ("editorial", "aubade"):
+            css = load_theme_stylesheet(
+                theme,
+                features=("reveal",),
+                scope_class="atg-{}-reveal-stepper-test".format(theme),
+            )
+            with self.subTest(theme=theme):
+                self.assertIn(".atg-v4-reveal__previous", css)
+                self.assertIn(".atg-v4-reveal__button", css)
+                self.assertIn("grid-template-columns: 44px minmax(0, 1fr) 44px;", css)
+                self.assertIn("width: 44px;", css)
+                self.assertIn("min-height: 44px;", css)
+                self.assertIn(".atg-v4-reveal__body", css)
+                self.assertIn(".anki-component-card.atg-{}-reveal-stepper-test".format(theme), css)
+                if theme == "aubade":
+                    self.assertIn("width: 30px;", css)
+                    self.assertIn("height: 30px;", css)
+                    self.assertIn(
+                        "box-shadow: var(--atg-reveal-glyph-shadow-offset) "
+                        "var(--atg-reveal-glyph-shadow-offset) 0 var(--atg-color-border-strong)",
+                        css,
+                    )
+                    self.assertIn("box-shadow: none;", css)
+                else:
+                    self.assertNotIn("box-shadow: 2px 2px 0", css)
+                    self.assertNotIn("var(--atg-button-shadow-offset)", css)
+                self.assertNotIn("__ATG_CARD_SCOPE__", css)
+
+    def test_cloze_emphasis_remains_inline_and_native_randomized_share_theme_language(self):
+        editorial = load_theme_stylesheet(
+            "editorial",
+            features=("anki_cloze", "randomized_cloze"),
+            scope_class="atg-editorial-cloze-contract-test",
+        )
+        aubade = load_theme_stylesheet(
+            "aubade",
+            features=("anki_cloze", "randomized_cloze"),
+            scope_class="atg-aubade-cloze-contract-test",
+        )
+        for theme, css in (("editorial", editorial), ("aubade", aubade)):
+            with self.subTest(theme=theme):
+                self.assertIn(".anki-component-card--front .cloze", css)
+                self.assertIn(".anki-component-card--back .cloze", css)
+                self.assertIn(".atg-v4-random-cloze__output", css)
+                self.assertIn(".atg-v4-random-cloze__fallback", css)
+                self.assertIn(".atg-v4-random-cloze[data-atg-v4-error", css)
+                self.assertIn(".anki-component-card.atg-{}-cloze-contract-test".format(theme), css)
+                self.assertIn(".anki-component-card.atg-{}-cloze-contract-test.anki-component-card--front .cloze".format(theme), css)
+                self.assertNotIn("__ATG_CARD_SCOPE__", css)
+        self.assertIn("border-radius: 0;", editorial)
+        self.assertIn("border-radius: 0;", aubade)
+        self.assertIn("border-bottom: 1px solid var(--atg-color-accent-border);", editorial)
+        self.assertIn("border-bottom: 1px solid var(--atg-color-accent-border);", aubade)
+
     def test_relation_styles_cover_front_overview_and_result_states(self):
         css = load_theme_stylesheet(
             "editorial",
@@ -346,7 +495,7 @@ class ThemeTests(unittest.TestCase):
         ):
             self.assertIn(selector, css)
         self.assertIn(
-            ".anki-component-card.atg-cloze-test .anki-component-card--front .cloze",
+            ".anki-component-card.atg-cloze-test.anki-component-card--front .cloze",
             css,
         )
         self.assertEqual(css.count("Component Mode v4 Cloze"), 1)

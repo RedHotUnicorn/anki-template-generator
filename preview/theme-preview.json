@@ -92,6 +92,48 @@
       }
     },
     {
+      "name": "Editorial — Relation / Select",
+      "config": "examples/v4/02-relation-select/template.json",
+      "fields_file": "examples/v4/02-relation-select/note-fields.json",
+      "theme": "editorial"
+    },
+    {
+      "name": "Editorial — Relation / Many-to-many",
+      "config": "examples/v4/03-relation-many-to-many/template.json",
+      "fields_file": "examples/v4/03-relation-many-to-many/note-fields.json",
+      "theme": "editorial"
+    },
+    {
+      "name": "Editorial — Reorder",
+      "config": "examples/v4/04-reorder/template.json",
+      "fields_file": "examples/v4/04-reorder/note-fields.json",
+      "theme": "editorial"
+    },
+    {
+      "name": "Editorial — Answer / Regex",
+      "config": "examples/v4/05-answer-regex/template.json",
+      "fields_file": "examples/v4/05-answer-regex/note-fields.json",
+      "theme": "editorial"
+    },
+    {
+      "name": "Editorial — Reveal",
+      "config": "examples/v4/06-reveal/template.json",
+      "fields_file": "examples/v4/06-reveal/note-fields.json",
+      "theme": "editorial"
+    },
+    {
+      "name": "Editorial — Native Cloze",
+      "config": "examples/v4/07-native-cloze/template.json",
+      "fields_file": "examples/v4/07-native-cloze/note-fields.json",
+      "theme": "editorial"
+    },
+    {
+      "name": "Editorial — Randomized Cloze",
+      "config": "examples/v4/08-randomized-cloze/template.json",
+      "fields_file": "examples/v4/08-randomized-cloze/note-fields.json",
+      "theme": "editorial"
+    },
+    {
       "name": "Aubade — Relation / Select",
       "config": "examples/v4/02-relation-select/template.json",
       "fields_file": "examples/v4/02-relation-select/note-fields.json",
