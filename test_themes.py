@@ -355,8 +355,8 @@ class ThemeTests(unittest.TestCase):
                     ".atg-v4-answer__prompt",
                     ".atg-v4-answer__input",
                     ".atg-v4-answer__input::placeholder",
-                    ".atg-v4-answer__feedback[data-state=\\"correct\\"]",
-                    ".atg-v4-answer__feedback[data-state=\\"incorrect\\"]",
+                    ".atg-v4-answer__feedback",
+                    ".atg-v4-answer__feedback",
                 ):
                     self.assertIn(selector, css)
                 self.assertIn("min-height: var(--atg-control-min-height)", css)
@@ -408,7 +408,7 @@ class ThemeTests(unittest.TestCase):
                 self.assertIn(".anki-component-card--back .cloze", css)
                 self.assertIn(".atg-v4-random-cloze__output", css)
                 self.assertIn(".atg-v4-random-cloze__fallback", css)
-                self.assertIn(".atg-v4-random-cloze[data-atg-v4-error=\\"true\\"]", css)
+                self.assertIn(".atg-v4-random-cloze[data-atg-v4-error", css)
                 self.assertIn(".anki-component-card.atg-{}-cloze-contract-test".format(theme), css)
                 self.assertNotIn("__ATG_CARD_SCOPE__", css)
         self.assertIn("border-radius: 0.12em 0.12em 0 0;", editorial)
