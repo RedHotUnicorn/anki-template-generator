@@ -620,13 +620,9 @@
     var doc = mount.ownerDocument;
     var state = controller.getState();
     var items = itemMap(state);
-    var header = makeElement(doc, "header", "atg-v4-reorder__header");
-    header.appendChild(makeElement(doc, "h3", "atg-v4-reorder__title", "Arrange the items"));
-    header.appendChild(makeElement(doc, "span", "atg-v4-reorder__counter", state.orderIds.length + " items"));
-    mount.appendChild(header);
     mount.appendChild(makeElement(
       doc, "p", "atg-v4-reorder__instruction",
-      "Select a row, then drag its handle or use the move actions to change the order."
+      "Drag a handle or use move actions to reorder."
     ));
     var list = makeElement(doc, "ol", "atg-v4-reorder__list");
     list.setAttribute("aria-label", "Items to arrange");
