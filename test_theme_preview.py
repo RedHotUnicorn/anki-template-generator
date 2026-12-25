@@ -7,6 +7,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from scripts.theme_preview import (
+    _field_value,
     _load_bundle,
     _load_manifest,
     _slug,
@@ -35,6 +36,9 @@ class ThemePreviewTests(unittest.TestCase):
 
     def setUp(self):
         self.cases = _load_manifest(ROOT / "preview" / "theme-preview.json")
+
+    def test_preview_supplies_the_anki_card_id_special_field(self):
+        self.assertEqual(_field_value("CardID", {}, ""), "Preview")
 
     def test_default_manifest_renders_a_real_generated_card_bundle(self):
         case = self.cases[0]
