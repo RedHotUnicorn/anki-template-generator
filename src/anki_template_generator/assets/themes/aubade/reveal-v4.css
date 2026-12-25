@@ -9,6 +9,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reveal {
   width: 100%;
   max-width: 46rem;
   min-width: 0;
+  --atg-reveal-glyph-shadow-offset: 2px;
   margin: 1.15rem 0;
   border-top: var(--atg-border-width) solid var(--atg-color-border-strong);
   border-bottom: var(--atg-border-width) solid var(--atg-color-border-strong);
@@ -75,7 +76,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reveal__glyph {
   height: 30px;
   border: 1px solid var(--atg-color-border-strong);
   background: var(--atg-color-surface-button);
-  box-shadow: 2px 2px 0 var(--atg-color-border-strong);
+  box-shadow: var(--atg-reveal-glyph-shadow-offset) var(--atg-reveal-glyph-shadow-offset) 0 var(--atg-color-border-strong);
   color: var(--atg-color-text-strong);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 1rem;
@@ -158,7 +159,7 @@ __ATG_CARD_SCOPE__ .atg-v4-reveal__noscript {
   __ATG_CARD_SCOPE__ .atg-v4-reveal__previous:hover:not(:disabled) .atg-v4-reveal__glyph,
   __ATG_CARD_SCOPE__ .atg-v4-reveal__button:hover:not(:disabled) .atg-v4-reveal__glyph {
     transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--atg-color-border-strong);
+    box-shadow: calc(var(--atg-reveal-glyph-shadow-offset) + 1px) calc(var(--atg-reveal-glyph-shadow-offset) + 1px) 0 var(--atg-color-border-strong);
   }
 }
 
