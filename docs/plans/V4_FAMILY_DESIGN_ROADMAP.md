@@ -1,10 +1,10 @@
 # Component Mode v4 — family design roadmap
 
-> **ELI5 —** The engine and the two themes already exist. We now finish the visual design family by family: agree on the important screens and states, refine the existing theme CSS, protect the result with previews/tests, and verify the generated card in Anki.
+> **ELI5 —** The v4 engine and both themes already exist. After reviewing and accepting the family concepts in PR #193, production styling is being prepared as one paired Editorial/Aubade batch so the owner can inspect all retained v4 card families in a single Anki review pass.
 
-**Status:** next design cycle, opened after PR #185 and the owner's Anki verification on 2026-12-24.  
+**Status:** consolidated theme implementation batch in [PR #194](https://github.com/RedHotUnicorn/anki-template-generator/pull/194); owner visual/client QA pending.  
 **Themes in scope:** `editorial` and `aubade`.  
-**First family:** Relation.
+**Review batch:** Relation, Reorder, Answer, Reveal, Native Cloze, and Randomized Cloze. Vocabulary / Content remains the accepted reference and is not being redesigned.
 
 ## 1. Starting point
 
@@ -154,8 +154,8 @@ The committed screenshot baselines currently protect Vocabulary Front/Back in bo
 - Keep Relation and Reorder separate task models with their own focus, selection, movement, and result semantics.
 - Do not introduce a universal Activity Engine, a generic layout DSL, more theme IDs, or a theme plugin API.
 - Keep new feature ideas (TTS, Native Type Answer, media packaging, RTL, and Browser Appearance) in the deferred backlog until a concrete use case changes priority.
-- Work one family per focused PR. A concept PR may contain SVG/Markdown only; a production styling PR should identify the family, themes, states, tests, and Anki checks it affects.
+- For the initial consolidated review, keep the already-approved family concepts together in one paired-theme production batch so the owner can test all retained v4 cards at once. After that review, scope follow-up corrections to the affected family or shared contract. A concept-only PR may contain SVG/Markdown; a production styling PR must identify themes, states, tests, and the Anki checks it affects.
 
 ## 6. Next immediate task
 
-Start with **Relation**. Inspect the current generated Select and many-to-many cards in both themes, then prepare the first paired concept boards. The first review should decide the hierarchy and interaction-state language for the editing surface, Overview, and Back results before any production CSS is changed.
+Run the **consolidated owner review** from PR #194. Inspect paired Editorial/Aubade previews for Relation, Reorder, Answer, Reveal, Native Cloze, and Randomized Cloze across Front/Back, Light/Night, Desktop/Phone. Record the owner's feedback before making visual follow-up changes. Do not mark the batch fully accepted until the relevant cards have been checked in Anki Desktop and AnkiMobile.
