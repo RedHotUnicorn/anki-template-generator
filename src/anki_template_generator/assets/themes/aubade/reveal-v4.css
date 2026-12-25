@@ -23,18 +23,6 @@ __ATG_CARD_SCOPE__ .atg-v4-reveal[data-atg-active-section="true"] {
   border-bottom-color: var(--atg-color-focus);
 }
 
-__ATG_CARD_SCOPE__ .atg-v4-reveal__label {
-  display: block;
-  padding: 0.6rem 0 0;
-  color: var(--atg-color-text-muted-strong);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--atg-font-size-eyebrow);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
 __ATG_CARD_SCOPE__ .atg-v4-reveal__controls {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
